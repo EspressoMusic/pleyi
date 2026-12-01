@@ -3525,6 +3525,14 @@
     return CURRICULUM_EN[topicId] || [];
   }
 
+  // The reading lesson's card in the library, filtered like an English
+  // lesson: its grades are its topic's.
+  function readingLessonEntry(card) {
+    const topic = card?.dataset.readingLesson;
+    if (!topic) return null;
+    return { subject: "english", topic: "reading-lesson", schoolGrades: englishTopicGrades(topic) };
+  }
+
   function lessonInGrade(lesson, grade) {
     return grade === "all" || (lesson?.schoolGrades || []).includes(Number(grade));
   }
@@ -4111,7 +4119,10 @@
     const subjectValue = $("#filterSubjectValue");
     const gradeValue = $("#filterGradeValue");
     const topicValue = $("#filterTopicValue");
-    const cards = $$(".svc-lesson-card[data-lesson]");
+    // With the reading lesson's card (english-reading-sets.js "read-easy"):
+    // not a lesson of the catalog, so it has no number, and it opens the
+    // English area's texts page.
+    const cards = $$(".svc-lesson-card[data-lesson], .svc-lesson-card[data-reading-lesson]");
     const empty = $("#lessonEmptyState");
     if (!filtersRoot || !topicMenu || !cards.length) return;
 
@@ -4255,7 +4266,7 @@
       if (flippedLessonCard) flipLessonCard(flippedLessonCard, false, false);
       matching = [];
       cards.forEach((card) => {
-        const lesson = LESSON_CATALOG[card.dataset.lesson];
+        const lesson = LESSON_CATALOG[card.dataset.lesson] || readingLessonEntry(card);
         if (!lesson) {
           card.classList.add("hidden");
           return;
@@ -4822,10 +4833,11 @@
     back.setAttribute("aria-hidden", "true");
     const num = $(".svc-lesson-preview .svc-lesson-num", card);
     // "עוד" opens the lesson's dialog; a page without it (the English
-    // mini site's library, flipCard) has no "עוד".
+    // mini site's library, flipCard) has no "עוד", nor a card that isn't a
+    // catalog lesson (the reading lesson).
     back.innerHTML = `${num ? `<span class="svc-lesson-num" aria-hidden="true">${num.textContent}</span>` : ""}
       <button type="button" class="svc-lesson-flip-back">${CARD_FLIP_BACK_SVG}</button>
-      ${$("#lessonInfoModal") ? `<button type="button" class="svc-lesson-more">${CARD_MORE_SVG}</button>` : ""}
+      ${$("#lessonInfoModal") && card.dataset.lesson ? `<button type="button" class="svc-lesson-more">${CARD_MORE_SVG}</button>` : ""}
       <div class="svc-lesson-summary"><p class="svc-lesson-summary-text"></p></div>`;
     back.addEventListener("click", (e) => {
       e.preventDefault();
@@ -4882,7 +4894,9 @@
       const lesson = localizeLesson(LESSON_CATALOG[card.dataset.lesson]);
       $(".svc-lesson-flip-back", back)?.setAttribute("aria-label", en ? "Turn the card back" : "חזרה לכרטיס");
       $(".svc-lesson-more", back)?.setAttribute("aria-label", en ? "More: save and share" : "עוד: שמירה ושיתוף");
-      fitLessonCardSummary(back, lesson?.summary || "");
+      // A card that isn't a lesson of the catalog (the reading lesson) brings
+      // its own summary.
+      fitLessonCardSummary(back, lesson?.summary || card.dataset.summary || "");
     }
     card.classList.toggle("is-flipped", toBack);
     back.inert = !toBack;
@@ -4896,6 +4910,24 @@
   function bindLessonInfoModal() {
     const modal = $("#lessonInfoModal");
     if (!modal) return;
+
+    // The reading lesson's card turns over the same way, and its "פתיחה"
+    // goes to the English area (a student's library keeps their bar there).
+    $$(".svc-lesson-card[data-reading-lesson]").forEach((card) => {
+      const link = $(".js-reading-open", card);
+      if (link && document.documentElement.classList.contains("from-student")) {
+        const url = new URL(link.href, location.href);
+        url.searchParams.set("from", "student");
+        link.href = url.pathname + url.search + url.hash;
+      }
+      $(".svc-lesson-preview", card)?.addEventListener("click", (e) => {
+        if (e.target.closest(".js-reading-open")) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.target.closest(".svc-lesson-info-toggle")) flipLessonCard(card, true);
+        else if (link) location.href = link.href;
+      });
+    });
 
     $$(".svc-lesson-card[data-lesson]").forEach((card) => {
       const toggle = $(".svc-lesson-info-toggle", card);
@@ -6926,7 +6958,8 @@
       goTo(index + delta);
     }
 
-    $$(".js-lesson-open").forEach((btn) => {
+    // The reading lesson's "פתיחה" looks the same but is a link.
+    $$(".js-lesson-open:not(.js-reading-open)").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         open(btn.dataset.lesson);

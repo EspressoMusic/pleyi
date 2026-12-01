@@ -31,6 +31,7 @@
       backToSite: "חזרה לאתר",
       backToTopic: "חזרה לנושא",
       stepGames: "משחקים",
+      miniReadStep: "3 משפטים ושאלות",
       setLetters: "אותיות",
       setAll: "כל האותיות",
       setLesson: (n) => `תרגול לשיעור ${n}`,
@@ -150,6 +151,11 @@
       modelAnswer: "תשובה לדוגמה:",
       openRight: "תשובה טובה!",
       openWrong: "לא בדיוק — חפשו את התשובה בטקסט.",
+      writeEn: "כתבו באנגלית",
+      writeStart: "אפשר להתחיל כך:",
+      writeMore: (n) => `כתבו עוד קצת — לפחות ${n} מילים באנגלית`,
+      writeRight: "כל הכבוד! כתבתם באנגלית",
+      nextText: "לקטע הבא",
       readAloud: "הקראה",
       readAloudOn: "עצירת ההקראה",
       readAloudOff: "הקראת הטקסט בקול",
@@ -192,6 +198,7 @@
         listen: "המילה מושמעת מיד, ולחיצה על הרמקול משמיעה אותה שוב. אחר כך לוחצים על התמונה הנכונה.",
         match: "לוחצים על משהו בצד אחד ואז על מה שמתאים לו בצד השני, עד שכל הזוגות מחוברים.",
         reading: "מסמנים מילה בלחיצה עליה, ובסוף לוחצים על „לשאלות”.",
+        "mini-read": "קוראים את 3 המשפטים ולוחצים על התשובה הנכונה. המשפטים נשארים, והשאלות מתחלפות מתחתם.",
         "find-error": "קוראים את המשפט ולוחצים על המילה שלא נכונה. אחר כך מופיע המשפט המתוקן.",
         "sentence-choice": "קוראים את כל המשפטים ולוחצים על המשפט שכתוב נכון. במחשב אפשר גם להקיש על המספר שלו.",
         letters: "לוחצים על האותיות לפי הסדר. לחיצה על אות שכבר הונחה מחזירה אותה. בסוף לוחצים על „בדיקה”. במחשב אפשר גם להקליד.",
@@ -445,6 +452,7 @@
       backToSite: "Back to the site",
       backToTopic: "Back to topic",
       stepGames: "Games",
+      miniReadStep: "3 sentences and questions",
       setLetters: "Letters",
       setAll: "All the letters",
       setLesson: (n) => `Practice for lesson ${n}`,
@@ -564,6 +572,11 @@
       modelAnswer: "Sample answer:",
       openRight: "Good answer!",
       openWrong: "Not quite — look for the answer in the text.",
+      writeEn: "Write in English",
+      writeStart: "You can start like this:",
+      writeMore: (n) => `Write a little more — at least ${n} English words`,
+      writeRight: "Well done! You wrote in English",
+      nextText: "Next text",
       readAloud: "Read aloud",
       readAloudOn: "Stop reading",
       readAloudOff: "Read the text aloud",
@@ -606,6 +619,7 @@
         listen: "The word plays right away, and the speaker plays it again. Then click the right picture.",
         match: "Click something on one side, then what matches it on the other side, until every pair is joined.",
         reading: "Click a word to mark it, then click \"To the questions\".",
+        "mini-read": "Read the 3 sentences and click the right answer. The sentences stay, and the questions change under them.",
         "find-error": "Read the sentence and click the wrong word. Then the corrected sentence appears.",
         "sentence-choice": "Read all the sentences and click the one that is written correctly. On a computer you can also press its number.",
         letters: "Click the letters in order. Clicking a letter that is already placed sends it back. Then click \"Check\". On a computer you can also type.",
@@ -1733,6 +1747,7 @@
     // Picture true / false asks about every word twice.
     if (ex.questions?.[0]?.img) return t("words", new Set(ex.questions.map((q) => q.word)).size);
     if (ex.words) return t("words", ex.words.length);
+    if (ex.type === "mini-read") return t("questionsCount", ex.questions.length);
     return t(SUBJECT ? "questionsCount" : "sentences", ex.questions.length);
   }
 
@@ -2122,7 +2137,16 @@
     }
 
     if (topicGroup(topic) === "reading") {
-      // The reading library: every passage, grouped by level.
+      // Three short sentences with questions under them come first, then
+      // the reading library: every passage, grouped by level.
+      const minis = (topic.exercises || []).filter((ex) => ex.type === "mini-read");
+      const miniStep = minis.length
+        ? `
+            <section class="eng-step eng-mini-step">
+              <h3 class="eng-step-title">${esc(t("miniReadStep"))}</h3>
+              <div class="eng-ex-grid">${minis.map(exerciseCard).join("")}</div>
+            </section>`
+        : "";
       const levels = [1, 2, 3, 4]
         .map((level) => {
           const list = units.filter((ex) => ex.level === level);
@@ -2134,7 +2158,7 @@
             </section>`;
         })
         .join("");
-      view.innerHTML = `${head}${levels}${nextTopicHtml(topic)}`;
+      view.innerHTML = `${head}${miniStep}${levels}${nextTopicHtml(topic)}`;
       bindHelpButtons(view, topic);
       return;
     }
@@ -2291,7 +2315,7 @@
   function buildRound(topic, ex) {
     // A passage's questions follow the text, and a chat's lines one another,
     // so they keep their order.
-    if (ex.type === "reading" || ex.type === "exam" || ex.type === "chat") return [...ex.questions];
+    if (ex.type === "reading" || ex.type === "exam" || ex.type === "chat" || ex.type === "mini-read") return [...ex.questions];
     const seen = seenKeys(topic, ex);
     if (ex.type === "match") return [{ pairs: freshest(poolOf(ex), ex.boardSize || 6, seen) }];
     return freshest(poolOf(ex), ex.roundSize || 10, seen);
@@ -2328,7 +2352,7 @@
 
   // A passage, an exam, or an exercise whose items all fit in one round.
   function fitsOneRound(ex) {
-    if (ex.type === "reading" || ex.type === "exam") return true;
+    if (ex.type === "reading" || ex.type === "exam" || ex.type === "mini-read") return true;
     return poolOf(ex).length <= (ex.type === "match" ? ex.boardSize || 6 : ex.roundSize || 10);
   }
 
@@ -2477,7 +2501,8 @@
     const { topic } = runner;
     const ex = findExercise(topic, runner.exercise.id) || runner.exercise;
     // A letters set (`set`) is all its letters already: nothing new to ask for.
-    if (ex.derived || ex.set || SUBJECT) {
+    // The three-sentence texts have no AI-made items: the round starts again.
+    if (ex.derived || ex.set || SUBJECT || ex.type === "mini-read") {
       startExercise(topic, ex);
       return;
     }
@@ -2658,7 +2683,7 @@
   // passages have their own switch, "Hebrew questions".
   function hasTranslation(exercise) {
     if (runner.round.some((q) => q?.sentenceHe)) return true;
-    return ["choice", "truefalse", "write", "find-error", "letters", "dictation", "chat"].includes(exercise.type) && !!exercise.questions?.some((q) => q.he);
+    return ["choice", "truefalse", "write", "find-error", "letters", "dictation", "chat", "mini-read"].includes(exercise.type) && !!exercise.questions?.some((q) => q.he);
   }
 
   function toolsHtml() {
@@ -3117,8 +3142,12 @@
     if (!document.documentElement.classList.contains("eng-runner-open")) return;
     if (card.matches(".eng-runner-card--game") || $(".eng-match, .eng-read, .eng-results", card)) return;
     const grows = !card.matches(".eng-runner-card--cards, .eng-review-empty");
-    const max = !grows ? 1 : runner.answered ? Math.min(was, 2) : 2;
-    const texts = $$(".eng-sentence, .eng-option, .eng-tf-btn, .eng-pic-option", card).map((el) => [el, el.getBoundingClientRect().height]);
+    // Three sentences and questions: the sentences keep their size while
+    // the questions about them change — a later question may only shrink it.
+    const mini = $(".eng-mini-text", card);
+    const keep = mini && !mini.matches(".is-new") ? runner.miniFit || 2 : 2;
+    const max = !grows ? 1 : runner.answered ? Math.min(was, 2) : Math.min(keep, 2);
+    const texts = $$(".eng-sentence, .eng-option, .eng-tf-btn, .eng-pic-option, .eng-mini-line", card).map((el) => [el, el.getBoundingClientRect().height]);
     const tooBig = (fit) => {
       card.style.setProperty("--card-fit", fit);
       if (card.scrollHeight > card.clientHeight + 1) return true;
@@ -3128,13 +3157,16 @@
     };
     let lo = 14;
     let hi = Math.round(max * 20);
-    if (!tooBig(hi / 20)) return;
-    while (hi - lo > 1) {
-      const mid = (lo + hi) >> 1;
-      if (tooBig(mid / 20)) hi = mid;
-      else lo = mid;
+    if (tooBig(hi / 20)) {
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        if (tooBig(mid / 20)) hi = mid;
+        else lo = mid;
+      }
+      hi = lo;
     }
-    card.style.setProperty("--card-fit", lo / 20);
+    card.style.setProperty("--card-fit", hi / 20);
+    if (mini && !runner.answered) runner.miniFit = hi / 20;
   }
 
   function fitRunner() {
@@ -3298,6 +3330,7 @@
     if (type === "dictation" && !q.word) return { prompt: q.he || "", answer: q.answer, given };
     if (q.word) return { prompt: q.text ? `${q.text} (${q.he})` : q.he, answer: q.en, given };
     if (type === "order") return { prompt: q.he || "", answer: q.answer, given };
+    if (type === "mini-read") return { prompt: `${q.sentences.join(" ")} — ${q.q}`, answer: q.answer, given };
     return { prompt: q.hint ? `${q.text} (${q.hint})` : q.text, answer: q.answer, given };
   }
 
@@ -3389,6 +3422,52 @@
         SUBJECT
           ? `<span dir="rtl">${sentenceHtml(q, q.answer, "right")}${hasBlank(q) ? "" : ` ← <strong>${aHtml(q.answer)}</strong>`}</span>`
           : `<span dir="ltr">${sentenceHtml(q, q.answer, "right")}${q.context ? ` <span class="eng-context-inline">${esc(q.context)}</span>` : ""}</span>`,
+    },
+
+    // Three short sentences on top, and under them one multiple-choice
+    // question at a time. The sentences stay while the questions about them
+    // change; a new text slides in with its first question.
+    "mini-read": {
+      render(q) {
+        const options = shuffle(q.options);
+        const prev = runner.index ? runner.round[runner.index - 1] : null;
+        const newText = !prev || prev.story !== q.story || prev.sentences?.join() !== q.sentences.join();
+        renderRunnerShell(`
+          ${instructionsHtml()}
+          <div class="eng-mini-text${newText ? " is-new" : ""}" dir="ltr" lang="en">
+            ${q.sentences.map((s, i) => `<p class="eng-mini-line"><span class="eng-mini-num" aria-hidden="true">${i + 1}</span><span>${esc(s)}</span></p>`).join("")}
+          </div>
+          <div class="eng-mini-ask">
+            <div class="eng-sentence eng-mini-q" dir="ltr"><p id="engSentence">${esc(q.q)}</p>${translationHtml(q)}</div>
+            <div class="eng-options" dir="ltr">
+              ${options
+                .map((opt, i) => `<button type="button" class="eng-option js-answer" data-option="${esc(opt)}"><span class="eng-option-key">${i + 1}</span>${esc(opt)}</button>`)
+                .join("")}
+            </div>
+          </div>
+          ${feedbackHtml}`,
+          questionProgress()
+        );
+        answerButtons().forEach((btn) => btn.addEventListener("click", () => this.answer(q, btn.dataset.option)));
+      },
+      answer(q, choice) {
+        if (runner.answered) return;
+        runner.answered = true;
+        const isRight = choice === q.answer;
+        lockAnswers();
+        if (inTest()) {
+          answerButtons().find((btn) => btn.dataset.option === choice)?.classList.add("is-picked");
+          testAnswer(q, isRight, choice);
+          return;
+        }
+        answerButtons().forEach((btn) => {
+          if (btn.dataset.option === q.answer) btn.classList.add("is-right");
+          else if (btn.dataset.option === choice) btn.classList.add("is-wrong");
+        });
+        if (isRight) onRight();
+        else onWrong(q, wrongHtml(q.answer), choice);
+      },
+      review: (q) => `<span dir="ltr">${esc(q.q)} → <strong>${esc(q.answer)}</strong></span>`,
     },
 
     truefalse: {
@@ -5236,12 +5315,16 @@
         <div id="engModel"></div>
         ${checkBtnHtml(false)}`;
     } else {
+      // A writing task (the reading lesson) says how to start, and has room
+      // for a few sentences.
       const inHebrew = q.lang === "he";
-      const langNote = inHebrew ? (lang() === "he" ? t("answerHe") : t("answerAny")) : t("answerEn");
+      const langNote = q.write ? t("writeEn") : inHebrew ? (lang() === "he" ? t("answerHe") : t("answerAny")) : t("answerEn");
+      const start = q.write && q.start ? `<p class="eng-read-start"><span>${esc(t("writeStart"))}</span> <bdi dir="ltr">${esc(q.start)}</bdi></p>` : "";
       body = `
         ${questionHtml(q)}
         <p class="eng-read-lang">${ICONS.write}<span>${esc(langNote)}</span></p>
-        <textarea class="eng-read-input" id="engInput" rows="2" dir="${inHebrew ? "auto" : "ltr"}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="${esc(t("typeHere"))}" placeholder="${esc(t("typeHere"))}"></textarea>
+        ${start}
+        <textarea class="eng-read-input${q.write ? " eng-read-input--write" : ""}" id="engInput" rows="${q.write ? 3 : 2}" dir="${inHebrew ? "auto" : "ltr"}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="${esc(t("typeHere"))}" placeholder="${esc(t("typeHere"))}"></textarea>
         <div id="engModel"></div>
         <div class="eng-actions"><button type="button" class="btn btn-primary btn-candy font-cartoon eng-check" id="engCheck">${esc(t("check"))}</button></div>`;
     }
@@ -5319,7 +5402,14 @@
     return text.includes(key);
   }
 
+  // The English words in an answer ("don't" is one word).
+  function englishWordCount(text) {
+    return (String(text).match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) || []).length;
+  }
+
   function openIsRight(q, given) {
+    // A writing task: the student's own sentences, long enough.
+    if (q.minWords) return englishWordCount(given) >= q.minWords;
     const text = normalize(given);
     return (q.keywords || []).every((group) => group.some((key) => keywordHit(text, normalize(key))));
   }
@@ -5328,11 +5418,15 @@
     if (runner.answered) return;
     const input = $("#engInput");
     const given = input.value.trim();
-    if (!given) {
+    // A writing task that is still too short isn't wrong yet: it asks for a
+    // little more.
+    const tooShort = q.minWords && given && !openIsRight(q, given);
+    if (!given || tooShort) {
       input.classList.remove("is-shake");
       void input.offsetWidth;
       input.classList.add("is-shake");
       input.placeholder = t("emptyAnswer");
+      if (tooShort) $("#engFeedback").innerHTML = `<span class="eng-feedback-msg eng-read-more-note">${ICONS.write}<span>${esc(t("writeMore", q.minWords))}</span></span>`;
       input.focus({ preventScroll: true });
       return;
     }
@@ -5349,10 +5443,11 @@
       return;
     }
     const model = lang() === "en" && q.answerEn ? q.answerEn : q.answer;
-    $("#engModel").innerHTML = `<p class="eng-read-model"><span class="eng-read-model-label">${esc(t("modelAnswer"))}</span> <span dir="auto">${esc(model)}</span></p>`;
+    // A writing task's sample (English sentences) goes on a line of its own.
+    $("#engModel").innerHTML = `<p class="eng-read-model"><span class="eng-read-model-label">${esc(t("modelAnswer"))}</span> <span ${q.write ? 'class="eng-read-model-own" dir="ltr"' : 'dir="auto"'}>${esc(model)}</span></p>`;
     // An open answer always waits for "Next", so there is time to compare it
     // with the sample answer.
-    if (isRight) readRight(t("openRight"), false);
+    if (isRight) readRight(t(q.write ? "writeRight" : "openRight"), false);
     else readWrong(q, esc(t("openWrong")), given);
   }
 
@@ -5763,7 +5858,7 @@
     // A mistakes-only retry is a partial round: only the round it fixed counts.
     if (!isRetry || fixed) saveBest(`${topic.id}/${exercise.id}`, shown.score, shown.total);
     // Exercises built in the browser (english-more.js) have no AI-made items.
-    if (!runner.prepared && !exercise.derived && !exercise.set) {
+    if (!runner.prepared && !exercise.derived && !exercise.set && exercise.type !== "mini-read") {
       runner.prepared = true;
       preparePractice(topic, exercise);
     }
@@ -5772,6 +5867,9 @@
     // mistakes-only retry, since its questions depend on the whole passage.
     const isReading = exercise.type === "reading";
     const read = runner.read;
+    // The reading lesson goes on from text to text.
+    const units = topic.readingLesson ? readingUnits(topic) : [];
+    const nextUnit = units[units.indexOf(exercise) + 1] || null;
     const countLine = isReading
       ? [read.marking ? t("partMark", read.markScore, read.targets.length) : "", t("partQuestions", read.qScore, runner.round.length)]
           .filter(Boolean)
@@ -5794,6 +5892,7 @@
         <p class="eng-results-count">${esc(countLine)}</p>
         <p class="eng-results-msg" aria-live="polite">${esc(message)}</p>
         <div class="eng-results-actions">
+          ${nextUnit ? `<a class="btn btn-primary btn-candy font-cartoon" href="#${esc(topic.id)}/${esc(nextUnit.id)}">${esc(t("nextText"))}</a>` : ""}
           ${againButtonHtml()}
           ${mistakes.length && !isReading ? `<button type="button" class="btn btn-candy font-cartoon eng-btn-secondary" id="engRetryMistakes">${esc(t("retryMistakes"))}</button>` : ""}
           ${homeworkButtonHtml()}
@@ -8508,6 +8607,13 @@
   }
 
   const HELP_EXAMPLES = {
+    "mini-read"(ex) {
+      const q = ex.questions[0];
+      return `
+        <p class="eng-help-passage" dir="ltr" lang="en">${q.sentences.map(esc).join(" ")}</p>
+        <p class="eng-help-q" dir="ltr">${esc(q.q)}</p>
+        ${helpOptions(answerInMiddle(q.options, q.answer), q.answer)}`;
+    },
     choice(ex) {
       const q = ex.questions[0];
       const options = q.options ? answerInMiddle(q.options, q.answer) : ex.options || [];

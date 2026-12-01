@@ -369,6 +369,46 @@
       </article>`;
   }
 
+  // The reading lesson (english-reading-sets.js, "read-easy"): easy texts
+  // with questions, after the numbered lessons on a card with no number. It
+  // opens the texts' page in the exercises' screen.
+  const READING_LESSON = "read-easy";
+  const READING_LESSON_SUMMARY = "קטעי קריאה קלים מאוד, כמו אנסין: קוראים את הקטע ועונים על שאלות – אמריקאיות, נכון או לא נכון, וכותבים שני משפטים קצרים.";
+
+  function readingLessonTopic() {
+    return (window.ENGLISH_TOPICS || []).find((topic) => topic.id === READING_LESSON) || null;
+  }
+
+  function readingLessonCard() {
+    const topic = readingLessonTopic();
+    return `
+      <article class="svc-lesson-card svc-lesson-card--reading" data-reading-lesson="${esc(topic.id)}" data-summary="${esc(READING_LESSON_SUMMARY)}">
+        <div class="svc-lesson-preview">
+          <button type="button" class="svc-lesson-info-toggle" aria-label="מידע על השיעור" aria-expanded="false">i</button>
+          <div class="svc-lesson-title-wrap">
+            <span class="svc-lesson-name">אנגלית</span>
+            <span class="svc-lesson-part">${cardPartHtml(`${topic.title} – קטעים קלים ושאלות`)}</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-candy font-cartoon js-lesson-open" aria-label="${esc(`פתיחת ${topic.title}`)}">פתיחה</button>
+        </div>
+      </article>`;
+  }
+
+  function readingLessonGroup() {
+    if (!readingLessonTopic()) return "";
+    return `
+        <div class="eng-topic-group eng-path-stage" data-level="0">
+          <h3 class="eng-group-title eng-path-title">קטעי קריאה</h3>
+          <div class="svc-lesson-grid">${readingLessonCard()}</div>
+        </div>`;
+  }
+
+  function openReadingLesson() {
+    const topic = readingLessonTopic();
+    if (!topic) return;
+    location.hash = `#${encodeURIComponent(topic.id)}`;
+  }
+
   // Every topic has its own sticker color (six in turn, service-landing.css
   // data-tone 0-5), never the same as the card beside it or the card above
   // it; the tilt changes card by card too.
@@ -437,6 +477,8 @@
               <summary class="eng-toc-stage-head"><span class="eng-path-stage-num">שלב ${s.stageNum}</span><span class="eng-toc-stage-title">${esc(s.title)}</span><span class="eng-toc-chevron">${ICONS.chevron}</span></summary>
               <ol class="eng-toc-topics">${s.lessons.map(row).join("")}</ol>
             </details>`).join("")}
+          ${readingLessonTopic() ? `
+            <div class="eng-toc-stage"><button type="button" class="eng-toc-stage-head es-toc-reading" data-es-reading><span class="eng-toc-stage-title">קטעי קריאה · ${esc(readingLessonTopic().title)}</span></button></div>` : ""}
         </div>
       </details>`;
   }
@@ -456,7 +498,8 @@
           <div class="svc-lesson-grid">${s.lessons.map((lesson) => lessonCard(lesson, learned)).join("")}</div>
         </div>`
         )
-        .join("");
+        .join("") +
+      readingLessonGroup();
     // The page is hidden until #lessons: the colors and the titles' fit
     // wait for the cards to have a size, and follow the width after.
     if (typeof ResizeObserver !== "undefined") {
@@ -487,7 +530,9 @@
         flip(card, true, true);
         return;
       }
-      if (e.target.closest(".svc-lesson-preview")) openLesson(card.dataset.lesson);
+      if (!e.target.closest(".svc-lesson-preview")) return;
+      if (card.dataset.readingLesson) openReadingLesson();
+      else openLesson(card.dataset.lesson);
     });
     document.addEventListener("click", (e) => {
       const open = $("#esLessonList .svc-lesson-card.is-flipped");
@@ -812,6 +857,7 @@
 
     document.addEventListener("click", (e) => {
       if (barBack(e) || gameBack(e)) return;
+      if (e.target.closest("[data-es-reading]")) return openReadingLesson();
       const lessonBtn = e.target.closest("[data-es-lesson]");
       if (lessonBtn) return openLesson(lessonBtn.dataset.esLesson);
       const gameLink = e.target.closest("[data-es-game]");

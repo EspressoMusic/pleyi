@@ -1176,6 +1176,19 @@ body.page-eng-site .es-menu .mobile-nav-auth {
   cursor: pointer;
 }
 
+/* The reading lesson in the table of contents: a row like a stage's, with
+   no number, that opens the lesson. */
+.es-toc-reading {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 900;
+  text-align: start;
+}
+
 /* Each page shows its own parts: html[data-es-page] is home, lessons,
    games, practice, news, or engine (a topic, an exercise or a game, in
    #engMain). english-site.js and a script in the page's <head> set it. */

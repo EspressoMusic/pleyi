@@ -45,6 +45,10 @@
   const quote = (q, he, answer) => ({ type: "quote", q, he, answer });
   const openHe = (q, qEn, answer, answerEn, keys) => ({ type: "open", lang: "he", q, qEn, answer, answerEn, keywords: [keys] });
   const openEn = (q, he, answer, keys) => ({ type: "open", lang: "en", q, he, answer, keywords: [keys] });
+  // A few sentences of the student's own, in English (the reading lesson):
+  // `start` is how they may begin, and any answer of `minWords` English
+  // words is right — the sample answer shows one way to write it.
+  const write = (q, he, start, answer, minWords = 4) => ({ type: "open", lang: "en", write: true, q, he, start, answer, minWords, keywords: [] });
 
   const SETS = [];
 
@@ -1199,6 +1203,366 @@
     ],
   });
 
+  /* ── The reading lesson: an unseen made very easy — short texts in short
+     sentences, each with two multiple-choice questions, two true / false and
+     a few sentences to write. Not on the path: it is an unnumbered card in
+     the English lessons (english-site.js, ready-lessons.html), and its
+     results lead on to the next text. ── */
+  SETS.push({
+    id: "read-easy",
+    lesson: true,
+    title: "שיעור קריאה",
+    titleEn: "Reading lesson",
+    cover: "book",
+    units: [
+      {
+        level: 1,
+        title: "My Cat Tom",
+        titleHe: "החתול שלי טום",
+        text: [
+          "I have a cat. His name is Tom. Tom is small and gray.",
+          "Tom likes milk. He plays with a ball. At night, Tom sleeps on my bed.",
+        ],
+        questions: [
+          mc("What is the cat's name?", "מה השם של החתול?", ["Tom", "Max", "Ben"], ["טום", "מקס", "בן"]),
+          tf("Tom is big.", "טום גדול.", false),
+          mc("What does Tom like?", "מה טום אוהב?", ["milk", "bread", "apples"], ["חלב", "לחם", "תפוחים"]),
+          tf("Tom sleeps on my bed.", "טום ישן על המיטה שלי.", true),
+          write("Write about an animal you like. Write two short sentences.", "כתבו על חיה שאתם אוהבים. כתבו שני משפטים קצרים.", "I like ...", "I like dogs. A dog is big and happy."),
+        ],
+      },
+      {
+        level: 1,
+        title: "My School Bag",
+        titleHe: "התיק שלי",
+        text: [
+          "This is my school bag. It is big and blue.",
+          "In my bag, there is a book, a pencil and an apple. The apple is red. I eat it at school.",
+        ],
+        questions: [
+          mc("What color is the bag?", "באיזה צבע התיק?", ["blue", "red", "green"], ["כחול", "אדום", "ירוק"]),
+          tf("There is a pencil in the bag.", "יש עיפרון בתיק.", true),
+          mc("What color is the apple?", "באיזה צבע התפוח?", ["red", "yellow", "green"], ["אדום", "צהוב", "ירוק"]),
+          tf("The bag is small.", "התיק קטן.", false),
+          write("What is in your bag? Write two short sentences.", "מה יש בתיק שלכם? כתבו שני משפטים קצרים.", "In my bag, there is ...", "In my bag, there is a book. There is a pencil too."),
+        ],
+      },
+      {
+        level: 1,
+        title: "Dan and His Ball",
+        titleHe: "דן והכדור שלו",
+        text: [
+          "Dan is eight years old. He has a big red ball.",
+          "Every day, Dan goes to the park with his friend Ben. They run and play with the ball. Dan is very happy.",
+        ],
+        questions: [
+          mc("How old is Dan?", "בן כמה דן?", ["eight", "six", "ten"], ["שמונה", "שש", "עשר"]),
+          tf("Dan has a small ball.", "לדן יש כדור קטן.", false),
+          mc("Who goes to the park with Dan?", "מי הולך לפארק עם דן?", ["his friend Ben", "his dad", "his dog"], ["החבר שלו בן", "אבא שלו", "הכלב שלו"]),
+          tf("Dan is happy.", "דן שמח.", true),
+          write("What do you like to play? Write two short sentences.", "במה אתם אוהבים לשחק? כתבו שני משפטים קצרים.", "I like to play ...", "I like to play ball. I play in the park."),
+        ],
+      },
+      {
+        level: 1,
+        title: "At the Sea",
+        titleHe: "בים",
+        text: [
+          "It is summer. The sun is hot. Yoni goes to the sea with his dad.",
+          "They swim in the water. Then they eat ice cream. Yoni loves the sea!",
+        ],
+        questions: [
+          mc("Who goes to the sea with Yoni?", "מי הולך לים עם יוני?", ["his dad", "his friend", "his cat"], ["אבא שלו", "החבר שלו", "החתול שלו"]),
+          tf("It is winter.", "עכשיו חורף.", false),
+          mc("What do they eat?", "מה הם אוכלים?", ["ice cream", "pizza", "bread"], ["גלידה", "פיצה", "לחם"]),
+          tf("The sun is hot.", "השמש חמה.", true),
+          write("What do you like to do in the summer? Write two short sentences.", "מה אתם אוהבים לעשות בקיץ? כתבו שני משפטים קצרים.", "In the summer, I ...", "In the summer, I swim in the sea. I eat ice cream."),
+        ],
+      },
+      {
+        level: 1,
+        title: "Omer's Breakfast",
+        titleHe: "ארוחת הבוקר של עומר",
+        text: [
+          "Omer gets up at seven o'clock. He washes his face.",
+          "Then he eats breakfast. He eats bread and an egg. He drinks a cup of milk. Now Omer is ready for school!",
+        ],
+        questions: [
+          mc("When does Omer get up?", "מתי עומר קם?", ["at seven o'clock", "at ten o'clock", "at night"], ["בשבע", "בעשר", "בלילה"]),
+          tf("Omer eats an egg.", "עומר אוכל ביצה.", true),
+          mc("What does Omer drink?", "מה עומר שותה?", ["milk", "juice", "water"], ["חלב", "מיץ", "מים"]),
+          tf("After breakfast, Omer is ready for the park.", "אחרי ארוחת הבוקר עומר מוכן לפארק.", false),
+          write("What do you eat for breakfast? Write two short sentences.", "מה אתם אוכלים בבוקר? כתבו שני משפטים קצרים.", "I eat ... I drink ...", "I eat bread and cheese. I drink milk."),
+        ],
+      },
+      {
+        level: 1,
+        title: "The Little Bird",
+        titleHe: "הציפור הקטנה",
+        text: [
+          "A little bird lives in a tree. The bird is yellow.",
+          "Every morning, the bird sings. It eats seeds. At night, it sleeps in its nest.",
+        ],
+        questions: [
+          mc("What color is the bird?", "באיזה צבע הציפור?", ["yellow", "blue", "black"], ["צהוב", "כחול", "שחור"]),
+          tf("The bird lives in a house.", "הציפור גרה בבית.", false),
+          mc("When does the bird sing?", "מתי הציפור שרה?", ["every morning", "at night", "never"], ["כל בוקר", "בלילה", "אף פעם"]),
+          tf("The bird sleeps in its nest.", "הציפור ישנה בקן שלה.", true),
+          write("Write about a bird or a tree. Write two short sentences.", "כתבו על ציפור או על עץ. כתבו שני משפטים קצרים.", "The bird is ...", "The bird is small. It is blue."),
+        ],
+      },
+    ],
+  });
+
+  /* ── Three sentences and questions: a "mini-read" exercise on top of each
+     theme's page. Every text is three short sentences that stay on the
+     screen, with three multiple-choice questions shown under them one at a
+     time. ask(q, he, options): options[0] is right (the page shuffles them). ── */
+  const ask = (q, he, options) => ({ q, he, options, answer: options[0] });
+  const MINIS = {
+    "read-animals": [
+      [["Max is a big brown dog.", "He lives with Ben in a small house.", "Every morning, Max runs in the park."], [
+        ask("What color is Max?", "באיזה צבע מקס?", ["brown", "black", "white"]),
+        ask("Who does Max live with?", "עם מי מקס גר?", ["Ben", "Dan", "Tom"]),
+        ask("Where does Max run?", "איפה מקס רץ?", ["in the park", "in the house", "in the sea"]),
+      ]],
+      [["The cat is on the bed.", "It is white and very small.", "The cat sleeps all day."], [
+        ask("Where is the cat?", "איפה החתול?", ["on the bed", "under the table", "in the garden"]),
+        ask("What color is the cat?", "באיזה צבע החתול?", ["white", "black", "orange"]),
+        ask("What does the cat do all day?", "מה החתול עושה כל היום?", ["It sleeps.", "It eats.", "It runs."]),
+      ]],
+      [["A fish lives in the sea.", "It is blue and yellow.", "The fish can swim fast."], [
+        ask("Where does the fish live?", "איפה הדג גר?", ["in the sea", "in a tree", "in a box"]),
+        ask("What color is the fish?", "באיזה צבע הדג?", ["blue and yellow", "red and green", "black and white"]),
+        ask("What can the fish do?", "מה הדג יכול לעשות?", ["swim fast", "fly high", "run fast"]),
+      ]],
+      [["The monkey is in a tall tree.", "He eats a yellow banana.", "The monkey is very happy."], [
+        ask("Where is the monkey?", "איפה הקוף?", ["in a tall tree", "in the water", "in a car"]),
+        ask("What does the monkey eat?", "מה הקוף אוכל?", ["a banana", "an apple", "an egg"]),
+        ask("How does the monkey feel?", "איך הקוף מרגיש?", ["happy", "sad", "angry"]),
+      ]],
+    ],
+    "read-school": [
+      [["Yoni goes to school at eight o'clock.", "He has a blue bag.", "In his bag, there are two books."], [
+        ask("When does Yoni go to school?", "מתי יוני הולך לבית הספר?", ["at eight o'clock", "at ten o'clock", "at night"]),
+        ask("What color is his bag?", "באיזה צבע התיק שלו?", ["blue", "red", "green"]),
+        ask("How many books are in his bag?", "כמה ספרים יש בתיק שלו?", ["two", "three", "one"]),
+      ]],
+      [["The teacher writes on the board.", "The boys read the words.", "Then they write in their notebooks."], [
+        ask("Who writes on the board?", "מי כותב על הלוח?", ["the teacher", "the boys", "Dan"]),
+        ask("What do the boys read?", "מה הבנים קוראים?", ["the words", "a story", "a letter"]),
+        ask("Where do the boys write?", "איפה הבנים כותבים?", ["in their notebooks", "on the wall", "on the table"]),
+      ]],
+      [["Omer likes English class.", "He sings songs in English.", "His friend Adam likes math."], [
+        ask("What class does Omer like?", "איזה שיעור עומר אוהב?", ["English", "math", "art"]),
+        ask("What does Omer do in English class?", "מה עומר עושה בשיעור אנגלית?", ["He sings songs.", "He plays ball.", "He sleeps."]),
+        ask("What does Adam like?", "מה אדם אוהב?", ["math", "English", "music"]),
+      ]],
+      [["It is ten o'clock.", "The bell rings.", "The children go out to play in the yard."], [
+        ask("What time is it?", "מה השעה?", ["ten o'clock", "eight o'clock", "twelve o'clock"]),
+        ask("What rings?", "מה מצלצל?", ["the bell", "the phone", "the clock"]),
+        ask("Where do the children play?", "איפה הילדים משחקים?", ["in the yard", "in the class", "at home"]),
+      ]],
+    ],
+    "read-family": [
+      [["Dan has a big family.", "He has two brothers and a dog.", "They live in a house in Haifa."], [
+        ask("What is Dan's family like?", "איך המשפחה של דן?", ["big", "small", "sad"]),
+        ask("How many brothers does Dan have?", "כמה אחים יש לדן?", ["two", "three", "four"]),
+        ask("Where do they live?", "איפה הם גרים?", ["in Haifa", "in Eilat", "in Jerusalem"]),
+      ]],
+      [["Grandpa Moshe is seventy years old.", "He lives near the sea.", "Every Friday, Noam visits him."], [
+        ask("How old is Grandpa Moshe?", "בן כמה סבא משה?", ["seventy", "seven", "seventeen"]),
+        ask("Where does he live?", "איפה הוא גר?", ["near the sea", "near the school", "in the city"]),
+        ask("When does Noam visit him?", "מתי נועם מבקר אותו?", ["every Friday", "every Monday", "every night"]),
+      ]],
+      [["My dad is a doctor.", "He works in a big hospital.", "He helps sick people."], [
+        ask("What is Dad's job?", "מה העבודה של אבא?", ["a doctor", "a teacher", "a driver"]),
+        ask("Where does he work?", "איפה הוא עובד?", ["in a hospital", "in a school", "in a shop"]),
+        ask("Who does he help?", "למי הוא עוזר?", ["sick people", "the students", "the animals"]),
+      ]],
+      [["Itay and his brother play in the garden.", "They play with a red ball.", "Their dad watches them."], [
+        ask("Who plays with Itay?", "מי משחק עם איתי?", ["his brother", "his dad", "his friend"]),
+        ask("What color is the ball?", "באיזה צבע הכדור?", ["red", "blue", "yellow"]),
+        ask("Who watches them?", "מי מסתכל עליהם?", ["their dad", "their grandpa", "their teacher"]),
+      ]],
+    ],
+    "read-food": [
+      [["Ben is hungry.", "He eats a sandwich with cheese.", "Then he drinks orange juice."], [
+        ask("How does Ben feel?", "איך בן מרגיש?", ["hungry", "tired", "cold"]),
+        ask("What is in the sandwich?", "מה יש בכריך?", ["cheese", "an egg", "chocolate"]),
+        ask("What does Ben drink?", "מה בן שותה?", ["orange juice", "milk", "water"]),
+      ]],
+      [["I like fruit.", "I eat an apple every morning.", "Bananas are my favorite fruit."], [
+        ask("What do I eat every morning?", "מה אני אוכל כל בוקר?", ["an apple", "a banana", "an orange"]),
+        ask("When do I eat an apple?", "מתי אני אוכל תפוח?", ["every morning", "every night", "on Friday"]),
+        ask("What is my favorite fruit?", "מה הפרי האהוב עליי?", ["bananas", "apples", "grapes"]),
+      ]],
+      [["Dad makes pizza.", "The pizza has cheese and tomatoes.", "We eat it for dinner."], [
+        ask("Who makes pizza?", "מי מכין פיצה?", ["Dad", "Grandpa", "the boys"]),
+        ask("What is on the pizza?", "מה יש על הפיצה?", ["cheese and tomatoes", "eggs and fish", "apples and bananas"]),
+        ask("When do we eat the pizza?", "מתי אנחנו אוכלים את הפיצה?", ["for dinner", "for breakfast", "at school"]),
+      ]],
+      [["Omer has a birthday today.", "He has a big chocolate cake.", "His friends eat the cake with him."], [
+        ask("What does Omer have today?", "מה יש לעומר היום?", ["a birthday", "a test", "a game"]),
+        ask("What kind of cake is it?", "איזו עוגה זו?", ["chocolate", "apple", "cheese"]),
+        ask("Who eats the cake with Omer?", "מי אוכל את העוגה עם עומר?", ["his friends", "his teacher", "his dog"]),
+      ]],
+    ],
+    "read-sports": [
+      [["Avi plays soccer.", "He plays with his team on Monday.", "Avi kicks the ball into the goal."], [
+        ask("What sport does Avi play?", "באיזה ספורט אבי משחק?", ["soccer", "basketball", "tennis"]),
+        ask("When does he play with his team?", "מתי הוא משחק עם הקבוצה שלו?", ["on Monday", "on Friday", "every day"]),
+        ask("Where does Avi kick the ball?", "לאן אבי בועט בכדור?", ["into the goal", "into the sea", "into the house"]),
+      ]],
+      [["Tom can swim very well.", "He swims in the pool every day.", "He wants to win a race."], [
+        ask("What can Tom do very well?", "מה תום יודע לעשות טוב מאוד?", ["swim", "run", "jump"]),
+        ask("Where does he swim?", "איפה הוא שוחה?", ["in the pool", "in the sea", "in the river"]),
+        ask("What does Tom want to do?", "מה תום רוצה לעשות?", ["win a race", "eat a cake", "read a book"]),
+      ]],
+      [["Eli is very tall.", "He plays basketball.", "He can jump high."], [
+        ask("What is Eli like?", "איך אלי נראה?", ["very tall", "very short", "very small"]),
+        ask("What sport does Eli play?", "באיזה ספורט אלי משחק?", ["basketball", "soccer", "tennis"]),
+        ask("What can Eli do?", "מה אלי יכול לעשות?", ["jump high", "swim fast", "sing well"]),
+      ]],
+      [["Noam rides his bike in the park.", "He wears a helmet.", "His helmet is green."], [
+        ask("What does Noam ride?", "על מה נועם רוכב?", ["his bike", "a horse", "a bus"]),
+        ask("What does he wear?", "מה הוא חובש?", ["a helmet", "a hat", "a coat"]),
+        ask("What color is the helmet?", "באיזה צבע הקסדה?", ["green", "red", "black"]),
+      ]],
+    ],
+    "read-nature": [
+      [["It is a sunny day.", "The sky is blue.", "There are white clouds in the sky."], [
+        ask("What is the weather like?", "איך מזג האוויר?", ["sunny", "rainy", "snowy"]),
+        ask("What color is the sky?", "באיזה צבע השמיים?", ["blue", "gray", "black"]),
+        ask("What is in the sky?", "מה יש בשמיים?", ["white clouds", "a rainbow", "the moon"]),
+      ]],
+      [["It is winter.", "It is cold and it rains.", "Dan takes his umbrella."], [
+        ask("What season is it?", "איזו עונה עכשיו?", ["winter", "summer", "spring"]),
+        ask("What is the weather like?", "איך מזג האוויר?", ["cold and rainy", "hot and sunny", "warm and windy"]),
+        ask("What does Dan take?", "מה דן לוקח?", ["his umbrella", "his ball", "his hat"]),
+      ]],
+      [["There is a big tree in the garden.", "It has green leaves.", "Birds sing in the tree."], [
+        ask("Where is the tree?", "איפה העץ?", ["in the garden", "in the street", "in the school"]),
+        ask("What color are the leaves?", "באיזה צבע העלים?", ["green", "yellow", "red"]),
+        ask("Who sings in the tree?", "מי שר בעץ?", ["birds", "boys", "cats"]),
+      ]],
+      [["The flowers are red and yellow.", "They need water and sun.", "Adam gives them water every day."], [
+        ask("What color are the flowers?", "באיזה צבע הפרחים?", ["red and yellow", "blue and white", "pink and purple"]),
+        ask("What do the flowers need?", "מה הפרחים צריכים?", ["water and sun", "milk and bread", "snow and wind"]),
+        ask("Who gives them water?", "מי משקה אותם?", ["Adam", "Dan", "Dad"]),
+      ]],
+    ],
+    "read-israel": [
+      [["Jerusalem is a very old city.", "Many people visit it every year.", "They see the Western Wall."], [
+        ask("What kind of city is Jerusalem?", "איזו עיר היא ירושלים?", ["a very old city", "a very new city", "a small city"]),
+        ask("Who visits Jerusalem every year?", "מי מבקר בירושלים כל שנה?", ["many people", "only Dan", "no one"]),
+        ask("What do they see?", "מה הם רואים?", ["the Western Wall", "the sea", "the desert"]),
+      ]],
+      [["Eilat is in the south of Israel.", "It is hot there in the summer.", "People swim in the Red Sea."], [
+        ask("Where is Eilat?", "איפה אילת?", ["in the south", "in the north", "in the center"]),
+        ask("What is the weather like in the summer?", "איך מזג האוויר בקיץ?", ["hot", "cold", "snowy"]),
+        ask("Where do people swim?", "איפה אנשים שוחים?", ["in the Red Sea", "in a lake", "in a river"]),
+      ]],
+      [["Tel Aviv is near the sea.", "It is a big city with many tall buildings.", "Many people walk on the beach."], [
+        ask("Where is Tel Aviv?", "איפה תל אביב?", ["near the sea", "near the desert", "in the mountains"]),
+        ask("What does the city have?", "מה יש בעיר?", ["many tall buildings", "many small farms", "many big forests"]),
+        ask("Where do many people walk?", "איפה אנשים רבים הולכים?", ["on the beach", "in the desert", "on the roof"]),
+      ]],
+      [["The flag of Israel is blue and white.", "It has a blue star in the middle.", "On Independence Day, there are flags on every house."], [
+        ask("What are the colors of the flag?", "מה הצבעים של הדגל?", ["blue and white", "red and white", "green and blue"]),
+        ask("What is in the middle of the flag?", "מה יש באמצע הדגל?", ["a blue star", "a red sun", "a white moon"]),
+        ask("When are there flags on every house?", "מתי יש דגלים על כל בית?", ["on Independence Day", "on Purim", "on Passover"]),
+      ]],
+    ],
+    "read-science": [
+      [["The sun is a very big star.", "It gives us light.", "It also keeps us warm."], [
+        ask("What is the sun?", "מה היא השמש?", ["a big star", "a small moon", "a big cloud"]),
+        ask("What does the sun give us?", "מה השמש נותנת לנו?", ["light", "water", "food"]),
+        ask("What else does the sun do?", "מה עוד השמש עושה?", ["It keeps us warm.", "It makes us cold.", "It gives us rain."]),
+      ]],
+      [["Plants need water to grow.", "They also need light.", "Plants make the air clean."], [
+        ask("What do plants need to grow?", "מה צמחים צריכים כדי לגדול?", ["water", "milk", "juice"]),
+        ask("What else do plants need?", "מה עוד צמחים צריכים?", ["light", "sugar", "sand"]),
+        ask("What do plants make clean?", "מה הצמחים מנקים?", ["the air", "the floor", "the sea"]),
+      ]],
+      [["Water can be ice.", "When it is very cold, water turns into ice.", "When it is hot, ice turns into water."], [
+        ask("When does water turn into ice?", "מתי מים הופכים לקרח?", ["when it is very cold", "when it is hot", "when it is dark"]),
+        ask("When does ice turn into water?", "מתי קרח הופך למים?", ["when it is hot", "when it is cold", "at night"]),
+        ask("What can water be?", "מה מים יכולים להיות?", ["ice", "sand", "wood"]),
+      ]],
+      [["We have five senses.", "We see with our eyes.", "We hear with our ears."], [
+        ask("How many senses do we have?", "כמה חושים יש לנו?", ["five", "three", "ten"]),
+        ask("What do we see with?", "במה אנחנו רואים?", ["our eyes", "our ears", "our hands"]),
+        ask("What do we hear with?", "במה אנחנו שומעים?", ["our ears", "our nose", "our eyes"]),
+      ]],
+    ],
+    "read-holidays": [
+      [["On Hanukkah, we light candles.", "We light one more candle every night.", "We eat sufganiyot."], [
+        ask("What do we light on Hanukkah?", "מה אנחנו מדליקים בחנוכה?", ["candles", "a fire", "a lamp"]),
+        ask("When do we light one more candle?", "מתי מדליקים עוד נר?", ["every night", "every morning", "every week"]),
+        ask("What do we eat on Hanukkah?", "מה אוכלים בחנוכה?", ["sufganiyot", "matzah", "apples and honey"]),
+      ]],
+      [["On Purim, children wear costumes.", "Yoni is a lion this year.", "He gives food to his friends."], [
+        ask("What do children wear on Purim?", "מה ילדים לובשים בפורים?", ["costumes", "coats", "boots"]),
+        ask("What is Yoni this year?", "מה יוני השנה?", ["a lion", "a king", "a clown"]),
+        ask("What does Yoni give his friends?", "מה יוני נותן לחברים שלו?", ["food", "books", "toys"]),
+      ]],
+      [["On Passover, we eat matzah.", "The family sits at a big table.", "We read the Haggadah."], [
+        ask("What do we eat on Passover?", "מה אוכלים בפסח?", ["matzah", "sufganiyot", "cake"]),
+        ask("Where does the family sit?", "איפה המשפחה יושבת?", ["at a big table", "on the floor", "in the car"]),
+        ask("What do we read?", "מה אנחנו קוראים?", ["the Haggadah", "a newspaper", "a comic book"]),
+      ]],
+      [["On Sukkot, we build a sukkah.", "We put green branches on the roof.", "We eat our meals in the sukkah."], [
+        ask("What do we build on Sukkot?", "מה בונים בסוכות?", ["a sukkah", "a house", "a tower"]),
+        ask("What do we put on the roof?", "מה שמים על הגג?", ["green branches", "toys", "flags"]),
+        ask("Where do we eat our meals?", "איפה אוכלים את הארוחות?", ["in the sukkah", "in the kitchen", "at school"]),
+      ]],
+    ],
+    "read-stories": [
+      [["A little bird cannot fly.", "A boy finds it under a tree.", "He takes care of the bird until it can fly."], [
+        ask("What is the problem?", "מה הבעיה?", ["The bird cannot fly.", "The bird cannot sing.", "The bird is hungry."]),
+        ask("Where does the boy find the bird?", "איפה הילד מוצא את הציפור?", ["under a tree", "in the house", "on the roof"]),
+        ask("What does the boy do?", "מה הילד עושה?", ["He takes care of it.", "He sells it.", "He runs away."]),
+      ]],
+      [["Ron loses his red hat in the park.", "His dog runs and finds it.", "Ron gives the dog a big hug."], [
+        ask("What does Ron lose?", "מה רון מאבד?", ["his red hat", "his ball", "his book"]),
+        ask("Who finds the hat?", "מי מוצא את הכובע?", ["his dog", "his dad", "his friend"]),
+        ask("What does Ron give the dog?", "מה רון נותן לכלב?", ["a big hug", "a ball", "a bone"]),
+      ]],
+      [["It is night and Guy cannot sleep.", "He hears a noise outside.", "He looks out and sees a cat."], [
+        ask("When does the story happen?", "מתי הסיפור קורה?", ["at night", "in the morning", "at noon"]),
+        ask("What does Guy hear?", "מה גיא שומע?", ["a noise", "a song", "a bell"]),
+        ask("What does Guy see?", "מה גיא רואה?", ["a cat", "a dog", "a bird"]),
+      ]],
+      [["A small mouse is hungry.", "He finds a big piece of cheese.", "He takes it home to his family."], [
+        ask("How does the mouse feel?", "איך העכבר מרגיש?", ["hungry", "tired", "cold"]),
+        ask("What does the mouse find?", "מה העכבר מוצא?", ["a piece of cheese", "an apple", "some bread"]),
+        ask("Where does he take it?", "לאן הוא לוקח אותה?", ["home", "to school", "to the park"]),
+      ]],
+    ],
+  };
+
+  // One exercise per theme: its texts in order, each text's questions after
+  // one another, every question carrying its three sentences.
+  const miniExercise = (set) => {
+    const texts = MINIS[set.id];
+    if (!texts) return [];
+    return [{
+      id: `${set.id}-mini`,
+      type: "mini-read",
+      level: 1,
+      title: `${set.title} – 3 משפטים ושאלות`,
+      titleEn: `${set.titleEn}: 3 sentences and questions`,
+      cardTitle: `${texts.length} קטעים קצרים`,
+      cardTitleEn: `${texts.length} short texts`,
+      instructions: "קראו את 3 המשפטים וענו על השאלות.",
+      instructionsEn: "Read the 3 sentences and answer the questions.",
+      questions: texts.flatMap(([sentences, questions], s) =>
+        questions.map((q, i) => ({ ...q, key: `${set.id}-mini-${s + 1}-${i + 1}`, story: s, sentences }))
+      ),
+    }];
+  };
+
   /* ── Every theme becomes a topic in the "reading" group: its passages are
      "reading" exercises, numbered in level order. ── */
   SETS.forEach((set) => {
@@ -1208,7 +1572,8 @@
       title: set.title,
       titleEn: set.titleEn,
       cover: set.cover,
-      exercises: set.units.map((unit, i) => ({
+      ...(set.lesson ? { readingLesson: true } : {}),
+      exercises: [...miniExercise(set), ...set.units.map((unit, i) => ({
         id: `${set.id}-${i + 1}`,
         type: "reading",
         level: unit.level,
@@ -1217,7 +1582,7 @@
         passage: { title: unit.title, titleHe: unit.titleHe, text: unit.text, glossary: null },
         mark: null,
         questions: unit.questions,
-      })),
+      }))],
     });
   });
 

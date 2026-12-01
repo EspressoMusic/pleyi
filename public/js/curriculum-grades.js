@@ -317,6 +317,8 @@ window.CURRICULUM_GRADES_ENGLISH = {
   "read-science": EN_4_TO_9,
   "read-holidays": EN_4_TO_9,
   "read-stories": EN_4_TO_9,
+  // The reading lesson: very easy texts, from the first year of reading.
+  "read-easy": [3, 4, 5, 6, 7, 8, 9],
   vocabulary: [3, 4, 5, 6],
   "vocab-numbers": [3, 4, 5, 6],
   "vocab-colors": [3, 4, 5, 6],

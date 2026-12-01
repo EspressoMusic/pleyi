@@ -1011,6 +1011,7 @@
     listen: "האזנה",
     match: "התאמה",
     reading: "קטע קריאה",
+    "mini-read": "3 משפטים ושאלות",
     "find-error": "מציאת טעות",
     "sentence-choice": "בחירת משפט",
     letters: "בניית מילה",
@@ -1243,7 +1244,7 @@
   const ENGLISH_DATA_SCRIPTS = [
     "/js/english-data.js?v=32",
     "/js/english-reading.js?v=12",
-    "/js/english-reading-sets.js?v=1",
+    "/js/english-reading-sets.js?v=3",
     "/js/english-more.js?v=5",
     "/js/english-chat.js?v=1",
     "/js/english-exams.js?v=2",

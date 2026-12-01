@@ -4900,6 +4900,43 @@ html.eng-runner-open .eng-runner-card:has(> .eng-read--paged:is(.is-read, .is-ma
   height: 18px;
 }
 
+/* A writing task (the reading lesson): how to start, and room for a few
+   sentences. */
+.eng-read-start {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.eng-read-start bdi {
+  display: inline-block;
+  padding: 1px 10px;
+  border: 2px dashed var(--ink);
+  border-radius: 10px;
+  background: #eaf5ff;
+  font-family: "Varela Round", var(--font-sans), system-ui, sans-serif;
+}
+
+.eng-read-input--write {
+  min-height: 5em;
+}
+
+.eng-read-model-own {
+  display: block;
+  text-align: left;
+}
+
+.eng-read-more-note {
+  color: var(--ink);
+}
+
+.eng-read-more-note svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
 .eng-read-input {
   width: 100%;
   min-height: 3.2em;
@@ -8610,4 +8647,94 @@ html.eng-soft .eng-grade {
 
 .eng-exam-quote + .eng-exam-quote {
   margin-top: 10px;
+}
+
+/* ── Three sentences and questions ("mini-read", english-reading-sets.js):
+   the three sentences stay on top while the questions change under them.
+   A new text and every new question slide in from below. ── */
+.eng-mini-text {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1dvh, 10px);
+  padding: clamp(10px, 2dvh, 20px) clamp(14px, 3vw, 24px);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: #eaf5ff;
+  box-shadow: var(--shadow-candy);
+  text-align: left;
+  font-family: "Varela Round", var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(1.1rem, min(4.2vw, 3.2dvh), 1.55rem);
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.eng-mini-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+  margin: 0;
+}
+
+.eng-mini-num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.45em;
+  height: 1.45em;
+  border-radius: 8px;
+  background: #c3e7e2;
+  color: var(--ink);
+  font-size: 0.72em;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.eng-mini-ask {
+  display: flex;
+  flex-direction: column;
+}
+
+.eng-runner-card .eng-mini-q {
+  font-size: clamp(1.15rem, min(4.2vw, 3.4dvh), 1.8rem);
+}
+
+html.eng-runner-open .eng-runner-card .eng-mini-q {
+  margin-bottom: clamp(8px, 1.8dvh, 18px);
+  padding-block: clamp(4px, 1dvh, 10px);
+}
+
+.eng-mini-text.is-new,
+.eng-mini-ask {
+  animation: eng-mini-in 0.35s ease both;
+}
+
+@keyframes eng-mini-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eng-mini-text.is-new,
+  .eng-mini-ask {
+    animation: none;
+  }
+}
+
+/* The soft practice look: the text on a soft tint, no outline. */
+html.eng-soft .eng-mini-text {
+  border-color: transparent;
+  background: var(--soft-tint);
+  box-shadow: none;
+}
+
+/* Its example in the "i" dialog: the three sentences on a soft tint. */
+.eng-help-card--mini-read .eng-help-passage {
+  background: #eaf5ff;
 }

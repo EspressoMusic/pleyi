@@ -35,6 +35,7 @@
     listen: "האזנה",
     match: "התאמה",
     reading: "קטע קריאה",
+    "mini-read": "3 משפטים ושאלות",
     "find-error": "מציאת טעות",
     "sentence-choice": "בחירת משפט",
     letters: "בניית מילה",
