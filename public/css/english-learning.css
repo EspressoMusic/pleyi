@@ -1119,7 +1119,8 @@ body.clean-site .eng-runner-title.font-cartoon {
 
 /* the tape */
 .eng-lesson-card::before,
-.eng-set-note::before {
+.eng-set-note::before,
+.eng-ex-note::before {
   content: "";
   position: absolute;
   top: -12px;
@@ -1632,6 +1633,80 @@ body.clean-site .eng-runner-title.font-cartoon {
   z-index: 2;
   pointer-events: none;
   font-size: 0.82rem;
+}
+
+/* Exercise and game cards on a topic page are green notes taped to the
+   page, like the practice-set notes (2026-12-03, user's ask): two a row on a
+   phone, tilted every other way, a note left alone in the middle. The title
+   on top, the icon big, a pencil (or the status) at the bottom; the tape is
+   with the lesson stickers' above. */
+.eng-ex-grid.eng-ex-notes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 28px 16px;
+  padding-top: 14px;
+}
+
+.eng-ex-card.eng-ex-note {
+  flex: 0 0 calc(50% - 8px);
+  max-width: 230px;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 150px;
+  padding: 20px 10px 14px;
+  border-radius: 6px;
+  background: #c9f5d9;
+  box-shadow: 3px 4px 0 0 var(--ink);
+  text-align: center;
+  rotate: 2deg;
+  transition: scale 0.15s ease;
+}
+
+.eng-ex-card.eng-ex-note:nth-child(even) {
+  rotate: -2deg;
+}
+
+.eng-ex-card.eng-ex-note:hover:not(:has(.eng-info-btn:hover)),
+.eng-ex-card.eng-ex-note:has(.eng-card-link:focus-visible) {
+  transform: none;
+  background: #c9f5d9;
+  box-shadow: 3px 4px 0 0 var(--ink);
+  scale: 1.05;
+}
+
+.eng-ex-note-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.eng-ex-card.eng-ex-note .eng-ex-title {
+  font-size: 1.08rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.eng-ex-card.eng-ex-note .eng-ex-icon {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+}
+
+.eng-ex-card.eng-ex-note .eng-ex-icon svg {
+  width: 44px;
+  height: 44px;
+}
+
+.eng-ex-card.eng-ex-note .eng-status {
+  position: relative;
+  top: auto;
+  inset-inline-start: auto;
 }
 
 .eng-empty {

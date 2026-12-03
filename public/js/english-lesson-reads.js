@@ -75,6 +75,9 @@
       ],
     },
     "greetings-2": {
+      lesson: "greetings-1",
+      title: "קוראים ומוצאים 2",
+      titleEn: "Read and find 2",
       find: "המילים של ההיכרות",
       words: ["my name is", "what is your name", "how are you", "fine", "how old are you", "from", "where are you from", "nice to meet you"],
       // The lesson itself says "I am fine", "I am ten" and "Where are you from?".
@@ -319,6 +322,9 @@
       ],
     },
     "possessives-3": {
+      lesson: "possessives-1",
+      title: "קוראים ומוצאים 2",
+      titleEn: "Read and find 2",
       find: "המילים mine, yours, his, ours, theirs",
       words: ["mine", "yours", "his", "ours", "theirs"],
       texts: [
@@ -563,6 +569,9 @@
       ],
     },
     "verbs-3": {
+      lesson: "verbs-1",
+      title: "קוראים ומוצאים 2",
+      titleEn: "Read and find 2",
       find: "המילים enjoy, finish, stop, want to, need to",
       words: ["enjoy", "enjoys", "finish", "finishes", "stop", "stops", "want to", "wants to", "need to", "needs to"],
       texts: [
@@ -659,6 +668,9 @@
       ],
     },
     "object-pronouns-3": {
+      lesson: "object-pronouns-1",
+      title: "קוראים ומוצאים 2",
+      titleEn: "Read and find 2",
       find: "המילים myself, himself, ourselves",
       words: ["myself", "yourself", "himself", "itself", "ourselves", "themselves"],
       texts: [
@@ -1141,6 +1153,9 @@
       ],
     },
     "present-simple-3": {
+      lesson: "present-simple-1",
+      title: "קוראים ומוצאים 2",
+      titleEn: "Read and find 2",
       find: "המילים don't, doesn't, Do, Does",
       words: ["don't", "doesn't", "do", "does"],
       texts: [
@@ -1285,6 +1300,9 @@
       ],
     },
     "past-simple-3": {
+      lesson: "past-simple-1",
+      title: "קוראים ומוצאים 2",
+      titleEn: "Read and find 2",
       find: "המילים didn't ו־Did",
       words: ["didn't", "did"],
       texts: [
@@ -1621,6 +1639,9 @@
       ],
     },
     "tenses-3": {
+      lesson: "tenses-1",
+      title: "קוראים ומוצאים 2",
+      titleEn: "Read and find 2",
       find: "מילות הזמן ו־didn't / Did",
       words: ["every day", "yesterday", "tomorrow", "now", "didn't", "did"],
       texts: [
@@ -1717,6 +1738,9 @@
       ],
     },
     "modals-3": {
+      lesson: "modals-1",
+      title: "קוראים ומוצאים 2",
+      titleEn: "Read and find 2",
       find: "המילים might ו־may",
       words: ["might", "may", "might not", "may i"],
       texts: [
@@ -1911,6 +1935,9 @@
       ],
     },
     "quantifiers-3": {
+      lesson: "quantifiers-1",
+      title: "קוראים ומוצאים 2",
+      titleEn: "Read and find 2",
       find: "המילים too ו־enough",
       words: ["too", "too many", "too much", "enough"],
       texts: [
@@ -2057,6 +2084,9 @@
       ],
     },
     "present-perfect-3": {
+      lesson: "present-perfect-1",
+      title: "קוראים ומוצאים 2",
+      titleEn: "Read and find 2",
       find: "המילים for, since, How long",
       words: ["for", "since", "how long"],
       texts: [
@@ -2153,6 +2183,9 @@
       ],
     },
     "conditionals-3": {
+      lesson: "conditionals-1",
+      title: "קוראים ומוצאים 2",
+      titleEn: "Read and find 2",
       find: "המילים would ו־If I were / had",
       words: ["would", "if i were", "if i had", "if i knew", "if he were", "if we had"],
       texts: [
@@ -3312,8 +3345,10 @@
 
   const lessonsOf = (topic) => topic.lessons || (topic.lesson ? [topic.lesson] : []);
 
+  // A topic has one lesson now (2026-12-03): the text of a lesson that was
+  // merged into it names that lesson (`lesson`) and has its own title.
   Object.entries(READS).forEach(([lessonId, read]) => {
-    const topic = TOPICS.find((tp) => lessonsOf(tp).includes(lessonId));
+    const topic = TOPICS.find((tp) => lessonsOf(tp).includes(read.lesson || lessonId));
     if (!topic) return;
     const id = `${lessonId}--read`;
     if ((topic.exercises || []).some((ex) => ex.id === id)) return;
@@ -3322,16 +3357,18 @@
       ...asks.map((q, i) => ({ ...q, key: `${id}-${s + 1}-${i + 1}`, story: s, sentences })),
     ]);
     topic.exercises = topic.exercises || [];
-    // First in the topic's practice: the easiest level, ahead of the rest.
-    topic.exercises.unshift({
+    // First in the topic's practice: the easiest level, ahead of the rest;
+    // a merged lesson's text right after the lesson's own.
+    const after = read.lesson ? topic.exercises.findIndex((ex) => ex.id === `${read.lesson}--read`) + 1 : 0;
+    topic.exercises.splice(after, 0, {
       id,
       type: "word-hunt",
       level: 1,
       // Built here, not by the server: no AI-made items, the round restarts.
       derived: true,
       ...(lessonsOf(topic).length > 1 ? { lesson: lessonId } : {}),
-      title: "קוראים ומוצאים",
-      titleEn: "Read and find",
+      title: read.title || "קוראים ומוצאים",
+      titleEn: read.titleEn || "Read and find",
       find: read.find,
       // Hebrew at both ends: an English word last, before the period, would
       // jump to the line's other side.

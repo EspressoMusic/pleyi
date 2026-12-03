@@ -1245,7 +1245,7 @@
      The English page's data loads the first time the library opens. ── */
 
   const ENGLISH_DATA_SCRIPTS = [
-    "/js/english-data.js?v=33",
+    "/js/english-data.js?v=34",
     "/js/english-reading.js?v=13",
     "/js/english-reading-sets.js?v=4",
     "/js/english-more.js?v=5",

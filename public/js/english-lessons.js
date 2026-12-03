@@ -1,6 +1,6 @@
 /* English lessons — one idea per slide, in very simple Hebrew. A topic has
-   one full lesson (10-16 slides), or two when it is big; never split a topic
-   into many short lessons. ready-lessons.js turns each entry into a full
+   one lesson only (2026-12-03, the user's ask): never two lessons, never two
+   practice pages; a big topic's lesson is just longer. ready-lessons.js turns each entry into a full
    lesson (shortLesson): it adds the quiz, the class discussion and the end
    slide, which leads to the topic's exercises or to the trivia.
 
@@ -691,9 +691,8 @@ window.ENGLISH_SHORT_LESSONS = [
     id: "greetings-1",
     topic: "greetings",
     name: "ברכות והיכרות",
-    part: "Hello, Goodbye",
-    summary: "אומרים שלום, בוקר טוב, להתראות, תודה וסליחה באנגלית",
-    vocab: [["Hello", "שלום"], ["Good morning", "בוקר טוב"], ["Good night", "לילה טוב"], ["Goodbye", "להתראות"], ["Thank you", "תודה"], ["Please", "בבקשה"], ["Sorry", "סליחה"]],
+    summary: "אומרים שלום, תודה וסליחה – ומציגים את עצמנו: איך קוראים לי ומה שלומי",
+    vocab: [["Hello", "שלום"], ["Good morning", "בוקר טוב"], ["Good night", "לילה טוב"], ["Goodbye", "להתראות"], ["Thank you", "תודה"], ["Please", "בבקשה"], ["Sorry", "סליחה"], ["My name is", "קוראים לי"], ["What is your name", "איך קוראים לך"], ["How are you", "מה שלומך"], ["fine", "בסדר"], ["How old are you", "בן כמה אתה"], ["from", "מ־"], ["Nice to meet you", "נעים להכיר"]],
     slides: [
       {
         title: "אומרים **שלום**",
@@ -789,28 +788,9 @@ window.ENGLISH_SHORT_LESSONS = [
         ],
       },
       {
-        title: "**לסיכום**",
+        title: "**עד עכשיו**",
         table: [["נפגשים", "**Hello**"], ["בוקר", "**Good morning**"], ["נפרדים", "**Goodbye**"], ["תודה", "**Thank you**"]],
       },
-    ],
-    quiz: [
-      ["___, Dan!", "בוקר טוב, דן!", ["Good morning", "Good night"], 0, "בבוקר אומרים Good morning"],
-      ["___, Grandpa. See you tomorrow!", "לילה טוב, סבא. נתראה מחר!", ["Hello", "Good night"], 1, "לפני השינה אומרים Good night"],
-      ["___! See you tomorrow!", "להתראות! נתראה מחר!", ["Goodbye", "Good morning"], 0, "כשנפרדים אומרים Goodbye"],
-      ["___ you, Ben!", "תודה, בן!", ["Please", "Thank"], 1, "תודה – Thank you"],
-      ["Thank you! — You're ___.", "תודה! – על לא דבר.", ["welcome", "sorry"], 0, "עונים You're welcome"],
-      ["___! I am late.", "סליחה! אני מאחר.", ["Please", "Sorry"], 1, "טעיתי – Sorry"],
-    ],
-    discuss: ["איך אתם אומרים בוקר טוב למורה באנגלית?", "מתי אומרים Sorry ומתי Excuse me"],
-  },
-  {
-    id: "greetings-2",
-    topic: "greetings",
-    name: "ברכות והיכרות",
-    part: "My name is, How are you",
-    summary: "מציגים את עצמנו: איך קוראים לי, מה שלומי, בן כמה אני ומאיפה אני",
-    vocab: [["My name is", "קוראים לי"], ["What is your name", "איך קוראים לך"], ["How are you", "מה שלומך"], ["fine", "בסדר"], ["How old are you", "בן כמה אתה"], ["from", "מ־"], ["Nice to meet you", "נעים להכיר"]],
-    slides: [
       {
         title: "איך **קוראים** לך?",
         examples: [["What is your **name**?", "איך קוראים לך?"]],
@@ -907,14 +887,16 @@ window.ENGLISH_SHORT_LESSONS = [
       },
     ],
     quiz: [
+      ["___, Dan!", "בוקר טוב, דן!", ["Good morning", "Good night"], 0, "בבוקר אומרים Good morning"],
+      ["___, Grandpa. See you tomorrow!", "לילה טוב, סבא. נתראה מחר!", ["Hello", "Good night"], 1, "לפני השינה אומרים Good night"],
+      ["___! See you tomorrow!", "להתראות! נתראה מחר!", ["Goodbye", "Good morning"], 0, "כשנפרדים אומרים Goodbye"],
+      ["___ you, Ben!", "תודה, בן!", ["Please", "Thank"], 1, "תודה – Thank you"],
       ["My name ___ Dan.", "קוראים לי דן.", ["is", "am"], 0, "My name is"],
       ["What is your ___?", "איך קוראים לך?", ["old", "name"], 1, "שם – name"],
       ["How ___ you?", "מה שלומך?", ["are", "is"], 0, "How are you"],
       ["I am ___, thank you.", "אני בסדר, תודה.", ["ten", "fine"], 1, "בסדר – fine"],
-      ["How ___ are you? — I am ten.", "בן כמה אתה? – אני בן עשר.", ["old", "from"], 0, "בן כמה – How old"],
-      ["I am ___ Israel.", "אני מישראל.", ["from", "in the"], 0, "מ־ – from"],
     ],
-    discuss: ["הציגו את עצמכם באנגלית: שם, גיל ומאיפה אתם", "שאלו את החבר ליד: How are you"],
+    discuss: ["איך אתם אומרים בוקר טוב למורה באנגלית?", "הציגו את עצמכם באנגלית: שם, גיל ומאיפה אתם"],
   },
   {
     id: "pronouns",
@@ -1498,9 +1480,8 @@ window.ENGLISH_SHORT_LESSONS = [
     id: "possessives-1",
     topic: "possessives",
     name: "כינויי שייכות",
-    part: "my, your, Tom's",
-    summary: "של מי זה? my, your, his ועוד – וגם Tom's ball והשאלה Whose",
-    vocab: [["my", "שלי"], ["your", "שלך / שלכם"], ["his", "שלו"], ["her", "שלה"], ["its", "שלו – של חפץ או חיה"], ["our", "שלנו"], ["Tom's", "של טום"], ["Whose", "של מי"], ["Dad's", "של אבא"], ["the dog's", "של הכלב"], ["their", "שלהם"], ["there", "שם"]],
+    summary: "של מי זה? my, your, his ו־Tom's – וגם mine ו־yours, כשאין שם אחרי המילה",
+    vocab: [["my", "שלי"], ["your", "שלך / שלכם"], ["his", "שלו"], ["her", "שלה"], ["its", "שלו – של חפץ או חיה"], ["our", "שלנו"], ["Tom's", "של טום"], ["Whose", "של מי"], ["Dad's", "של אבא"], ["the dog's", "של הכלב"], ["their", "שלהם"], ["there", "שם"], ["mine", "שלי"], ["yours", "שלך"], ["ours", "שלנו"], ["theirs", "שלהם"]],
     slides: [
       {
         title: "של **מי** זה?",
@@ -1624,28 +1605,9 @@ window.ENGLISH_SHORT_LESSONS = [
         ],
       },
       {
-        title: "**לסיכום**",
+        title: "**עד עכשיו**",
         table: [["של טום", "**Tom's**"], ["של מי?", "**Whose**"], ["שלהם", "**their**"]],
       },
-    ],
-    quiz: [
-      ["This is ___ ball.", "זה הכדור שלי", ["my", "me", "I"], 0, "שלי – my"],
-      ["Tom has a dog. ___ dog is big.", "הכלב שלו גדול", ["His", "Her", "Its"], 0, "של טום – his"],
-      ["We love ___ school.", "אנחנו אוהבים את בית הספר שלנו", ["their", "our", "your"], 1, "שלנו – our"],
-      ["This is ___ bike.", "אלה האופניים של דן", ["Dan", "Dan's", "Dans"], 1, "של דן – Dan's"],
-      ["___ pen is this?", "של מי העט הזה?", ["Who", "Whose", "What"], 1, "של מי – Whose"],
-      ["The boys play with ___ ball.", "הבנים משחקים עם הכדור שלהם", ["their", "there"], 0, "שלהם – their"],
-    ],
-    discuss: ["ספרו על משהו שלכם במשפט עם my", "הרימו חפץ של חבר ואמרו This is Tom's"],
-  },
-  {
-    id: "possessives-3",
-    topic: "possessives",
-    name: "כינויי שייכות",
-    part: "mine, yours",
-    summary: "כשאין שם אחרי המילה: This book is mine – הספר הזה שלי",
-    vocab: [["mine", "שלי"], ["yours", "שלך"], ["his", "שלו"], ["ours", "שלנו"], ["theirs", "שלהם"]],
-    slides: [
       {
         title: "**שלי** – בלי שם אחריה",
         lines: ["my בא לפני שם", "mine עומד לבד"],
@@ -1733,14 +1695,16 @@ window.ENGLISH_SHORT_LESSONS = [
       },
     ],
     quiz: [
+      ["This is ___ ball.", "זה הכדור שלי", ["my", "me", "I"], 0, "שלי – my"],
+      ["Tom has a dog. ___ dog is big.", "הכלב שלו גדול", ["His", "Her", "Its"], 0, "של טום – his"],
+      ["We love ___ school.", "אנחנו אוהבים את בית הספר שלנו", ["their", "our", "your"], 1, "שלנו – our"],
+      ["This is ___ bike.", "אלה האופניים של דן", ["Dan", "Dan's", "Dans"], 1, "של דן – Dan's"],
       ["This book is ___.", "הספר הזה שלי.", ["mine", "my"], 0, "בלי שם אחרי המילה – mine"],
       ["This is ___ book.", "זה הספר שלי.", ["mine", "my"], 1, "יש שם אחרי המילה – my"],
       ["The bag is ___.", "התיק שלך.", ["yours", "your"], 0, "בלי שם – yours"],
       ["The house is ___.", "הבית שלנו.", ["our", "ours"], 1, "בלי שם – ours"],
-      ["The bike is ___.", "האופניים שלו.", ["his", "he"], 0, "his נשאר אותו דבר"],
-      ["The toys are ___.", "הצעצועים שלהם.", ["their", "theirs"], 1, "בלי שם – theirs"],
     ],
-    discuss: ["הראו חפץ בכיתה ואמרו של מי הוא: It is mine", "מה ההבדל בין my book לבין mine"],
+    discuss: ["ספרו על משהו שלכם במשפט עם my", "הראו חפץ בכיתה ואמרו של מי הוא: It is mine"],
   },
   {
     id: "have-has-1",
@@ -2149,9 +2113,8 @@ window.ENGLISH_SHORT_LESSONS = [
     id: "verbs-1",
     topic: "verbs",
     name: "פעלים",
-    part: "מה עושים ו־he plays",
-    summary: "פועל אומר מה עושים – ועם he, she, it מוסיפים לו s, כמו he plays",
-    vocab: [["play", "לשחק"], ["eat", "לאכול"], ["read", "לקרוא"], ["run", "לרוץ"], ["drink", "לשתות"], ["sleep", "לישון"], ["plays", "משחק (הוא)"], ["eats", "אוכל (הוא)"], ["goes", "הולך (הוא)"], ["watches", "צופה (הוא)"], ["has", "יש לו"], ["runs", "רץ (הוא)"]],
+    summary: "פועל אומר מה עושים – עם he מוסיפים s, ואחרי enjoy ו־want באים ing או to",
+    vocab: [["play", "לשחק"], ["eat", "לאכול"], ["read", "לקרוא"], ["run", "לרוץ"], ["drink", "לשתות"], ["sleep", "לישון"], ["plays", "משחק (הוא)"], ["eats", "אוכל (הוא)"], ["goes", "הולך (הוא)"], ["watches", "צופה (הוא)"], ["has", "יש לו"], ["runs", "רץ (הוא)"], ["enjoy", "ליהנות"], ["finish", "לסיים"], ["stop", "להפסיק"], ["want to", "לרצות ל־"], ["need to", "צריך ל־"], ["like", "לאהוב"]],
     slides: [
       {
         title: "מה זה **פועל**?",
@@ -2279,28 +2242,9 @@ window.ENGLISH_SHORT_LESSONS = [
         ],
       },
       {
-        title: "**לסיכום**",
+        title: "**עד עכשיו**",
         table: [["I, you, we, they", "**play**"], ["he, she, it", "play**s**"]],
       },
-    ],
-    quiz: [
-      ["I ___ water.", "אני שותה מים", ["drink", "eat", "sleep"], 0, "לשתות – drink"],
-      ["We ___ football.", "אנחנו משחקים כדורגל", ["read", "play", "go"], 1, "לשחק – play"],
-      ["They ___ books.", "הם קוראים ספרים", ["read", "run", "eat"], 0, "לקרוא – read"],
-      ["He ___ football.", "הוא משחק כדורגל", ["play", "plays"], 1, "עם he מוסיפים s"],
-      ["We ___ TV.", "אנחנו צופים בטלוויזיה", ["watch", "watches"], 0, "עם we – בלי s"],
-      ["Ben ___ to school.", "בן הולך לבית הספר", ["go", "gos", "goes"], 2, "go נגמר ב־o ולכן goes"],
-    ],
-    discuss: ["מה אתם עושים כל יום? ענו במשפט שמתחיל ב־I", "מה חבר שלכם עושה אחרי בית הספר? ענו במשפט שמתחיל ב־He"],
-  },
-  {
-    id: "verbs-3",
-    topic: "verbs",
-    name: "פעלים",
-    part: "enjoy swimming, want to swim",
-    summary: "אחרי enjoy, finish ו־stop – פועל עם ing. אחרי want ו־need – to ופועל",
-    vocab: [["enjoy", "ליהנות"], ["finish", "לסיים"], ["stop", "להפסיק"], ["want to", "לרצות ל־"], ["need to", "צריך ל־"], ["like", "לאהוב"]],
-    slides: [
       {
         title: "**שני** פעלים",
         lines: ["לפעמים יש **שני** פעלים במשפט", "הפועל השני **משתנה**"],
@@ -2377,22 +2321,23 @@ window.ENGLISH_SHORT_LESSONS = [
       },
     ],
     quiz: [
+      ["I ___ water.", "אני שותה מים", ["drink", "eat", "sleep"], 0, "לשתות – drink"],
+      ["We ___ football.", "אנחנו משחקים כדורגל", ["read", "play", "go"], 1, "לשחק – play"],
+      ["They ___ books.", "הם קוראים ספרים", ["read", "run", "eat"], 0, "לקרוא – read"],
+      ["He ___ football.", "הוא משחק כדורגל", ["play", "plays"], 1, "עם he מוסיפים s"],
       ["I enjoy ___ books.", "אני נהנה לקרוא ספרים", ["reading", "to read"], 0, "אחרי enjoy – ing"],
       ["I want ___ home.", "אני רוצה ללכת הביתה", ["to go", "going"], 0, "אחרי want – to"],
       ["He finishes ___ his homework.", "הוא מסיים להכין את שיעורי הבית", ["doing", "to do"], 0, "אחרי finish – ing"],
       ["We need ___ now.", "אנחנו צריכים לישון עכשיו", ["to sleep", "sleeping"], 0, "אחרי need – to"],
-      ["The baby stops ___.", "התינוק מפסיק לבכות", ["crying", "to cry"], 0, "אחרי stop – ing"],
-      ["They want ___ football.", "הם רוצים לשחק כדורגל", ["to play", "playing"], 0, "אחרי want – to"],
     ],
-    discuss: ["ממה אתם נהנים? ענו עם I enjoy", "מה אתם רוצים לעשות אחרי בית הספר? ענו עם I want to"],
+    discuss: ["מה אתם עושים כל יום? ענו במשפט שמתחיל ב־I", "ממה אתם נהנים? ענו עם I enjoy"],
   },
   {
     id: "object-pronouns-1",
     topic: "object-pronouns",
     name: "אותי, אותו, אותם",
-    part: "me, him ו־with me",
-    summary: "מילים כמו me, him ו־them באות אחרי הפועל – וגם אחרי with, to ו־for",
-    vocab: [["me", "אותי, לי"], ["him", "אותו, לו"], ["her", "אותה, לה"], ["us", "אותנו, לנו"], ["them", "אותם, להם"], ["it", "את זה"], ["with me", "איתי"], ["with him", "איתו"], ["to me", "אליי"], ["to us", "אלינו"], ["for him", "בשבילו"], ["for them", "בשבילם"]],
+    summary: "מילים כמו me, him ו־them באות אחרי הפועל – וגם myself, את עצמי",
+    vocab: [["me", "אותי, לי"], ["him", "אותו, לו"], ["her", "אותה, לה"], ["us", "אותנו, לנו"], ["them", "אותם, להם"], ["it", "את זה"], ["with me", "איתי"], ["with him", "איתו"], ["to me", "אליי"], ["to us", "אלינו"], ["for him", "בשבילו"], ["for them", "בשבילם"], ["myself", "את עצמי"], ["yourself", "את עצמך"], ["himself", "את עצמו"], ["ourselves", "את עצמנו"], ["themselves", "את עצמם"], ["by myself", "לבד"]],
     slides: [
       {
         title: "מי עושה **ולמי**?",
@@ -2556,30 +2501,9 @@ window.ENGLISH_SHORT_LESSONS = [
         ],
       },
       {
-        title: "**לסיכום**",
+        title: "**עד עכשיו**",
         examples: [["He sits **with us**.", "הוא יושב איתנו"], ["I wrote **to them**.", "כתבתי אליהם"], ["This is **for me**.", "זה בשבילי"]],
       },
-    ],
-    quiz: [
-      ["Dan helps ___.", "דן עוזר לי", ["I", "me", "my"], 1, "אחרי הפועל – me"],
-      ["I see ___ every day.", "אני רואה אותו כל יום", ["he", "him"], 1, "he הופך ל־him"],
-      ["Dad calls ___.", "אבא קורא לנו", ["us", "we"], 0, "we הופך ל־us"],
-      ["We like ___.", "אנחנו אוהבים אותם", ["they", "them", "their"], 1, "they הופך ל־them"],
-      ["Come with ___.", "בוא איתי", ["I", "me"], 1, "אחרי with – me"],
-      ["This cake is for ___.", "העוגה הזאת בשבילו", ["him", "he"], 0, "אחרי for – him"],
-      ["He talks to ___.", "הוא מדבר אלינו", ["we", "us"], 1, "אחרי to – us"],
-      ["I play with Dan and Ben. I play with ___.", "אני משחק עם דן ובן. אני משחק איתם", ["them", "they", "him"], 0, "שני בנים – them"],
-    ],
-    discuss: ["אמרו משפט על חבר עם המילה him", "עם מי אתם יושבים בכיתה? ענו עם with"],
-  },
-  {
-    id: "object-pronouns-3",
-    topic: "object-pronouns",
-    name: "אותי, אותו, אותם",
-    part: "myself, himself",
-    summary: "myself – את עצמי. כשאני עושה משהו לעצמי",
-    vocab: [["myself", "את עצמי"], ["yourself", "את עצמך"], ["himself", "את עצמו"], ["ourselves", "את עצמנו"], ["themselves", "את עצמם"], ["by myself", "לבד"]],
-    slides: [
       {
         title: "**עצמי**",
         lines: ["אני עושה משהו – **לעצמי**"],
@@ -2662,14 +2586,16 @@ window.ENGLISH_SHORT_LESSONS = [
       },
     ],
     quiz: [
+      ["Dan helps ___.", "דן עוזר לי", ["I", "me", "my"], 1, "אחרי הפועל – me"],
+      ["I see ___ every day.", "אני רואה אותו כל יום", ["he", "him"], 1, "he הופך ל־him"],
+      ["Dad calls ___.", "אבא קורא לנו", ["us", "we"], 0, "we הופך ל־us"],
+      ["We like ___.", "אנחנו אוהבים אותם", ["they", "them", "their"], 1, "they הופך ל־them"],
       ["I look at ___ in the mirror.", "אני מסתכל על עצמי במראה", ["myself", "me"], 0, "אני על עצמי – myself"],
       ["He makes ___ a sandwich.", "הוא מכין לעצמו כריך", ["himself", "him"], 0, "לעצמו – himself"],
       ["We make ___ a cake.", "אנחנו מכינים לעצמנו עוגה", ["ourselves", "us"], 0, "לעצמנו – ourselves"],
       ["They clean the room by ___.", "הם מנקים את החדר לבד", ["themselves", "them"], 0, "לבד – by themselves"],
-      ["You make it ___, Tom.", "אתה מכין את זה בעצמך, תום", ["yourself", "you"], 0, "בעצמך – yourself"],
-      ["The cat washes ___.", "החתול מנקה את עצמו", ["itself", "himself"], 0, "חתול – it, לכן itself"],
     ],
-    discuss: ["מה אתם יודעים לעשות לבד? ענו עם by myself", "ספרו על משהו שהכנתם בעצמכם"],
+    discuss: ["אמרו משפט על חבר עם המילה him", "מה אתם יודעים לעשות לבד? ענו עם by myself"],
   },
   {
     id: "negation-1",
@@ -3625,9 +3551,8 @@ window.ENGLISH_SHORT_LESSONS = [
     id: "present-simple-1",
     topic: "present-simple",
     name: "הווה פשוט",
-    part: "he plays – s, es, ies",
-    summary: "דברים שקורים כל יום – I play, ועם he מוסיפים לפועל s, es או ies.",
-    vocab: [["every day", "כל יום"], ["always", "תמיד"], ["usually", "בדרך כלל"], ["play", "לשחק"], ["plays", "משחק (הוא)"], ["eats", "אוכל (הוא)"], ["watches", "צופה (הוא)"], ["goes", "הולך (הוא)"], ["does", "עושה (הוא)"], ["studies", "לומד (הוא)"], ["has", "יש לו"]],
+    summary: "דברים שקורים כל יום – he plays עם s, ואומרים לא ושואלים עם don't ו־Do",
+    vocab: [["every day", "כל יום"], ["always", "תמיד"], ["usually", "בדרך כלל"], ["play", "לשחק"], ["plays", "משחק (הוא)"], ["eats", "אוכל (הוא)"], ["watches", "צופה (הוא)"], ["goes", "הולך (הוא)"], ["does", "עושה (הוא)"], ["studies", "לומד (הוא)"], ["has", "יש לו"], ["don't", "לא – עם I, you, we, they"], ["doesn't", "לא – עם he, she, it"], ["Do", "שאלה – עם I, you, we, they"], ["Yes, I do", "כן"], ["No, he doesn't", "לא"]],
     slides: [
       {
         title: "מה זה **הווה פשוט**?",
@@ -3787,30 +3712,9 @@ window.ENGLISH_SHORT_LESSONS = [
         ],
       },
       {
-        title: "**לסיכום**",
+        title: "**עד עכשיו**",
         table: [["I, you, we, they", "**play**"], ["he, she, it", "play**s**"], ["watch", "watch**es**"], ["study", "stud**ies**"], ["have", "**has**"]],
       },
-    ],
-    quiz: [
-      ["I ___ to school every day.", "אני הולך ברגל לבית הספר כל יום", ["walk", "walks"], 0, "עם I – בלי s"],
-      ["He ___ football on Sundays.", "הוא משחק כדורגל בימי ראשון", ["play", "plays"], 1, "עם he מוסיפים s"],
-      ["We ___ TV in the evening.", "אנחנו צופים בטלוויזיה בערב", ["watches", "watch"], 1, "עם we – בלי s"],
-      ["The cat ___ milk.", "החתול שותה חלב", ["drinks", "drink"], 0, "חתול אחד – כמו it ולכן s"],
-      ["He ___ TV every evening.", "הוא צופה בטלוויזיה כל ערב", ["watchs", "watches"], 1, "watch נגמר ב־ch ולכן es"],
-      ["Dan ___ to school by bus.", "דן נוסע לבית הספר באוטובוס", ["goes", "gos"], 0, "go מקבל es"],
-      ["The baby ___ at night.", "התינוק בוכה בלילה", ["cries", "crys"], 0, "y בסוף – ies"],
-      ["He ___ with his dog.", "הוא משחק עם הכלב שלו", ["plaies", "plays"], 1, "לפני y יש a ולכן רק s"],
-    ],
-    discuss: ["מה אתם עושים כל יום? ענו במשפט שמתחיל ב־I", "מה אבא שלכם עושה כל בוקר? ענו במשפט שמתחיל ב־He"],
-  },
-  {
-    id: "present-simple-3",
-    topic: "present-simple",
-    name: "הווה פשוט",
-    part: "לא ושאלות",
-    summary: "אומרים לא עם don't / doesn't ושואלים עם Do / Does",
-    vocab: [["don't", "לא – עם I, you, we, they"], ["doesn't", "לא – עם he, she, it"], ["Do", "שאלה – עם I, you, we, they"], ["Does", "שאלה – עם he, she, it"], ["Yes, I do", "כן"], ["No, he doesn't", "לא"]],
-    slides: [
       {
         title: "איך אומרים **לא**?",
         lines: ["עם I, you, we, they", "מוסיפים don't לפני הפועל"],
@@ -3887,14 +3791,16 @@ window.ENGLISH_SHORT_LESSONS = [
       },
     ],
     quiz: [
+      ["I ___ to school every day.", "אני הולך ברגל לבית הספר כל יום", ["walk", "walks"], 0, "עם I – בלי s"],
+      ["He ___ football on Sundays.", "הוא משחק כדורגל בימי ראשון", ["play", "plays"], 1, "עם he מוסיפים s"],
+      ["We ___ TV in the evening.", "אנחנו צופים בטלוויזיה בערב", ["watches", "watch"], 1, "עם we – בלי s"],
+      ["The cat ___ milk.", "החתול שותה חלב", ["drinks", "drink"], 0, "חתול אחד – כמו it ולכן s"],
       ["I ___ like milk.", "אני לא אוהב חלב", ["don't", "doesn't"], 0, "עם I – don't"],
       ["He ___ play the guitar.", "הוא לא מנגן בגיטרה", ["don't", "doesn't"], 1, "עם he – doesn't"],
       ["The dog doesn't ___ cats.", "הכלב לא אוהב חתולים", ["like", "likes"], 0, "אחרי doesn't – בלי s"],
       ["___ you live in Haifa?", "אתה גר בחיפה?", ["Does", "Do"], 1, "עם you – Do"],
-      ["___ Dan play football?", "דן משחק כדורגל?", ["Do", "Does"], 1, "דן זה he ולכן Does"],
-      ["Does he walk to school? Yes, he ___.", "הוא הולך ברגל לבית הספר? כן", ["do", "is", "does"], 2, "על Does עונים עם does"],
     ],
-    discuss: ["שאלו חבר: Do you play football", "ספרו משהו שחבר שלכם לא עושה – עם He doesn't"],
+    discuss: ["מה אתם עושים כל יום? ענו במשפט שמתחיל ב־I", "שאלו חבר: Do you play football"],
   },
   {
     id: "progressive-1",
@@ -4047,9 +3953,8 @@ window.ENGLISH_SHORT_LESSONS = [
     id: "past-simple-1",
     topic: "past-simple",
     name: "עבר פשוט",
-    part: "ed ופעלים מיוחדים",
-    summary: "מספרים מה קרה אתמול – מוסיפים ed לפועל, ויש פעלים שמשנים צורה כמו go שהופך ל־went.",
-    vocab: [["played", "שיחק"], ["cleaned", "ניקה"], ["liked", "אהב"], ["studied", "למד"], ["stopped", "עצר"], ["yesterday", "אתמול"], ["went", "הלך"], ["ate", "אכל"], ["saw", "ראה"], ["had", "היה לו"], ["did", "עשה"], ["came", "בא"]],
+    summary: "מה קרה אתמול – מוסיפים ed או משנים צורה כמו went, ואומרים לא ושואלים עם didn't ו־Did",
+    vocab: [["played", "שיחק"], ["cleaned", "ניקה"], ["liked", "אהב"], ["studied", "למד"], ["stopped", "עצר"], ["yesterday", "אתמול"], ["went", "הלך"], ["ate", "אכל"], ["saw", "ראה"], ["had", "היה לו"], ["did", "עשה"], ["came", "בא"], ["didn't", "לא – בעבר"], ["Yes, I did", "כן"], ["No, I didn't", "לא"], ["go", "ללכת"], ["see", "לראות"]],
     slides: [
       {
         title: "מה זה **עבר פשוט**?",
@@ -4232,27 +4137,6 @@ window.ENGLISH_SHORT_LESSONS = [
           "חוזרים עליהם כל יום קצת",
         ],
       },
-    ],
-    quiz: [
-      ["I ___ football yesterday.", "שיחקתי כדורגל אתמול", ["play", "played"], 1, "אתמול – מוסיפים ed"],
-      ["He ___ his room last night.", "הוא ניקה את החדר שלו אתמול בלילה", ["cleaned", "cleans"], 0, "אתמול בלילה – עבר"],
-      ["We ___ the game.", "אהבנו את המשחק", ["liked", "likeed"], 0, "e בסוף – מוסיפים רק d"],
-      ["He ___ for the test.", "הוא למד למבחן", ["studyed", "studied"], 1, "y בסוף – ied"],
-      ["Yesterday I ___ to the beach.", "אתמול הלכתי לחוף", ["goed", "go", "went"], 2, "go בעבר – went"],
-      ["We ___ pizza last night.", "אכלנו פיצה אתמול בלילה", ["ate", "eated"], 0, "eat בעבר – ate"],
-      ["He ___ a big dog in the park.", "הוא ראה כלב גדול בפארק", ["seed", "saw"], 1, "see בעבר – saw"],
-      ["I ___ my homework.", "הכנתי את שיעורי הבית", ["doed", "did"], 1, "do בעבר – did"],
-    ],
-    discuss: ["מה עשיתם אתמול אחרי בית הספר? ענו עם פועל שנגמר ב־ed", "לאן הלכתם בשבוע שעבר? ענו עם I went"],
-  },
-  {
-    id: "past-simple-3",
-    topic: "past-simple",
-    name: "עבר פשוט",
-    part: "didn't / Did",
-    summary: "אומרים לא בעבר עם didn't ושואלים עם Did",
-    vocab: [["didn't", "לא – בעבר"], ["Did", "שאלה בעבר"], ["Yes, I did", "כן"], ["No, I didn't", "לא"], ["go", "ללכת"], ["see", "לראות"]],
-    slides: [
       {
         title: "**לא** בעבר",
         lines: ["מוסיפים didn't לפני הפועל", "זה לכולם – I, he, they"],
@@ -4328,14 +4212,16 @@ window.ENGLISH_SHORT_LESSONS = [
       },
     ],
     quiz: [
+      ["I ___ football yesterday.", "שיחקתי כדורגל אתמול", ["play", "played"], 1, "אתמול – מוסיפים ed"],
+      ["He ___ his room last night.", "הוא ניקה את החדר שלו אתמול בלילה", ["cleaned", "cleans"], 0, "אתמול בלילה – עבר"],
+      ["We ___ the game.", "אהבנו את המשחק", ["liked", "likeed"], 0, "e בסוף – מוסיפים רק d"],
+      ["He ___ for the test.", "הוא למד למבחן", ["studyed", "studied"], 1, "y בסוף – ied"],
       ["I ___ watch TV yesterday.", "לא צפיתי בטלוויזיה אתמול", ["don't", "didn't"], 1, "אתמול – didn't"],
       ["He didn't ___ to school.", "הוא לא הלך לבית הספר", ["go", "went"], 0, "אחרי didn't – הפועל הרגיל"],
       ["___ you see the movie?", "ראית את הסרט?", ["Did", "Do"], 0, "בעבר שואלים עם Did"],
       ["Did he ___ his lunch?", "הוא אכל את ארוחת הצהריים שלו?", ["eat", "ate"], 0, "אחרי Did – הפועל הרגיל"],
-      ["Did you call Grandpa? Yes, I ___.", "התקשרת לסבא? כן", ["do", "didn't", "did"], 2, "על Did עונים עם did"],
-      ["We ___ play in the rain.", "לא שיחקנו בגשם", ["doesn't", "didn't", "weren't"], 1, "בעבר – didn't לכולם"],
     ],
-    discuss: ["שאלו חבר: Did you watch TV yesterday", "ספרו משהו שלא עשיתם בשבוע שעבר – עם I didn't"],
+    discuss: ["מה עשיתם אתמול אחרי בית הספר? ענו עם פועל שנגמר ב־ed", "שאלו חבר: Did you watch TV yesterday"],
   },
   {
     id: "future-simple-1",
@@ -4513,9 +4399,8 @@ window.ENGLISH_SHORT_LESSONS = [
     id: "tenses-1",
     topic: "tenses",
     name: "זמנים",
-    part: "was / were ועבר עם ed",
-    summary: "בעבר am ו־is הופכים ל־was ו־are הופך ל־were – ולפעלים מוסיפים ed.",
-    vocab: [["was", "היה – עם I, he, she, it"], ["were", "היו – עם you, we, they"], ["wasn't", "לא היה"], ["weren't", "לא היו"], ["yesterday", "אתמול"], ["played", "שיחק"], ["walked", "הלך"], ["watched", "צפה"], ["liked", "אהב"], ["last week", "בשבוע שעבר"]],
+    summary: "בעבר is הופך ל־was ולפעלים מוסיפים ed – ואומרים לא ושואלים עם didn't ו־Did",
+    vocab: [["was", "היה – עם I, he, she, it"], ["were", "היו – עם you, we, they"], ["wasn't", "לא היה"], ["weren't", "לא היו"], ["yesterday", "אתמול"], ["played", "שיחק"], ["walked", "הלך"], ["watched", "צפה"], ["liked", "אהב"], ["last week", "בשבוע שעבר"], ["didn't", "לא – בעבר"], ["Did", "שואלים בעבר"], ["Yes, I did", "כן"], ["No, I didn't", "לא"], ["homework", "שיעורי בית"], ["every day", "כל יום"], ["tomorrow", "מחר"], ["will", "עתיד – יקרה"], ["now", "עכשיו"]],
     slides: [
       {
         title: "**עבר** של להיות",
@@ -4655,25 +4540,6 @@ window.ENGLISH_SHORT_LESSONS = [
           ["I play**ed** yesterday.", "שיחקתי אתמול"],
         ],
       },
-    ],
-    quiz: [
-      ["I ___ at the park yesterday.", "הייתי בפארק אתמול", ["was", "were"], 0, "עם I – was"],
-      ["We ___ happy.", "היינו שמחים", ["was", "were"], 1, "עם we – were"],
-      ["___ you at school yesterday?", "היית בבית הספר אתמול?", ["Was", "Were"], 1, "עם you – Were"],
-      ["I ___ football yesterday.", "שיחקתי כדורגל אתמול", ["play", "played"], 1, "אתמול – מוסיפים ed"],
-      ["He ___ TV last night.", "הוא צפה בטלוויזיה אתמול בלילה", ["watched", "watches"], 0, "בעבר – watched"],
-      ["We ___ the movie.", "אהבנו את הסרט", ["liked", "likeed"], 0, "e בסוף – מוסיפים רק d"],
-    ],
-    discuss: ["איפה הייתם אתמול? ענו עם I was", "מה עשיתם אתמול? ענו עם פועל שנגמר ב־ed"],
-  },
-  {
-    id: "tenses-3",
-    topic: "tenses",
-    name: "זמנים",
-    part: "didn't, Did והזמנים",
-    summary: "אומרים לא בעבר עם didn't ושואלים עם Did – ומבדילים בין כל יום, אתמול ומחר.",
-    vocab: [["didn't", "לא – בעבר"], ["Did", "שואלים בעבר"], ["Yes, I did", "כן"], ["No, I didn't", "לא"], ["homework", "שיעורי בית"], ["every day", "כל יום"], ["yesterday", "אתמול"], ["tomorrow", "מחר"], ["will", "עתיד – יקרה"], ["now", "עכשיו"]],
-    slides: [
       {
         title: "**לא** בעבר",
         lines: ["בעבר אומרים לא עם didn't", "ואחריו הפועל הרגיל"],
@@ -4789,14 +4655,16 @@ window.ENGLISH_SHORT_LESSONS = [
       },
     ],
     quiz: [
+      ["I ___ at the park yesterday.", "הייתי בפארק אתמול", ["was", "were"], 0, "עם I – was"],
+      ["We ___ happy.", "היינו שמחים", ["was", "were"], 1, "עם we – were"],
+      ["___ you at school yesterday?", "היית בבית הספר אתמול?", ["Was", "Were"], 1, "עם you – Were"],
+      ["I ___ football yesterday.", "שיחקתי כדורגל אתמול", ["play", "played"], 1, "אתמול – מוסיפים ed"],
       ["I ___ go to school yesterday.", "לא הלכתי לבית הספר אתמול", ["don't", "didn't"], 1, "אתמול – didn't"],
       ["___ you see the game?", "ראית את המשחק?", ["Do", "Did"], 1, "בעבר שואלים עם Did"],
       ["He didn't ___ his homework.", "הוא לא עשה את שיעורי הבית", ["do", "did"], 0, "אחרי didn't – הפועל הרגיל"],
       ["Yesterday I ___ my room.", "אתמול ניקיתי את החדר", ["clean", "cleaned", "will clean"], 1, "אתמול – עבר"],
-      ["Tomorrow we ___ a test.", "מחר יהיה לנו מבחן", ["had", "have", "will have"], 2, "מחר – will"],
-      ["He ___ milk every day.", "הוא שותה חלב כל יום", ["drinks", "drank", "will drink"], 0, "כל יום – הווה"],
     ],
-    discuss: ["שאלו חבר: Did you play yesterday", "ספרו משהו שעשיתם אתמול ומשהו שתעשו מחר"],
+    discuss: ["איפה הייתם אתמול? ענו עם I was", "שאלו חבר: Did you play yesterday"],
   },
   {
     id: "irregular-verbs-1",
@@ -5390,9 +5258,8 @@ window.ENGLISH_SHORT_LESSONS = [
     id: "modals-1",
     topic: "modals",
     name: "חובה, עצה ואפשרות",
-    part: "must, should, have to",
-    summary: "must – חייבים, mustn't – אסור, should – כדאי, have to – צריך",
-    vocab: [["must", "חייב"], ["mustn't", "אסור"], ["rule", "חוק"], ["helmet", "קסדה"], ["listen", "להקשיב"], ["should", "כדאי"], ["shouldn't", "לא כדאי"], ["have to", "צריך"], ["has to", "צריך (הוא)"], ["study", "ללמוד"]],
+    summary: "must – חייבים, should – כדאי, have to – צריך, might ו־may – אולי",
+    vocab: [["must", "חייב"], ["mustn't", "אסור"], ["rule", "חוק"], ["helmet", "קסדה"], ["listen", "להקשיב"], ["should", "כדאי"], ["shouldn't", "לא כדאי"], ["have to", "צריך"], ["has to", "צריך (הוא)"], ["study", "ללמוד"], ["might", "אולי"], ["may", "אולי, מותר"], ["might not", "אולי לא"], ["May I", "אפשר?"], ["rain", "לרדת גשם"], ["late", "מאחר"]],
     slides: [
       {
         title: "**must** – חייבים",
@@ -5494,28 +5361,9 @@ window.ENGLISH_SHORT_LESSONS = [
         ],
       },
       {
-        title: "**לסיכום**",
+        title: "**עד עכשיו**",
         table: [["חייבים", "**must**"], ["אסור", "**mustn't**"], ["צריך", "**have to**"], ["כדאי", "**should**"]],
       },
-    ],
-    quiz: [
-      ["You ___ wear a seat belt.", "חייבים לחגור חגורת בטיחות", ["must", "mustn't"], 0, "חייבים – must"],
-      ["You ___ touch the fire.", "אסור לגעת באש", ["must", "mustn't"], 1, "אסור – mustn't"],
-      ["We must ___ quiet.", "אנחנו חייבים להיות בשקט", ["be", "to be"], 0, "אחרי must – בלי to"],
-      ["You ___ see a doctor.", "כדאי לך ללכת לרופא", ["should", "shouldn't"], 0, "כדאי – should"],
-      ["I ___ to do my homework.", "אני צריך לעשות שיעורי בית", ["have", "has"], 0, "עם I – have to"],
-      ["He ___ to wake up early.", "הוא צריך לקום מוקדם", ["have", "has"], 1, "עם he – has to"],
-    ],
-    discuss: ["תנו חוק אחד של הכיתה עם You must", "תנו עצה לחבר עם You should"],
-  },
-  {
-    id: "modals-3",
-    topic: "modals",
-    name: "חובה, עצה ואפשרות",
-    part: "might / may",
-    summary: "might ו־may – אולי. May I – אפשר?",
-    vocab: [["might", "אולי"], ["may", "אולי, מותר"], ["might not", "אולי לא"], ["May I", "אפשר?"], ["rain", "לרדת גשם"], ["late", "מאחר"]],
-    slides: [
       {
         title: "**might** – אולי",
         lines: ["משהו שאולי **יקרה**"],
@@ -5586,14 +5434,16 @@ window.ENGLISH_SHORT_LESSONS = [
       },
     ],
     quiz: [
+      ["You ___ wear a seat belt.", "חייבים לחגור חגורת בטיחות", ["must", "mustn't"], 0, "חייבים – must"],
+      ["You ___ touch the fire.", "אסור לגעת באש", ["must", "mustn't"], 1, "אסור – mustn't"],
+      ["We must ___ quiet.", "אנחנו חייבים להיות בשקט", ["be", "to be"], 0, "אחרי must – בלי to"],
+      ["You ___ see a doctor.", "כדאי לך ללכת לרופא", ["should", "shouldn't"], 0, "כדאי – should"],
       ["Take an umbrella. It ___ rain.", "קח מטרייה. אולי ירד גשם", ["might", "must"], 0, "אולי – might"],
       ["He might ___ late.", "אולי הוא יאחר", ["be", "is"], 0, "אחרי might – הפועל כמו שהוא"],
       ["___ I go out, please?", "אפשר לצאת, בבקשה?", ["May", "Must"], 0, "מבקשים רשות – May I"],
       ["I ___ not come tomorrow.", "אולי לא אבוא מחר", ["might", "should"], 0, "אולי לא – might not"],
-      ["Dan might ___ a cake.", "אולי דן יאפה עוגה", ["bake", "bakes"], 0, "אחרי might – בלי s"],
-      ["We ___ go to the beach. We are not sure.", "אולי נלך לים. אנחנו לא בטוחים", ["might", "have to"], 0, "לא בטוחים – might"],
     ],
-    discuss: ["מה אולי תעשו בסוף השבוע? ענו עם I might", "בקשו רשות מהמורה עם May I"],
+    discuss: ["תנו חוק אחד של הכיתה עם You must", "מה אולי תעשו בסוף השבוע? ענו עם I might"],
   },
 
   /* ---------- Stage 7: longer sentences ---------- */
@@ -5882,9 +5732,8 @@ window.ENGLISH_SHORT_LESSONS = [
     id: "quantifiers-1",
     topic: "quantifiers",
     name: "כמויות",
-    part: "some, any, many, much",
-    summary: "some ו־any – קצת, many ו־much – הרבה: many לדברים שסופרים ו־much לדברים שלא סופרים.",
-    vocab: [["some", "קצת, כמה"], ["any", "בכלל – בשאלה ובשלילה"], ["milk", "חלב"], ["apples", "תפוחים"], ["bread", "לחם"], ["many", "הרבה – סופרים"], ["much", "הרבה – לא סופרים"], ["a lot of", "הרבה"], ["water", "מים"], ["How much", "כמה – לא סופרים"]],
+    summary: "some ו־any – קצת, many ו־much – הרבה, too – יותר מדי ו־enough – מספיק",
+    vocab: [["some", "קצת, כמה"], ["any", "בכלל – בשאלה ובשלילה"], ["milk", "חלב"], ["apples", "תפוחים"], ["bread", "לחם"], ["many", "הרבה – סופרים"], ["much", "הרבה – לא סופרים"], ["a lot of", "הרבה"], ["water", "מים"], ["How much", "כמה – לא סופרים"], ["too", "יותר מדי"], ["too many", "יותר מדי – לדברים שסופרים"], ["too much", "יותר מדי – לדברים שלא סופרים"], ["enough", "מספיק"], ["hot", "חם"], ["heavy", "כבד"]],
     slides: [
       {
         title: "**some** – קצת",
@@ -5985,28 +5834,9 @@ window.ENGLISH_SHORT_LESSONS = [
         ],
       },
       {
-        title: "**לסיכום**",
+        title: "**עד עכשיו**",
         table: [["משפט רגיל", "**some**"], ["לא", "**any**"], ["שאלה", "**any**"], ["סופרים", "**many**"], ["לא סופרים", "**much**"], ["הכל", "**a lot of**"]],
       },
-    ],
-    quiz: [
-      ["There is ___ milk in the fridge.", "יש קצת חלב במקרר", ["some", "any"], 0, "משפט רגיל – some"],
-      ["I don't have ___ pencils.", "אין לי עפרונות", ["some", "any"], 1, "משפט עם לא – any"],
-      ["Are there ___ cookies?", "יש עוגיות?", ["some", "any"], 1, "שאלה – any"],
-      ["How ___ apples do you want?", "כמה תפוחים אתה רוצה?", ["much", "many"], 1, "תפוחים סופרים – many"],
-      ["I don't drink ___ juice.", "אני לא שותה הרבה מיץ", ["much", "many"], 0, "מיץ לא סופרים – much"],
-      ["He has ___ toys.", "יש לו הרבה צעצועים", ["a lot of", "much"], 0, "הרבה – a lot of"],
-    ],
-    discuss: ["מה יש לכם בתיק? ענו עם some", "כמה ספרים יש לכם בבית? ענו עם many"],
-  },
-  {
-    id: "quantifiers-3",
-    topic: "quantifiers",
-    name: "כמויות",
-    part: "too / enough",
-    summary: "too – יותר מדי, enough – מספיק",
-    vocab: [["too", "יותר מדי"], ["too many", "יותר מדי – לדברים שסופרים"], ["too much", "יותר מדי – לדברים שלא סופרים"], ["enough", "מספיק"], ["hot", "חם"], ["heavy", "כבד"]],
-    slides: [
       {
         title: "**too** – מדי",
         lines: ["too בא **לפני** המילה שמתארת"],
@@ -6078,14 +5908,16 @@ window.ENGLISH_SHORT_LESSONS = [
       },
     ],
     quiz: [
+      ["There is ___ milk in the fridge.", "יש קצת חלב במקרר", ["some", "any"], 0, "משפט רגיל – some"],
+      ["I don't have ___ pencils.", "אין לי עפרונות", ["some", "any"], 1, "משפט עם לא – any"],
+      ["Are there ___ cookies?", "יש עוגיות?", ["some", "any"], 1, "שאלה – any"],
+      ["How ___ apples do you want?", "כמה תפוחים אתה רוצה?", ["much", "many"], 1, "תפוחים סופרים – many"],
       ["The soup is ___ hot. I can't eat it.", "המרק חם מדי. אני לא יכול לאכול אותו", ["too", "enough"], 0, "מדי – too"],
       ["He is tall ___ to play basketball.", "הוא גבוה מספיק כדי לשחק כדורסל", ["enough", "too"], 0, "מספיק – enough"],
       ["There are too ___ cars on the road.", "יש יותר מדי מכוניות בכביש", ["many", "much"], 0, "מכוניות סופרים – many"],
       ["I drank too ___ juice.", "שתיתי יותר מדי מיץ", ["much", "many"], 0, "מיץ לא סופרים – much"],
-      ["We don't have ___ chairs.", "אין לנו מספיק כיסאות", ["enough", "too"], 0, "לפני דבר – enough"],
-      ["He is ___ young to drive.", "הוא צעיר מדי בשביל לנהוג", ["too", "enough"], 0, "מדי – too"],
     ],
-    discuss: ["מה חם מדי או קר מדי בשבילכם? ענו עם too", "יש לכם מספיק זמן לשחק? ענו עם enough"],
+    discuss: ["מה יש לכם בתיק? ענו עם some", "מה חם מדי או קר מדי בשבילכם? ענו עם too"],
   },
   {
     id: "word-building-1",
@@ -6231,9 +6063,8 @@ window.ENGLISH_SHORT_LESSONS = [
     id: "present-perfect-1",
     topic: "present-perfect",
     name: "הווה מושלם",
-    part: "have / has, ever / never",
-    summary: "משהו שכבר קרה והתוצאה רואים עכשיו – I have finished – ושואלים אם פעם עשית משהו עם Have you ever",
-    vocab: [["have finished", "סיימתי"], ["has cleaned", "ניקה"], ["eaten", "אכל (have eaten)"], ["seen", "ראה (have seen)"], ["gone", "הלך (have gone)"], ["done", "עשה (have done)"], ["ever", "אי פעם"], ["never", "אף פעם"], ["been", "היה (have been)"], ["Have you ever", "האם אי פעם"], ["flown", "טס (have flown)"], ["snow", "שלג"]],
+    summary: "משהו שכבר קרה – I have finished ו־Have you ever, וגם for ו־since – כמה זמן וממתי",
+    vocab: [["have finished", "סיימתי"], ["has cleaned", "ניקה"], ["eaten", "אכל (have eaten)"], ["seen", "ראה (have seen)"], ["gone", "הלך (have gone)"], ["done", "עשה (have done)"], ["ever", "אי פעם"], ["never", "אף פעם"], ["been", "היה (have been)"], ["Have you ever", "האם אי פעם"], ["flown", "טס (have flown)"], ["snow", "שלג"], ["for", "במשך"], ["since", "מאז"], ["How long", "כמה זמן"], ["have lived", "גר כבר"], ["have known", "מכיר כבר"], ["have been", "נמצא כבר"]],
     slides: [
       {
         title: "**כבר** עשיתי",
@@ -6388,30 +6219,9 @@ window.ENGLISH_SHORT_LESSONS = [
         ],
       },
       {
-        title: "**לסיכום**",
+        title: "**עד עכשיו**",
         table: [["אני, אתה, אנחנו", "**have** + פועל"], ["הוא", "**has** + פועל"], ["לא", "**haven't** / **hasn't**"], ["אי פעם?", "**Have** you **ever**"], ["אף פעם", "**never**"], ["הייתי ב־", "**been** to"]],
       },
-    ],
-    quiz: [
-      ["I ___ finished my work.", "סיימתי את העבודה שלי", ["have", "has"], 0, "עם I – have"],
-      ["He ___ cleaned his room.", "הוא ניקה את החדר שלו", ["have", "has"], 1, "עם he – has"],
-      ["We have ___ pizza.", "אכלנו פיצה", ["ate", "eaten", "eat"], 1, "eat – eaten"],
-      ["Dan ___ seen this movie.", "דן לא ראה את הסרט הזה", ["hasn't", "haven't"], 0, "עם Dan – hasn't"],
-      ["___ you ever seen a camel?", "ראית פעם גמל?", ["Have", "Has"], 0, "עם you – Have"],
-      ["Has he ever ___ to Paris?", "הוא היה פעם בפריז?", ["be", "been", "was"], 1, "be – been"],
-      ["I have ___ eaten snails.", "אף פעם לא אכלתי חלזונות", ["ever", "never"], 1, "אף פעם – never"],
-      ["Have you ever ridden a horse? Yes, I ___.", "רכבת פעם על סוס? כן", ["did", "has", "have"], 2, "עונים עם have"],
-    ],
-    discuss: ["מה כבר עשיתם היום? ענו עם I have", "שאלו חבר: Have you ever been to Eilat"],
-  },
-  {
-    id: "present-perfect-3",
-    topic: "present-perfect",
-    name: "הווה מושלם",
-    part: "for / since",
-    summary: "משהו שהתחיל פעם ועדיין קורה: for אומר כמה זמן, since אומר ממתי",
-    vocab: [["for", "במשך"], ["since", "מאז"], ["How long", "כמה זמן"], ["have lived", "גר כבר"], ["have known", "מכיר כבר"], ["have been", "נמצא כבר"]],
-    slides: [
       {
         title: "**התחיל** ועדיין קורה",
         lines: ["התחלתי לגור כאן לפני שנתיים", "ואני עדיין גר כאן"],
@@ -6493,22 +6303,23 @@ window.ENGLISH_SHORT_LESSONS = [
       },
     ],
     quiz: [
+      ["I ___ finished my work.", "סיימתי את העבודה שלי", ["have", "has"], 0, "עם I – have"],
+      ["He ___ cleaned his room.", "הוא ניקה את החדר שלו", ["have", "has"], 1, "עם he – has"],
+      ["We have ___ pizza.", "אכלנו פיצה", ["ate", "eaten", "eat"], 1, "eat – eaten"],
+      ["Dan ___ seen this movie.", "דן לא ראה את הסרט הזה", ["hasn't", "haven't"], 0, "עם Dan – hasn't"],
       ["I have lived here ___ two years.", "אני גר כאן כבר שנתיים.", ["for", "since"], 0, "כמה זמן – for"],
       ["He has been sick ___ Monday.", "הוא חולה מאז יום שני.", ["for", "since"], 1, "ממתי – since"],
       ["We have known him ___ a long time.", "אנחנו מכירים אותו הרבה זמן.", ["for", "since"], 0, "כמה זמן – for"],
       ["They have been here ___ eight o'clock.", "הם כאן מאז שמונה.", ["for", "since"], 1, "ממתי – since"],
-      ["___ have you lived here?", "כמה זמן אתה גר כאן?", ["How long", "How old"], 0, "כמה זמן – How long"],
-      ["I ___ here for two years.", "אני גר כאן כבר שנתיים.", ["live", "have lived"], 1, "התחיל ועדיין קורה – have lived"],
     ],
-    discuss: ["כמה זמן אתם גרים בבית שלכם? ענו עם I have lived", "ממתי אתם מכירים את החבר הכי טוב שלכם? ענו עם since"],
+    discuss: ["מה כבר עשיתם היום? ענו עם I have", "כמה זמן אתם גרים בבית שלכם? ענו עם I have lived"],
   },
   {
     id: "conditionals-1",
     topic: "conditionals",
     name: "משפטי תנאי",
-    part: "If + will ועובדות",
-    summary: "אם יקרה דבר אחד – יקרה דבר אחר: If it rains, I will stay home – ודברים שקורים תמיד: If you heat ice, it melts",
-    vocab: [["if", "אם"], ["will", "עתיד – יקרה"], ["rain", "גשם, לרדת גשם"], ["stay home", "להישאר בבית"], ["pass", "לעבור (מבחן)"], ["hungry", "רעב"], ["heat", "לחמם"], ["melt", "להימס"], ["freeze", "לקפוא"], ["mix", "לערבב"], ["get", "לקבל"], ["when", "כש־"]],
+    summary: "אם יקרה דבר אחד – יקרה דבר אחר: If it rains, I will stay home – וגם מדמיינים: If I had a bike, I would ride",
+    vocab: [["if", "אם"], ["will", "עתיד – יקרה"], ["rain", "גשם, לרדת גשם"], ["stay home", "להישאר בבית"], ["pass", "לעבור (מבחן)"], ["hungry", "רעב"], ["heat", "לחמם"], ["melt", "להימס"], ["freeze", "לקפוא"], ["mix", "לערבב"], ["get", "לקבל"], ["when", "כש־"], ["would", "הייתי (עושה)"], ["If I were", "אם הייתי"], ["If I had", "אם היה לי"], ["If I knew", "אם הייתי יודע"], ["rich", "עשיר"]],
     slides: [
       {
         title: "**if** – אם",
@@ -6653,30 +6464,9 @@ window.ENGLISH_SHORT_LESSONS = [
         ],
       },
       {
-        title: "**לסיכום**",
+        title: "**עד עכשיו**",
         table: [["התנאי", "**If** + הווה"], ["מה יקרה", "**will** + פועל"], ["תמיד", "**If** + הווה, הווה"], ["פעם אחת", "**If** + הווה, **will**"]],
       },
-    ],
-    quiz: [
-      ["If it ___, we will play inside.", "אם ירד גשם, נשחק בפנים", ["rains", "will rain"], 0, "אחרי if – הווה"],
-      ["If you eat too much, you ___ sick.", "אם תאכל יותר מדי, תהיה חולה", ["are", "will be"], 1, "מה יקרה – will"],
-      ["If he ___ hungry, he will eat.", "אם הוא יהיה רעב, הוא יאכל", ["will be", "is"], 1, "אחרי if – בלי will"],
-      ["I will help you ___ you call me.", "אעזור לך אם תתקשר אליי", ["if", "will", "is"], 0, "if – אם"],
-      ["If you heat water, it ___.", "אם מחממים מים, הם רותחים", ["boils", "boiled"], 0, "עובדה – הווה"],
-      ["If you mix red and white, you ___ pink.", "אם מערבבים אדום ולבן, מקבלים ורוד", ["got", "get"], 1, "תמיד – הווה"],
-      ["If my cat is hungry, it ___.", "כשהחתול שלי רעב, הוא מיילל", ["meow", "meows"], 1, "עם it – s בסוף"],
-      ["If it rains tomorrow, I ___ stay home.", "אם ירד גשם מחר, אשאר בבית", ["will", "am"], 0, "מחר – will"],
-    ],
-    discuss: ["מה תעשו אם ירד גשם מחר? ענו עם If it rains", "מה קורה אם שמים קרח בשמש?"],
-  },
-  {
-    id: "conditionals-3",
-    topic: "conditionals",
-    name: "משפטי תנאי",
-    part: "If I were, I would",
-    summary: "מדמיינים משהו שלא באמת קורה: If I had a bike, I would ride to school",
-    vocab: [["would", "הייתי (עושה)"], ["If I were", "אם הייתי"], ["If I had", "אם היה לי"], ["If I knew", "אם הייתי יודע"], ["rich", "עשיר"]],
-    slides: [
       {
         title: "מדמיינים – **לא באמת**",
         lines: ["אין לי אופניים", "אבל אני מדמיין"],
@@ -6769,14 +6559,16 @@ window.ENGLISH_SHORT_LESSONS = [
       },
     ],
     quiz: [
+      ["If it ___, we will play inside.", "אם ירד גשם, נשחק בפנים", ["rains", "will rain"], 0, "אחרי if – הווה"],
+      ["If you eat too much, you ___ sick.", "אם תאכל יותר מדי, תהיה חולה", ["are", "will be"], 1, "מה יקרה – will"],
+      ["If he ___ hungry, he will eat.", "אם הוא יהיה רעב, הוא יאכל", ["will be", "is"], 1, "אחרי if – בלי will"],
+      ["I will help you ___ you call me.", "אעזור לך אם תתקשר אליי", ["if", "will", "is"], 0, "if – אם"],
       ["If I ___ a bike, I would ride to school.", "אם היו לי אופניים, הייתי רוכב לבית הספר.", ["had", "have"], 0, "דמיון – עבר אחרי If"],
       ["If I had money, I ___ buy a book.", "אם היה לי כסף, הייתי קונה ספר.", ["will", "would"], 1, "דמיון – would"],
       ["If I ___ a bird, I would fly.", "אם הייתי ציפור, הייתי עף.", ["were", "am"], 0, "If I were"],
       ["If I were you, I ___ ask the teacher.", "אם הייתי במקומך, הייתי שואל את המורה.", ["will", "would"], 1, "דמיון – would"],
-      ["If I ___ the answer, I would tell you.", "אם הייתי יודע את התשובה, הייתי אומר לך.", ["knew", "know"], 0, "דמיון – עבר אחרי If"],
-      ["If it rains, I ___ stay home.", "אם ירד גשם, אשאר בבית.", ["would", "will"], 1, "זה יכול לקרות – will"],
     ],
-    discuss: ["מה הייתם עושים אם היה לכם הרבה כסף? ענו עם If I had", "אם הייתם ציפור, לאן הייתם עפים? ענו עם If I were"],
+    discuss: ["מה תעשו אם ירד גשם מחר? ענו עם If it rains", "מה הייתם עושים אם היה לכם הרבה כסף? ענו עם If I had"],
   },
   {
     id: "passive-1",
@@ -7440,6 +7232,18 @@ window.ENGLISH_SHORT_LESSONS = [
    lessons became one): old id → the lesson it is part of now. Old links,
    saved lessons and lesson tasks open the merged lesson. */
 window.ENGLISH_LESSON_MERGED = {
+  // One lesson per topic (2026-12-03): each topic's second lesson joined its first.
+  "greetings-2": "greetings-1",
+  "possessives-3": "possessives-1",
+  "verbs-3": "verbs-1",
+  "object-pronouns-3": "object-pronouns-1",
+  "quantifiers-3": "quantifiers-1",
+  "present-simple-3": "present-simple-1",
+  "tenses-3": "tenses-1",
+  "past-simple-3": "past-simple-1",
+  "modals-3": "modals-1",
+  "present-perfect-3": "present-perfect-1",
+  "conditionals-3": "conditionals-1",
   "letters-a-g": "letters-1",
   "letters-o-t": "letters-h-n",
   "letters-2": "letters-u-z",
@@ -7461,7 +7265,7 @@ window.ENGLISH_LESSON_MERGED = {
   "past-simple-2": "past-simple-1",
   "future-simple-2": "future-simple-1",
   "tenses-2": "tenses-1",
-  "tenses-4": "tenses-3",
+  "tenses-4": "tenses-1",
   "irregular-verbs-2": "irregular-verbs-1",
   "past-progressive-2": "past-progressive-1",
   "used-to-2": "used-to-1",

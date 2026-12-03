@@ -2020,30 +2020,42 @@
     return list;
   }
 
-  function gameCardHtml(game) {
-    const attrs = game.play ? `href="#" data-play-game="${esc(game.play)}"` : `href="${esc(game.href)}"`;
+  // A topic page's exercise or game card: a green note taped to the page,
+  // like the "תרגול לשיעור" notes (2026-12-03, user's ask). The title on
+  // top, the icon big, and a pencil at the bottom (or the status, once
+  // started). The whole note is its link (.eng-card-link's cover).
+  function noteCardHtml({ cls, attrs, title, icon, status = "", sub = "", extra = "" }) {
     return `
-      <div class="eng-ex-card eng-ex-card--game eng-ex-card--game-${esc(game.id)}">
-        <span class="eng-ex-icon">${game.icon}</span>
-        <span class="eng-ex-text">
-          <a class="eng-ex-title eng-card-link" ${attrs}>${esc(game.title)}</a>
-          ${game.best ? `<span class="eng-ex-best">${esc(game.best)}</span>` : ""}
-        </span>
-        <span class="eng-item-action" aria-hidden="true">${esc(t("playGame"))}</span>
+      <div class="eng-ex-card eng-ex-note ${cls}">
+        <a class="eng-ex-note-link eng-card-link" ${attrs}>
+          <span class="eng-ex-title">${title}</span>
+          ${icon}
+          ${sub}
+        </a>
+        ${status || `<span class="eng-set-note-icon" aria-hidden="true">${ICONS.pencil}</span>`}
+        ${extra}
       </div>`;
   }
 
-  // One game: its own card. More: one "games" card that opens the picker.
+  function gameCardHtml(game) {
+    return noteCardHtml({
+      cls: `eng-ex-card--game eng-ex-card--game-${esc(game.id)}`,
+      attrs: game.play ? `href="#" data-play-game="${esc(game.play)}"` : `href="${esc(game.href)}"`,
+      title: esc(game.title),
+      icon: `<span class="eng-ex-icon">${game.icon}</span>`,
+      sub: game.best ? `<span class="eng-ex-best">${esc(game.best)}</span>` : "",
+    });
+  }
+
+  // One game: its own note. More: one "games" note that opens the picker.
   function gameCardsHtml(list) {
     if (list.length < 2) return list.map(gameCardHtml).join("");
-    return `
-      <div class="eng-ex-card eng-ex-card--game eng-ex-card--games-all">
-        <span class="eng-ex-icon">${GAMES_ICON}</span>
-        <span class="eng-ex-text">
-          <a class="eng-ex-title eng-card-link" href="#" data-games-pick>${esc(t("stepGames"))}</a>
-        </span>
-        <span class="eng-item-action" aria-hidden="true">${esc(t("playGame"))}</span>
-      </div>`;
+    return noteCardHtml({
+      cls: "eng-ex-card--game eng-ex-card--games-all",
+      attrs: `href="#" data-games-pick`,
+      title: esc(t("stepGames")),
+      icon: `<span class="eng-ex-icon">${GAMES_ICON}</span>`,
+    });
   }
 
   // Opens a topic's slide lesson (from its card or its "i" dialog).
@@ -2168,26 +2180,26 @@
       )
       .join("");
 
-    // Exercise and reading passage cards: the title, and on the side whether
-    // the student did it already. No "i" on these (2026-12-02, user's ask).
+    // Exercise and reading passage cards: green notes taped to the page, like
+    // the "תרגול לשיעור" notes (2026-12-03, user's ask) — the title, the
+    // exercise's notebook with its level big, and a pencil, or the status
+    // once started. The whole note opens it. No "i" (2026-12-02).
     const exerciseCard = (ex) => {
       const reading = ex.type === "reading";
-      return `
-        <div class="eng-ex-card eng-ex-card--${esc(ex.type)}${reading ? ` eng-ex-card--level-${ex.level}` : ""}">
-          <span class="eng-ex-icon${reading ? "" : " eng-ex-icon--level"}">${reading ? ICONS.reading : exerciseIcon(exerciseLevel(ex))}</span>
-          <span class="eng-ex-text">
-            <a class="eng-ex-title eng-card-link" href="#${esc(topic.id)}/${esc(ex.id)}">${reading ? `<bdi>${esc(passageTitle(ex))}</bdi>` : esc(loc(ex, ex.cardTitle ? "cardTitle" : "title"))}</a>
-          </span>
-          ${statusHtml(exerciseStatus(topic, ex, best, started))}
-          ${paperBtnHtml(topic, ex)}
-          <span class="eng-item-action" aria-hidden="true">${esc(t("practice"))}</span>
-        </div>`;
+      return noteCardHtml({
+        cls: `eng-ex-card--${esc(ex.type)}${reading ? ` eng-ex-card--level-${ex.level}` : ""}`,
+        attrs: `href="#${esc(topic.id)}/${esc(ex.id)}"`,
+        title: reading ? `<bdi>${esc(passageTitle(ex))}</bdi>` : esc(loc(ex, ex.cardTitle ? "cardTitle" : "title")),
+        icon: `<span class="eng-ex-icon${reading ? "" : " eng-ex-icon--level"}">${reading ? ICONS.reading : exerciseIcon(exerciseLevel(ex))}</span>`,
+        status: statusHtml(exerciseStatus(topic, ex, best, started)),
+        extra: paperBtnHtml(topic, ex),
+      });
     };
     // Practice exercises in level order (english-more.js), easiest first.
     const practice = (topic.exercises || [])
       .filter((ex) => ex.type !== "reading" && (ex.type !== "speak" || canListen()))
       .sort((a, b) => exerciseLevel(a) - exerciseLevel(b));
-    const grid = (list) => `<div class="eng-ex-grid">${list.map(exerciseCard).join("")}</div>`;
+    const grid = (list, more = "") => `<div class="eng-ex-grid eng-ex-notes">${list.map(exerciseCard).join("")}${more}</div>`;
     const step = (body) => `<section class="eng-step">${body}</section>`;
     // The letters topic's practice sets (A–G, H–T, U–Z, and "all the
     // letters"): one card each here, its exercises on its own page
@@ -2222,11 +2234,7 @@
           ${statusHtml(status) || `<span class="eng-set-note-icon" aria-hidden="true">${ICONS.pencil}</span>`}
         </div>`;
     };
-    const exercises = sets.length
-      ? `<div class="eng-set-notes">${sets.map(setCard).join("")}</div>`
-      : practice.length
-        ? grid(practice)
-        : "";
+    const setNotes = sets.length ? `<div class="eng-set-notes">${sets.map(setCard).join("")}</div>` : "";
 
     const printables = printCardsHtml(topic);
     const gameList = topicGames(topic);
@@ -2255,7 +2263,7 @@
         ? `
             <section class="eng-step eng-mini-step">
               <h3 class="eng-step-title">${esc(t("miniReadStep"))}</h3>
-              <div class="eng-ex-grid">${minis.map(exerciseCard).join("")}</div>
+              ${grid(minis)}
             </section>`
         : "";
       const levels = [1, 2, 3, 4]
@@ -2278,19 +2286,20 @@
       ${head}
       ${lessonCard || decks ? step(`${lessonCard}${decks ? `<div class="eng-item-list">${decks}</div>` : ""}`) : ""}
       ${step(
-        `<div id="engPractice" class="eng-practice-anchor"></div><div id="engReviewSlot">${reviewStripHtml(topic)}</div>${exercises || (gameCards ? "" : `<p class="eng-empty">${esc(t("noExercises"))}</p>`)}${
-          gameCards
-            ? `<div class="eng-practice-games">
-                ${gameList.length < 2 ? `<h4 class="eng-practice-sub">${esc(t("stepGames"))}</h4>` : ""}
-                <div class="eng-ex-grid">${gameCards}</div>
-              </div>`
-            : ""
+        `<div id="engPractice" class="eng-practice-anchor"></div><div id="engReviewSlot">${reviewStripHtml(topic)}</div>${
+          // The exercise notes with the games' note last among them; a topic
+          // of practice sets (the letters) has its set notes, then the games.
+          setNotes
+            ? `${setNotes}${gameCards ? `<div class="eng-practice-games">${grid([], gameCards)}</div>` : ""}`
+            : practice.length || gameCards
+              ? grid(practice, gameCards)
+              : `<p class="eng-empty">${esc(t("noExercises"))}</p>`
         }`
       )}
       ${
         TOPIC_READINGS_ENABLED && units.length
           ? step(
-              `<div class="eng-ex-grid">${units.map(exerciseCard).join("")}</div>${
+              `${grid(units)}${
                 topic.id === "bagrut" && findTopic(EXAMS_TOPIC) ? examLinkHtml() : ""
               }`
             )

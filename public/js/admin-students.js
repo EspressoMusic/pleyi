@@ -1091,7 +1091,7 @@
      until the form adds it to the tasks. */
 
   const PATH = window.ENGLISH_PATH || [];
-  const LESSONS_SRC = "/js/english-lessons.js?v=11";
+  const LESSONS_SRC = "/js/english-lessons.js?v=12";
   // "topicId/exerciseId" (or "mix") → the task the form sends.
   let picked = new Map();
   let lessonsLoading = null;
