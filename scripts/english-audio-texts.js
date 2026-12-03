@@ -20,7 +20,7 @@ const context = {
   localStorage: { getItem: () => null, setItem() {} },
 };
 vm.createContext(context);
-["english-vocab", "english-data", "english-more", "english-chat", "english-lessons", "english-dict", "lesson-sentences-he"].forEach((file) => {
+["english-vocab", "english-data", "english-more", "english-chat", "english-lessons", "english-dict", "lesson-sentences-he", "english-tests"].forEach((file) => {
   vm.runInContext(fs.readFileSync(path.join(JS, `${file}.js`), "utf8"), context);
 });
 const { window: w } = context;
@@ -52,6 +52,17 @@ const walk = (node) => {
   }
 };
 walk(w.ENGLISH_SHORT_LESSONS);
+
+// A word with a missing letter or letter team ("___ick"): the whole word plays
+// (spellWord in english-learning.js — keep the two rules the same).
+const spellWord = (q) => {
+  const text = String(q.text || "").trim();
+  const answer = String(q.answer || "");
+  if (q.pic || q.word || !/^[a-z]*___[a-z]*$/i.test(text) || text === "___" || !/^[a-z]+$/i.test(answer)) return "";
+  return text.replace("___", answer);
+};
+w.ENGLISH_TOPICS.forEach((topic) => (topic.exercises || []).forEach((ex) => (ex.questions || []).forEach((q) => add(spellWord(q)))));
+Object.values(w.ENGLISH_TESTS || {}).forEach((questions) => questions.forEach((q) => add(spellWord(q))));
 
 // Dictation: hearing the sentence is the whole exercise.
 w.ENGLISH_TOPICS.forEach((topic) => {

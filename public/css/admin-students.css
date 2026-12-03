@@ -3172,14 +3172,21 @@ a.adm-fold-toggle {
   }
 }
 
-/* ── Who is active (#activity): three colored counts, a bar of the whole
-   class, then a card per student in each group with a square per day. ── */
+/* ── Who is active (a part of the class report): three colored counts, a
+   bar of the whole class, then a card per student in each group with a
+   square per day. ── */
 
 .adm-act-head {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
+}
+
+/* Spaced like the report's other parts (.adm-file-section). */
+.adm-act-head--class {
+  margin-top: 44px;
+  scroll-margin-top: 90px;
 }
 
 .adm-act-lead {

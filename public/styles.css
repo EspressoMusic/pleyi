@@ -244,37 +244,6 @@ body.clean-site h2.font-cartoon,
   font-weight: 700;
 }
 
-/* The yellow titles colored letter by letter like the home's "פלייסקול"
-   (js/title-colors.js, which keeps its own copy of the list above). The ink
-   outline is drawn once, under the letters, so no letter's outline covers
-   the next one. */
-.title-colored {
-  isolation: isolate;
-}
-
-.title-colored--placed {
-  position: relative;
-}
-
-.title-colored::before {
-  content: attr(data-title-text);
-  content: attr(data-title-text) / "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  box-sizing: border-box;
-  padding: inherit;
-  color: var(--title-ink, var(--ink));
-  -webkit-text-fill-color: var(--title-ink, var(--ink));
-  pointer-events: none;
-}
-
-.title-colored > .title-ch {
-  color: var(--ch-color);
-  -webkit-text-fill-color: var(--ch-color);
-  -webkit-text-stroke-width: 0;
-}
-
 .how-timeline-body h3 {
   paint-order: normal;
   -webkit-text-stroke: 0;
@@ -5357,7 +5326,16 @@ html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav {
   --mn-i-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'/%3E%3C/svg%3E");
   --mn-i-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 
-  background: #eaf5ff;
+  /* Blue backdrop with the site's ambient effects (2026-12-01): layered side
+     waves (below) + falling dots (::before / ::after) */
+  --mn-dot: 0, 78, 190;
+  background-color: #5ab4ff;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 1000' preserveAspectRatio='none'%3E%3Cpath fill='rgba(0,70,180,0.16)' d='M0,0 C72,95 18,210 88,340 C118,420 42,560 96,690 C124,770 54,900 0,1000 L0,0 Z'/%3E%3Cpath fill='rgba(0,60,165,0.24)' d='M0,0 C48,160 92,300 36,460 C-8,610 64,760 28,1000 L0,1000 L0,0 Z'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 1000' preserveAspectRatio='none'%3E%3Cg transform='matrix(-1 0 0 1 140 0)'%3E%3Cpath fill='rgba(0,70,180,0.16)' d='M0,0 C72,95 18,210 88,340 C118,420 42,560 96,690 C124,770 54,900 0,1000 L0,0 Z'/%3E%3Cpath fill='rgba(0,60,165,0.24)' d='M0,0 C48,160 92,300 36,460 C-8,610 64,760 28,1000 L0,1000 L0,0 Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left top, right top;
+  background-size: clamp(52px, 14vw, 110px) 100%;
   align-items: stretch;
   gap: 13px;
   padding: calc(max(16px, env(safe-area-inset-top, 0px)) + 78px)
@@ -5366,13 +5344,63 @@ html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav {
 }
 
 html[data-theme="dark"]:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav {
-  background: #0f2220;
+  --mn-dot: 120, 190, 255;
+  background-color: #0c1a33;
 }
 
-/* Full-width column from the top — no centering spacers */
+/* Falling dots: two layers (small + slow, bigger + faster) behind the stickers.
+   Each layer is a tile of dots moved down by exactly one tile height, so the loop
+   is seamless; fixed to the screen so they keep falling while the menu scrolls. */
 html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav::before,
 html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav::after {
-  display: none;
+  content: "";
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  margin: 0;
+  pointer-events: none;
+  will-change: transform;
+  animation: mn-dots-fall linear infinite;
+}
+
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav::before {
+  --mn-tile: 260px;
+  top: -260px;
+  background-image:
+    radial-gradient(circle at 24px 40px, rgba(var(--mn-dot), 0.62) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 150px 18px, rgba(var(--mn-dot), 0.5) 0 2px, transparent 3px),
+    radial-gradient(circle at 92px 150px, rgba(var(--mn-dot), 0.62) 0 3px, transparent 4px),
+    radial-gradient(circle at 210px 205px, rgba(var(--mn-dot), 0.5) 0 2.2px, transparent 3.2px),
+    radial-gradient(circle at 180px 110px, rgba(var(--mn-dot), 0.45) 0 1.8px, transparent 2.8px);
+  background-size: 240px 260px;
+  animation-duration: 24s;
+}
+
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav::after {
+  --mn-tile: 330px;
+  top: -330px;
+  background-image:
+    radial-gradient(circle at 60px 70px, rgba(var(--mn-dot), 0.68) 0 3.5px, rgba(var(--mn-dot), 0.2) 4.5px, transparent 8px),
+    radial-gradient(circle at 230px 160px, rgba(var(--mn-dot), 0.62) 0 4px, rgba(var(--mn-dot), 0.18) 5.5px, transparent 9px),
+    radial-gradient(circle at 140px 280px, rgba(var(--mn-dot), 0.58) 0 3px, transparent 4.2px),
+    radial-gradient(circle at 270px 30px, rgba(var(--mn-dot), 0.55) 0 2.5px, transparent 3.5px);
+  background-size: 300px 330px;
+  animation-duration: 15s;
+}
+
+@keyframes mn-dots-fall {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, var(--mn-tile), 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav::before,
+  html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav::after {
+    animation: none;
+  }
 }
 
 /* The stickers */

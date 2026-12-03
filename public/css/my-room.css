@@ -1483,3 +1483,354 @@ a.room-act-text:hover b {
     scale: 1.03;
   }
 }
+
+/* Tablets: the 5th tile ("סיכום לשון") alone on its row spans it. */
+@media (min-width: 701px) and (max-width: 1023px) {
+  .room-grid > .room-tile:nth-child(5):last-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    aspect-ratio: auto;
+    min-height: 96px;
+  }
+}
+
+/* ── "סיכום לשון": the teacher's summary of all the לשון material
+   (my-room.js lashonHtml, data in lashon-summary.js). ── */
+.room-dlg[data-box="lashon"] {
+  width: min(94vw, 780px);
+  max-height: 90dvh;
+}
+
+.ls-sum {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 6px;
+}
+
+.ls-sum-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 16px;
+  background: #fff1c2;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 4px 5px 0 0 var(--ink);
+}
+
+.ls-sum-intro-title {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.ls-sum-intro p {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: #000;
+}
+
+.ls-sum-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.ls-sum-facts span {
+  padding: 3px 11px;
+  font-size: 14px;
+  font-weight: 800;
+  background: #eaf5ff;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 2px 3px 0 0 var(--ink);
+}
+
+.ls-sum-facts b {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.ls-sum-parts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ls-sum-intro .ls-sum-part {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: center;
+  background: #dccbff;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 2px 3px 0 0 var(--ink);
+}
+
+.ls-sum-part span {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ls-sum-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ls-sum-stage {
+  scroll-margin-top: 10px;
+  background: #a9dcff;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 4px 5px 0 0 var(--ink);
+  transition: scale 0.15s var(--ease, ease);
+}
+
+.ls-sum-stage:nth-child(6n + 1) { background: #ffc4d6; }
+.ls-sum-stage:nth-child(6n + 2) { background: #dccbff; }
+.ls-sum-stage:nth-child(6n + 3) { background: #a9dcff; }
+.ls-sum-stage:nth-child(6n + 4) { background: #a6ee9e; }
+.ls-sum-stage:nth-child(6n + 5) { background: #ffb070; }
+.ls-sum-stage:nth-child(6n + 6) { background: #ffa69e; }
+
+.ls-sum-stage-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: clamp(1.02rem, 3.6vw, 1.2rem);
+  font-weight: 900;
+  line-height: 1.3;
+  color: #000;
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.ls-sum-num {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-size: 17px;
+  background: #eaf5ff;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+}
+
+.ls-sum-stage-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.ls-sum-stage-count {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  background: #eaf5ff;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+}
+
+.ls-sum-chev {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  transition: rotate 0.2s ease;
+}
+
+.ls-sum-stage.is-open .ls-sum-chev {
+  rotate: 180deg;
+}
+
+.ls-sum-stage-body:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 2px 12px 16px;
+}
+
+.ls-sum-topic {
+  padding: 12px 14px 14px;
+  color: #000;
+  background: #eaf5ff;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 3px 4px 0 0 var(--ink);
+}
+
+.ls-sum-topic-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: clamp(1.1rem, 4vw, 1.3rem);
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.ls-sum-off {
+  padding: 1px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  background: #ffc4d6;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+}
+
+.ls-sum-points {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ls-sum-points li {
+  position: relative;
+  padding-inline-start: 18px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.ls-sum-points li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 0.62em;
+  width: 8px;
+  height: 8px;
+  background: var(--ink);
+  border-radius: 2px;
+  rotate: 45deg;
+}
+
+.ls-sum-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ls-sum-topic .ls-sum-ex {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 12px;
+  background: #fff1c2;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 2px 3px 0 0 var(--ink);
+}
+
+.ls-sum-ex-text {
+  font-size: 16.5px;
+  font-weight: 700;
+}
+
+.ls-sum-ex-note {
+  font-size: 14px;
+}
+
+.ls-sum-topic .ls-sum-exam {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.ls-sum-exam-label {
+  flex-shrink: 0;
+  padding: 0 0.3em;
+  font-weight: 900;
+  background: color-mix(in srgb, var(--memteal, #00e5cc) 45%, #fff);
+  border-radius: 6px;
+}
+
+.ls-sum-lessons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ls-sum-lesson {
+  padding: 5px 12px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #000;
+  text-decoration: none;
+  background: #a6ee9e;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 2px 3px 0 0 var(--ink);
+  transition: scale 0.15s var(--ease, ease);
+}
+
+.ls-sum-area {
+  align-self: center;
+  padding: 10px 22px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #000;
+  text-decoration: none;
+  background: var(--memyellow, #ffe066);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 4px 0 0 var(--ink);
+  transition: scale 0.15s var(--ease, ease);
+}
+
+@media (hover: hover) {
+  .ls-sum-stage:not(.is-open):hover {
+    scale: 1.015;
+  }
+
+  .ls-sum-lesson:hover,
+  .ls-sum-area:hover {
+    scale: 1.05;
+  }
+}
+
+@media (max-width: 480px) {
+  .ls-sum-parts {
+    grid-template-columns: 1fr;
+  }
+
+  .ls-sum-intro .ls-sum-part {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: start;
+  }
+
+  .ls-sum-stage-body:not([hidden]) {
+    padding: 2px 8px 12px;
+  }
+
+  .ls-sum-topic {
+    padding: 10px 11px 12px;
+  }
+
+  .ls-sum-points li {
+    font-size: 15.5px;
+  }
+}

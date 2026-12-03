@@ -28,6 +28,9 @@
     send: '<path d="M21 3 10 14"/><path d="M21 3 14.5 21l-4.5-7-7-4.5Z"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    down: '<path d="m6 9 6 6 6-6"/>',
+    up: '<path d="m6 15 6-6 6 6"/>',
+    gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   };
 
   function svg(name) {
@@ -66,6 +69,8 @@
   }
 
   const schoolDay = (key) => SHOW_SATURDAY || dateOf(key).getDay() !== 6;
+  // A day with no school stands for the next school day (Saturday → Sunday).
+  const schoolKey = (key) => (schoolDay(key) ? key : addDays(key, 1));
 
   function weekDays(key) {
     const start = addDays(key, -dateOf(key).getDay());
@@ -102,7 +107,10 @@
     loaded: false,
     diary: { auto: false, target: "all", days: {} },
     view: "week",
+    // The day on screen in the week (the month's own day in the month).
     anchor: todayKey(),
+    // The sending settings, behind the gear.
+    settings: false,
     pane: "",
     edit: null,
     area: "english",
@@ -116,21 +124,23 @@
 
   const dayOf = (key) => state.diary.days[key] || { goals: [], lessons: [] };
 
+  const selectedKey = () => schoolKey(state.anchor);
+
   function shownDays() {
-    return state.view === "week" ? weekDays(state.anchor) : monthWeeks(state.anchor).flat().filter(Boolean);
+    return state.view === "week" ? weekDays(selectedKey()) : monthWeeks(state.anchor).flat().filter(Boolean);
   }
 
+  // The month of the chosen day (in the week) or of the month on screen.
   function rangeLabel() {
-    if (state.view === "month") {
-      const d = dateOf(state.anchor);
-      return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-    }
-    const days = weekDays(state.anchor);
-    const a = dateOf(days[0]);
-    const b = dateOf(days[days.length - 1]);
-    return a.getMonth() === b.getMonth()
-      ? `${a.getDate()}–${b.getDate()} ב${MONTHS[b.getMonth()]}`
-      : `${a.getDate()} ב${MONTHS[a.getMonth()]} – ${b.getDate()} ב${MONTHS[b.getMonth()]}`;
+    const d = dateOf(state.view === "week" ? selectedKey() : state.anchor);
+    return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  // The week or month on screen is not the one of today.
+  function awayFromToday() {
+    const today = schoolKey(todayKey());
+    if (state.view === "week") return !weekDays(selectedKey()).includes(today);
+    return today.slice(0, 7) !== state.anchor.slice(0, 7);
   }
 
   /* ── The server (or, in the preview, the page itself) ── */
@@ -238,53 +248,69 @@
     return `נשלח ל־${studentsText(sent.students)}${opens}`;
   }
 
-  /* ── The main view: the week or the month ── */
+  /* ── The main view: a strip of the week's days and the chosen day, or
+     the month ── */
 
-  function lessonChipHtml(l) {
-    return `
-      <li class="dy-chip${l.sentAt ? " is-sent" : ""}">
-        <span class="dy-chip-icon">${svg("lesson")}</span>
-        <span class="dy-chip-text"><bdi>${esc(l.name)}</bdi></span>
-        ${l.sentAt ? `<span class="dy-chip-sent" title="נשלח לתלמידים" aria-label="נשלח לתלמידים">${svg("check")}</span>` : ""}
-      </li>`;
-  }
-
-  function weekHtml() {
+  function stripHtml() {
     const today = todayKey();
+    const chosen = selectedKey();
+    const days = weekDays(chosen);
     return `
-      <ol class="dy-week">
-        ${weekDays(state.anchor)
+      <div class="dy-strip" style="--dy-cols: ${days.length}">
+        ${days
           .map((key) => {
             const day = dayOf(key);
-            const d = dateOf(key);
-            const empty = !day.goals.length && !day.lessons.length;
-            const unsent = day.lessons.filter((l) => !l.sentAt).length;
+            const planned = day.goals.length || day.lessons.length;
+            const on = key === chosen;
             return `
-              <li class="dy-day${key === today ? " is-today" : ""}${key < today ? " is-past" : ""}${empty ? " is-empty" : ""}">
-                <button type="button" class="dy-day-open" data-day="${key}" aria-label="${esc(dayTitle(key))}">
-                  <span class="dy-day-name">${DAY_NAMES[d.getDay()]}</span>
-                  <span class="dy-day-date">${shortDate(key)}</span>
-                  ${key === today ? `<span class="dy-day-now">היום</span>` : ""}
-                </button>
-                ${day.goals.length ? `<ul class="dy-goals">${day.goals.map((g) => `<li>${svg("goal")}<span>${esc(g.text)}</span></li>`).join("")}</ul>` : ""}
-                ${day.lessons.length ? `<ul class="dy-chips">${day.lessons.map(lessonChipHtml).join("")}</ul>` : ""}
-                <span class="dy-day-foot">${
-                  empty
-                    ? `${svg("plus")}<span>הוספה</span>`
-                    : unsent
-                      ? `<span class="dy-day-wait">${unsent === 1 ? "שיעור אחד לא נשלח" : `${unsent} שיעורים לא נשלחו`}</span>`
-                      : day.lessons.length
-                        ? `<span class="dy-day-ok">${svg("check")}נשלח לתלמידים</span>`
-                        : ""
-                }</span>
-              </li>`;
+              <button type="button" class="dy-sd${on ? " is-on" : ""}${key === today ? " is-today" : ""}${key < today ? " is-past" : ""}" data-select="${key}" aria-pressed="${on}" aria-label="${esc(dayTitle(key))}">
+                <span class="dy-sd-letter">${DAY_LETTERS[dateOf(key).getDay()]}</span>
+                <span class="dy-sd-num">${dateOf(key).getDate()}</span>
+                <i class="dy-sd-dot${planned ? "" : " is-none"}" aria-hidden="true"></i>
+              </button>`;
           })
           .join("")}
-      </ol>`;
+      </div>`;
+  }
+
+  function dayCardHtml() {
+    const key = selectedKey();
+    const today = todayKey();
+    const { goals, lessons } = dayOf(key);
+    const empty = !goals.length && !lessons.length;
+    const rows = (list) => `<ul class="dy-rows">${list.join("")}</ul>`;
+    return `
+      <section class="dy-card${key === today ? " is-today" : ""}${key < today ? " is-past" : ""}" data-day="${key}" aria-label="${esc(dayTitle(key))}">
+        <h3 class="dy-card-title"><span>${DAY_NAMES[dateOf(key).getDay()]} ${shortDate(key)}</span>${key === today ? `<span class="dy-now">היום</span>` : ""}</h3>
+        ${
+          goals.length
+            ? `<p class="dy-label">מטרות</p>${rows(goals.map((g) => `<li class="dy-row">${svg("goal")}<span class="dy-row-text"><span class="dy-row-name">${esc(g.text)}</span></span></li>`))}`
+            : ""
+        }
+        ${
+          lessons.length
+            ? `<p class="dy-label">שיעורים</p>${rows(
+                lessons.map(
+                  (l) => `
+                  <li class="dy-row">
+                    ${svg("lesson")}
+                    <span class="dy-row-text">
+                      <span class="dy-row-name"><bdi>${esc(l.name)}</bdi></span>
+                      <span class="dy-row-meta">${esc(lessonStatus(l, key))}</span>
+                    </span>
+                  </li>`
+                )
+              )}`
+            : ""
+        }
+        ${empty ? `<p class="dy-none">עוד אין שיעורים ומטרות ליום הזה.</p>` : ""}
+        <button type="button" class="dy-card-add" data-day="${key}">${svg("plus")}<span>${empty ? "הוספה" : "הוספה ועריכה"}</span></button>
+      </section>`;
   }
 
   function monthHtml() {
     const today = todayKey();
+    const chosen = selectedKey();
     const head = [0, 1, 2, 3, 4, 5, 6]
       .filter((i) => SHOW_SATURDAY || i !== 6)
       .map((i) => `<span class="dy-month-wd">${DAY_LETTERS[i]}</span>`)
@@ -299,7 +325,7 @@
         const unsent = day.lessons.some((l) => !l.sentAt);
         const label = `${dayTitle(key)}${day.lessons.length ? ` — ${day.lessons.length === 1 ? "שיעור אחד" : `${day.lessons.length} שיעורים`}` : ""}`;
         return `
-          <button type="button" class="dy-cell${key === today ? " is-today" : ""}${key < today ? " is-past" : ""}${day.lessons.length || day.goals.length ? " has-plan" : ""}" data-day="${key}" aria-label="${esc(label)}">
+          <button type="button" class="dy-cell${key === chosen ? " is-on" : ""}${key === today ? " is-today" : ""}${key < today ? " is-past" : ""}${day.lessons.length || day.goals.length ? " has-plan" : ""}" data-select="${key}" aria-label="${esc(label)}">
             <span class="dy-cell-num">${dateOf(key).getDate()}</span>
             ${shown.map((l) => `<span class="dy-cell-lesson${l.sentAt ? " is-sent" : ""}"><bdi>${esc(l.name)}</bdi></span>`).join("")}
             ${more > 0 ? `<span class="dy-cell-more">+${more}</span>` : ""}
@@ -327,22 +353,15 @@
     return `<label class="dy-target"><span class="dy-target-label">שולחים:</span><select data-target>${options}</select></label>`;
   }
 
-  function mainHtml() {
-    const week = state.view === "week";
-    const unsent = shownDays().reduce((n, key) => n + dayOf(key).lessons.filter((l) => !l.sentAt).length, 0);
+  // Who gets the lessons, in a few words: "כל התלמידים" or "כיתה ה1".
+  function targetName() {
+    const cls = (room().classes() || []).find((c) => c.id === state.diary.target);
+    return cls ? `כיתה ${cls.name}` : "כל התלמידים";
+  }
+
+  // The gear's settings: the automatic sending and who gets the lessons.
+  function settingsHtml() {
     return `
-      <div class="dy-top">
-        <div class="dy-views" role="group" aria-label="תצוגת היומן">
-          <button type="button" class="dy-view${week ? " is-on" : ""}" data-view="week" aria-pressed="${week}">שבוע</button>
-          <button type="button" class="dy-view${week ? "" : " is-on"}" data-view="month" aria-pressed="${!week}">חודש</button>
-        </div>
-        <div class="dy-nav">
-          <button type="button" class="dy-arrow" data-move="-1" aria-label="${week ? "השבוע הקודם" : "החודש הקודם"}">${svg("prev")}</button>
-          <span class="dy-range">${esc(rangeLabel())}</span>
-          <button type="button" class="dy-arrow" data-move="1" aria-label="${week ? "השבוע הבא" : "החודש הבא"}">${svg("next")}</button>
-          <button type="button" class="dy-today" data-today>היום</button>
-        </div>
-      </div>
       <div class="dy-send">
         <label class="dy-auto">
           <input type="checkbox" data-auto${state.diary.auto ? " checked" : ""} />
@@ -350,18 +369,31 @@
           <span class="dy-auto-text">שליחה אוטומטית לתלמידים</span>
         </label>
         ${targetHtml()}
+        <p class="dy-send-note">התלמידים מקבלים כל שיעור עם התרגול שלו.</p>
+        <p class="dy-send-note">אצלם הוא נעול עד היום של השיעור.</p>
+      </div>`;
+  }
+
+  function mainHtml() {
+    const week = state.view === "week";
+    const unsent = shownDays().reduce((n, key) => n + dayOf(key).lessons.filter((l) => !l.sentAt).length, 0);
+    const foot = state.diary.auto
+      ? `<button type="button" class="dy-foot" data-settings>${svg("send")}<span>נשלח אוטומטית ל${esc(targetName())}</span></button>`
+      : unsent
+        ? `<button type="button" class="dy-send-all" data-send-range aria-label="שליחת השיעורים ש${week ? "בשבוע" : "בחודש"} לתלמידים">${svg("send")}<span>שליחת ${unsent === 1 ? "השיעור" : `${unsent} שיעורים`} לתלמידים</span></button>`
+        : "";
+    return `
+      ${state.settings ? settingsHtml() : ""}
+      <div class="dy-nav">
+        <button type="button" class="dy-arrow" data-move="-1" aria-label="${week ? "השבוע הקודם" : "החודש הקודם"}">${svg("prev")}</button>
+        <button type="button" class="dy-range" data-view="${week ? "month" : "week"}" aria-label="${week ? "הצגת החודש כולו" : "חזרה לשבוע"}">
+          <span>${esc(rangeLabel())}</span>${svg(week ? "down" : "up")}
+        </button>
+        <button type="button" class="dy-arrow" data-move="1" aria-label="${week ? "השבוע הבא" : "החודש הבא"}">${svg("next")}</button>
+        ${awayFromToday() ? `<button type="button" class="dy-today" data-today>היום</button>` : ""}
       </div>
-      <div class="dy-tips">
-        <p>לוחצים על יום כדי להוסיף לו שיעורים ומטרות.</p>
-        <p>${state.diary.auto ? "כל שיעור שמוסיפים נשלח מיד לתלמידים, עם התרגול שלו." : "התלמידים מקבלים את השיעור ואת התרגול שלו."}</p>
-        <p>אצל התלמידים הוא נעול עד היום של השיעור.</p>
-      </div>
-      ${week ? weekHtml() : monthHtml()}
-      ${
-        unsent && !state.diary.auto
-          ? `<button type="button" class="dy-send-all" data-send-range>${svg("send")}<span>שליחת ${unsent === 1 ? "השיעור" : `${unsent} השיעורים`} ש${week ? "בשבוע" : "בחודש"} לתלמידים</span></button>`
-          : ""
-      }`;
+      ${week ? `${stripHtml()}${dayCardHtml()}` : monthHtml()}
+      ${foot}`;
   }
 
   /* ── A day: its goals and lessons ── */
@@ -523,6 +555,18 @@
     el.innerHTML = state.pane === "day" ? dayPaneHtml() : state.pane === "pick" ? pickPaneHtml() : mainHtml();
     el.dataset.pane = state.pane || "main";
     bindPane(el);
+    // The gear in the dialog's head: on the main view only.
+    const gear = dialog?.querySelector("[data-dy-gear]");
+    if (gear) {
+      gear.hidden = Boolean(state.pane);
+      gear.classList.toggle("is-on", state.settings);
+      gear.setAttribute("aria-pressed", String(state.settings));
+    }
+  }
+
+  function toggleSettings() {
+    state.settings = !state.settings;
+    render();
   }
 
   function dirty(on = true) {
@@ -660,10 +704,10 @@
 
   function bindPane(el) {
     // The week or the month.
+    // The month's name switches between the week and the month (of the
+    // chosen day).
     el.querySelectorAll("[data-view]").forEach((btn) =>
       btn.addEventListener("click", () => {
-        // The month of the week on screen: the month of its Sunday.
-        if (btn.dataset.view === "month" && state.view === "week") state.anchor = weekDays(state.anchor)[0];
         state.view = btn.dataset.view;
         render();
       })
@@ -671,10 +715,12 @@
     el.querySelectorAll("[data-move]").forEach((btn) =>
       btn.addEventListener("click", () => {
         const step = Number(btn.dataset.move);
-        if (state.view === "week") state.anchor = addDays(state.anchor, 7 * step);
+        if (state.view === "week") state.anchor = addDays(selectedKey(), 7 * step);
         else {
           const d = dateOf(state.anchor);
-          state.anchor = keyOf(new Date(d.getFullYear(), d.getMonth() + step, 1));
+          const first = keyOf(new Date(d.getFullYear(), d.getMonth() + step, 1));
+          // Today's month opens on today, any other on its first day.
+          state.anchor = todayKey().slice(0, 7) === first.slice(0, 7) ? todayKey() : first;
         }
         render();
       })
@@ -683,13 +729,17 @@
       state.anchor = todayKey();
       render();
     });
-    el.querySelectorAll("[data-day]").forEach((btn) => btn.addEventListener("click", () => openDay(btn.dataset.day)));
-    // A tap anywhere on a day card of the week opens it.
-    el.querySelectorAll(".dy-day").forEach((card) =>
-      card.addEventListener("click", (e) => {
-        if (!e.target.closest("[data-day]")) openDay(card.querySelector("[data-day]").dataset.day);
+    // A day of the strip or the month: it shows in the week.
+    el.querySelectorAll("[data-select]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        state.anchor = btn.dataset.select;
+        state.view = "week";
+        render();
       })
     );
+    // The chosen day's card: a tap anywhere on it opens the day to edit.
+    el.querySelector(".dy-card")?.addEventListener("click", (e) => openDay(e.currentTarget.dataset.day));
+    el.querySelector("[data-settings]")?.addEventListener("click", toggleSettings);
     el.querySelector("[data-auto]")?.addEventListener("change", (e) => saveSettings({ auto: e.target.checked }, e.target));
     el.querySelector("[data-target]")?.addEventListener("change", (e) => saveSettings({ target: e.target.value }));
     el.querySelector("[data-send-range]")?.addEventListener("click", sendRange);
@@ -782,6 +832,13 @@
       dialog = dlg;
       state.pane = "";
       state.edit = null;
+      state.settings = false;
+      // The sending settings' gear, next to the dialog's close button.
+      const close = dlg.querySelector(".room-dlg-head [data-close]");
+      if (close && !dlg.querySelector("[data-dy-gear]")) {
+        close.insertAdjacentHTML("beforebegin", `<button type="button" class="dy-gear" data-dy-gear aria-pressed="false" aria-label="הגדרות שליחה לתלמידים" title="הגדרות שליחה">${svg("gear")}</button>`);
+        dlg.querySelector("[data-dy-gear]").addEventListener("click", toggleSettings);
+      }
       if (state.loaded) {
         render();
         return;

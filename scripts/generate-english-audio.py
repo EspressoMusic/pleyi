@@ -36,7 +36,8 @@ LIST_FILE = os.path.join(ROOT, "public", "js", "english-audio-clips.js")
 # the chain and host name are still checked.
 _context = ssl.create_default_context()
 _context.verify_flags &= ~ssl.VERIFY_X509_STRICT
-edge_tts.communicate._SSL_CTX = _context
+edge_tts.communicate._SSL_CTX = _context  # edge-tts before 7.x
+edge_tts.communicate.SSL_CTX = _context  # 7.x
 
 
 def slug(text):

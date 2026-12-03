@@ -544,12 +544,11 @@
     });
   }
 
+  // The topic's page at the lesson's card (english-learning.js #lesson/<id>);
+  // the slides open from its "פתח שיעור".
   function openLesson(id) {
-    const raw = window.ReadyLessons?.catalog?.[id];
-    if (!raw) return;
-    window.StudentProgress?.record({ kind: "lesson", topicId: raw.topic, topicTitle: raw.namePart || raw.name, itemId: id, itemTitle: raw.namePart || raw.name });
-    if (window.ReadyLessons?.openLesson) window.ReadyLessons.openLesson(id);
-    else location.href = `/services/ready-lessons?lesson=${encodeURIComponent(id)}`;
+    if (!window.ReadyLessons?.catalog?.[id]) return;
+    location.hash = `lesson/${encodeURIComponent(id)}`;
   }
 
   /* ── Games: a card per English game; they play with the words of the

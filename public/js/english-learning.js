@@ -32,13 +32,18 @@
       backToTopic: "חזרה לנושא",
       stepGames: "משחקים",
       miniReadStep: "3 משפטים ושאלות",
+      huntFind: (what) => `לחצו בקטע על כל ${what}`,
+      huntWords: "המילים של השיעור",
+      huntAll: "מצאתם את כולן!",
       setLetters: "אותיות",
       setAll: "כל האותיות",
       setLesson: (n) => `תרגול לשיעור ${n}`,
+      setLessonKicker: "תרגול לשיעור",
       setTopicAll: "תרגול על כל הנושא",
       openSet: "לתרגילים",
       backToLesson: "חזרה לשיעור",
       playGame: "לשחק",
+      pickGame: "בחרו משחק",
       playTogether: "משחק עם חברים",
       openLesson: "פתיחת השיעור",
       lessonInfo: "מידע על השיעור",
@@ -141,6 +146,10 @@
       readInstr: "קראו את הטקסט, ואחר כך עברו לשאלות.",
       questionsInstr: "ענו על השאלות לפי הטקסט.",
       backToText: "חזרה לטקסט",
+      stackInstr: "קראו את הטקסט וענו על השאלה שמתחתיו.",
+      stackWordsInstr: "לחצו על מילה כדי לשמוע ולראות פירוש.",
+      hintBtn: "רמז",
+      hintTitle: "סימון המשפט שבו נמצאת התשובה",
       backToQuestion: "חזרה לשאלה",
       markAllFound: "מצאתם את כולן!",
       markRevealed: "מה שחסר מסומן בכתום.",
@@ -168,10 +177,10 @@
       dictNone: "עוד אין לנו תרגום למילה הזו.",
       dictFrom: (base) => `צורה של ${base}`,
       dictMarkNote: "כדי לסמן מילים, כבו את „תרגום מילים”.",
-      wordsBtn: "מילים",
+      wordsBtn: "מצב פירוש מילים",
       wordsBtnOff: "לחיצה על מילה באנגלית: שומעים אותה ורואים מה היא אומרת",
       wordsBtnOn: "חזרה לתרגיל",
-      wordsHint: "כדי לענות, לוחצים שוב על „מילים”.",
+      wordsHint: "כדי לענות, לוחצים שוב על „מצב פירוש מילים”.",
       wordLetter: (name) => `האות ${name}`,
       glossary: "מילים חשובות:",
       partMark: (s, t) => `סימון: ${s} מתוך ${t}`,
@@ -181,6 +190,12 @@
       yourAnswer: "כתבתם:",
       helpButton: "הסבר ודוגמה",
       helpOpen: (name) => `הסבר ודוגמה: ${name}`,
+      cardInfo: (name) => `בקצרה: ${name}`,
+      cardInfoShort: "בקצרה",
+      cardFront: (name) => `חזרה לכרטיס: ${name}`,
+      cardFrontShort: "חזרה",
+      topicReadBack: "קוראים קטע קצר ועונים על שאלות",
+      cardReadWhat: (q) => ["קוראים את הקטע", `ועונים על ${q} שאלות`],
       helpWhat: "מה עושים?",
       helpStart: "להתחלת התרגיל",
       helpGotIt: "הבנתי",
@@ -199,6 +214,7 @@
         match: "לוחצים על משהו בצד אחד ואז על מה שמתאים לו בצד השני, עד שכל הזוגות מחוברים.",
         reading: "מסמנים מילה בלחיצה עליה, ובסוף לוחצים על „לשאלות”.",
         "mini-read": "קוראים את 3 המשפטים ולוחצים על התשובה הנכונה. המשפטים נשארים, והשאלות מתחלפות מתחתם.",
+        "word-hunt": "לוחצים בקטע על כל המילים של השיעור. כל מילה עפה כמו בלון, עם מה שהיא אומרת בקטע. אחר כך עונים על השאלות מתחת לקטע.",
         "find-error": "קוראים את המשפט ולוחצים על המילה שלא נכונה. אחר כך מופיע המשפט המתוקן.",
         "sentence-choice": "קוראים את כל המשפטים ולוחצים על המשפט שכתוב נכון. במחשב אפשר גם להקיש על המספר שלו.",
         letters: "לוחצים על האותיות לפי הסדר. לחיצה על אות שכבר הונחה מחזירה אותה. בסוף לוחצים על „בדיקה”. במחשב אפשר גם להקליד.",
@@ -453,13 +469,18 @@
       backToTopic: "Back to topic",
       stepGames: "Games",
       miniReadStep: "3 sentences and questions",
+      huntFind: () => "Click every word of the lesson in the text",
+      huntWords: "the lesson's words",
+      huntAll: "You found them all!",
       setLetters: "Letters",
       setAll: "All the letters",
       setLesson: (n) => `Practice for lesson ${n}`,
+      setLessonKicker: "Practice for lesson",
       setTopicAll: "Practice on the whole topic",
       openSet: "Exercises",
       backToLesson: "Back to the lesson",
       playGame: "Play",
+      pickGame: "Pick a game",
       playTogether: "Play with friends",
       openLesson: "Open the lesson",
       lessonInfo: "About the lesson",
@@ -562,6 +583,10 @@
       readInstr: "Read the text, then go on to the questions.",
       questionsInstr: "Answer the questions about the text.",
       backToText: "Back to the text",
+      stackInstr: "Read the text and answer the question under it.",
+      stackWordsInstr: "Click a word to hear it and see what it means.",
+      hintBtn: "Hint",
+      hintTitle: "Show the sentence with the answer",
       backToQuestion: "Back to the question",
       markAllFound: "You found them all!",
       markRevealed: "What you missed is marked in orange.",
@@ -589,10 +614,10 @@
       dictNone: "No translation for this word yet.",
       dictFrom: (base) => `A form of ${base}`,
       dictMarkNote: "To mark words, turn off \"Translate words\".",
-      wordsBtn: "Words",
+      wordsBtn: "Word meanings mode",
       wordsBtnOff: "Click an English word: hear it and see what it means",
       wordsBtnOn: "Back to the exercise",
-      wordsHint: "To answer, click \"Words\" again.",
+      wordsHint: "To answer, click \"Word meanings mode\" again.",
       wordLetter: (name) => `The letter ${name}`,
       glossary: "Key words:",
       partMark: (s, t) => `Marking: ${s} of ${t}`,
@@ -602,6 +627,12 @@
       yourAnswer: "You wrote:",
       helpButton: "How it works",
       helpOpen: (name) => `How it works: ${name}`,
+      cardInfo: (name) => `In short: ${name}`,
+      cardInfoShort: "In short",
+      cardFront: (name) => `Back to the card: ${name}`,
+      cardFrontShort: "Back",
+      topicReadBack: "Read a short passage and answer questions",
+      cardReadWhat: (q) => ["Read the passage", `and answer ${q} questions`],
       helpWhat: "What to do",
       helpStart: "Start the exercise",
       helpGotIt: "Got it",
@@ -620,6 +651,7 @@
         match: "Click something on one side, then what matches it on the other side, until every pair is joined.",
         reading: "Click a word to mark it, then click \"To the questions\".",
         "mini-read": "Read the 3 sentences and click the right answer. The sentences stay, and the questions change under them.",
+        "word-hunt": "Click every word of the lesson in the text. Each one flies up like a balloon, with what it means there. Then answer the questions under the text.",
         "find-error": "Read the sentence and click the wrong word. Then the corrected sentence appears.",
         "sentence-choice": "Read all the sentences and click the one that is written correctly. On a computer you can also press its number.",
         letters: "Click the letters in order. Clicking a letter that is already placed sends it back. Then click \"Check\". On a computer you can also type.",
@@ -895,12 +927,14 @@
     back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
     translate: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>`,
     reading: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5V5.5Z"/><path d="M12 6v13.5"/><path d="M5 9h3.5M5 12h3.5M15.5 9H19M15.5 12H19"/></svg>`,
+    hint: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.4 1 2.2V17h6v-.7c0-.8.3-1.6 1-2.2a6.5 6.5 0 0 0-4-11.6Z"/></svg>`,
     // A word with a speech bubble over it: "what does this word mean?"
     wordMeaning: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-5l-2 2.5-2-2.5H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z"/><path d="M8 6.5h8M8 9.5h5"/><path d="M3 18.5h4M10 18.5h4M17 18.5h4M3 21.5h6"/></svg>`,
     highlighter: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 15 7.5-7.5a2.1 2.1 0 0 0-3-3L6 12l-1 4 4-1Z"/><path d="M4 20h7"/></svg>`,
     play: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5v7l5.5-3.5L10 8.5Z" fill="currentColor"/></svg>`,
     stop: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor"/></svg>`,
     info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5.5" r="1.4" fill="currentColor" stroke-width="1.6"/><path d="M12 11v8.5"/></svg>`,
+    turnBack: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3.5V9h5.5"/></svg>`,
     arrowDown: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>`,
     toc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg>`,
     chevron: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`,
@@ -919,6 +953,9 @@
   // Two arrows going round: practice it again.
   ICONS.review = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20.5V16h-4.5"/></svg>`;
   ICONS.clock = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+  // "Open the lesson" (a solid triangle) and a practice set's note (a pencil).
+  ICONS.lessonStart = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5Z" fill="currentColor"/></svg>`;
+  ICONS.pencil = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16Z"/><path d="m14 6 4 4"/></svg>`;
   // An exercise's status on its card: a checked circle, a half-full one.
   ICONS.statusDone = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m7 12.5 3.3 3.3L17 9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   ICONS.statusProgress = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 6a6 6 0 0 1 0 12Z" fill="currentColor"/></svg>`;
@@ -1135,6 +1172,9 @@
   // with its moving dots and the question card, instead of the soft screen.
   // road-safety.js reads the same key for its question games.
   const CLASSIC_KEY = "pleyi-practice-classic";
+  // Hidden for now (user, 2026-12-03): no switch in the settings, and a saved
+  // "on" is ignored so no one is stuck on it. true brings it back.
+  const CLASSIC_ENABLED = false;
   // The question card's color. Light colors only, so the black text and the
   // white answer buttons keep their contrast.
   const CARD_COLOR_KEY = "pleyi-english-card-color";
@@ -1184,7 +1224,7 @@
     words: readFlag(WORDS_KEY, false),
     heQuestions: readFlag(HE_QUESTIONS_KEY, false),
     say: readFlag(SAY_KEY, false),
-    classic: readFlag(CLASSIC_KEY, false),
+    classic: CLASSIC_ENABLED && readFlag(CLASSIC_KEY, false),
     cardColor: readCardColor(),
   };
 
@@ -1198,7 +1238,7 @@
     const root = document.documentElement;
     root.classList.toggle("eng-soft", on && !prefs.classic);
     root.classList.toggle("eng-classic", on && prefs.classic);
-    if (on && prefs.classic) window.PleyiAmbient?.mount();
+    if (on) window.PleyiAmbient?.mount();
   }
 
   /* ── Sound effects (Web Audio, no files) ── */
@@ -1516,6 +1556,7 @@
       </div>
       ${SUBJECT ? "" : `<p class="eng-fc-vocab"><a class="btn btn-candy font-cartoon eng-fc-vocab-link" href="#${CARDS_ROUTE}">${ICONS.cards}<span>${esc(t("cardsVocabLink"))}</span></a></p>`}
       <div class="eng-topic-grid">${vocabTopics().map((topic, i) => topicTileHtml(topic, i + 1)).join("")}</div>`;
+    bindTileFlips(view);
   }
 
   // A tile title that is one short word ("כסף", "שעון") gets bigger letters.
@@ -1525,21 +1566,50 @@
   }
 
   // `num`: the topic's place on the learning path, shown on the tile. Every
-  // topic (reading and exams too) is a plain square tile.
+  // topic (reading and exams too) is a plain square tile. Its link stretches
+  // over the whole tile; the "i" in the corner sits above it and flips the
+  // tile to its back (topicBackHtml, flipCard).
   function topicTileHtml(topic, num) {
+    const title = loc(topic, "title");
     const sub = lang() === "en" || !topic.titleEn ? "" : `<span class="eng-topic-sub" dir="ltr">${esc(topic.titleEn)}</span>`;
     const badge = num ? `<span class="eng-path-num" aria-hidden="true">${num}</span>` : "";
     const img = topic.cover ? `<img class="eng-topic-img" src="${esc(imgUrl(topic.cover))}" alt="" draggable="false" />` : "";
+    const label = num ? `${num}. ${title}` : title;
     return `
       <article class="eng-topic-card">
-        <a class="eng-topic-tile${img ? " has-img" : ""}${badge ? " has-num" : ""}" href="#${esc(topic.id)}">
+        <div class="eng-topic-tile has-flip${img ? " has-img" : ""}${badge ? " has-num" : ""}">
+          <a class="eng-topic-link" href="#${esc(topic.id)}" aria-label="${esc(label)}"></a>
           ${badge}
           ${img}
-          ${topicTitleHtml(loc(topic, "title"))}
+          ${topicTitleHtml(title)}
           ${sub}
-          <span class="font-cartoon eng-topic-open">${esc(t("open"))}${ICONS.back}</span>
-        </a>
+          ${topicBackHtml(topic)}
+          <span class="font-cartoon eng-topic-open" aria-hidden="true">${esc(t("open"))}${ICONS.back}</span>
+          ${flipBtnHtml(title)}
+        </div>
       </article>`;
+  }
+
+  // A topic tile's back: what the topic teaches (its lesson's summary, up to
+  // the first dash). No lesson or exercise counts.
+  function topicBackHtml(topic) {
+    const lessons = topicLessonIds(topic);
+    const exercises = topic.exercises || [];
+    const readingOnly = exercises.length > 0 && exercises.every((ex) => ex.type === "reading");
+    const summary = loc(topic, "lessonSummary") || lessonById(lessons[0])?.summary || "";
+    const what = readingOnly && !summary ? t("topicReadBack") : firstSentence(summary).split(/\s[–—-]\s/)[0].replace(/[.:]$/, "");
+    return cardBackHtml([what]);
+  }
+
+  // The topic tiles' "i" buttons (topicTileHtml).
+  function bindTileFlips(root) {
+    $$(".eng-topic-tile [data-card-flip]", root).forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        flipCard(btn);
+      });
+    });
   }
 
   // The path filters by grade (curriculum-grades.js through ready-lessons.js):
@@ -1555,8 +1625,11 @@
     return [...new Set(topicLessonIds(topic).flatMap((id) => lessonById(id)?.schoolGrades || []))];
   }
 
+  // An area with no grades at all (לשון – high school) ignores a grade that
+  // came in the address, so its path never shows up empty.
   function topicInGrade(topic) {
-    return gradeFilter === "all" || topicGrades(topic).includes(Number(gradeFilter));
+    if (gradeFilter === "all" || !pathTopics().some((tp) => topicGrades(tp).length)) return true;
+    return topicGrades(topic).includes(Number(gradeFilter));
   }
 
   // Only in an area where some topic is in the curriculum at all.
@@ -1675,11 +1748,18 @@
         </div>`).join("");
       // A grade change redraws the grid; the contents stay open if they were.
       const tocOpen = $("#engToc", grid)?.open;
-      grid.innerHTML = gradeBarHtml() + placementBoxHtml() + (stages ? pathTocHtml(path) + stages : `<p class="eng-grade-empty">${esc(t("noGradeTopics"))}</p>`);
+      // The placement note: a small sticky note beside the page title where
+      // the page has a place for it (#engPlaceSlot), else on one row with
+      // the grade picker.
+      const placeSlot = $("#engPlaceSlot");
+      if (placeSlot) placeSlot.innerHTML = placementBoxHtml();
+      const top = gradeBarHtml() + (placeSlot ? "" : placementBoxHtml());
+      grid.innerHTML = (top ? `<div class="eng-top-row">${top}</div>` : "") + (stages ? pathTocHtml(path) + stages : `<p class="eng-grade-empty">${esc(t("noGradeTopics"))}</p>`);
       if (tocOpen) $("#engToc", grid).open = true;
       bindGradeBar(grid);
       bindPathToc(grid);
-      bindPlacementBox(grid);
+      bindPlacementBox(placeSlot || grid);
+      bindTileFlips(grid);
       scrollToPlacedStage();
       return;
     }
@@ -1693,6 +1773,7 @@
           <div class="eng-topic-grid">${tiles}</div>
         </div>`;
     }).join("");
+    bindTileFlips(grid);
   }
 
   // A topic's slide lessons: `lessons` (split into short numbered lessons)
@@ -1721,11 +1802,6 @@
     return window.ENGLISH_LESSON_LEVELS?.[topic.id] || 1;
   }
 
-  // The lesson's screen icon with its level written on the screen.
-  function lessonIconHtml(level) {
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v3M8 20h8"/><text x="12" y="10.3" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="currentColor" stroke="none">${level}</text></svg>`;
-  }
-
   function levelLabel(level) {
     return `${t("level", level)} · ${t("levelName", level)}`;
   }
@@ -1748,6 +1824,7 @@
     if (ex.questions?.[0]?.img) return t("words", new Set(ex.questions.map((q) => q.word)).size);
     if (ex.words) return t("words", ex.words.length);
     if (ex.type === "mini-read") return t("questionsCount", ex.questions.length);
+    if (ex.type === "word-hunt") return t("questionsCount", ex.questions.filter((q) => q.kind !== "find").length);
     return t(SUBJECT ? "questionsCount" : "sentences", ex.questions.length);
   }
 
@@ -1762,18 +1839,17 @@
   // The cards are not links themselves: their title link stretches over the
   // whole card, so the "i" help button can sit inside without nesting a
   // button in a link.
+  // A reading passage in the library: a sticker taped to the page (tape on
+  // top, a little tilt, "i" in the corner). Its level is the section's
+  // heading, so the card shows only the title and its size.
   function levelCardHtml(topic, ex, best, started) {
     const record = best[`${topic.id}/${ex.id}`];
-    const bars = [1, 2, 3, 4].map((n) => `<i${n <= ex.level ? ' class="is-on"' : ""}></i>`).join("");
     return `
-      <div class="eng-level-card eng-level-card--${ex.level} is-library">
-        <span class="eng-level-head">
-          <span class="eng-level-name">${esc(t("level", ex.level))}</span>
-          <span class="eng-level-bars" role="img" aria-label="${esc(t("levelName", ex.level))}">${bars}</span>
-          ${infoBtnHtml(ex)}
-        </span>
+      <div class="eng-level-card eng-level-card--${ex.level} is-library is-sticker">
+        ${infoBtnHtml(ex)}
         <a class="eng-level-title eng-card-link" href="#${esc(topic.id)}/${esc(ex.id)}" dir="auto">${esc(passageTitle(ex))}</a>
         <span class="eng-level-meta">${esc(t("readingMeta", passageWordCount(ex), ex.questions.length))}</span>
+        ${cardBackHtml(t("cardReadWhat", ex.questions.length))}
         ${statusHtml(exerciseStatus(topic, ex, best, started))}
         ${record ? `<span class="eng-ex-best">${esc(t("best", record.score, record.total))}</span>` : ""}
       </div>`;
@@ -1781,7 +1857,12 @@
 
   // Printable worksheets (english-printables.js): a card per sheet and one
   // for the whole pack, each opening the print page.
+  // Hidden at the user's request (2026-12-01): no print cards and no paper
+  // button on the exercises. true brings both back.
+  const PRINT_ENABLED = false;
+
   function printCardsHtml(topic) {
+    if (!PRINT_ENABLED) return "";
     const pack = window.ENGLISH_PRINTABLES?.[topic.id];
     if (!pack?.sheets?.length) return "";
     const href = (sheet) =>
@@ -1906,52 +1987,58 @@
   const TOGETHER_ON = false;
   const TOGETHER_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="7" r="3"/><circle cx="17.5" cy="7" r="3"/><path d="M1.5 20v-1.5A4.5 4.5 0 0 1 6 14h1a4.5 4.5 0 0 1 4.5 4.5V20M12.5 20v-1.5A4.5 4.5 0 0 1 17 14h1a4.5 4.5 0 0 1 4.5 4.5V20"/></svg>`;
 
-  function togetherCardHtml(topic) {
-    if (!TOGETHER_ON) return "";
-    const category = /^vocab-(.+)$/.exec(topic.id)?.[1];
-    const href = category ? `/together?topic=${encodeURIComponent(category)}` : "/together";
+  // The one "games" card that opens the games' picker (help.openGames).
+  const GAMES_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.6 3.2a2.6 2.6 0 0 1-4.5 1.2L14.6 15H9.4l-2.2 2.4a2.6 2.6 0 0 1-4.5-1.2L2.1 13A5 5 0 0 1 7 7Z"/><path d="M7.5 10v4M5.5 12h4"/><circle cx="15.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="17.8" cy="13.2" r="1" fill="currentColor" stroke="none"/></svg>`;
+
+  // Every game the topic offers: the trivia, the picture games, the /play
+  // games (`play`: launchPlayGame) and play-together when it's on.
+  function topicGames(topic) {
+    const games = window.EnglishGames;
+    const trivia = findGame(topic, "game-trivia");
+    const words = gameWords(topic);
+    const pictureGames = games && words.length ? games.listFor(words) : [];
+    const list = [...(trivia ? [trivia] : []), ...pictureGames].map((game) => ({
+      id: game.id,
+      icon: game.icon,
+      title: loc(game, "title"),
+      href: `#${topic.id}/game-${game.id}`,
+      best: games.bestText(topic.id, game.id),
+    }));
+    playGamesFor(topic).forEach((g) =>
+      list.push({ id: g.id, icon: g.icon, title: lang() === "en" ? g.labelEn : g.label, play: g.id })
+    );
+    if (TOGETHER_ON && words.length && list.length) {
+      const category = /^vocab-(.+)$/.exec(topic.id)?.[1];
+      const href = category ? `/together?topic=${encodeURIComponent(category)}` : "/together";
+      list.push({ id: "together", icon: TOGETHER_ICON, title: t("playTogether"), href });
+    }
+    return list;
+  }
+
+  function gameCardHtml(game) {
+    const attrs = game.play ? `href="#" data-play-game="${esc(game.play)}"` : `href="${esc(game.href)}"`;
     return `
-      <div class="eng-ex-card eng-ex-card--game eng-ex-card--game-together">
-        <span class="eng-ex-icon">${TOGETHER_ICON}</span>
+      <div class="eng-ex-card eng-ex-card--game eng-ex-card--game-${esc(game.id)}">
+        <span class="eng-ex-icon">${game.icon}</span>
         <span class="eng-ex-text">
-          <a class="eng-ex-title eng-card-link" href="${esc(href)}">${esc(t("playTogether"))}</a>
+          <a class="eng-ex-title eng-card-link" ${attrs}>${esc(game.title)}</a>
+          ${game.best ? `<span class="eng-ex-best">${esc(game.best)}</span>` : ""}
         </span>
         <span class="eng-item-action" aria-hidden="true">${esc(t("playGame"))}</span>
       </div>`;
   }
 
-  function gameCardsHtml(topic) {
-    const games = window.EnglishGames;
-    const trivia = findGame(topic, "game-trivia");
-    const words = gameWords(topic);
-    const pictureGames = games && words.length ? games.listFor(words) : [];
-    const playCards = playGamesFor(topic)
-      .map(
-        (g) => `
-          <div class="eng-ex-card eng-ex-card--game eng-ex-card--game-${esc(g.id)}">
-            <span class="eng-ex-icon">${g.icon}</span>
-            <span class="eng-ex-text">
-              <a class="eng-ex-title eng-card-link" href="#" data-play-game="${esc(g.id)}">${esc(lang() === "en" ? g.labelEn : g.label)}</a>
-            </span>
-            <span class="eng-item-action" aria-hidden="true">${esc(t("playGame"))}</span>
-          </div>`
-      )
-      .join("");
-    if (!trivia && !pictureGames.length && !playCards) return "";
-    return [...(trivia ? [trivia] : []), ...pictureGames]
-      .map((game) => {
-        const best = games.bestText(topic.id, game.id);
-        return `
-          <div class="eng-ex-card eng-ex-card--game eng-ex-card--game-${esc(game.id)}">
-            <span class="eng-ex-icon">${game.icon}</span>
-            <span class="eng-ex-text">
-              <a class="eng-ex-title eng-card-link" href="#${esc(topic.id)}/game-${esc(game.id)}">${esc(loc(game, "title"))}</a>
-              ${best ? `<span class="eng-ex-best">${esc(best)}</span>` : ""}
-            </span>
-            <span class="eng-item-action" aria-hidden="true">${esc(t("playGame"))}</span>
-          </div>`;
-      })
-      .join("") + playCards + (words.length ? togetherCardHtml(topic) : "");
+  // One game: its own card. More: one "games" card that opens the picker.
+  function gameCardsHtml(list) {
+    if (list.length < 2) return list.map(gameCardHtml).join("");
+    return `
+      <div class="eng-ex-card eng-ex-card--game eng-ex-card--games-all">
+        <span class="eng-ex-icon">${GAMES_ICON}</span>
+        <span class="eng-ex-text">
+          <a class="eng-ex-title eng-card-link" href="#" data-games-pick>${esc(t("stepGames"))}</a>
+        </span>
+        <span class="eng-item-action" aria-hidden="true">${esc(t("playGame"))}</span>
+      </div>`;
   }
 
   // Opens a topic's slide lesson (from its card or its "i" dialog).
@@ -1966,6 +2053,20 @@
     });
     if (window.ReadyLessons?.openLesson) window.ReadyLessons.openLesson(id);
     else window.location.href = `/services/ready-lessons?lesson=${encodeURIComponent(id)}`;
+  }
+
+  // A library's lesson card lands on the topic page at the lesson's card,
+  // which grows for a moment so the eye finds it (the slides wait for its
+  // "פתח שיעור").
+  function showLessonCard(id) {
+    const card = $$(".eng-lesson-card", views.topic()).find((c) => c.dataset.lessonId === id);
+    if (!card) return;
+    requestAnimationFrame(() => {
+      if (card.previousElementSibling) card.scrollIntoView({ block: "center" });
+      card.classList.remove("is-picked");
+      void card.offsetWidth;
+      card.classList.add("is-picked");
+    });
   }
 
   // A topic's practice in sets (the letters topic): one per lesson's letters,
@@ -1984,10 +2085,11 @@
         id: set.id,
         lesson: set.lesson,
         title: `${t("setLetters")} ${loc(set, "title")}`,
+        kicker: t("setLetters"),
         range: set.id.toUpperCase().replace("-", "–"),
         list: practice.filter((ex) => ex.set === set.id),
       }));
-      sets.push({ id: SET_ALL, title: t("setAll"), range: "A–Z", list: practice.filter((ex) => !ex.set) });
+      sets.push({ id: SET_ALL, title: t("setAll"), kicker: t("setAll"), range: "A–Z", list: practice.filter((ex) => !ex.set) });
       return sets.filter((set) => set.list.length);
     }
     const lessons = topicLessonIds(topic);
@@ -1996,11 +2098,12 @@
       id,
       lesson: id,
       title: t("setLesson", i + 1),
-      part: lessonById(id)?.partTitle || "",
+      kicker: t("setLessonKicker"),
+      part: lessonById(id)?.partTitle || lessonById(id)?.namePart || lessonById(id)?.name || "",
       range: String(i + 1),
       list: practice.filter((ex) => ex.lesson === id),
     }));
-    sets.push({ id: SET_ALL, title: t("setTopicAll"), range: "", list: practice.filter((ex) => !lessons.includes(ex.lesson)) });
+    sets.push({ id: SET_ALL, title: t("setTopicAll"), kicker: t("setTopicAll"), part: loc(topic, "title"), range: "", list: practice.filter((ex) => !lessons.includes(ex.lesson)) });
     return sets.filter((set) => set.list.length);
   }
 
@@ -2026,23 +2129,25 @@
     const started = readStarted();
     const lessonIds = topicLessonIds(topic);
 
-    // The lesson's slide count, length and summary are in its "i" dialog.
-    // A topic split into numbered lessons shows the number on the icon.
-    const lessonCard = lessonIds
+    // A sticker per lesson, taped to the page (2026-12-01, user's pick): the
+    // "i" in the corner turns it over, "שיעור N" on a teal marker, the
+    // lesson's own title big, and "open the lesson" under it.
+    const lessonCards = lessonIds
       .map((id, i) => {
-        const iconLabel = lessonIds.length > 1 ? t("lessonNum", i + 1) : levelLabel(lessonLevel(topic));
-        const iconNum = lessonIds.length > 1 ? i + 1 : lessonLevel(topic);
+        const lesson = lessonById(id);
+        const numbered = lessonIds.length > 1;
+        const tag = numbered && lesson?.partTitle ? t("lessonNum", i + 1) : "";
         return `
         <div class="eng-lesson-card" data-lesson-id="${esc(id)}">
-          <span class="eng-lesson-icon" role="img" aria-label="${esc(iconLabel)}" title="${esc(iconLabel)}">${lessonIconHtml(iconNum)}</span>
-          <h4 class="eng-lesson-title">${lessonTitleHtml(topic, id)}</h4>
-          <div class="eng-lesson-actions">
-            <button type="button" class="eng-info-btn" data-lesson-info="${esc(id)}" aria-haspopup="dialog" aria-label="${esc(t("lessonInfo"))}" title="${esc(t("lessonInfo"))}">${ICONS.info}</button>
-            <button type="button" class="btn btn-primary btn-candy font-cartoon eng-lesson-open" data-lesson-id="${esc(id)}">${esc(t("openLesson"))}</button>
-          </div>
+          ${flipBtnHtml(lesson?.name || t("lessonInfo"))}
+          ${tag ? `<span class="eng-lesson-tag">${esc(tag)}</span>` : ""}
+          <h4 class="eng-lesson-title">${numbered && lesson?.partTitle ? mixedText(lesson.partTitle) : lessonTitleHtml(topic, id)}</h4>
+          ${lessonBackHtml(topic, id)}
+          <button type="button" class="btn btn-primary btn-candy font-cartoon eng-lesson-open" data-lesson-id="${esc(id)}">${ICONS.lessonStart}<span>${esc(t("openLesson"))}</span></button>
         </div>`;
       })
       .join("");
+    const lessonCard = lessonCards ? `<div class="eng-lesson-stickers">${lessonCards}</div>` : "";
 
     const decks = (topic.presentations || [])
       .map(
@@ -2059,8 +2164,7 @@
       .join("");
 
     // Exercise and reading passage cards: the title, and on the side whether
-    // the student did it already. The level, the question count and the best
-    // score are in the "i" dialog.
+    // the student did it already. No "i" on these (2026-12-02, user's ask).
     const exerciseCard = (ex) => {
       const reading = ex.type === "reading";
       return `
@@ -2071,7 +2175,6 @@
           </span>
           ${statusHtml(exerciseStatus(topic, ex, best, started))}
           ${paperBtnHtml(topic, ex)}
-          ${infoBtnHtml(ex)}
           <span class="eng-item-action" aria-hidden="true">${esc(t("practice"))}</span>
         </div>`;
     };
@@ -2102,24 +2205,27 @@
     const setCard = (set) => {
       const statuses = set.list.map((ex) => exerciseStatus(topic, ex, best, started));
       const status = statuses.every((s) => s === "done") ? "done" : statuses.some(Boolean) ? "progress" : "";
+      // A green note taped to the page: what it practices, the lesson's
+      // number (the letters, or a list for the whole topic) big, and a
+      // pencil — or, once started, the set's status in its place.
       return `
-        <div class="eng-ex-card eng-ex-card--set${set.range ? "" : " eng-ex-card--set-all"}">
-          <span class="eng-ex-icon eng-set-icon" dir="ltr" aria-hidden="true">${set.range ? esc(set.range) : ICONS.toc}</span>
-          <span class="eng-ex-text">
-            <a class="eng-ex-title eng-card-link" href="#${esc(topic.id)}/${SET_PREFIX}${esc(set.id)}">${esc(set.title)}</a>
-          </span>
-          ${statusHtml(status)}
-          <span class="eng-item-action" aria-hidden="true">${esc(t("openSet"))}</span>
+        <div class="eng-set-note${set.range ? "" : " eng-set-note--all"}">
+          <a class="eng-set-note-link eng-card-link" href="#${esc(topic.id)}/${SET_PREFIX}${esc(set.id)}">
+            <span class="eng-set-note-kicker">${esc(set.kicker || set.title)}</span>
+            <span class="eng-set-note-big" dir="ltr">${set.range ? esc(set.range) : ICONS.toc}</span>
+          </a>
+          ${statusHtml(status) || `<span class="eng-set-note-icon" aria-hidden="true">${ICONS.pencil}</span>`}
         </div>`;
     };
     const exercises = sets.length
-      ? `<div class="eng-ex-grid">${sets.map(setCard).join("")}</div>`
+      ? `<div class="eng-set-notes">${sets.map(setCard).join("")}</div>`
       : practice.length
         ? grid(practice)
         : "";
 
     const printables = printCardsHtml(topic);
-    const gameCards = gameCardsHtml(topic);
+    const gameList = topicGames(topic);
+    const gameCards = gameCardsHtml(gameList);
     const units = readingUnits(topic);
 
     // A vocabulary topic on the path goes back to the path, not the hub.
@@ -2170,7 +2276,7 @@
         `<div id="engPractice" class="eng-practice-anchor"></div><div id="engReviewSlot">${reviewStripHtml(topic)}</div>${exercises || (gameCards ? "" : `<p class="eng-empty">${esc(t("noExercises"))}</p>`)}${
           gameCards
             ? `<div class="eng-practice-games">
-                <h4 class="eng-practice-sub">${esc(t("stepGames"))}</h4>
+                ${gameList.length < 2 ? `<h4 class="eng-practice-sub">${esc(t("stepGames"))}</h4>` : ""}
                 <div class="eng-ex-grid">${gameCards}</div>
               </div>`
             : ""
@@ -2202,13 +2308,15 @@
         launchPlayGame(topic, link.dataset.playGame);
       })
     );
+    $$("[data-games-pick]", view).forEach((link) =>
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        help.openGames(topic, link);
+      })
+    );
     $$(".eng-lesson-open", view).forEach((btn) =>
       btn.addEventListener("click", () => openTopicLesson(topic, btn.dataset.lessonId))
     );
-    $$("[data-lesson-info]", view).forEach((btn) =>
-      btn.addEventListener("click", (e) => help.openLesson(topic, e.currentTarget, btn.dataset.lessonInfo))
-    );
-
     $$("[data-presentation]", view).forEach((link) => {
       link.addEventListener("click", (e) => {
         e.preventDefault();
@@ -2315,7 +2423,7 @@
   function buildRound(topic, ex) {
     // A passage's questions follow the text, and a chat's lines one another,
     // so they keep their order.
-    if (ex.type === "reading" || ex.type === "exam" || ex.type === "chat" || ex.type === "mini-read") return [...ex.questions];
+    if (ex.type === "reading" || ex.type === "exam" || ex.type === "chat" || ex.type === "mini-read" || ex.type === "word-hunt") return [...ex.questions];
     const seen = seenKeys(topic, ex);
     if (ex.type === "match") return [{ pairs: freshest(poolOf(ex), ex.boardSize || 6, seen) }];
     return freshest(poolOf(ex), ex.roundSize || 10, seen);
@@ -2352,7 +2460,7 @@
 
   // A passage, an exam, or an exercise whose items all fit in one round.
   function fitsOneRound(ex) {
-    if (ex.type === "reading" || ex.type === "exam" || ex.type === "mini-read") return true;
+    if (ex.type === "reading" || ex.type === "exam" || ex.type === "mini-read" || ex.type === "word-hunt") return true;
     return poolOf(ex).length <= (ex.type === "match" ? ex.boardSize || 6 : ex.roundSize || 10);
   }
 
@@ -2683,7 +2791,7 @@
   // passages have their own switch, "Hebrew questions".
   function hasTranslation(exercise) {
     if (runner.round.some((q) => q?.sentenceHe)) return true;
-    return ["choice", "truefalse", "write", "find-error", "letters", "dictation", "chat", "mini-read"].includes(exercise.type) && !!exercise.questions?.some((q) => q.he);
+    return ["choice", "truefalse", "write", "find-error", "letters", "dictation", "chat", "mini-read", "word-hunt"].includes(exercise.type) && !!exercise.questions?.some((q) => q.he);
   }
 
   function toolsHtml() {
@@ -2708,7 +2816,7 @@
           ${showTranslate ? tool("engTranslateToggle", prefs.translate, ICONS.translate, t("translate"), t(prefs.translate ? "translateOn" : "translateOff")) : ""}
           ${showSay ? tool("engSayToggle", prefs.say, ICONS.sayHe, t("sayTool"), t(prefs.say ? "sayToolOn" : "sayToolOff")) : ""}
           ${tool("engSoundToggle", prefs.sound, prefs.sound ? ICONS.listen : ICONS.soundOff, t("sound"), t(prefs.sound ? "soundOn" : "soundOff"))}
-          ${softScreen ? tool("engClassicToggle", prefs.classic, ICONS.sparkles, t("classicLook"), t(prefs.classic ? "classicLookOn" : "classicLookOff")) : ""}
+          ${softScreen && CLASSIC_ENABLED ? tool("engClassicToggle", prefs.classic, ICONS.sparkles, t("classicLook"), t(prefs.classic ? "classicLookOn" : "classicLookOff")) : ""}
           <div class="eng-settings-colors">
             <button type="button" class="eng-setting" id="engColorToggle" aria-expanded="${colorsOpen}" aria-controls="engColorSwatches">${ICONS.palette}<span class="eng-setting-label">${esc(t("cardColorTitle"))}</span><span class="eng-color-current eng-color-swatch--${prefs.cardColor}" aria-hidden="true"></span><span class="eng-color-chevron" aria-hidden="true"></span></button>
             <div class="eng-color-swatches${colorsOpen ? "" : " hidden"}" id="engColorSwatches" role="group" aria-label="${esc(t("cardColorTitle"))}">
@@ -2908,7 +3016,7 @@
     const place = runner.review.placement;
     if (place) {
       const stage = place.stages[Math.min(place.stage, place.stages.length - 1)];
-      return `<span class="eng-game-topic eng-review-from"><span>${esc(t("placeStageOf", place.stages.indexOf(stage) + 1, place.stages.length))} · ${esc(loc(stage, "title"))}</span></span>`;
+      return `<span class="eng-game-topic eng-review-from eng-place-from"><span>${esc(t("placeStageOf", place.stages.indexOf(stage) + 1, place.stages.length))} · ${esc(loc(stage, "title"))}</span></span>`;
     }
     if (runner.review.test) return `<span class="eng-game-topic eng-review-from"><span>${esc(loc(item.topic, "title"))}</span></span>`;
     if (runner.review.mix || runner.review.daily) return `<span class="eng-game-topic eng-review-from"><span>${esc(loc(item.topic, "title"))} · ${esc(loc(item.source, "title"))}</span></span>`;
@@ -2952,7 +3060,6 @@
             ${runnerSubtitleHtml()}
             ${reviewFromHtml()}
             ${testClockHtml()}
-            ${placeSkipHtml()}
             ${words && !progress ? words : ""}
           </div>
           <div class="eng-runner-tools" id="engRunnerTools"></div>
@@ -2968,7 +3075,7 @@
     else if (instructions) view.insertBefore(instructions, instructions.parentElement);
     // A test checks nothing on the way, so its button only confirms.
     if (inTest() && $("#engCheck", view)) $("#engCheck", view).textContent = t("testConfirm");
-    $("#engPlaceSkip", view)?.addEventListener("click", placementSkip);
+    mountPlaceSkip(view);
     $("#engWordsBtn", view)?.addEventListener("click", () => wordTap.toggle());
     renderTools();
     $$(".eng-speak, .eng-word-tap", view).forEach((btn) => {
@@ -3058,11 +3165,40 @@
 
   // The Hebrew word, and when the item has one, how the English word
   // sounds in Hebrew letters — for a student who doesn't know the word yet.
+  // With a speaker for a word to spell ("___ick"), whose sound is the clue.
   function contextHtml(question) {
-    if (!question.context) return "";
+    const hear = spellSpeakHtml(question);
+    if (!question.context) return hear ? `<span class="eng-context-row">${hear}</span>` : "";
     const chip = `<span class="eng-context">${esc(question.context)}</span>`;
-    if (!question.say) return chip;
-    return `<span class="eng-context-row" dir="rtl" lang="he">${chip}<span class="eng-context eng-say"><bdi class="eng-say-label">${esc(t("soundsLike"))}</bdi>${esc(question.say)}</span></span>`;
+    if (!question.say) return hear ? `<span class="eng-context-row" dir="rtl" lang="he">${chip}${hear}</span>` : chip;
+    return `<span class="eng-context-row" dir="rtl" lang="he">${chip}<span class="eng-context eng-say"><bdi class="eng-say-label">${esc(t("soundsLike"))}</bdi>${esc(question.say)}</span>${hear}</span>`;
+  }
+
+  /* A word with a missing letter or letter team ("___ick", "b___t"): the whole
+     word, to hear. A student who doesn't know the word can't tell "ch" from
+     "sh" by its Hebrew meaning, so the word plays on its own and from a
+     speaker. "" for anything else (a sentence, "C, D, ___", a picture word,
+     which has its own speaker). scripts/english-audio-texts.js makes the
+     clips with the same rule. */
+  function spellWord(q) {
+    if (SUBJECT || !q || q.pic || q.word) return "";
+    const text = String(q.text || "").trim();
+    const answer = String(q.answer || "");
+    if (!/^[a-z]*___[a-z]*$/i.test(text) || text === "___" || !/^[a-z]+$/i.test(answer)) return "";
+    return text.replace("___", answer);
+  }
+
+  function spellSpeakHtml(q) {
+    const word = spellWord(q);
+    return word ? speakBtn(word, "eng-spell-speak") : "";
+  }
+
+  // Plays the word to spell once its question is on the screen.
+  function sayWordToSpell(q) {
+    const word = spellWord(q);
+    if (!word) return;
+    const shown = runner.index;
+    setTimeout(() => runner.index === shown && !runner.answered && speak(word), 350);
   }
 
   /* How a vocabulary word sounds in Hebrew letters ("פִישׁ" for fish). Always
@@ -3331,6 +3467,7 @@
     if (q.word) return { prompt: q.text ? `${q.text} (${q.he})` : q.he, answer: q.en, given };
     if (type === "order") return { prompt: q.he || "", answer: q.answer, given };
     if (type === "mini-read") return { prompt: `${q.sentences.join(" ")} — ${q.q}`, answer: q.answer, given };
+    if (type === "word-hunt") return { prompt: `${q.sentences.map(huntPlain).join(" ")} — ${q.q}`, answer: q.answer, given };
     return { prompt: q.hint ? `${q.text} (${q.hint})` : q.text, answer: q.answer, given };
   }
 
@@ -3371,6 +3508,103 @@
     return shuffle([question.word, ...others]).map(wordItem);
   }
 
+  /* ── Read and find ("word-hunt", english-lesson-reads.js) ── */
+
+  // A lesson word in a sentence: {word|its meaning here}; *bold* in the
+  // meaning is the Hebrew for the word itself.
+  const HUNT_RE = /\{([^|}]+)\|([^}]+)\}/g;
+  // After the last word is found, time to read its balloon before the
+  // questions come.
+  const HUNT_DONE_MS = 1900;
+  const BALLOON_MS = 3600;
+
+  function huntTargets(sentences) {
+    return sentences.flatMap((s, line) => [...s.matchAll(HUNT_RE)].map((m) => ({ word: m[1], he: m[2], line })));
+  }
+
+  function huntPlain(sentence) {
+    return sentence.replace(HUNT_RE, "$1");
+  }
+
+  // English inside the Hebrew line ("בא עם *I*") in the English font.
+  function huntHeHtml(he) {
+    return esc(he)
+      .replace(/[A-Za-z]+(?:['’ ][A-Za-z]+)*/g, (en) => `<span class="eng-wb-en" lang="en" dir="ltr">${en}</span>`)
+      .replace(/\*([^*]+)\*/g, "<b>$1</b>");
+  }
+
+  // The text, a sentence a numbered line. Every word is a tap target (its
+  // letters only, so it can be looked up); the lesson's words are numbered
+  // across the text (data-hunt), and the ones `found(n)` says were found
+  // are marked.
+  function huntTextHtml(sentences, found, isNew) {
+    let n = 0;
+    const words = (text) => {
+      let html = "";
+      let last = 0;
+      for (const m of text.matchAll(WORD_RE)) {
+        html += `${esc(text.slice(last, m.index))}<span class="eng-wh-w">${esc(m[0])}</span>`;
+        last = m.index + m[0].length;
+      }
+      return html + esc(text.slice(last));
+    };
+    const lines = sentences.map((s, i) => {
+      let html = "";
+      let last = 0;
+      for (const m of s.matchAll(HUNT_RE)) {
+        html += words(s.slice(last, m.index));
+        html += `<span class="eng-wh-t${found(n) ? " is-found" : ""}" data-hunt="${n}">${esc(m[1])}</span>`;
+        n++;
+        last = m.index + m[0].length;
+      }
+      html += words(s.slice(last));
+      return `<p class="eng-mini-line" data-line="${i}"><span class="eng-mini-num" aria-hidden="true">${i + 1}</span><span>${html}</span></p>`;
+    });
+    return `<div class="eng-mini-text eng-wh-text${isNew ? " is-new" : ""}" dir="ltr" lang="en" data-words-area>${lines.join("")}</div>`;
+  }
+
+  // A question and its answers. `ghost`: the hidden copy under the slots —
+  // no id, nothing to click.
+  function huntAskHtml(q, options, ghost = false) {
+    const btn = ghost ? `class="eng-option" tabindex="-1" disabled` : `class="eng-option js-answer"`;
+    return `
+      <div class="eng-sentence eng-mini-q" dir="ltr"><p${ghost ? "" : ` id="engSentence"`}>${esc(q.q)}</p>${translationHtml(q)}</div>
+      <div class="eng-options" dir="ltr">
+        ${options.map((opt, i) => `<button type="button" ${btn} data-option="${esc(opt)}"><span class="eng-option-key">${i + 1}</span>${esc(opt)}</button>`).join("")}
+      </div>`;
+  }
+
+  // The word pops up out of the text big, on a square card (2026-12-03,
+  // user's pick over a balloon), with what it means in this sentence under
+  // it; it floats up and away. On the page itself
+  // (not in the card), so the next question doesn't cut it off.
+  function huntBalloon(fromEl, target, n) {
+    const r = fromEl.getBoundingClientRect();
+    const box = document.createElement("div");
+    box.className = `eng-wb eng-wb--c${n % 5}`;
+    box.setAttribute("aria-hidden", "true");
+    box.innerHTML = `
+      <div class="eng-wb-fly">
+        <div class="eng-wb-sway">
+          <div class="eng-wb-body">
+            <span class="eng-wb-word${target.word.length > 6 ? " is-long" : ""}" dir="ltr" lang="en">${esc(target.word)}</span>
+            <span class="eng-wb-he" dir="rtl" lang="he">${huntHeHtml(target.he)}</span>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(box);
+    const fly = box.firstElementChild;
+    const half = fly.offsetWidth / 2 + 6;
+    const x = Math.min(Math.max(r.left + r.width / 2, half), window.innerWidth - half);
+    box.style.left = `${x}px`;
+    // Its bottom just over the word, unless that leaves no room above for
+    // the whole card.
+    const y = Math.max(r.top - 6, fly.offsetHeight + 8);
+    box.style.top = `${y}px`;
+    box.style.setProperty("--rise", `${y + 40}px`);
+    setTimeout(() => box.remove(), BALLOON_MS + 100);
+  }
+
   const TYPES = {
     choice: {
       render(q) {
@@ -3398,6 +3632,7 @@
         // The picture's word plays on its own, as in the listening exercise.
         const shown = runner.index;
         if (pic) setTimeout(() => runner.index === shown && !runner.answered && speak(pic.en), 350);
+        sayWordToSpell(q);
       },
       answer(q, choice) {
         if (runner.answered) return;
@@ -3468,6 +3703,100 @@
         else onWrong(q, wrongHtml(q.answer), choice);
       },
       review: (q) => `<span dir="ltr">${esc(q.q)} → <strong>${esc(q.answer)}</strong></span>`,
+    },
+
+    // Read and find (english-lesson-reads.js): a text full of the lesson's
+    // words stays on top. Its first item ("find") asks to tap every one of
+    // them — each pops up as a balloon with its meaning in the text and
+    // floats away, filling a slot under the text. The text's questions come
+    // next, one at a time, like "mini-read"; the found words stay marked and
+    // still open their balloon.
+    "word-hunt": {
+      render(q) {
+        const prev = runner.index ? runner.round[runner.index - 1] : null;
+        const sameText = (item) => item && item.story === q.story && item.sentences?.join() === q.sentences.join();
+        const find = q.kind === "find";
+        const targets = huntTargets(q.sentences);
+        runner.state = { targets, found: new Set(find ? [] : targets.keys()) };
+        let ask;
+        if (find) {
+          // The text's first question sits hidden under the slots, so the
+          // text gets the size it keeps once the questions come.
+          const ghost = runner.round.find((item) => item.kind !== "find" && sameText(item));
+          ask = `
+            <div class="eng-wh-stack">
+              ${ghost ? `<div class="eng-wh-ghost" aria-hidden="true">${huntAskHtml(ghost, ghost.options, true)}</div>` : ""}
+              <div class="eng-mini-ask eng-wh-ask">
+                <p class="eng-wh-q" id="engSentence">${esc(t("huntFind", runner.exercise.find || t("huntWords")))}</p>
+                <div class="eng-wh-slots" dir="ltr">${targets.map(() => `<span class="eng-wh-slot"></span>`).join("")}</div>
+              </div>
+            </div>`;
+        } else {
+          ask = `<div class="eng-mini-ask">${huntAskHtml(q, shuffle(q.options))}</div>`;
+        }
+        renderRunnerShell(`
+          ${instructionsHtml()}
+          ${huntTextHtml(q.sentences, (i) => runner.state.found.has(i), !sameText(prev))}
+          ${ask}
+          ${feedbackHtml}`,
+          questionProgress()
+        );
+        const text = $(".eng-wh-text");
+        text.addEventListener("click", (e) => {
+          const words = $$(".eng-wh-w, .eng-wh-t", text);
+          const el = e.target.closest?.(".eng-wh-w, .eng-wh-t") || nearestWord(words, e.clientX, e.clientY, TAP_REACH);
+          if (!el) return;
+          if (el.matches(".eng-wh-t")) {
+            wordTap.close();
+            this.found(q, el);
+          } else if (el === wordTap.el && $("#engWordPop")) speak(el.textContent);
+          else wordTap.open(el);
+        });
+        // The question's words show their meaning too, like the reading
+        // lesson's (hover = quiet, tap = said aloud).
+        if (!find) questionWords($("#engSentence"));
+        answerButtons().forEach((btn) => btn.addEventListener("click", () => this.answer(q, btn.dataset.option)));
+      },
+      // A lesson word: its balloon, and in the "find" item a new one fills
+      // the next slot — the last one finishes the item.
+      found(q, el) {
+        const st = runner.state;
+        const i = Number(el.dataset.hunt);
+        const target = st?.targets[i];
+        if (!target) return;
+        huntBalloon(el, target, i);
+        speak(target.word);
+        if (q.kind !== "find" || runner.answered || st.found.has(i)) return;
+        st.found.add(i);
+        el.classList.add("is-found", "is-pop");
+        const slot = $$(".eng-wh-ask .eng-wh-slot")[st.found.size - 1];
+        if (slot) {
+          slot.textContent = target.word;
+          slot.classList.add("is-filled");
+        }
+        playSfx("pop");
+        if (st.found.size < st.targets.length) return;
+        runner.answered = true;
+        onRight(t("huntAll"), HUNT_DONE_MS);
+      },
+      answer(q, choice) {
+        if (runner.answered || q.kind === "find") return;
+        runner.answered = true;
+        const isRight = choice === q.answer;
+        lockAnswers();
+        if (inTest()) {
+          answerButtons().find((btn) => btn.dataset.option === choice)?.classList.add("is-picked");
+          testAnswer(q, isRight, choice);
+          return;
+        }
+        answerButtons().forEach((btn) => {
+          if (btn.dataset.option === q.answer) btn.classList.add("is-right");
+          else if (btn.dataset.option === choice) btn.classList.add("is-wrong");
+        });
+        if (isRight) onRight();
+        else onWrong(q, wrongHtml(q.answer), choice);
+      },
+      review: (q) => `<span dir="ltr">${esc(q.q || q.sentences.map(huntPlain).join(" "))}${q.answer ? ` → <strong>${esc(q.answer)}</strong>` : ""}</span>`,
     },
 
     truefalse: {
@@ -3557,7 +3886,8 @@
         const sentence = (he) => {
           const parts = esc(q.text).split("___");
           const hint = q.hint ? ` <span class="eng-hint">(${esc(q.hint)})</span>` : "";
-          return `<div class="eng-sentence" dir="ltr"><p id="engSentence">${parts[0]}<span class="eng-input-wrap">${input}<span id="engCorrection"></span></span>${hint}${parts.slice(1).join("___")}</p>${translationHtml({ he })}</div>`;
+          const hear = spellSpeakHtml(q);
+          return `<div class="eng-sentence" dir="ltr"><p id="engSentence">${parts[0]}<span class="eng-input-wrap">${input}<span id="engCorrection"></span></span>${hint}${parts.slice(1).join("___")}${hear ? ` ${hear}` : ""}</p>${translationHtml({ he })}</div>`;
         };
         // A picture word on its own, or (a new exercise) inside a sentence.
         const picture = q.word
@@ -3572,6 +3902,7 @@
           questionProgress()
         );
         this.bind(q);
+        sayWordToSpell(q);
       },
       bind(q) {
         const inputEl = $("#engInput");
@@ -4482,11 +4813,16 @@
     const tokens = parsePassage(ex.passage.text);
     const targets = tokens.flatMap((tok, i) => (tok.target ? [i] : []));
     const marking = !!ex.mark && targets.length > 0;
+    // The reading lesson keeps its text on top, a sentence a line, with the
+    // question under it (and a hint that marks where the answer is).
+    const stack = !!runner.topic?.readingLesson && !marking;
     runner.read = {
       tokens,
       targets,
       marking,
-      stage: marking ? "mark" : "read",
+      stack,
+      hint: false,
+      stage: marking ? "mark" : stack ? "questions" : "read",
       found: new Set(),
       misses: new Set(),
       revealed: new Set(),
@@ -4497,6 +4833,7 @@
       quoting: false,
     };
     runner.total = (marking ? targets.length : 0) + runner.round.length;
+    if (stack) prepareQuestion();
     renderReading();
   }
 
@@ -4523,6 +4860,7 @@
     if (runner.read) {
       runner.read.quoting = q.type === "quote";
       runner.read.quoteMarks = null;
+      runner.read.hint = false;
     }
   }
 
@@ -4530,6 +4868,11 @@
   // plus one per question.
   function readingProgress() {
     const st = runner.read;
+    if (st.stack) {
+      const fresh = runner.barIndex === runner.index ? -1 : runner.index - 1;
+      runner.barIndex = runner.index;
+      return progressHtml({ label: t("questionNum", runner.index + 1, runner.round.length), total: runner.round.length, done: runner.index, current: runner.index, fresh });
+    }
     const first = st.stage !== "questions";
     const pos = first ? 0 : 1 + runner.index;
     const fresh = runner.barIndex === pos ? -1 : pos - 1;
@@ -4546,7 +4889,35 @@
 
   function passageClass() {
     if (runner.read.quoting) return "eng-read-text is-quoting";
-    return `eng-read-text${marking() ? " is-marking" : ""}${prefs.words ? " is-dict" : ""}`;
+    return `eng-read-text${marking() ? " is-marking" : ""}${wordsOpen() ? " is-dict" : ""}${runner.read.stack ? " is-lines" : ""}`;
+  }
+
+  // A click on a word shows its meaning: with "Translate words" on, and
+  // always in the reading lesson.
+  function wordsOpen() {
+    return prefs.words || !!runner.read?.stack;
+  }
+
+  // The reading lesson's text: every sentence on a line of its own. A
+  // sentence ends at a gap with . ! or ? before the next word.
+  function sentenceLines() {
+    const lines = [];
+    let line = null;
+    runner.read.tokens.forEach((tok, i) => {
+      if (!line || line.p !== tok.p) lines.push((line = { p: tok.p, items: [] }));
+      const end = !tok.word && /[.!?]["”’)]*\s+$/.test(tok.text) && runner.read.tokens[i + 1]?.p === tok.p;
+      line.items.push({ i, text: end ? tok.text.trimEnd() : tok.text });
+      if (end) lines.push((line = { p: tok.p, items: [] }));
+    });
+    return lines.filter((l) => l.items.length).map((l) => ({ ...l, text: l.items.map((it) => it.text).join("").trim() }));
+  }
+
+  // The line that holds the answer to the question on screen (its `find`).
+  function hintLine(q) {
+    if (!q?.find || !runner.read?.stack) return -1;
+    const key = (s) => s.toLowerCase().replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+    const want = key(q.find);
+    return sentenceLines().findIndex((l) => key(l.text).includes(want));
   }
 
   // While a quote question waits for its answer, the text is a row of
@@ -4574,8 +4945,8 @@
     if (st.quoting) return quotePassageHtml();
     const markable = marking();
     const paras = [];
-    st.tokens.forEach((tok, i) => {
-      let html = esc(tok.text);
+    const tokHtml = (tok, i, text = tok.text) => {
+      let html = esc(text);
       if (tok.word) {
         const cls = st.found.has(i)
           ? " is-found"
@@ -4588,13 +4959,67 @@
         // could break between a word and the period after it. Numbers have
         // nothing to translate.
         html =
-          markable || (prefs.words && /[A-Za-z]/.test(tok.text))
+          markable || (wordsOpen() && /[A-Za-z]/.test(tok.text))
             ? `<span class="eng-tok${cls}" role="button" tabindex="0" data-t="${i}">${html}</span>`
             : `<span class="eng-tok${cls}" data-t="${i}">${html}</span>`;
       }
-      (paras[tok.p] ||= []).push(html);
-    });
+      return html;
+    };
+    if (st.stack) {
+      const hint = st.hint ? hintLine(runner.round[runner.index]) : -1;
+      return sentenceLines()
+        .map((line, k) => `<p class="eng-read-line${k === hint ? " is-hint" : ""}" data-line="${k}"><span class="eng-read-line-text">${line.items.map((it) => tokHtml(st.tokens[it.i], it.i, it.text)).join("")}</span></p>`)
+        .join("");
+    }
+    st.tokens.forEach((tok, i) => (paras[tok.p] ||= []).push(tokHtml(tok, i)));
     return paras.map((p) => `<p>${p.join("")}</p>`).join("");
+  }
+
+  // "Hint": the sentence with the answer lights up (until the next question).
+  function showHint() {
+    const line = hintLine(runner.round[runner.index]);
+    if (line < 0) return;
+    runner.read.hint = true;
+    $$("#engReadText .eng-read-line.is-hint").forEach((el) => el.classList.remove("is-hint"));
+    const el = $(`#engReadText .eng-read-line[data-line="${line}"]`);
+    if (!el) return;
+    el.classList.add("is-hint");
+    const box = $("#engReadPassage");
+    if (box && (el.offsetTop < box.scrollTop || el.offsetTop + el.offsetHeight > box.scrollTop + box.clientHeight)) box.scrollTop = el.offsetTop - 8;
+    $("#engReadHint")?.setAttribute("aria-pressed", "true");
+    playSfx("tick");
+  }
+
+  function clearHint() {
+    $$("#engReadText .eng-read-line.is-hint").forEach((el) => el.classList.remove("is-hint"));
+  }
+
+  // The reading lesson's text as big as fits the room over the question, so
+  // nothing in it scrolls. Within one text it only ever gets smaller (a
+  // taller question later), so the lines don't jump between questions.
+  function fitStackText() {
+    const st = runner.read;
+    const box = $("#engReadPassage");
+    const text = $("#engReadText");
+    if (!st?.stack || !box || !text) return;
+    text.style.fontSize = "";
+    const base = parseFloat(getComputedStyle(text).fontSize) || 20;
+    const fits = (px) => {
+      text.style.fontSize = `${px}px`;
+      return box.scrollHeight <= box.clientHeight + 1;
+    };
+    let lo = 14;
+    let hi = Math.min(st.capPx || Infinity, Math.round(base * 1.35), 38);
+    if (fits(hi)) lo = hi;
+    else {
+      while (hi - lo > 0.5) {
+        const mid = (lo + hi) / 2;
+        if (fits(mid)) lo = mid;
+        else hi = mid;
+      }
+    }
+    st.fontPx = Math.floor(lo * 2) / 2;
+    text.style.fontSize = `${st.fontPx}px`;
   }
 
   // Redraws the passage's words after "Translate words" is switched; the
@@ -4609,7 +5034,7 @@
   }
 
   function clickWord(tok) {
-    if (prefs.words) dict.toggle(tok);
+    if (wordsOpen()) dict.toggle(tok);
     else markToken(tok);
   }
 
@@ -4618,6 +5043,9 @@
     const ex = runner.exercise;
     runner.phase = st.stage === "questions" ? "question" : st.stage;
     dict.at = -1;
+    // Drawn afresh (a new size of window): the text may grow again.
+    st.fontPx = 0;
+    st.capPx = 0;
     const glossary = ex.passage.glossary?.length
       ? `<p class="eng-read-glossary"><span class="eng-read-glossary-title" dir="auto">${esc(t("glossary"))}</span>${ex.passage.glossary
           .map((g) => `<span class="eng-read-gloss"><b>${esc(g.en)}</b> = <span dir="rtl" lang="he">${esc(g.he)}</span></span>`)
@@ -4634,10 +5062,12 @@
           <button type="button" class="eng-read-reveal${markComplete() ? " hidden" : ""}" id="engMarkReveal">${esc(t("markReveal"))}</button>
           <button type="button" class="btn btn-primary btn-candy font-cartoon eng-check${markComplete() ? "" : " hidden"}" id="engToQuestions">${esc(t("toQuestions"))}</button>
         </div>`
-      : `<div class="eng-read-go"><button type="button" class="btn btn-primary btn-candy font-cartoon eng-check" id="engReadGo">${esc(t(st.stage === "read" ? "toQuestions" : "backToQuestion"))}</button></div>`;
+      : st.stack
+        ? ""
+        : `<div class="eng-read-go"><button type="button" class="btn btn-primary btn-candy font-cartoon eng-check" id="engReadGo">${esc(t(st.stage === "read" ? "toQuestions" : "backToQuestion"))}</button></div>`;
     renderRunnerShell(
       `${readingInstructionsHtml()}
-      <div class="eng-read eng-read--paged is-${st.stage}">
+      <div class="eng-read ${st.stack ? "eng-read--stack" : "eng-read--paged"} is-${st.stage}">
         <div class="eng-read-side">
           <article class="eng-read-passage" id="engReadPassage" lang="en" dir="ltr">
             <h3 class="eng-read-title">${esc(ex.passage.title)}</h3>
@@ -4659,7 +5089,10 @@
     text.addEventListener("click", (e) => {
       const sent = e.target.closest(".eng-sent[tabindex]");
       if (sent) return answerQuote(Number(sent.dataset.s));
-      const tok = e.target.closest(".eng-tok[tabindex]");
+      let tok = e.target.closest(".eng-tok[tabindex]");
+      // Looking up words: a tap beside a word, or between two, opens the
+      // nearest one (marking still needs a tap right on the word).
+      if (!tok && wordsOpen() && e.detail) tok = nearestWord($$(".eng-tok[tabindex]", text), e.clientX, e.clientY, TAP_REACH);
       if (tok) clickWord(tok);
     });
     text.addEventListener("keydown", (e) => {
@@ -4701,8 +5134,20 @@
     // turns it back.
     const text = $("#engReadText");
     if (text && (runner.read.quoting || text.classList.contains("is-quoting"))) refreshPassage();
+    if (runner.read.stack) {
+      dict.close();
+      wordTap.close();
+      clearHint();
+    }
     if (runner.read.stage === "questions") renderQuestionTask(box);
     box.scrollTop = 0;
+    if (runner.read.stack) {
+      // No bigger than the question before had it.
+      runner.read.capPx = runner.read.fontPx || 0;
+      fitStackText();
+      // The round font arrives a moment later and changes the sizes.
+      document.fonts?.ready.then(() => runner.read?.stack && fitStackText());
+    }
   }
 
   /* Marking stage */
@@ -4741,6 +5186,9 @@
   // lines).
   function readingInstructionsHtml() {
     const st = runner.read;
+    if (st.stack) {
+      return instrBoxHtml(`<p class="eng-instr-line">${esc(t("stackInstr"))}</p><p class="eng-instr-line">${esc(t("stackWordsInstr"))}</p>`);
+    }
     if (st.stage !== "mark") {
       return instrBoxHtml(`<p class="eng-instr-line">${esc(t(st.stage === "read" ? "readInstr" : "questionsInstr"))}</p>`);
     }
@@ -4948,11 +5396,14 @@
           )
           .join("")
       : `<p class="eng-dict-none" dir="auto">${esc(t("dictNone"))}</p>`;
+    // How it sounds, in Hebrew letters, when we have it ("פִישׁ").
+    const say = sayOf(m.text);
     return `
       <div class="eng-dict-head">
         <span class="eng-dict-word">${esc(m.text)}</span>
         ${speakBtn(m.text, "eng-dict-speak")}
       </div>
+      ${say ? `<p class="eng-dict-say" dir="rtl" lang="he"><bdi>${esc(t("soundsLike"))}</bdi> ${esc(say)}</p>` : ""}
       ${lines}`;
   }
 
@@ -4984,6 +5435,8 @@
         speak(e.currentTarget.dataset.say);
       });
       this.place(pop, tok, passage);
+      // In the reading lesson a tapped word is also said aloud.
+      if (runner.read?.stack) speak(m.text);
     },
     place(pop, tok, passage) {
       const box = passage.getBoundingClientRect();
@@ -5028,8 +5481,28 @@
     N: "אֶן", O: "אוֹ", P: "פִּי", Q: "קְיוּ", R: "אָר", S: "אֶס", T: "טִי", U: "יוּ", V: "וִי", W: "דַאבֶּל יוּ", X: "אֶקְס", Y: "וַאי", Z: "זִי",
   };
   // Never split: typed answers, drawings, a word already split out.
-  const WORD_SKIP = "input, textarea, select, script, style, svg, .eng-wt";
+  const WORD_SKIP = "input, textarea, select, script, style, svg, .eng-wt, .eng-wh-text";
+  // How far (px) from a word a tap may land and still open it.
+  const TAP_REACH = 28;
   let vocabMeanings = null;
+
+  // The word nearest a tap, so a tap beside a word, between two words or on
+  // the edge of an answer opens it too, not only a tap right on its letters.
+  // `max`: how far from the word the tap may be.
+  function nearestWord(words, x, y, max = Infinity) {
+    let best = null;
+    let bestD = max;
+    words.forEach((el) => {
+      for (const r of el.getClientRects()) {
+        const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+        if (d < bestD || (d === bestD && !best)) {
+          bestD = d;
+          best = el;
+        }
+      }
+    });
+    return best;
+  }
 
   // The picture words' own meanings ("ice cream" → גלידה), by the word.
   function vocabMeaning(word) {
@@ -5090,8 +5563,9 @@
     });
   }
 
+  // A question whose words always open (questionWords) keeps them.
   function unwrapWords(root) {
-    $$(".eng-wt", root).forEach((el) => el.replaceWith(el.textContent));
+    $$(".eng-wt", root).filter((el) => !el.closest("[data-words-area]")).forEach((el) => el.replaceWith(el.textContent));
     root.normalize();
   }
 
@@ -5103,7 +5577,7 @@
       return !!ex && !SUBJECT && runner.phase === "question" && !inTest() && !runner.review?.placement && !WORDS_OFF_TYPES.includes(ex.type);
     },
     buttonHtml() {
-      return `<button type="button" class="eng-words-btn" id="engWordsBtn" aria-pressed="false" title="${esc(t("wordsBtnOff"))}">${ICONS.wordMeaning}<span>${esc(t("wordsBtn"))}</span></button>`;
+      return `<button type="button" class="eng-words-btn" id="engWordsBtn" aria-pressed="false" title="${esc(t("wordsBtnOff"))}"><span>${esc(t("wordsBtn"))}</span></button>`;
     },
     // The question card (the question, then its answers), then the
     // instructions over it.
@@ -5148,7 +5622,24 @@
     list() {
       return this.roots().flatMap((root) => $$(".eng-wt", root).filter((el) => el.getClientRects().length));
     },
-    open(el) {
+    // The word a tap opens: the word itself, the nearest word of a tapped
+    // answer, or a word close by on the card. Another button's tap (check,
+    // a speaker) and a key press on an answer stay theirs.
+    hit(e) {
+      const target = e.target;
+      if (!target?.closest) return null;
+      const word = target.closest(".eng-wt");
+      if (word) return word;
+      if (e.type === "click" && !e.detail) return null;
+      if (target.closest(".eng-wh-text")) return null;
+      const answer = answerOf(target);
+      if (answer) return nearestWord($$(".eng-wt", answer), e.clientX, e.clientY);
+      if (target.closest("button, a, input, textarea, select, label, [role='button']")) return null;
+      if (!this.roots().some((root) => root.contains(target))) return null;
+      return nearestWord(this.list(), e.clientX, e.clientY, TAP_REACH);
+    },
+    // `quiet`: shown without saying it (a mouse passing over a word).
+    open(el, quiet = false) {
       this.close();
       this.el = el;
       el.classList.add("is-on");
@@ -5159,18 +5650,20 @@
       pop.className = "eng-word-pop";
       pop.id = "engWordPop";
       pop.setAttribute("role", "status");
+      // One line: speaker, the word, a bar, its meaning (user's pick, 2026-12-03).
       pop.innerHTML = `
         <div class="eng-word-pop-row" dir="ltr">
-          <span class="eng-word-pop-en" lang="en">${esc(word)}</span>
           ${speakBtn(say, "eng-word-pop-say")}
-        </div>
-        <p class="eng-word-pop-he${m.he ? "" : " is-none"}" dir="rtl" lang="he">${esc(m.he || t("dictNone"))}${
-          m.base ? `<span class="eng-dict-base">${esc(t("dictFrom", m.base))}</span>` : ""
-        }</p>`;
+          <span class="eng-word-pop-en" lang="en">${esc(word)}</span>
+          <span class="eng-word-pop-sep" aria-hidden="true"></span>
+          <span class="eng-word-pop-he${m.he ? "" : " is-none"}" dir="rtl" lang="he">${esc(m.he || t("dictNone"))}${
+            m.base ? `<span class="eng-dict-base">${esc(t("dictFrom", m.base))}</span>` : ""
+          }</span>
+        </div>`;
       document.body.appendChild(pop);
       $(".eng-speak", pop)?.addEventListener("click", () => speak(say));
       this.place();
-      speak(say);
+      if (!quiet) speak(say);
     },
     // Under the word in the top half of the screen, over it in the bottom half.
     place() {
@@ -5253,8 +5746,53 @@
     return he ? `<span class="has-he">${biText(q.answer, he)}</span>` : `<span dir="ltr">${esc(q.answer)}</span>`;
   }
 
+  // The reading lesson: every word of the question shows its meaning — when
+  // the mouse passes over it, or on a tap (then it is also said aloud). The
+  // bubble goes a moment after the mouse leaves the question and its bubble.
+  function questionWords(q) {
+    if (!q) return;
+    wrapWords(q);
+    let timer = 0;
+    const stay = () => clearTimeout(timer);
+    const leave = (e) => {
+      if (e.pointerType !== "mouse") return;
+      stay();
+      timer = setTimeout(() => wordTap.close(), 300);
+    };
+    const open = (w, quiet) => {
+      stay();
+      wordTap.open(w, quiet);
+      const pop = $("#engWordPop");
+      pop?.addEventListener("pointerenter", stay);
+      pop?.addEventListener("pointerleave", leave);
+    };
+    q.addEventListener("pointerover", (e) => {
+      const w = e.target.closest(".eng-wt");
+      if (e.pointerType !== "mouse" || !w) return;
+      if (w === wordTap.el) stay();
+      else open(w, true);
+    });
+    q.addEventListener("pointerleave", leave);
+    // A tap anywhere on the question opens the word nearest it.
+    q.dataset.wordsArea = "";
+    q.addEventListener("click", (e) => {
+      const w = e.target.closest(".eng-wt") || nearestWord($$(".eng-wt", q), e.clientX, e.clientY);
+      if (!w) return;
+      if (w === wordTap.el && $("#engWordPop")) speak(w.textContent);
+      else open(w, false);
+    });
+  }
+
   function renderQuestionTask(box) {
     const q = runner.round[runner.index];
+    // The reading lesson's text never leaves the screen: instead of "Back to
+    // the text", a hint next to the question lights up the sentence with
+    // the answer.
+    const stack = runner.read?.stack;
+    const hintBtn = stack && hintLine(q) >= 0
+      ? `<button type="button" class="eng-read-back eng-read-hint" id="engReadHint" aria-pressed="false" title="${esc(t("hintTitle"))}">${ICONS.hint}<span>${esc(t("hintBtn"))}</span></button>`
+      : "";
+    const ask = hintBtn ? `<div class="eng-read-q-row">${questionHtml(q)}${hintBtn}</div>` : questionHtml(q);
     let body;
     if (q.type === "mc") {
       const option = (oi, k) => {
@@ -5264,11 +5802,11 @@
           : `<button type="button" class="eng-read-option js-answer" data-i="${oi}" dir="ltr"><span class="eng-read-option-key">${OPTION_KEYS[k]}</span><span class="eng-read-option-text">${esc(q.options[oi])}</span></button>`;
       };
       body = `
-        ${questionHtml(q)}
+        ${ask}
         <div class="eng-read-options">${runner.state.order.map(option).join("")}</div>`;
     } else if (q.type === "tf") {
       body = `
-        ${questionHtml(q)}
+        ${ask}
         <div class="eng-options eng-options--tf">
           <button type="button" class="eng-tf-btn eng-tf-btn--true js-answer" data-value="true">${ICONS.check}<span>${esc(t("trueBtn"))}</span></button>
           <button type="button" class="eng-tf-btn eng-tf-btn--false js-answer" data-value="false">${ICONS.cross}<span>${esc(t("falseBtn"))}</span></button>
@@ -5281,7 +5819,7 @@
         return `<button type="button" class="eng-read-option eng-exam-choice eng-exam-check js-answer${he ? " has-he" : ""}" data-i="${oi}" aria-pressed="false"${he ? "" : ' dir="ltr"'}><span class="eng-read-option-key eng-exam-box"></span><span class="eng-read-option-text">${text}</span></button>`;
       };
       body = `
-        ${questionHtml(q)}
+        ${ask}
         ${examNote(t("examPickTwo", q.answers.length))}
         <div class="eng-read-options">${runner.state.order.map(option).join("")}</div>
         <p class="eng-exam-hint" id="engExamHint" aria-live="polite"></p>
@@ -5294,14 +5832,14 @@
         return `<button type="button" class="eng-exam-seq-item js-answer" data-k="${k}" aria-pressed="false" dir="ltr"><span class="eng-exam-seq-num"></span><span class="eng-exam-seq-text">${text}</span></button>`;
       };
       body = `
-        ${questionHtml(q)}
+        ${ask}
         ${examNote(t("examSequenceHow"))}
         <div class="eng-exam-seq" id="engSeq">${runner.state.order.map(item).join("")}</div>
         ${checkBtnHtml(true)}`;
     } else if (q.type === "quote") {
       // The sentence is picked in the text itself.
       body = `
-        ${questionHtml(q)}
+        ${ask}
         <div class="eng-exam-quote is-empty" id="engQuoteBox"><span>${esc(t("examQuoteNone"))}</span></div>
         <div class="eng-exam-quote-actions"><button type="button" class="eng-read-back eng-exam-pick js-answer" id="engQuotePick">${ICONS.reading}<span>${esc(t("examQuotePick"))}</span></button></div>`;
     } else if (q.type === "word" || q.type === "complete") {
@@ -5309,7 +5847,7 @@
       // English and checked against the answer (or its keywords).
       const word = q.type === "word";
       body = `
-        ${word ? questionHtml(q) : blankQuestionHtml(q)}
+        ${word ? ask : blankQuestionHtml(q)}
         ${examNote(t(word ? "examWordHow" : "examCompleteHow"))}
         <input type="text" class="eng-input eng-exam-word${word ? "" : " eng-read-complete"}" id="engInput" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="${esc(t("typeHere"))}" placeholder="${esc(t("typeHere"))}" />
         <div id="engModel"></div>
@@ -5320,22 +5858,25 @@
       const inHebrew = q.lang === "he";
       const langNote = q.write ? t("writeEn") : inHebrew ? (lang() === "he" ? t("answerHe") : t("answerAny")) : t("answerEn");
       const start = q.write && q.start ? `<p class="eng-read-start"><span>${esc(t("writeStart"))}</span> <bdi dir="ltr">${esc(q.start)}</bdi></p>` : "";
+      const langHtml = `<p class="eng-read-lang">${ICONS.write}<span>${esc(langNote)}</span></p>`;
       body = `
-        ${questionHtml(q)}
-        <p class="eng-read-lang">${ICONS.write}<span>${esc(langNote)}</span></p>
-        ${start}
+        ${ask}
+        ${stack ? `<div class="eng-read-write-head">${langHtml}${start}</div>` : `${langHtml}${start}`}
         <textarea class="eng-read-input${q.write ? " eng-read-input--write" : ""}" id="engInput" rows="${q.write ? 3 : 2}" dir="${inHebrew ? "auto" : "ltr"}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="${esc(t("typeHere"))}" placeholder="${esc(t("typeHere"))}"></textarea>
         <div id="engModel"></div>
         <div class="eng-actions"><button type="button" class="btn btn-primary btn-candy font-cartoon eng-check" id="engCheck">${esc(t("check"))}</button></div>`;
     }
+    const headBtn = stack ? "" : `<button type="button" class="eng-read-back" id="engReadBack">${ICONS.reading}<span>${esc(t("backToText"))}</span></button>`;
     box.innerHTML = `
       <div class="eng-read-q-head">
         <p class="eng-read-step">${esc(t("questionNum", runner.index + 1, runner.round.length))}</p>
-        <button type="button" class="eng-read-back" id="engReadBack">${ICONS.reading}<span>${esc(t("backToText"))}</span></button>
+        ${headBtn}
       </div>
       ${body}
       <div class="eng-feedback eng-read-feedback" id="engFeedback" aria-live="polite"></div>`;
-    $("#engReadBack").addEventListener("click", () => setTextOpen(true));
+    $("#engReadBack")?.addEventListener("click", () => setTextOpen(true));
+    $("#engReadHint")?.addEventListener("click", showHint);
+    if (stack) questionWords($(".eng-read-q", box));
 
     if (q.type === "mc") {
       answerButtons().forEach((btn) => btn.addEventListener("click", () => answerMc(q, Number(btn.dataset.i))));
@@ -6794,10 +7335,8 @@
     if (!result) {
       return `
         <section class="eng-place" id="engPlace">
-          <span class="eng-place-icon" aria-hidden="true">${ICONS.stairs}</span>
           <div class="eng-place-text">
             <p class="eng-place-title"><span class="eng-place-key">${esc(t("placeAsk"))}</span></p>
-            <p class="eng-place-line">${esc(t("placeAskLead"))}</p>
           </div>
           <div class="eng-place-acts">
             <a class="btn btn-primary btn-candy font-cartoon eng-place-btn" href="#${PLACEMENT_ROUTE}">${esc(t("placeOpen"))}</a>
@@ -6806,7 +7345,6 @@
     }
     return `
       <section class="eng-place is-done" id="engPlace">
-        <span class="eng-place-icon" aria-hidden="true">${ICONS.stairs}</span>
         <div class="eng-place-text">
           <p class="eng-place-title"><span class="eng-place-key">${esc(t("placeResult"))}</span></p>
           <p class="eng-place-line">${esc(t("placeResultLine", result.num, loc(result.stage, "title")))}</p>
@@ -6897,9 +7435,27 @@
     return { stage, num: PATH.indexOf(stage) + 1 };
   }
 
-  function placeSkipHtml() {
-    if (!runner.review?.placement || runner.phase !== "question") return "";
-    return `<button type="button" class="eng-place-skip" id="engPlaceSkip">${esc(t("placeSkip"))}</button>`;
+  // "לא יודע" sits at the bottom, beside the confirm button — or, on a
+  // question answered by a tap (no confirm button), alone in its place.
+  function mountPlaceSkip(view) {
+    if (!runner.review?.placement || runner.phase !== "question") return;
+    const card = $(".eng-runner-card", view);
+    if (!card) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "eng-place-skip";
+    btn.id = "engPlaceSkip";
+    btn.textContent = t("placeSkip");
+    btn.addEventListener("click", placementSkip);
+    const check = $("#engCheck", card);
+    let home = check ? check.parentElement : $("#engFeedback", card);
+    if (!home) {
+      home = document.createElement("div");
+      card.append(home);
+    }
+    if (check) check.after(btn);
+    else home.append(btn);
+    home.classList.add("has-place-skip");
   }
 
   // "לא יודע": a wrong answer, kept for the teacher as such.
@@ -6933,7 +7489,6 @@
     view.innerHTML = `
       ${testHeadHtml(placementTest())}
       <div class="eng-runner-card eng-review-empty eng-test-intro eng-place-intro">
-        <span class="eng-review-empty-icon">${ICONS.stairs}</span>
         <ul class="eng-test-rules">${t("placeLead").map((line) => `<li>${esc(line)}</li>`).join("")}</ul>
         ${last ? `<p class="eng-test-resume">${esc(t("placeLast", last.num, loc(last.stage, "title")))}</p>` : ""}
         <button type="button" class="btn btn-primary btn-candy font-cartoon" id="engPlaceGo">${esc(t("testStart"))}</button>
@@ -8496,14 +9051,100 @@
   // The exercise on paper (english-exercise-sheets.js), where it has a paper
   // form. Shown only to a signed-in teacher (html.eng-teacher, set in init).
   function paperBtnHtml(topic, ex) {
-    if (SUBJECT || !window.EnglishExerciseSheets?.canPrint(ex)) return "";
+    if (!PRINT_ENABLED || SUBJECT || !window.EnglishExerciseSheets?.canPrint(ex)) return "";
     const href = `/services/english-worksheet?topic=${encodeURIComponent(topic.id)}&exercise=${encodeURIComponent(ex.id)}`;
     const label = esc(t("paperSheet", exerciseName(ex)));
     return `<a class="eng-info-btn eng-paper-btn" href="${esc(href)}" aria-label="${label}" title="${label}">${ICONS.download}</a>`;
   }
 
+  // The "i" on a card (lesson, exercise, reading passage) always turns the
+  // card over to its back: what it is in two short lines (cardBackHtml).
+  // The "i" becomes a turn-back arrow; pressed again, the card turns back.
   function infoBtnHtml(ex) {
-    return `<button type="button" class="eng-info-btn" data-help="${esc(ex.id)}" aria-haspopup="dialog" aria-label="${esc(t("helpOpen", exerciseName(ex)))}" title="${esc(t("helpButton"))}">${ICONS.info}</button>`;
+    return flipBtnHtml(exerciseName(ex));
+  }
+
+  function flipBtnHtml(name) {
+    return `<button type="button" class="eng-info-btn eng-flip-btn" data-card-flip data-name="${esc(name)}" aria-pressed="false" aria-label="${esc(t("cardInfo", name))}" title="${esc(t("cardInfoShort"))}">${ICONS.info}</button>`;
+  }
+
+  const firstSentence = (text) => String(text ?? "").trim().split(/(?<=[.!?])\s+/)[0];
+
+  // The card's back, hidden until its "i" turns it over. Taps on it still
+  // open the card's exercise (the title link stretches over the card).
+  function cardBackHtml(lines) {
+    return `<span class="eng-card-back" aria-hidden="true"><span class="eng-card-back-text">${lines
+      .filter(Boolean)
+      .map((line) => `<span>${mixedText(line)}</span>`)
+      .join("")}</span></span>`;
+  }
+
+  // An exercise: what to do, then how easy and how long. A reading passage:
+  // its level, then its words and questions.
+  function exerciseBackHtml(ex) {
+    const level = exerciseLevel(ex);
+    if (ex.type === "reading") return cardBackHtml([levelLabel(level), t("readingMeta", passageWordCount(ex), ex.questions.length)]);
+    return cardBackHtml([firstSentence(loc(ex, "instructions")), `${t("levelName", level)} · ${exerciseCountLabel(ex)}`]);
+  }
+
+  // A lesson: what it teaches, then how easy and how many slides.
+  function lessonBackHtml(topic, id) {
+    const lesson = lessonById(id);
+    if (!lesson) return "";
+    const summary = (topicLessonIds(topic).length < 2 && loc(topic, "lessonSummary")) || lesson.summary || "";
+    return cardBackHtml([firstSentence(summary), `${t("levelName", lessonLevel(topic))} · ${t("slides", lesson.slides?.length || 0)}`]);
+  }
+
+  // The back's lines shrink until the card is no taller than its front. A
+  // topic tile's back is a box of its own over the tile: until they fit it.
+  function fitCardBack(card, height) {
+    const text = $(".eng-card-back-text", card);
+    if (!text) return;
+    text.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(text).fontSize);
+    const back = text.parentElement;
+    const tooBig = card.classList.contains("eng-topic-tile")
+      ? () => text.offsetHeight > back.clientHeight
+      : () => card.offsetHeight > height + 1;
+    while (tooBig() && size > 12) {
+      size -= 1;
+      text.style.fontSize = `${size}px`;
+    }
+  }
+
+  // Half a turn, swap the faces, half a turn back.
+  function flipCard(btn) {
+    const card = btn.closest(".eng-ex-card, .eng-level-card, .eng-lesson-card, .eng-topic-tile");
+    if (!card || card.dataset.flipping) return;
+    const flipped = !card.classList.contains("is-flipped");
+    const name = btn.dataset.name || "";
+    const swap = () => {
+      const height = card.offsetHeight;
+      card.classList.toggle("is-flipped", flipped);
+      $(".eng-card-back", card)?.setAttribute("aria-hidden", flipped ? "false" : "true");
+      btn.setAttribute("aria-pressed", flipped ? "true" : "false");
+      btn.setAttribute("aria-label", t(flipped ? "cardFront" : "cardInfo", name));
+      btn.title = t(flipped ? "cardFrontShort" : "cardInfoShort");
+      btn.innerHTML = flipped ? ICONS.turnBack : ICONS.info;
+      if (flipped) fitCardBack(card, height);
+    };
+    if (!card.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
+    card.dataset.flipping = "1";
+    const turn = (from, to, easing) =>
+      card.animate(
+        [{ transform: `perspective(900px) rotateY(${from}deg)` }, { transform: `perspective(900px) rotateY(${to}deg)` }],
+        { duration: 180, easing, fill: "forwards" }
+      );
+    const first = turn(0, 90, "ease-in");
+    first.finished
+      .then(() => {
+        swap();
+        const second = turn(-90, 0, "ease-out");
+        first.cancel();
+        return second.finished.then(() => second.cancel());
+      })
+      .catch(() => swap())
+      .finally(() => delete card.dataset.flipping);
   }
 
   function bindHelpButtons(view, topic) {
@@ -8514,6 +9155,13 @@
         e.stopPropagation();
         const ex = findExercise(topic, btn.dataset.help);
         if (ex) help.open(topic, ex, inRunner, btn);
+      });
+    });
+    $$("[data-card-flip]", view).forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        flipCard(btn);
       });
     });
   }
@@ -8607,6 +9255,14 @@
   }
 
   const HELP_EXAMPLES = {
+    "word-hunt"(ex) {
+      const q = ex.questions.find((item) => item.kind !== "find");
+      const text = q.sentences.map((s) => esc(s).replace(HUNT_RE, `<mark class="eng-wh-mark">$1</mark>`)).join(" ");
+      return `
+        <p class="eng-help-passage" dir="ltr" lang="en">${text}</p>
+        <p class="eng-help-q" dir="ltr">${esc(q.q)}</p>
+        ${helpOptions(answerInMiddle(q.options, q.answer), q.answer)}`;
+    },
     "mini-read"(ex) {
       const q = ex.questions[0];
       return `
@@ -8823,6 +9479,14 @@
           close(false);
           openTopicLesson(topic, lessonId);
         }
+        // The games' picker: a /play game launches here; the others are
+        // links (#<topic>/game-<id>), and the hash change closes the dialog.
+        const playBtn = e.target.closest("[data-pick-play]");
+        if (playBtn) {
+          const { topic } = current;
+          close(false);
+          launchPlayGame(topic, playBtn.dataset.pickPlay);
+        }
         const speakBtn = e.target.closest(".eng-help-speak");
         if (speakBtn) speak(speakBtn.dataset.say);
       });
@@ -8879,7 +9543,31 @@
         </div>`;
     }
 
+    // The topic's games (topicGames), one tile each, from its "games" card.
+    function renderGames() {
+      const list = topicGames(current.topic);
+      const tile = (game) => {
+        const inner = `<span class="eng-ex-icon">${game.icon}</span><span class="eng-games-pick-name">${esc(game.title)}</span>`;
+        const cls = `eng-games-pick-btn eng-ex-card--game-${esc(game.id)}`;
+        return game.play
+          ? `<button type="button" class="${cls}" data-pick-play="${esc(game.play)}">${inner}</button>`
+          : `<a class="${cls}" href="${esc(game.href)}">${inner}</a>`;
+      };
+      root.innerHTML = `
+        <div class="eng-help-backdrop" data-help-close></div>
+        <div class="eng-help-card eng-help-card--games">
+          <div class="eng-help-head">
+            <div class="eng-help-heading">
+              <h2 class="eng-help-title" id="engHelpTitle">${esc(t("pickGame"))}</h2>
+            </div>
+            <button type="button" class="eng-help-close" data-help-close aria-label="${esc(t("close"))}">${ICONS.cross}</button>
+          </div>
+          <div class="eng-games-pick${list.length > 4 ? " eng-games-pick--many" : ""}">${list.map(tile).join("")}</div>
+        </div>`;
+    }
+
     function render() {
+      if (current.games) return renderGames();
       if (current.lesson) return renderLesson();
       const { topic, ex, inRunner } = current;
       const isReading = ex.type === "reading";
@@ -8929,6 +9617,10 @@
       show({ topic, lesson: true, lessonId }, opener);
     }
 
+    function openGames(topic, opener) {
+      show({ topic, games: true }, opener);
+    }
+
     function show(state, opener) {
       if (!root) build();
       current = state;
@@ -8936,7 +9628,7 @@
       render();
       root.classList.remove("hidden");
       document.body.classList.add("eng-help-open");
-      $(".eng-help-go", root)?.focus({ preventScroll: true });
+      $(".eng-help-go, .eng-games-pick-btn", root)?.focus({ preventScroll: true });
     }
 
     // `restoreFocus` is false when the page itself is changing (navigation).
@@ -8949,7 +9641,13 @@
         // A language switch may have re-rendered the button that opened the dialog.
         const target = lastFocus?.isConnected
           ? lastFocus
-          : $(current.lesson ? `[data-lesson-info="${CSS.escape(current.lessonId)}"]` : `[data-help="${CSS.escape(current.ex.id)}"]`);
+          : $(
+              current.games
+                ? "[data-games-pick]"
+                : current.lesson
+                  ? `[data-lesson-info="${CSS.escape(current.lessonId)}"]`
+                  : `[data-help="${CSS.escape(current.ex.id)}"]`
+            );
         target?.focus?.({ preventScroll: true });
       }
       current = null;
@@ -8962,10 +9660,10 @@
     function refresh() {
       if (!isOpen()) return;
       render();
-      $(".eng-help-go", root)?.focus({ preventScroll: true });
+      $(".eng-help-go, .eng-games-pick-btn", root)?.focus({ preventScroll: true });
     }
 
-    return { open, openLesson, close, isOpen, refresh };
+    return { open, openLesson, openGames, close, isOpen, refresh };
   })();
 
   /* ── Slide viewer (image-based presentations) ── */
@@ -9147,6 +9845,27 @@
         return;
       }
     }
+    // A lesson card in a library (ready-lessons.js, the mini sites):
+    // #lesson/<id> — the page of the topic the lesson is in, at the lesson's
+    // card. The slides open only from its "פתח שיעור" button.
+    if (topicId === LESSON_ROUTE && exerciseId) {
+      const id = window.ENGLISH_LESSON_MERGED?.[exerciseId] || exerciseId;
+      const home = TOPICS.find((tp) => topicLessonIds(tp).includes(id));
+      history.replaceState(null, "", `${location.pathname}${location.search}${home ? `#${encodeURIComponent(home.id)}` : ""}`);
+      if (!home) {
+        // In no topic here: just the lesson, over the topics.
+        route();
+        window.ReadyLessons?.openLesson?.(id);
+        return;
+      }
+      if (gameLessonReturn) forgetLessonReturn();
+      showView("topic");
+      renderTopic(home);
+      dockBack();
+      window.scrollTo({ top: 0 });
+      showLessonCard(id);
+      return;
+    }
     const topic = findTopic(topicId);
     // The lesson's "practice" button: the topic page, at its exercises.
     if (topic && exerciseId === PRACTICE_ANCHOR) {
@@ -9237,6 +9956,8 @@
   const PRACTICE_ANCHOR = "practice";
   // "#my-lessons/game-trivia": a teacher's own lesson's trivia.
   const MY_LESSONS_ROUTE = "my-lessons";
+  // "#lesson/<id>": a library's lesson card, opened on its topic's page.
+  const LESSON_ROUTE = "lesson";
 
   function setIdOf(part) {
     return part?.startsWith(SET_PREFIX) ? part.slice(SET_PREFIX.length) : "";
@@ -9273,7 +9994,7 @@
       "click",
       (e) => {
         if (!wordTap.on || !e.target.closest) return;
-        const word = e.target.closest(".eng-wt");
+        const word = wordTap.hit(e);
         if (word) {
           e.preventDefault();
           e.stopPropagation();
@@ -9294,7 +10015,8 @@
     );
     // A tap away from the words closes the bubble; "Words" stays on.
     document.addEventListener("pointerdown", (e) => {
-      if ($("#engWordPop") && !e.target.closest?.("#engWordPop, .eng-wt, #engWordsBtn")) wordTap.close();
+      if (!$("#engWordPop") || e.target.closest?.("#engWordPop, .eng-wt, #engWordsBtn, [data-words-area]")) return;
+      if (!(wordTap.on && wordTap.hit(e))) wordTap.close();
     });
     window.addEventListener("resize", () => wordTap.place());
     // A click anywhere but on the word bubble or another word (or Escape)

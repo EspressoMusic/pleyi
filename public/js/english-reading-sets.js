@@ -49,6 +49,9 @@
   // `start` is how they may begin, and any answer of `minWords` English
   // words is right — the sample answer shows one way to write it.
   const write = (q, he, start, answer, minWords = 4) => ({ type: "open", lang: "en", write: true, q, he, start, answer, minWords, keywords: [] });
+  // The sentence in the text that holds the answer (the reading lesson's
+  // "Hint" lights it up).
+  const at = (find, q) => ({ ...q, find });
 
   const SETS = [];
 
@@ -1224,10 +1227,10 @@
           "Tom likes milk. He plays with a ball. At night, Tom sleeps on my bed.",
         ],
         questions: [
-          mc("What is the cat's name?", "מה השם של החתול?", ["Tom", "Max", "Ben"], ["טום", "מקס", "בן"]),
-          tf("Tom is big.", "טום גדול.", false),
-          mc("What does Tom like?", "מה טום אוהב?", ["milk", "bread", "apples"], ["חלב", "לחם", "תפוחים"]),
-          tf("Tom sleeps on my bed.", "טום ישן על המיטה שלי.", true),
+          at("His name is Tom.", mc("What is the cat's name?", "מה השם של החתול?", ["Tom", "Max", "Ben"], ["טום", "מקס", "בן"])),
+          at("Tom is small and gray.", tf("Tom is big.", "טום גדול.", false)),
+          at("Tom likes milk.", mc("What does Tom like?", "מה טום אוהב?", ["milk", "bread", "apples"], ["חלב", "לחם", "תפוחים"])),
+          at("At night, Tom sleeps on my bed.", tf("Tom sleeps on my bed.", "טום ישן על המיטה שלי.", true)),
           write("Write about an animal you like. Write two short sentences.", "כתבו על חיה שאתם אוהבים. כתבו שני משפטים קצרים.", "I like ...", "I like dogs. A dog is big and happy."),
         ],
       },
@@ -1240,10 +1243,10 @@
           "In my bag, there is a book, a pencil and an apple. The apple is red. I eat it at school.",
         ],
         questions: [
-          mc("What color is the bag?", "באיזה צבע התיק?", ["blue", "red", "green"], ["כחול", "אדום", "ירוק"]),
-          tf("There is a pencil in the bag.", "יש עיפרון בתיק.", true),
-          mc("What color is the apple?", "באיזה צבע התפוח?", ["red", "yellow", "green"], ["אדום", "צהוב", "ירוק"]),
-          tf("The bag is small.", "התיק קטן.", false),
+          at("It is big and blue.", mc("What color is the bag?", "באיזה צבע התיק?", ["blue", "red", "green"], ["כחול", "אדום", "ירוק"])),
+          at("In my bag, there is a book, a pencil and an apple.", tf("There is a pencil in the bag.", "יש עיפרון בתיק.", true)),
+          at("The apple is red.", mc("What color is the apple?", "באיזה צבע התפוח?", ["red", "yellow", "green"], ["אדום", "צהוב", "ירוק"])),
+          at("It is big and blue.", tf("The bag is small.", "התיק קטן.", false)),
           write("What is in your bag? Write two short sentences.", "מה יש בתיק שלכם? כתבו שני משפטים קצרים.", "In my bag, there is ...", "In my bag, there is a book. There is a pencil too."),
         ],
       },
@@ -1256,10 +1259,10 @@
           "Every day, Dan goes to the park with his friend Ben. They run and play with the ball. Dan is very happy.",
         ],
         questions: [
-          mc("How old is Dan?", "בן כמה דן?", ["eight", "six", "ten"], ["שמונה", "שש", "עשר"]),
-          tf("Dan has a small ball.", "לדן יש כדור קטן.", false),
-          mc("Who goes to the park with Dan?", "מי הולך לפארק עם דן?", ["his friend Ben", "his dad", "his dog"], ["החבר שלו בן", "אבא שלו", "הכלב שלו"]),
-          tf("Dan is happy.", "דן שמח.", true),
+          at("Dan is eight years old.", mc("How old is Dan?", "בן כמה דן?", ["eight", "six", "ten"], ["שמונה", "שש", "עשר"])),
+          at("He has a big red ball.", tf("Dan has a small ball.", "לדן יש כדור קטן.", false)),
+          at("Every day, Dan goes to the park with his friend Ben.", mc("Who goes to the park with Dan?", "מי הולך לפארק עם דן?", ["his friend Ben", "his dad", "his dog"], ["החבר שלו בן", "אבא שלו", "הכלב שלו"])),
+          at("Dan is very happy.", tf("Dan is happy.", "דן שמח.", true)),
           write("What do you like to play? Write two short sentences.", "במה אתם אוהבים לשחק? כתבו שני משפטים קצרים.", "I like to play ...", "I like to play ball. I play in the park."),
         ],
       },
@@ -1272,10 +1275,10 @@
           "They swim in the water. Then they eat ice cream. Yoni loves the sea!",
         ],
         questions: [
-          mc("Who goes to the sea with Yoni?", "מי הולך לים עם יוני?", ["his dad", "his friend", "his cat"], ["אבא שלו", "החבר שלו", "החתול שלו"]),
-          tf("It is winter.", "עכשיו חורף.", false),
-          mc("What do they eat?", "מה הם אוכלים?", ["ice cream", "pizza", "bread"], ["גלידה", "פיצה", "לחם"]),
-          tf("The sun is hot.", "השמש חמה.", true),
+          at("Yoni goes to the sea with his dad.", mc("Who goes to the sea with Yoni?", "מי הולך לים עם יוני?", ["his dad", "his friend", "his cat"], ["אבא שלו", "החבר שלו", "החתול שלו"])),
+          at("It is summer.", tf("It is winter.", "עכשיו חורף.", false)),
+          at("Then they eat ice cream.", mc("What do they eat?", "מה הם אוכלים?", ["ice cream", "pizza", "bread"], ["גלידה", "פיצה", "לחם"])),
+          at("The sun is hot.", tf("The sun is hot.", "השמש חמה.", true)),
           write("What do you like to do in the summer? Write two short sentences.", "מה אתם אוהבים לעשות בקיץ? כתבו שני משפטים קצרים.", "In the summer, I ...", "In the summer, I swim in the sea. I eat ice cream."),
         ],
       },
@@ -1288,10 +1291,10 @@
           "Then he eats breakfast. He eats bread and an egg. He drinks a cup of milk. Now Omer is ready for school!",
         ],
         questions: [
-          mc("When does Omer get up?", "מתי עומר קם?", ["at seven o'clock", "at ten o'clock", "at night"], ["בשבע", "בעשר", "בלילה"]),
-          tf("Omer eats an egg.", "עומר אוכל ביצה.", true),
-          mc("What does Omer drink?", "מה עומר שותה?", ["milk", "juice", "water"], ["חלב", "מיץ", "מים"]),
-          tf("After breakfast, Omer is ready for the park.", "אחרי ארוחת הבוקר עומר מוכן לפארק.", false),
+          at("Omer gets up at seven o'clock.", mc("When does Omer get up?", "מתי עומר קם?", ["at seven o'clock", "at ten o'clock", "at night"], ["בשבע", "בעשר", "בלילה"])),
+          at("He eats bread and an egg.", tf("Omer eats an egg.", "עומר אוכל ביצה.", true)),
+          at("He drinks a cup of milk.", mc("What does Omer drink?", "מה עומר שותה?", ["milk", "juice", "water"], ["חלב", "מיץ", "מים"])),
+          at("Now Omer is ready for school!", tf("After breakfast, Omer is ready for the park.", "אחרי ארוחת הבוקר עומר מוכן לפארק.", false)),
           write("What do you eat for breakfast? Write two short sentences.", "מה אתם אוכלים בבוקר? כתבו שני משפטים קצרים.", "I eat ... I drink ...", "I eat bread and cheese. I drink milk."),
         ],
       },
@@ -1304,10 +1307,10 @@
           "Every morning, the bird sings. It eats seeds. At night, it sleeps in its nest.",
         ],
         questions: [
-          mc("What color is the bird?", "באיזה צבע הציפור?", ["yellow", "blue", "black"], ["צהוב", "כחול", "שחור"]),
-          tf("The bird lives in a house.", "הציפור גרה בבית.", false),
-          mc("When does the bird sing?", "מתי הציפור שרה?", ["every morning", "at night", "never"], ["כל בוקר", "בלילה", "אף פעם"]),
-          tf("The bird sleeps in its nest.", "הציפור ישנה בקן שלה.", true),
+          at("The bird is yellow.", mc("What color is the bird?", "באיזה צבע הציפור?", ["yellow", "blue", "black"], ["צהוב", "כחול", "שחור"])),
+          at("A little bird lives in a tree.", tf("The bird lives in a house.", "הציפור גרה בבית.", false)),
+          at("Every morning, the bird sings.", mc("When does the bird sing?", "מתי הציפור שרה?", ["every morning", "at night", "never"], ["כל בוקר", "בלילה", "אף פעם"])),
+          at("At night, it sleeps in its nest.", tf("The bird sleeps in its nest.", "הציפור ישנה בקן שלה.", true)),
           write("Write about a bird or a tree. Write two short sentences.", "כתבו על ציפור או על עץ. כתבו שני משפטים קצרים.", "The bird is ...", "The bird is small. It is blue."),
         ],
       },

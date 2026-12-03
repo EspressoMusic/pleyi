@@ -309,12 +309,11 @@
         .join("");
   }
 
+  // The topic's page at the lesson's card (english-learning.js #lesson/<id>);
+  // the slides open from its "פתח שיעור".
   function openLesson(id) {
-    const lesson = LESSONS().find((l) => l.id === id);
-    if (!lesson) return;
-    window.StudentProgress?.record({ kind: "lesson", topicId: lesson.topic, topicTitle: lesson.name, itemId: id, itemTitle: lesson.name });
-    if (window.ReadyLessons?.openLesson) window.ReadyLessons.openLesson(id);
-    else location.href = `/services/ready-lessons?lesson=${encodeURIComponent(id)}`;
+    if (!LESSONS().some((l) => l.id === id)) return;
+    location.hash = `lesson/${encodeURIComponent(id)}`;
   }
 
   /* ── A game's "i" dialog ── */

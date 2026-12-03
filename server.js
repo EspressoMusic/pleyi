@@ -62,7 +62,7 @@ servicePages.forEach((slug) => {
 
 // The school subjects' learning areas — one page, which reads the subject
 // from its address (public/js/subject-practice.js).
-const subjectPages = ["math", "hebrew", "science", "geography", "history", "lifeskills", "body", "health"];
+const subjectPages = ["math", "hebrew", "lashon", "science", "geography", "history", "lifeskills", "body", "health"];
 subjectPages.forEach((slug) => {
   app.get(`/services/${slug}`, (_req, res) => {
     res.sendFile(path.join(__dirname, "public", "services", "subject.html"));
@@ -152,6 +152,12 @@ app.get("/room", (_req, res) => {
 app.get("/together", (_req, res) => {
   if (!together.ENABLED) return res.redirect(302, "/services/class-games");
   res.sendFile(path.join(__dirname, "public", "together.html"));
+});
+
+// The owner's private English lessons — who they're for, how to start, and
+// WhatsApp / email (public/private-lessons.html).
+app.get("/private-lessons", (_req, res) => {
+  res.sendFile(path.join(__dirname, "public", "private-lessons.html"));
 });
 
 app.get("/premium", (_req, res) => {

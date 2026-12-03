@@ -5,8 +5,9 @@
    english-data.js.
 
    Routes (hash): ""        → all files
-                  "#class"  → the class at a glance
-                  "#activity" → who is active, less active, not active
+                  "#class"  → the class at a glance (with who is active,
+                               less active, not active)
+                  "#activity" → the same, scrolled to the activity part
                   "#report" → the weekly report
                   "#days" / "#week" / "#month" → the students' reports
                   "#<id>"   → one student's file */
@@ -36,6 +37,7 @@
     match: "התאמה",
     reading: "קטע קריאה",
     "mini-read": "3 משפטים ושאלות",
+    "word-hunt": "קוראים ומוצאים",
     "find-error": "מציאת טעות",
     "sentence-choice": "בחירת משפט",
     letters: "בניית מילה",
@@ -482,7 +484,7 @@
 
       <div class="adm-students adm-add-row">
         ${foldToggleHtml("admAddToggle", "admCreateForm", ICONS.plus, "הוספת תלמיד")}
-        ${students.length ? activityLinkHtml() + reportsLinkHtml() : ""}
+        ${students.length ? classLinkHtml() + reportsLinkHtml() : ""}
       </div>
 
       <div class="adm-install" data-pwa-install>
@@ -1157,7 +1159,7 @@
   // The lessons the teacher created on /my-room ("יצירת שיעור"), as tasks:
   // they open in the library's player and are done once seen. Loaded the
   // first time the library opens.
-  const SUBJECT_NAMES = { english: "אנגלית", math: "חשבון", hebrew: "עברית", science: "מדעים", geography: "גאוגרפיה", history: "היסטוריה" };
+  const SUBJECT_NAMES = { english: "אנגלית", math: "חשבון", hebrew: "עברית", lashon: "לשון", science: "מדעים", geography: "גאוגרפיה", history: "היסטוריה" };
   let myLessonsLoading = null;
 
   function loadMyLessons() {
@@ -2555,14 +2557,26 @@
   const CLASS_LOW = 70;
 
   let classData = null;
+  // The last ACTIVITY_DAYS days (the days report), for "פעילות התלמידים".
+  let classActivity = null;
 
-  async function loadClass() {
+  // `scrollTo`: an element id to scroll to once it's drawn (#activity).
+  async function loadClass(scrollTo) {
     showOnly("admDetailView");
     const view = $("#admDetailView");
     view.innerHTML = `<p class="adm-loading">טוען את הכיתה…</p>`;
     try {
-      classData = (await api("/api/admin/students/class")).class;
+      const today = todayKey();
+      const [cls, list, days] = await Promise.all([
+        api("/api/admin/students/class"),
+        api("/api/admin/students"),
+        api(`/api/admin/students/days?from=${addDays(today, 1 - ACTIVITY_DAYS)}&to=${today}`),
+      ]);
+      classData = cls.class;
+      students = list.students || [];
+      classActivity = days.report;
       renderClass();
+      if (scrollTo) $(`#${scrollTo}`)?.scrollIntoView({ block: "start" });
     } catch (e) {
       if (account) view.innerHTML = `<p class="adm-error">${esc(e.message)}</p>`;
     }
@@ -2593,7 +2607,6 @@
             <span class="adm-fold-icon">${ICONS.clock}</span>
             <span>הדוח השבועי</span>
           </a>
-          ${activityLinkHtml()}
           ${reportsLinkHtml()}
         </div>
       </div>
@@ -2604,6 +2617,8 @@
         ${tile("זמן תרגול", esc(fmtDuration(t.practiceSec)), "של כל הכיתה")}
         ${tile("נושאים", fmtNum(c.topics.length), "שתורגלו")}
       </div>
+
+      ${classActivity ? activitySectionHtml(classActivity) : ""}
 
       <h2 class="adm-h1 adm-solved-head adm-file-section">נושאים</h2>
       ${
@@ -2636,6 +2651,7 @@
       const btn = e.target.closest("#admClassPlaceSend");
       if (btn) sendPlacementToClass(btn);
     });
+    bindActivity(view);
   }
 
   /* The placement test in the class report: the students by the stage it
@@ -2849,13 +2865,14 @@
     return `<a class="adm-fold-toggle" href="#${lastReportMode()}"><span class="adm-fold-icon">${ICONS.calendar}</span><span>דוחות</span></a>`;
   }
 
-  function activityLinkHtml() {
-    return `<a class="adm-fold-toggle" href="#activity"><span class="adm-fold-icon">${ICONS.pulse}</span><span>פעילות התלמידים</span></a>`;
+  function classLinkHtml() {
+    return `<a class="adm-fold-toggle" href="#class"><span class="adm-fold-icon">${ICONS.trend}</span><span>דוח הכיתה</span></a>`;
   }
 
-  /* ── Who is active (#activity): every student in one of three groups by
-     the days they practiced in the last ACTIVITY_DAYS days (any lesson,
-     exercise or game, from the days report), with a square per day. ── */
+  /* ── Who is active (a part of the class report; #activity scrolls to it):
+     every student in one of three groups by the days they practiced in the
+     last ACTIVITY_DAYS days (any lesson, exercise or game, from the days
+     report), with a square per day. ── */
 
   const ACTIVITY_DAYS = 14;
   const ACTIVE_MIN_DAYS = 4;
@@ -2873,23 +2890,6 @@
     "היום הוא הריבוע השמאלי.",
     "נחשב כל שיעור, תרגיל או משחק.",
   ];
-
-  async function loadActivity() {
-    showOnly("admDetailView");
-    const view = $("#admDetailView");
-    view.innerHTML = `<p class="adm-loading">טוען את הפעילות…</p>`;
-    try {
-      const today = todayKey();
-      const [list, days] = await Promise.all([
-        api("/api/admin/students"),
-        api(`/api/admin/students/days?from=${addDays(today, 1 - ACTIVITY_DAYS)}&to=${today}`),
-      ]);
-      students = list.students || [];
-      renderActivity(days.report);
-    } catch (e) {
-      if (account) view.innerHTML = `<p class="adm-error">${esc(e.message)}</p>`;
-    }
-  }
 
   // Each student's group, active days and the range's days (oldest first).
   function activityRows(report) {
@@ -2929,8 +2929,7 @@
       </a>`;
   }
 
-  function renderActivity(report) {
-    const view = $("#admDetailView");
+  function activitySectionHtml(report) {
     const range = [];
     for (let d = report.from; d <= report.to; d = addDays(d, 1)) range.push(d);
     const rows = activityRows(report);
@@ -2941,8 +2940,8 @@
       list.sort((a, b) => b.days.size - a.days.size || seen(b).localeCompare(seen(a)) || a.s.name.localeCompare(b.s.name, "he"))
     );
 
-    view.innerHTML = `
-      <div class="adm-page-head adm-act-head">
+    return `
+      <div class="adm-page-head adm-act-head adm-act-head--class" id="admActSection">
         <h2 class="adm-h1">פעילות התלמידים</h2>
         <button type="button" class="adm-info-btn" id="admActInfo" aria-haspopup="dialog" aria-label="איך מחלקים לקבוצות" title="איך מחלקים לקבוצות">${ICONS.info}</button>
       </div>
@@ -2977,8 +2976,10 @@
         ).join("")}`
           : `<p class="adm-muted adm-report-none">עוד אין תלמידים ברשימה.</p>`
       }`;
+  }
 
-    $("#admActInfo").addEventListener("click", (e) =>
+  function bindActivity(view) {
+    $("#admActInfo")?.addEventListener("click", (e) =>
       infoDialog.open(
         `
         <div class="adm-info-backdrop" data-info-close></div>
@@ -3690,7 +3691,7 @@
     else if (days) loadReports("days", days[1], days[2]);
     else if (period) loadReports(period[1], period[2]);
     else if (id === "class") loadClass();
-    else if (id === "activity") loadActivity();
+    else if (id === "activity") loadClass("admActSection");
     else if (id) loadStudent(id);
     else loadList();
     window.scrollTo({ top: 0 });

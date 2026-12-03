@@ -78,13 +78,6 @@ body.page-ready-lessons .svc-page-title.font-cartoon {
   font-size: clamp(3.5rem, 15vw, 7.5rem);
 }
 
-/* One yellow for every letter (title-colors.js would color each its own);
-   the ink outline under the letters stays. */
-body.page-ready-lessons .svc-page-title .title-ch {
-  color: var(--memyellow);
-  -webkit-text-fill-color: var(--memyellow);
-}
-
 body.page-ready-lessons #library.clean-section--soft {
   background: transparent;
   padding-top: 0 !important;
@@ -303,8 +296,11 @@ body:is(.page-ready-lessons, .page-eng-site) .svc-lesson-preview {
 :is(html:not([data-site-style="pro"]) body.page-ready-lessons, body.page-eng-site) .svc-lesson-card[data-tilt="2"] .svc-lesson-preview { rotate: 1.4deg; }
 :is(html:not([data-site-style="pro"]) body.page-ready-lessons, body.page-eng-site) .svc-lesson-card[data-tilt="3"] .svc-lesson-preview { rotate: -1.4deg; }
 
-/* Pressed: the card sinks into its shadow. */
-:is(html:not([data-site-style="pro"]) body.page-ready-lessons, body.page-eng-site) .svc-lesson-card:active .svc-lesson-preview {
+/* Pressed: the card sinks into its shadow. Not when the "i" is pressed: the
+   sink dropped the hover's grow mid-click, the "i" in the corner slid out
+   from under the pointer, and the click opened the lesson instead of
+   turning the card over. */
+:is(html:not([data-site-style="pro"]) body.page-ready-lessons, body.page-eng-site) .svc-lesson-card:active:not(:has(.svc-lesson-info-toggle:active)) .svc-lesson-preview {
   transform: translate(3px, 4px);
   box-shadow: 1px 1px 0 0 var(--ink);
   transition-duration: 0.08s;
@@ -332,6 +328,65 @@ body:is(.page-ready-lessons, .page-eng-site) .svc-lesson-preview {
 
 :is(html:not([data-site-style="pro"]) body.page-ready-lessons, body.page-eng-site) .svc-lesson-info-toggle {
   background: #eaf5ff;
+}
+
+/* A big "i", easy to hit (the back's "turn back" and "עוד" match it). The
+   title starts under it, never beside it. The library's big cards on a
+   computer get a bigger one still. */
+html body:is(.page-ready-lessons, .page-eng-site) .svc-lesson-info-toggle {
+  top: 6px;
+  inset-inline-end: 6px;
+  width: 38px;
+  height: 38px;
+  font-size: 21px;
+}
+
+html body:is(.page-ready-lessons, .page-eng-site) .svc-lesson-grid .svc-lesson-card .svc-lesson-preview:has(.svc-lesson-info-toggle) .svc-lesson-title-wrap {
+  padding-top: 46px;
+}
+
+html body:is(.page-ready-lessons, .page-eng-site) .svc-lesson-back :is(.svc-lesson-flip-back, .svc-lesson-more) {
+  top: 6px;
+  width: 38px;
+  height: 38px;
+}
+
+html body:is(.page-ready-lessons, .page-eng-site) .svc-lesson-back :is(.svc-lesson-flip-back, .svc-lesson-more) svg {
+  width: 21px;
+  height: 21px;
+}
+
+html body:is(.page-ready-lessons, .page-eng-site) .svc-lesson-summary {
+  top: 48px;
+}
+
+@media (min-width: 1025px) {
+  html body.page-ready-lessons .svc-lesson-info-toggle {
+    top: 8px;
+    inset-inline-end: 8px;
+    width: 48px;
+    height: 48px;
+    font-size: 26px;
+  }
+
+  html body.page-ready-lessons .svc-lesson-grid .svc-lesson-card .svc-lesson-preview:has(.svc-lesson-info-toggle) .svc-lesson-title-wrap {
+    padding-top: 60px;
+  }
+
+  html body.page-ready-lessons .svc-lesson-back :is(.svc-lesson-flip-back, .svc-lesson-more) {
+    top: 8px;
+    width: 48px;
+    height: 48px;
+  }
+
+  html body.page-ready-lessons .svc-lesson-back :is(.svc-lesson-flip-back, .svc-lesson-more) svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  html body.page-ready-lessons .svc-lesson-summary {
+    top: 60px;
+  }
 }
 
 :is(html:not([data-site-style="pro"]) body.page-ready-lessons, body.page-eng-site) .svc-lesson-preview .js-lesson-open {
@@ -401,6 +456,55 @@ body:is(.page-ready-lessons, .page-eng-site) .svc-lesson-preview {
 
   :is(html:not([data-site-style="pro"]) body.page-ready-lessons, body.page-eng-site) .svc-lesson-title-wrap {
     padding-bottom: 50px;
+  }
+}
+
+/* Computers: bigger cards in the library — about 6 in a row instead of 8,
+   with a bigger title, number tab and "פתיחה" pill to match. */
+@media (min-width: 1025px) {
+  html body.page-ready-lessons .svc-lesson-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    column-gap: 28px;
+  }
+
+  html:not([data-site-style="pro"]) body.page-ready-lessons .svc-lesson-grid {
+    row-gap: 56px;
+    padding-top: 34px;
+  }
+
+  html body.page-ready-lessons .svc-lesson-name,
+  html body.page-ready-lessons .svc-lesson-part {
+    font-size: calc(var(--card-fit, 1) * 1.95rem);
+  }
+
+  html body.page-ready-lessons .svc-lesson-preview:has(.svc-lesson-part:not(:empty)) .svc-lesson-part {
+    font-size: calc(var(--card-fit, 1) * 2.2rem);
+  }
+
+  html body.page-ready-lessons .svc-lesson-preview:has(.svc-lesson-part:not(:empty)) .svc-lesson-name {
+    font-size: calc(var(--card-fit, 1) * 1.1rem);
+  }
+
+  html:not([data-site-style="pro"]) body.page-ready-lessons .svc-lesson-num {
+    top: -31px;
+    min-width: 60px;
+    height: 60px;
+    font-size: 1.85rem;
+  }
+
+  html:not([data-site-style="pro"]) body.page-ready-lessons .svc-lesson-preview:has(.svc-lesson-num) .svc-lesson-title-wrap {
+    padding-top: 2.1rem;
+  }
+
+  html:not([data-site-style="pro"]) body.page-ready-lessons .svc-lesson-preview .js-lesson-open {
+    min-height: 50px;
+    bottom: 16px;
+    padding: 8px 28px;
+    font-size: 1.4rem;
+  }
+
+  html:not([data-site-style="pro"]) body.page-ready-lessons .svc-lesson-title-wrap {
+    padding-bottom: 78px;
   }
 }
 

@@ -1,0 +1,308 @@
+/* שיעורים פרטיים (/private-lessons) — the owner's private lessons, all subjects.
+   Built on the clean-site look: the hero, the yellow titles and the contact
+   buttons are the home page's own. The cards are the site's taped stickers:
+   ink edge, hard offset shadow, a strip of tape on top and a slight tilt. */
+
+/* Every section title as big as the home page's "how" and contact titles. */
+body.page-private-lessons .clean-section-title.font-cartoon {
+  font-size: clamp(2.5rem, 6.8vw, 3.75rem);
+}
+
+@media (max-width: 640px) {
+  body.page-private-lessons .clean-section-title.font-cartoon {
+    font-size: clamp(2.35rem, 9vw, 3.15rem);
+  }
+
+  /* The page's name stays bigger than the section titles under it. */
+  body.page-private-lessons .clean-hero-inner .hero-title.font-cartoon {
+    font-size: clamp(2.4rem, 12vw, 3.6rem);
+  }
+
+  body.page-private-lessons .clean-hero-inner .hero-title .line {
+    overflow-wrap: normal;
+  }
+}
+
+.pl-hero-lead {
+  max-width: 640px;
+  margin: clamp(14px, 2.4vw, 22px) auto 24px;
+  font-size: clamp(1.15rem, 2.8vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.45;
+  color: #000;
+  text-align: center;
+}
+
+.pl-contact-lead {
+  margin: 0 auto clamp(22px, 4vw, 32px);
+  font-size: clamp(1.1rem, 2.6vw, 1.35rem);
+  font-weight: 800;
+  color: #000;
+  text-align: center;
+}
+
+/* ── The sticker grids ── */
+.pl-grid {
+  display: grid;
+  gap: clamp(26px, 3.4vw, 40px);
+  width: min(1200px, 100%);
+  margin: clamp(30px, 4vw, 44px) auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pl-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pl-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.pl-sticker {
+  --stk-bg: #cdf5ee;
+  --stk-tilt: 0deg;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 34px 18px 26px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--stk-bg);
+  box-shadow: var(--shadow-sticker);
+  color: #000;
+  text-align: center;
+  rotate: var(--stk-tilt);
+}
+
+/* the tape */
+.pl-sticker::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 62px;
+  height: 22px;
+  translate: -50% 0;
+  rotate: 3deg;
+  background: rgba(234, 245, 255, 0.82);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+
+.pl-sticker:nth-child(3n + 1) { --stk-bg: #cdf5ee; --stk-tilt: -1.6deg; }
+.pl-sticker:nth-child(3n + 2) { --stk-bg: #dcfbe6; --stk-tilt: 1.2deg; }
+.pl-sticker:nth-child(3n + 3) { --stk-bg: #d9efff; --stk-tilt: -0.8deg; }
+.pl-grid--4 .pl-sticker:nth-child(4) { --stk-bg: #cdf5ee; --stk-tilt: 1.8deg; }
+
+.pl-sticker:nth-child(odd)::before { rotate: -4deg; }
+
+/* Perks and steps line up from the top, so the icons and numbers of
+   neighbouring cards sit on one row. */
+.pl-perk,
+.pl-step {
+  justify-content: flex-start;
+}
+
+.pl-sticker h3 {
+  margin: 4px 0 0;
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+  font-weight: 900;
+  line-height: 1.2;
+  color: #000;
+}
+
+/* A short ink stroke between the heading and its two lines. */
+.pl-sticker h3::after {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 5px;
+  margin: 12px auto 0;
+  border-radius: 5px;
+  background: var(--ink);
+  opacity: 0.85;
+}
+
+.pl-sticker p {
+  margin: 0;
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.45;
+  color: #000;
+}
+
+/* The grade = the lesson slides' teal marker (.lp-key). */
+.pl-key {
+  padding: 0.05em 0.35em;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--memteal) 45%, #fff);
+  color: #000;
+  font-size: clamp(1.5rem, 3vw, 1.9rem);
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+/* The subjects of each grade band = small taped-label chips. */
+.pl-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pl-tags li {
+  --tag-bg: #fff3a6;
+  padding: 6px 14px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--tag-bg);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: #000;
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.pl-tags li:nth-child(4n + 2) { --tag-bg: #ffd1e3; }
+.pl-tags li:nth-child(4n + 3) { --tag-bg: #d9f7a8; }
+.pl-tags li:nth-child(4n + 4) { --tag-bg: #ffdcae; }
+
+/* The icon sits on its own small tilted tile: color, ink edge, hard shadow. */
+.pl-icon {
+  --tile-bg: var(--memyellow);
+  box-sizing: border-box;
+  width: 78px;
+  height: 78px;
+  padding: 13px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--tile-bg);
+  box-shadow: 4px 4px 0 var(--ink);
+  color: #000;
+  rotate: -5deg;
+}
+
+.pl-perk:nth-child(2) .pl-icon { --tile-bg: #ffb8d4; rotate: 4deg; }
+.pl-perk:nth-child(3) .pl-icon { --tile-bg: #c6f37a; rotate: -3deg; }
+.pl-perk:nth-child(4) .pl-icon { --tile-bg: #ffc77a; rotate: 5deg; }
+
+/* The step number = a yellow outlined numeral, like the section titles. */
+.pl-step-num {
+  font-family: var(--title-font, "Fredoka"), var(--font-sans);
+  font-size: clamp(3rem, 6vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--memyellow);
+  -webkit-text-fill-color: var(--memyellow);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 10px var(--ink);
+}
+
+/* ── Scroll-in (scroll-animations.js adds .in-view) ── */
+body.clean-site .scroll-section .pl-hero-lead,
+body.clean-site .scroll-section .pl-contact-lead,
+body.clean-site .scroll-section .pl-sticker {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.clean-site .scroll-section.in-view .pl-hero-lead,
+body.clean-site .scroll-section.in-view .pl-contact-lead,
+body.clean-site .scroll-section.in-view .pl-sticker {
+  opacity: 1;
+  transform: none;
+}
+
+body.clean-site .scroll-section .pl-sticker:nth-child(2) { transition-delay: 0.12s; }
+body.clean-site .scroll-section .pl-sticker:nth-child(3) { transition-delay: 0.24s; }
+body.clean-site .scroll-section .pl-sticker:nth-child(4) { transition-delay: 0.36s; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.clean-site .scroll-section :is(.pl-hero-lead, .pl-contact-lead, .pl-sticker) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ── Smaller screens ── */
+@media (max-width: 1000px) {
+  .pl-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .pl-grid--3 {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 440px;
+  }
+}
+
+@media (max-width: 480px) {
+  .pl-grid--4 {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 440px;
+  }
+
+  .pl-sticker {
+    padding: 30px 16px 22px;
+  }
+}
+
+/* ── The calm "pro" look (site-pro.css): flat cards, no tilt or tape ── */
+html[data-site-style="pro"] body.clean-site .pl-sticker {
+  rotate: none;
+  border: 1px solid var(--pro-line);
+  border-radius: var(--pro-radius);
+  background: var(--pro-surface);
+  box-shadow: var(--pro-shadow) !important;
+  color: var(--pro-text);
+}
+
+html[data-site-style="pro"] body.clean-site .pl-sticker::before {
+  display: none;
+}
+
+html[data-site-style="pro"] body.clean-site :is(.pl-sticker h3, .pl-sticker p, .pl-icon, .pl-hero-lead, .pl-contact-lead) {
+  color: var(--pro-text);
+}
+
+html[data-site-style="pro"] body.clean-site .pl-key {
+  background: var(--pro-accent-soft);
+  color: var(--pro-accent);
+}
+
+html[data-site-style="pro"] body.clean-site .pl-step-num {
+  color: var(--pro-accent);
+  -webkit-text-fill-color: var(--pro-accent);
+}
+
+html[data-site-style="pro"] body.clean-site .pl-icon {
+  rotate: none;
+  border: 0;
+  border-radius: var(--pro-radius);
+  background: var(--pro-accent-soft);
+  box-shadow: none;
+  color: var(--pro-accent);
+}
+
+html[data-site-style="pro"] body.clean-site .pl-tags li {
+  border: 1px solid var(--pro-line);
+  background: var(--pro-surface-2);
+  box-shadow: none;
+  color: var(--pro-text);
+}
+
+html[data-site-style="pro"] body.clean-site .pl-sticker h3::after {
+  background: var(--pro-accent);
+}

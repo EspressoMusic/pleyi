@@ -908,8 +908,8 @@
      in play). The lesson slides have their own (ready-lessons.js). */
 
   const GUIDE_WAIT = 800;
-  const LEARN = /^\/services\/(english|math|hebrew|science|geography|history|lifeskills|body|health)\/?$/;
-  const SUBJECT = /^\/services\/(math|hebrew|science|geography|history|lifeskills|body|health)\/?$/;
+  const LEARN = /^\/services\/(english|math|hebrew|lashon|science|geography|history|lifeskills|body|health)\/?$/;
+  const SUBJECT = /^\/services\/(math|hebrew|lashon|science|geography|history|lifeskills|body|health)\/?$/;
   const DAILY_TEXT = ["5 שאלות קצרות בכל יום", "עושים כל יום ושומרים על הרצף"];
 
   const GUIDES = [
@@ -944,11 +944,11 @@
         { id: "lesson", el: ".eng-lesson-card .eng-lesson-open", title: "שיעור", text: ["היי! כאן הנושא", "קודם רואים את השיעור"] },
         {
           id: "exercise",
-          el: ".eng-ex-grid .eng-ex-card:not(.eng-ex-card--print, .eng-ex-card--game, .eng-ex-card--reading)",
+          el: ".eng-set-notes .eng-set-note, .eng-ex-grid .eng-ex-card:not(.eng-ex-card--print, .eng-ex-card--game, .eng-ex-card--reading)",
           title: "תרגילים",
           text: ["אחרי השיעור מתרגלים", "הראשון הכי קל"],
         },
-        { id: "info", el: ".eng-ex-card [data-help]", title: "הכפתור i", text: ["כאן רואים פרטים על התרגיל", "רמה, מספר שאלות והציון הכי טוב"] },
+        { id: "info", el: ".eng-ex-card [data-card-flip]", title: "הכפתור i", text: ["הכרטיס מתהפך", "ומראה בקצרה מה עושים בתרגיל"] },
         { id: "paper", el: ".eng-ex-card a.eng-info-btn", title: "דף להדפסה", text: "מדפיסים את התרגיל ופותרים על דף" },
         { id: "mistakes", el: "#engReviewStrip", title: "הטעויות שלי", text: "מתרגלים שוב שאלות שטעיתם בהן" },
         { id: "reading", el: ".eng-ex-card--reading", title: "קטע קריאה", text: "קוראים טקסט קצר ועונים על שאלות" },

@@ -8,6 +8,7 @@
     english: "אנגלית",
     math: "חשבון",
     hebrew: "עברית",
+    lashon: "לשון",
     science: "מדעים",
     lifeskills: "כישורי חיים",
     health: "נפלאות הבריאה",
@@ -20,6 +21,7 @@
     english: "English",
     math: "Math",
     hebrew: "Hebrew",
+    lashon: "Hebrew Language (Bagrut)",
     science: "Science",
     lifeskills: "Life Skills",
     health: "Health Wonders",
@@ -28,13 +30,14 @@
     geography: "Geography",
     history: "History",
   };
-  const ACTIVE_SUBJECTS = ["english", "math", "hebrew", "science", "geography", "history", "lifeskills", "health", "body", "road"];
+  const ACTIVE_SUBJECTS = ["english", "math", "hebrew", "lashon", "science", "geography", "history", "lifeskills", "health", "body", "road"];
   // Subjects with a learning area of their own (a path of topics, lessons and
   // practice exercises): English, and the school subjects (subject-practice.js).
   const SUBJECT_AREAS = {
     english: "/services/english",
     math: "/services/math",
     hebrew: "/services/hebrew",
+    lashon: "/services/lashon",
     science: "/services/science",
     geography: "/services/geography",
     history: "/services/history",
@@ -4047,6 +4050,39 @@
         { id: "world-wars", label: "מלחמות העולם" },
       ],
     },
+    // לשון – בגרות (high school): no grade, all under one group.
+    lashon: {
+      zh: [
+        { id: "ls-pos", label: "חלקי הדיבור" },
+        { id: "ls-analysis", label: "ניתוח משפט" },
+        { id: "ls-complements", label: "משלימי שם ומשלימי פועל" },
+        { id: "ls-adverbials", label: "התיאורים" },
+        { id: "ls-apposition", label: "תמורה" },
+        { id: "ls-parenthesis", label: "הסגר, פנייה וקריאה" },
+        { id: "ls-compound", label: "חלקים כוללים" },
+        { id: "ls-predicates", label: "סוגי נשוא ומודליות" },
+        { id: "ls-sentence-types", label: "סוגי משפטים" },
+        { id: "ls-clauses", label: "פסוקיות" },
+        { id: "ls-reduced", label: "פסוקית מצומצמת" },
+        { id: "ls-logic", label: "קשרים לוגיים" },
+        { id: "ls-punctuation", label: "פיסוק" },
+        { id: "ls-speech", label: "דרכי מסירה" },
+        { id: "ls-pragmatics", label: "תחביר ומשמעות" },
+        { id: "ls-ambiguity", label: "דו־משמעות" },
+        { id: "ls-verb", label: "הפועל והבניינים" },
+        { id: "ls-passive", label: "פעיל וסביל" },
+        { id: "ls-roots", label: "שורשים וגזרות" },
+        { id: "ls-nouns", label: "תצורת השם" },
+        { id: "ls-numbers", label: "שם המספר" },
+        { id: "ls-prepositions", label: "מילות היחס" },
+        { id: "ls-reading", label: "הבנת הנקרא" },
+        { id: "ls-visual", label: "טקסט לא מילולי" },
+        { id: "ls-compare", label: "השוואה" },
+        { id: "ls-cohesion", label: "לכידות וקישוריות" },
+        { id: "ls-synthesis", label: "סקירה ממזגת" },
+        { id: "ls-argument", label: "כתיבה טיעונית" },
+      ],
+    },
     health: {
       ag: [
         { id: "volcano", label: "הר געש" },
@@ -4907,6 +4943,34 @@
     if (moveFocus) (toBack ? $(".svc-lesson-flip-back", back) : toggle)?.focus({ preventScroll: true });
   }
 
+  // The page of a lesson's topic: its lessons and its exercises
+  // (english-learning.js). Each subject has its own area.
+  function lessonPageOf(subject = "english") {
+    if (subject === "english") return "/services/english";
+    if (subject === "road") return "/road-safety";
+    return SUBJECT_PAGES.includes(subject) ? `/services/${subject}` : null;
+  }
+  const SUBJECT_PAGES = ["math", "hebrew", "lashon", "science", "geography", "history", "lifeskills", "body", "health"];
+
+  // A library card opens its topic's page at the lesson's card
+  // (#lesson/<id>); the slides open from the card's "פתח שיעור".
+  // A student who came from their bar keeps it there (?from=student).
+  function openLessonPage(lessonId) {
+    const lesson = LESSON_CATALOG[lessonId];
+    if (!lesson) return;
+    if (isLessonLocked(lesson)) {
+      window.PleyiPremium?.ensureLessonAccess?.(lessonId, lesson.nameMain || lesson.name);
+      return;
+    }
+    const page = lessonPageOf(lesson.subject);
+    if (!page) {
+      openLessonSlides?.(lessonId);
+      return;
+    }
+    const from = document.documentElement.classList.contains("from-student") ? "?from=student" : "";
+    location.href = `${page}${from}#lesson/${encodeURIComponent(lessonId)}`;
+  }
+
   function bindLessonInfoModal() {
     const modal = $("#lessonInfoModal");
     if (!modal) return;
@@ -4952,11 +5016,7 @@
         if (!lesson) return;
         e.preventDefault();
         e.stopPropagation();
-        if (isLessonLocked(lesson)) {
-          window.PleyiPremium?.ensureLessonAccess?.(lessonId, lesson.nameMain || lesson.name);
-          return;
-        }
-        openLessonSlides?.(lessonId);
+        openLessonPage(lessonId);
       });
     });
 
@@ -6959,10 +7019,11 @@
     }
 
     // The reading lesson's "פתיחה" looks the same but is a link.
+    // A library card's "פתיחה": the lesson on its topic's page.
     $$(".js-lesson-open:not(.js-reading-open)").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        open(btn.dataset.lesson);
+        openLessonPage(btn.dataset.lesson);
       });
     });
 

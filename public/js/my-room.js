@@ -143,6 +143,7 @@
     board: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20l1.5-4M16 20l-1.5-4M7 8.5h6M7 11.5h4"/>',
     calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17.5h2"/>',
     misc: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',
+    book: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
   };
 
   function icon(name) {
@@ -503,6 +504,7 @@
     ["english", "אנגלית"],
     ["math", "חשבון"],
     ["hebrew", "עברית"],
+    ["lashon", "לשון"],
     ["science", "מדעים"],
     ["geography", "גאוגרפיה"],
     ["history", "היסטוריה"],
@@ -1012,6 +1014,7 @@
     match: "התאמה",
     reading: "קטע קריאה",
     "mini-read": "3 משפטים ושאלות",
+    "word-hunt": "קוראים ומוצאים",
     "find-error": "מציאת טעות",
     "sentence-choice": "בחירת משפט",
     letters: "בניית מילה",
@@ -1242,9 +1245,9 @@
      The English page's data loads the first time the library opens. ── */
 
   const ENGLISH_DATA_SCRIPTS = [
-    "/js/english-data.js?v=32",
-    "/js/english-reading.js?v=12",
-    "/js/english-reading-sets.js?v=3",
+    "/js/english-data.js?v=33",
+    "/js/english-reading.js?v=13",
+    "/js/english-reading-sets.js?v=4",
     "/js/english-more.js?v=5",
     "/js/english-chat.js?v=1",
     "/js/english-exams.js?v=2",
@@ -1697,12 +1700,97 @@
       </div>`;
   }
 
+  /* "סיכום לשון": the teacher's introduction to all the לשון (HILA bagrut)
+     material — public/js/lashon-summary.js, stage by stage like the area's
+     path. One stage open at a time; each topic links to its lessons. */
+  function lashonBold(text) {
+    return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  }
+
+  function lashonHtml() {
+    const data = window.LASHON_SUMMARY;
+    if (!data) return '<p class="room-box-empty">הסיכום לא נטען. נסו לרענן את הדף.</p>';
+    const lessons = (window.SUBJECT_SHORT_LESSONS || []).filter((l) => l.subject === "lashon");
+    const topicCount = data.stages.reduce((n, st) => n + st.topics.length, 0);
+    const OFF = { all: "לא בבגרות השנה", part: "חלק לא בבגרות השנה" };
+
+    const topicHtml = (tp) => {
+      const own = lessons.filter((l) => l.topic === tp.id);
+      const examples = tp.examples?.length
+        ? `<div class="ls-sum-examples">${tp.examples
+            .map(([text, note]) => `<p class="ls-sum-ex"><span class="ls-sum-ex-text">${lashonBold(text)}</span><span class="ls-sum-ex-note">${lashonBold(note)}</span></p>`)
+            .join("")}</div>`
+        : "";
+      const links = own.length
+        ? `<div class="ls-sum-lessons">${own
+            .map((l, i) => `<a class="ls-sum-lesson" href="/services/lashon#lesson/${encodeURIComponent(l.id)}">שיעור ${i + 1} · ${escapeHtml(l.part || l.name)}</a>`)
+            .join("")}</div>`
+        : "";
+      return `
+        <article class="ls-sum-topic">
+          <h4 class="ls-sum-topic-title"><span class="room-key">${escapeHtml(tp.title)}</span>${tp.off ? `<span class="ls-sum-off">${OFF[tp.off]}</span>` : ""}</h4>
+          <ul class="ls-sum-points">${tp.points.map((p) => `<li>${lashonBold(p)}</li>`).join("")}</ul>
+          ${examples}
+          <p class="ls-sum-exam"><span class="ls-sum-exam-label">לבגרות</span><span>${lashonBold(tp.exam)}</span></p>
+          ${links}
+        </article>`;
+    };
+
+    const stages = data.stages
+      .map((st, i) => `
+        <div class="ls-sum-stage" data-stage="${i}">
+          <button type="button" class="ls-sum-stage-head" aria-expanded="false">
+            <span class="ls-sum-num">${i + 1}</span>
+            <span class="ls-sum-stage-name">${escapeHtml(st.title)}</span>
+            <span class="ls-sum-stage-count">${st.topics.length === 1 ? "נושא אחד" : `${st.topics.length} נושאים`}</span>
+            <svg class="ls-sum-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="ls-sum-stage-body" hidden>${st.topics.map(topicHtml).join("")}</div>
+        </div>`)
+      .join("");
+
+    return `
+      <div class="ls-sum">
+        <div class="ls-sum-intro">
+          <h3 class="ls-sum-intro-title"><span class="room-key">לפני שמתחילים</span></h3>
+          ${data.intro.map((line) => `<p>${lashonBold(line)}</p>`).join("")}
+          <div class="ls-sum-facts">
+            <span><b>${data.stages.length}</b> שלבים</span>
+            <span><b>${topicCount}</b> נושאים</span>
+            <span><b>${lessons.length}</b> שיעורים</span>
+          </div>
+          <div class="ls-sum-parts">${data.parts
+            .map(([name, note]) => `<p class="ls-sum-part"><b>${escapeHtml(name)}</b><span>${escapeHtml(note)}</span></p>`)
+            .join("")}</div>
+        </div>
+        <div class="ls-sum-stages">${stages}</div>
+        <a class="ls-sum-area" href="/services/lashon">לכל שיעורי הלשון</a>
+      </div>`;
+  }
+
+  function bindLashon(dialog) {
+    const stages = [...dialog.querySelectorAll(".ls-sum-stage")];
+    stages.forEach((stage) => {
+      stage.querySelector(".ls-sum-stage-head").addEventListener("click", () => {
+        const opening = stage.querySelector(".ls-sum-stage-body").hidden;
+        stages.forEach((other) => {
+          const open = other === stage && opening;
+          other.querySelector(".ls-sum-stage-body").hidden = !open;
+          other.querySelector(".ls-sum-stage-head").setAttribute("aria-expanded", String(open));
+          other.classList.toggle("is-open", open);
+        });
+        if (opening) stage.scrollIntoView({ block: "start", behavior: "smooth" });
+      });
+    });
+  }
+
   // "היומן שלי": public/js/my-room-diary.js draws and runs it.
   const BOX_BODIES = {
     misc: miscHtml,
     create: createHtml,
     classes: classesHtml,
     diary: () => window.RoomDiary?.html() || "",
+    lashon: lashonHtml,
   };
 
   function openBox(key) {
@@ -1716,6 +1804,7 @@
     bindCreate(dialog);
     bindClasses(dialog);
     if (key === "diary") window.RoomDiary?.bind(dialog);
+    if (key === "lashon") bindLashon(dialog);
     if (!dialog.open) dialog.showModal();
   }
 
@@ -1734,7 +1823,10 @@
     } else if (dialog?.open && dialog.dataset.box === "diary") {
       // The diary keeps its own place (the week, the day being edited).
       window.RoomDiary?.refresh();
-    } else if (dialog?.open && dialog.dataset.box !== "edit" && dialog.dataset.dirty !== "1") openBox(dialog.dataset.box);
+    } else if (dialog?.open && !["edit", "lashon"].includes(dialog.dataset.box) && dialog.dataset.dirty !== "1") {
+      // (The לשון summary doesn't change: it keeps its open stage and place.)
+      openBox(dialog.dataset.box);
+    }
     renderBell();
     // The "+ פתיחת חדר" button under the tiles is hidden for now.
   }
