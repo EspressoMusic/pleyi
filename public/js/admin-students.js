@@ -1151,7 +1151,9 @@
           .sort((a, b) => practiceLevel(a) - practiceLevel(b))
           .map(task),
       },
-      { title: "קטעי קריאה", tasks: exercises.filter((ex) => ex.type === "reading").sort(byLevel).map(task) },
+      // Lesson topics' reading passages are hidden for now (2026-12-03);
+      // only the reading tiles list theirs.
+      { title: "קטעי קריאה", tasks: topic.group === "reading" ? exercises.filter((ex) => ex.type === "reading").sort(byLevel).map(task) : [] },
       { title: "מבחנים", tasks: exercises.filter((ex) => ex.type === "exam").map(task) },
     ].filter((group) => group.tasks.length);
   }

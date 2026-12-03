@@ -1518,6 +1518,11 @@
     return (topic.exercises || []).filter((ex) => ex.type === "reading");
   }
 
+  // The four reading passages on each lesson topic's page are hidden for now
+  // (2026-12-03, the user's ask); the reading tiles keep theirs. true shows
+  // them again.
+  const TOPIC_READINGS_ENABLED = false;
+
   // The reading exams (english-exams.js) and the "my mistakes" practice,
   // which lives at #my-mistakes (or #my-mistakes/<topic> for one topic).
   const EXAMS_TOPIC = "exams";
@@ -2283,7 +2288,7 @@
         }`
       )}
       ${
-        units.length
+        TOPIC_READINGS_ENABLED && units.length
           ? step(
               `<div class="eng-ex-grid">${units.map(exerciseCard).join("")}</div>${
                 topic.id === "bagrut" && findTopic(EXAMS_TOPIC) ? examLinkHtml() : ""
