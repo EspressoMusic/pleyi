@@ -5919,6 +5919,225 @@
       if (steps[index]?.more?.length) renderStep();
     });
 
+    /* ── "שאלו על השקופית": a question to the AI about the slide ──
+       A teal "AI" pill in the top bar opens a small chat over the bottom of
+       the slide. Each question goes with the slide's text to the server
+       (lib/lesson-ask.js → Gemini), which answers in a few simple lines.
+       A new slide starts a new talk. Nothing is kept. */
+    const ASK_ICON =
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3l1.9 5.6L17.5 10.5l-5.6 1.9L10 18l-1.9-5.6L2.5 10.5l5.6-1.9z"/><path d="M18 14l.9 2.6 2.6.9-2.6.9L18 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>';
+    const ASK_SEND_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 5.5L4.5 12l6.5 6.5"/></svg>';
+    const ASK_TEXT = {
+      he: {
+        btn: "שאלו את ה-AI על השקופית",
+        title: "שאלו על השקופית",
+        hello: "יש שאלה על השקופית?\nכתבו אותה או בחרו שאלה",
+        chips: ["לא הבנתי, אפשר להסביר שוב?", "אפשר עוד דוגמה?", "למה זה ככה?"],
+        quizChips: ["אפשר רמז?", "לא הבנתי את השאלה"],
+        placeholder: "כתבו שאלה…",
+        send: "שליחה",
+        close: "סגירה",
+        offline: "אין חיבור כרגע.\nנסו שוב עוד מעט",
+      },
+      en: {
+        btn: "Ask the AI about this slide",
+        title: "Ask about this slide",
+        hello: "A question about this slide?\nType it or pick one",
+        chips: ["I didn't get it, explain again?", "Another example?", "Why is it like that?"],
+        quizChips: ["Can I get a hint?", "I don't understand the question"],
+        placeholder: "Type a question…",
+        send: "Send",
+        close: "Close",
+        offline: "No connection right now.\nPlease try again soon",
+      },
+    };
+    const askText = () => ASK_TEXT[curLang()];
+    const ASK_SENT = 6;
+
+    const askBtn = document.createElement("button");
+    askBtn.type = "button";
+    askBtn.className = "lesson-player-ask";
+    askBtn.setAttribute("aria-expanded", "false");
+    askBtn.innerHTML = `<span class="lesson-player-ask-icon" aria-hidden="true">${ASK_ICON}</span><span class="lesson-player-ask-text">AI</span>`;
+    $(".lesson-player-top-actions", player)?.prepend(askBtn);
+
+    const askPanel = document.createElement("div");
+    askPanel.className = "lp-ask hidden";
+    askPanel.setAttribute("role", "dialog");
+    askPanel.innerHTML = `
+      <div class="lp-ask-head">
+        <span class="lp-ask-title"></span>
+        <button type="button" class="lp-ask-close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="lp-ask-log" aria-live="polite"></div>
+      <form class="lp-ask-form" autocomplete="off">
+        <input type="text" class="lp-ask-input" maxlength="300" enterkeyhint="send">
+        <button type="submit" class="lp-ask-send">${ASK_SEND_ICON}</button>
+      </form>`;
+    shell?.appendChild(askPanel);
+    const askLog = $(".lp-ask-log", askPanel);
+    const askForm = $(".lp-ask-form", askPanel);
+    const askInput = $(".lp-ask-input", askPanel);
+    const askSend = $(".lp-ask-send", askPanel);
+
+    // The talk about the slide on the screen: [{ role: "user"|"ai", text }].
+    let askTalk = [];
+    let askSlideKey = "";
+    let askBusy = false;
+    let askSeq = 0;
+
+    const slideKeyNow = () => (lesson ? `${player.dataset.lessonId}|${index}|${pdfMode ? 1 : 0}` : "");
+
+    function relabelAsk() {
+      const t = askText();
+      askBtn.setAttribute("aria-label", t.btn);
+      askBtn.setAttribute("title", t.btn);
+      askPanel.setAttribute("aria-label", t.title);
+      askPanel.dir = curLang() === "en" ? "ltr" : "rtl";
+      $(".lp-ask-title", askPanel).textContent = t.title;
+      $(".lp-ask-close", askPanel).setAttribute("aria-label", t.close);
+      askInput.placeholder = t.placeholder;
+      askSend.setAttribute("aria-label", t.send);
+    }
+
+    function askBubble(role, text) {
+      const msg = document.createElement("div");
+      msg.className = `lp-ask-msg lp-ask-msg--${role}`;
+      msg.dir = containsHebrew(text) ? "rtl" : "ltr";
+      String(text)
+        .split("\n")
+        .forEach((line) => {
+          const span = document.createElement("span");
+          span.className = "lp-ask-line";
+          span.textContent = line;
+          msg.appendChild(span);
+        });
+      return msg;
+    }
+
+    function renderAsk() {
+      const t = askText();
+      askLog.innerHTML = "";
+      askLog.appendChild(askBubble("ai", t.hello));
+      askTalk.forEach((m) => askLog.appendChild(askBubble(m.role, m.text)));
+      if (askBusy) {
+        const dots = document.createElement("div");
+        dots.className = "lp-ask-msg lp-ask-msg--ai lp-ask-typing";
+        dots.innerHTML = '<span class="lp-ask-dot"></span><span class="lp-ask-dot"></span><span class="lp-ask-dot"></span>';
+        askLog.appendChild(dots);
+      } else if (!askTalk.length) {
+        const chips = document.createElement("div");
+        chips.className = "lp-ask-chips";
+        (steps[index]?.type === "quiz" ? t.quizChips : t.chips).forEach((q) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "lp-ask-chip";
+          chip.textContent = q;
+          chip.addEventListener("click", () => sendAsk(q));
+          chips.appendChild(chip);
+        });
+        askLog.appendChild(chips);
+      }
+      askSend.disabled = askBusy;
+      askLog.scrollTop = askLog.scrollHeight;
+    }
+
+    // A new slide (or lesson) starts a new talk.
+    function syncAsk() {
+      const key = slideKeyNow();
+      if (key === askSlideKey) return;
+      askSlideKey = key;
+      askTalk = [];
+      askBusy = false;
+      askSeq++;
+      if (!askPanel.classList.contains("hidden")) renderAsk();
+    }
+
+    function openAsk() {
+      closeWordPopup();
+      syncAsk();
+      relabelAsk();
+      renderAsk();
+      askPanel.classList.remove("hidden");
+      askBtn.setAttribute("aria-expanded", "true");
+      // Phones: the keyboard would cover the slide before they chose to type.
+      if (!window.matchMedia("(pointer: coarse)").matches) askInput.focus({ preventScroll: true });
+    }
+
+    function closeAsk() {
+      if (askPanel.classList.contains("hidden")) return false;
+      askPanel.classList.add("hidden");
+      askBtn.setAttribute("aria-expanded", "false");
+      if (askPanel.contains(document.activeElement)) askBtn.focus({ preventScroll: true });
+      return true;
+    }
+
+    // What the slide on the screen shows, line by line (the one coming in,
+    // not the one leaving).
+    function slideTextNow() {
+      const inner = $(".lp-slide-inner:not(.is-exiting)", slideEl) || slideEl;
+      return (inner.innerText || "")
+        .split("\n")
+        .map((l) => l.replace(/\s+/g, " ").trim())
+        .filter(Boolean)
+        .join("\n")
+        .slice(0, 2000);
+    }
+
+    async function sendAsk(question) {
+      const q = String(question || "").replace(/\s+/g, " ").trim().slice(0, 300);
+      if (!q || askBusy || !lesson) return;
+      const slide = steps[index] || {};
+      const history = askTalk.slice(-ASK_SENT);
+      askTalk.push({ role: "user", text: q });
+      askBusy = true;
+      askInput.value = "";
+      renderAsk();
+      const seq = askSeq;
+      let reply = "";
+      try {
+        const res = await fetch("/api/lesson/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question: q,
+            history,
+            lesson: [lesson.nameMain || lesson.name, lesson.namePart].filter(Boolean).join(" — "),
+            area: subjectLabel(lesson.subject || "english"),
+            slide: slideTextNow(),
+            more: moreMode ? "" : (slide.more || []).join("\n"),
+            index,
+            total: steps.length,
+            quiz: slide.type === "quiz",
+            lang: curLang(),
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        reply = data?.ok && data.reply ? data.reply : "";
+      } catch {}
+      // The slide changed while it waited: that answer is for another talk.
+      if (seq !== askSeq) return;
+      askBusy = false;
+      askTalk.push({ role: "ai", text: reply || askText().offline });
+      renderAsk();
+    }
+
+    askBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (askPanel.classList.contains("hidden")) openAsk();
+      else closeAsk();
+    });
+    $(".lp-ask-close", askPanel).addEventListener("click", closeAsk);
+    askForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendAsk(askInput.value);
+    });
+    window.addEventListener("gameclass:lang", () => {
+      relabelAsk();
+      if (!askPanel.classList.contains("hidden")) renderAsk();
+    });
+    relabelAsk();
+
     const EXPAND_ICON = `<svg class="lesson-player-expand-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M16 21h5v-5M8 21H3v-5"/></svg>`;
     const COMPRESS_ICON = `<svg class="lesson-player-expand-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 20v-6h6M10 4v6H4"/></svg>`;
 
@@ -6856,6 +7075,7 @@
               );
       animateSlide(html, direction);
       updateNav();
+      syncAsk();
       if (index === steps.length - 1) markLessonLearned(lesson.id);
       // open() tells once the player shows.
       if (!player.classList.contains("hidden")) announce();
@@ -6967,6 +7187,7 @@
           text: "לוחצים עליה ומקבלים הסבר קטן",
         },
         { id: "more", el: moreBtn, title: "הסבר מורחב", text: ["לא הבנתם?", "כאן מקבלים הסבר ארוך יותר"] },
+        { id: "ask", el: askBtn, title: "שאלו את ה-AI", text: ["יש שאלה על השקופית?", "כאן שואלים ומקבלים תשובה"] },
         {
           id: "pdf",
           el: pdfBtn,
@@ -6983,6 +7204,7 @@
 
     function close() {
       closeWordPopup();
+      closeAsk();
       player.classList.add("hidden");
       player.setAttribute("aria-hidden", "true");
       setExpanded(false);
@@ -7067,9 +7289,12 @@
       if (player.classList.contains("hidden")) return;
       if (e.key === "Escape") {
         if (closeWordPopup()) return;
+        if (closeAsk()) return;
         closeOrExit();
       }
       if (following) return;
+      // Typing a question: the arrows move in the text, not the slides.
+      if (e.target?.closest?.(".lp-ask")) return;
       if (e.key === "ArrowLeft") step(1);
       if (e.key === "ArrowRight") step(-1);
     });

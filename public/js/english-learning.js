@@ -35,6 +35,7 @@
       huntFind: (what) => `לחצו בקטע על כל ${what}`,
       huntWords: "המילים של השיעור",
       huntAll: "מצאתם את כולן!",
+      huntAllMisses: (n) => `מצאתם את כולן, אבל לחצתם ${n} פעמים על מילה אחרת`,
       setLetters: "אותיות",
       setAll: "כל האותיות",
       setLesson: (n) => `תרגול לשיעור ${n}`,
@@ -472,6 +473,7 @@
       huntFind: () => "Click every word of the lesson in the text",
       huntWords: "the lesson's words",
       huntAll: "You found them all!",
+      huntAllMisses: (n) => `You found them all, but clicked another word ${n} times`,
       setLetters: "Letters",
       setAll: "All the letters",
       setLesson: (n) => `Practice for lesson ${n}`,
@@ -3530,6 +3532,8 @@
   // After the last word is found, time to read its balloon before the
   // questions come.
   const HUNT_DONE_MS = 1900;
+  // Taps on other words a "find" forgives before it counts as a mistake.
+  const HUNT_MISSES_OK = 1;
   const BALLOON_MS = 3600;
 
   function huntTargets(sentences) {
@@ -3731,7 +3735,7 @@
         const sameText = (item) => item && item.story === q.story && item.sentences?.join() === q.sentences.join();
         const find = q.kind === "find";
         const targets = huntTargets(q.sentences);
-        runner.state = { targets, found: new Set(find ? [] : targets.keys()) };
+        runner.state = { targets, found: new Set(find ? [] : targets.keys()), misses: 0 };
         let ask;
         if (find) {
           // The text's first question sits hidden under the slots, so the
@@ -3760,10 +3764,14 @@
           const words = $$(".eng-wh-w, .eng-wh-t", text);
           const el = e.target.closest?.(".eng-wh-w, .eng-wh-t") || nearestWord(words, e.clientX, e.clientY, TAP_REACH);
           if (!el) return;
-          if (el.matches(".eng-wh-t")) {
+          // While hunting, a tap on any other word is a miss, so tapping
+          // every word doesn't win (2026-12-03, user). "מצב פירוש מילים"
+          // only shows what a word means — the lesson's words too.
+          if (el.matches(".eng-wh-t") && !wordTap.on) {
             wordTap.close();
             this.found(q, el);
-          } else if (el === wordTap.el && $("#engWordPop")) speak(el.textContent);
+          } else if (find && !runner.answered && !wordTap.on) this.miss(el);
+          else if (el === wordTap.el && $("#engWordPop")) speak(el.textContent);
           else wordTap.open(el);
         });
         // The question's words show their meaning too, like the reading
@@ -3791,7 +3799,20 @@
         playSfx("pop");
         if (st.found.size < st.targets.length) return;
         runner.answered = true;
-        onRight(t("huntAll"), HUNT_DONE_MS);
+        // One slip is forgiven; more taps on other words make it a mistake.
+        if (st.misses > HUNT_MISSES_OK) onWrong(q, esc(t("huntAllMisses", st.misses)));
+        else onRight(t("huntAll"), HUNT_DONE_MS);
+      },
+      // A word that isn't one of the lesson's: it shakes red for a moment.
+      miss(el) {
+        const st = runner.state;
+        st.misses = (st.misses || 0) + 1;
+        el.classList.remove("is-miss");
+        void el.offsetWidth;
+        el.classList.add("is-miss");
+        clearTimeout(el._missTimer);
+        el._missTimer = setTimeout(() => el.classList.remove("is-miss"), 900);
+        playSfx("wrong");
       },
       answer(q, choice) {
         if (runner.answered || q.kind === "find") return;

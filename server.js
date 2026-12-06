@@ -23,6 +23,7 @@ const teacherDiary = require("./lib/teacher-diary")({ studentProgress, classes, 
 const seo = require("./lib/seo");
 const siteSearch = require("./lib/site-search");
 const foxChat = require("./lib/fox-chat");
+const lessonAsk = require("./lib/lesson-ask");
 const together = require("./lib/together");
 const liveLessons = require("./lib/live-lessons");
 const newsletter = require("./lib/newsletter");
@@ -109,6 +110,8 @@ seo.mount(app);
 siteSearch.mount(app);
 // "שאלו את השועל": the fox points to lessons and exercises (lib/fox-chat.js).
 foxChat.mount(app, clientIp);
+// "שאלו על השקופית": questions about the slide in any lesson (lib/lesson-ask.js).
+lessonAsk.mount(app, clientIp);
 
 // Play together is off for now, so its page file isn't served either.
 app.get("/together.html", (_req, res, next) => (together.ENABLED ? next() : res.redirect(302, "/services/class-games")));

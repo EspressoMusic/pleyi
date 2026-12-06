@@ -32,11 +32,11 @@
       texts: [
         [
           [
-            "{Good morning|*בוקר טוב*, אבא}, Dad!",
-            "{Hello|*שלום*, בן}, Ben!",
-            "{Thank you|*תודה*, סבא}, Grandpa!",
-            "{Sorry|*סליחה*, דן}, Dan!",
-            "{Goodbye|*להתראות*, תום}, Tom!",
+            "{Good morning|*בוקר טוב*}, Dad! {Hello|*שלום*}, Ben!",
+            "Grandpa, {thank you|*תודה*}!",
+            "Dan, Dan! {Sorry|*סליחה*}!",
+            "Tom! Tom! {Goodbye|*להתראות*}, Tom!",
+            "Good boy, Rex! {Good night|*לילה טוב*}, Rex!",
           ],
           [
             ask("___, Dad!", "מה אומרים לאבא בקטע?", ["Good morning", "Good night", "Sorry"]),
@@ -46,11 +46,11 @@
         ],
         [
           [
-            "{Hi|*היי*, תום}, Tom!",
-            "{Please|*בבקשה*, אבא}, Dad!",
-            "{Excuse me|*סליחה*, סבא}, Grandpa!",
-            "{Good night|*לילה טוב*, בן}, Ben!",
-            "{Bye|*ביי*, דן}, Dan!",
+            "Tom! {Hi|*היי*}, Tom!",
+            "{Please|*בבקשה*}, Dad, {please|*בבקשה*}!",
+            "Grandpa, {excuse me|*סליחה*}!",
+            "Ben! {Good night|*לילה טוב*}, Ben! {Good night|*לילה טוב*}, Grandpa!",
+            "Good dog, Rex! {Bye|*ביי*}, Dan!",
           ],
           [
             ask("___, Tom!", "מה אומרים לתום בקטע?", ["Hi", "Bye", "Sorry"]),
@@ -60,11 +60,11 @@
         ],
         [
           [
-            "{Good morning|*בוקר טוב*, המורה}, teacher!",
-            "{Hello|*שלום*, יוני}, Yoni!",
-            "{Thank you|*תודה*, אדם}, Adam!",
-            "{Sorry|*סליחה*, עומר}, Omer!",
-            "{See you tomorrow|*נתראה מחר*, נועם}, Noam!",
+            "Teacher, teacher! {Good morning|*בוקר טוב*}, teacher!",
+            "{Hello|*שלום*}, Yoni! {Hi|*היי*}, Omer!",
+            "Adam, {thank you|*תודה*}!",
+            "Omer, {sorry|*סליחה*}!",
+            "Good game, Noam! {See you tomorrow|*נתראה מחר*}!",
           ],
           [
             ask("___, teacher!", "מה אומרים למורה בקטע?", ["Good morning", "Good night", "Bye"]),
@@ -85,11 +85,11 @@
       texts: [
         [
           [
-            "{What is your name|*איך קוראים לך*}?",
-            "{My name is|*קוראים לי* בן} Ben.",
-            "{How are you|*מה שלומך*}?",
-            "I am {fine|אני *בסדר*}, thank you.",
-            "{Nice to meet you|*נעים מאוד*}!",
+            "Hello! {What is your name|*איך קוראים לך*}?",
+            "Hi! {My name is|*קוראים לי*} Ben. I am ten.",
+            "Ben, {how are you|*מה שלומך*}? {How old are you|*בן כמה אתה*}?",
+            "I am {fine|*בסדר*}, thank you. {Nice to meet you|*נעים מאוד*}!",
+            "My dog is Rex.",
           ],
           [
             ask("My name is ___.", "איך קוראים לילד?", ["Ben", "Tom", "Dan"]),
@@ -99,25 +99,25 @@
         ],
         [
           [
-            "{My name is|*קוראים לי* תום} Tom.",
-            "I am {from|*מ*ישראל} Israel.",
-            "{How old are you|*בן כמה אתה*}?",
-            "{How are you|*מה שלומך*}, Dan?",
-            "I am {fine|אני *בסדר*}, thank you.",
+            "Hi, Dan! {My name is|*קוראים לי*} Tom.",
+            "I am {from|*מ*ישראל} Israel. {Where are you from|*מאיפה אתה*}?",
+            "My dog is big.",
+            "Dan, {how are you|*מה שלומך*}?",
+            "I am {fine|*בסדר*}, thank you. {How old are you|*בן כמה אתה*}?",
           ],
           [
             ask("Tom is from ___.", "מאיפה תום?", ["Israel", "Haifa", "Eilat"]),
-            ask("My name is ___.", "איך קוראים לילד בשורה 1?", ["Tom", "Dan", "Ben"]),
+            ask("My name is ___.", "איך קוראים לחבר של דן?", ["Tom", "Dan", "Ben"]),
             ask("How is Dan?", "מה שלום דן?", ["fine", "ten", "tired"]),
           ],
         ],
         [
           [
-            "{What is your name|*איך קוראים לך*}?",
-            "{My name is|*קוראים לי* אדם} Adam.",
-            "{Where are you from|*מאיפה אתה*}?",
+            "{What is your name|*איך קוראים לך*}? {My name is|*קוראים לי*} Adam.",
+            "Adam, {where are you from|*מאיפה אתה*}?",
             "I am {from|*מ*ירושלים} Jerusalem.",
-            "{Nice to meet you|*נעים מאוד*}, Adam!",
+            "My house is in Jerusalem.",
+            "{Nice to meet you|*נעים מאוד*}! {How old are you|*בן כמה אתה*}?",
           ],
           [
             ask("My name is ___.", "איך קוראים לילד?", ["Adam", "Ben", "Tom"]),
@@ -133,10 +133,10 @@
       texts: [
         [
           [
-            "I {am|בא עם *I*} Tom.",
-            "I {am|בא עם *I*} ten.",
-            "My dog {is|בא עם *my dog* – אחד} big.",
-            "The cats {are|בא עם *the cats* – הרבה} small.",
+            "Hello! I {am|בא עם *I*} Tom.",
+            "I {am|בא עם *I*} ten, and Dan {is|בא עם *Dan* – אחד} nine.",
+            "Good morning, Dad!",
+            "My dog {is|בא עם *my dog* – אחד} big, and the cats {are|בא עם *the cats* – הרבה} small.",
             "We {are|בא עם *we*} friends.",
           ],
           [
@@ -147,11 +147,11 @@
         ],
         [
           [
-            "Ben {is|בא עם *Ben* – אחד} happy.",
-            "He {is|בא עם *he*} tall.",
+            "Ben {is|בא עם *Ben* – אחד} happy today.",
+            "{He's|*הוא* – he is} tall, and I {am|בא עם *I*} small.",
             "The ball {is|בא עם *the ball*} red.",
-            "You {are|בא עם *you*} my friend.",
-            "They {are|בא עם *they*} at home.",
+            "Hi, Dan! Hi, Yoni!",
+            "You {are|בא עם *you*} my friends. They {are|בא עם *they*} at home.",
           ],
           [
             ask("Is Ben happy?", "האם בן שמח?", ["Yes, he is.", "No, he isn't.", "Yes, they are."]),
@@ -162,10 +162,10 @@
         [
           [
             "I {am|בא עם *I*} not tired.",
-            "Dan {isn't|דן *לא* עצוב} sad.",
+            "Dan {isn't|*לא* – is not} sad. {He's|*הוא* – he is} happy!",
+            "Thank you, Dad!",
             "The dogs {are|בא עם *the dogs* – הרבה} hungry.",
-            "The sun {is|בא עם *the sun*} hot.",
-            "We {aren't|אנחנו *לא* קרים} cold.",
+            "The sun {is|בא עם *the sun*} hot. We {aren't|*לא* – are not} cold.",
           ],
           [
             ask("Is Dan sad?", "האם דן עצוב?", ["No, he isn't.", "Yes, he is.", "Yes, I am."]),
@@ -181,11 +181,11 @@
       texts: [
         [
           [
-            "It is {a|כלב *(אחד)*} dog.",
-            "{The|*ה*כלב} dog is big.",
-            "It is {an|תפוח *(אחד)*} apple.",
-            "{The|*ה*תפוח} apple is red.",
+            "It is {a|כלב *(אחד)*} dog. {The|*ה*כלב} dog is big.",
+            "My dog is happy.",
+            "It is {an|תפוח *(אחד)*} apple, and {the|*ה*תפוח} apple is red.",
             "It is {an|ביצה *(אחת)*} egg.",
+            "{The|*ה*ביצה} egg is white.",
           ],
           [
             ask("The dog is ___.", "איך הכלב?", ["big", "small", "red"]),
@@ -195,14 +195,14 @@
         ],
         [
           [
-            "{This|*זה* – קרוב} is my book.",
-            "{That|*זה* – רחוק} is {a|עץ *(אחד)*} tree.",
+            "{This|*זה* – קרוב} is my book, and {that|*זה* – רחוק} is my bag.",
+            "Look! It is {a|עץ *(אחד)*} tree.",
             "{The|*ה*עץ} tree is tall.",
-            "{These|*אלה* – קרוב} are my shoes.",
-            "{Those|*אלה* – רחוק} are birds.",
+            "My shoes are new.",
+            "{These|*אלה* – קרוב} are cats. {Those|*אלה* – רחוק} are birds.",
           ],
           [
-            ask("___ is my book.", "איזו מילה באה בשורה 1?", ["This", "These", "Those"]),
+            ask("___ is my book.", "איזו מילה חסרה?", ["This", "These", "Those"]),
             ask("The tree is ___.", "איך העץ?", ["tall", "small", "red"]),
             ask("Those are ___.", "מה רחוק?", ["birds", "shoes", "books"]),
           ],
@@ -210,10 +210,10 @@
         [
           [
             "It is {a|חתול *(אחד)*} cat.",
-            "{The|*ה*חתול} cat is black.",
-            "It is {an|מטרייה *(אחת)*} umbrella.",
-            "{The|*ה*מטרייה} umbrella is blue.",
-            "{The|*ה*שמש} sun is hot.",
+            "{The|*ה*חתול} cat is black, and it is my cat.",
+            "It is {an|מטרייה *(אחת)*} umbrella. {The|*ה*מטרייה} umbrella is blue.",
+            "It is hot today.",
+            "{The|*ה*שמש} sun is in {the|*ה*שמיים} sky.",
           ],
           [
             ask("The cat is ___.", "באיזה צבע החתול?", ["black", "white", "blue"]),
@@ -229,11 +229,11 @@
       texts: [
         [
           [
-            "The {cats|*החתולים* – הרבה} are small.",
-            "The {boxes|*הקופסאות* – הרבה} are big.",
-            "The {buses|*האוטובוסים* – הרבה} are yellow.",
-            "The {babies|*התינוקות* – הרבה} are happy.",
-            "The {leaves|*העלים* – הרבה} are green.",
+            "My cat is big, and the {cats|*החתולים* – הרבה} are small.",
+            "The box is red, and the {boxes|*הקופסאות* – הרבה} and the {books|*הספרים* – הרבה} are big.",
+            "The {buses|*האוטובוסים* – הרבה} are yellow, and the {babies|*התינוקות* – הרבה} are happy.",
+            "The tree is tall.",
+            "Look! The {leaves|*העלים* – הרבה} are green.",
           ],
           [
             ask("The buses are ___.", "באיזה צבע האוטובוסים?", ["yellow", "green", "red"]),
@@ -243,11 +243,11 @@
         ],
         [
           [
-            "The {children|*הילדים* – הרבה} are in the park.",
-            "The {dogs|*הכלבים* – הרבה} are hungry.",
-            "The {apples|*התפוחים* – הרבה} are red.",
-            "The {books|*הספרים* – הרבה} are on the table.",
-            "The {men|*הגברים* – הרבה} are tall.",
+            "Today the {children|*הילדים* – הרבה} are in the park.",
+            "My dog is happy, and the {dogs|*הכלבים* – הרבה} are hungry.",
+            "The {apples|*התפוחים* – הרבה} are red, and the {books|*הספרים* – הרבה} are on the table.",
+            "The book is blue.",
+            "The {men|*הגברים* – הרבה} are tall, and the {toys|*הצעצועים* – הרבה} are new.",
           ],
           [
             ask("The children are in the ___.", "איפה הילדים?", ["park", "box", "bus"]),
@@ -257,11 +257,11 @@
         ],
         [
           [
-            "The {toys|*הצעצועים* – הרבה} are new.",
-            "The {keys|*המפתחות* – הרבה} are on the bed.",
-            "The {sheep|*הכבשים* – הרבה} are white.",
-            "My {feet|*כפות הרגליים* שלי} are cold.",
-            "The {fish|*הדגים* – הרבה} are in the water.",
+            "The {toys|*הצעצועים* – הרבה} are new, and the {keys|*המפתחות* – הרבה} are on the bed.",
+            "The {sheep|*הכבשים* – הרבה} and the {cats|*החתולים* – הרבה} are white.",
+            "My hand is hot, and my {feet|*כפות הרגליים* שלי} are cold.",
+            "The cat is in the house.",
+            "Look! The {fish|*הדגים* – הרבה} are in the water.",
           ],
           [
             ask("The sheep are ___.", "באיזה צבע הכבשים?", ["white", "black", "red"]),
@@ -279,11 +279,11 @@
       texts: [
         [
           [
-            "This is {my|הספר *שלי*} book.",
-            "{His|השם *שלו*} name is Tom.",
-            "{Our|הכיתה *שלנו*} class is big.",
-            "{Their|הכלב *שלהם*} dog is black.",
-            "Is this {your|העט *שלך*} pen?",
+            "This is {my|הספר *שלי*} book, and that is {your|העט *שלך*} pen.",
+            "He is a boy. {His|השם *שלו*} name is Tom.",
+            "We are in class. {Our|הכיתה *שלנו*} class is big.",
+            "They are happy.",
+            "{Their|הכלב *שלהם*} dog is black, and {its|הכדור *שלו* – של הכלב} ball is red.",
           ],
           [
             ask("His name is ___.", "איך קוראים לו?", ["Tom", "Dan", "Ben"]),
@@ -293,11 +293,11 @@
         ],
         [
           [
-            "This is {Tom's|הכדור *של תום*} ball.",
-            "{Dad's|המכונית *של אבא*} car is red.",
+            "This is {Tom's|הכדור *של תום*} ball. Tom is happy.",
+            "{Dad's|המכונית *של אבא*} car is red, and {Ben's|האופניים *של בן*} bike is new.",
+            "The dog is small.",
             "The {dog's|המיטה *של הכלב*} bed is small.",
-            "{Ben's|האופניים *של בן*} bike is new.",
-            "{Whose|*של מי*} bag is this?",
+            "{Whose|*של מי*} bag is this? It is {my|התיק *שלי*} bag.",
           ],
           [
             ask("Dad's car is ___.", "באיזה צבע המכונית של אבא?", ["red", "blue", "black"]),
@@ -307,11 +307,11 @@
         ],
         [
           [
-            "{My|הכלב *שלי*} dog is brown.",
-            "{Its|הזנב *שלו*} tail is long.",
-            "{Your|התיק *שלך*} bag is blue.",
-            "{His|הכובע *שלו*} hat is red.",
-            "{Our|הבית *שלנו*} house is small.",
+            "I am Dan. {My|הכלב *שלי*} dog is brown.",
+            "It is big, and {its|הזנב *שלו* – של הכלב} tail is long.",
+            "You are {my|החבר *שלי*} friend, and {your|התיק *שלך*} bag is blue.",
+            "He is tall.",
+            "{His|הכובע *שלו*} hat is red. {Our|הבית *שלנו*} house is small.",
           ],
           [
             ask("My dog is ___.", "באיזה צבע הכלב שלי?", ["brown", "black", "white"]),
@@ -330,11 +330,11 @@
       texts: [
         [
           [
-            "This book is {mine|הספר *שלי*}.",
-            "That bag is {yours|התיק *שלך*}.",
-            "The bike is {his|האופניים *שלו*}.",
-            "The house is {ours|הבית *שלנו*}.",
-            "The dogs are {theirs|הכלבים *שלהם*}.",
+            "This is my book. The book is {mine|הספר *שלי*}.",
+            "That is your bag. The bag is {yours|התיק *שלך*}.",
+            "Is the bike {his|האופניים *שלו*}? Yes, the bike is {his|האופניים *שלו*}.",
+            "Our house is big.",
+            "The house is {ours|הבית *שלנו*}, and the dogs are {theirs|הכלבים *שלהם*}.",
           ],
           [
             ask("Whose book is this?", "של מי הספר?", ["It is mine.", "It is yours.", "It is his."]),
@@ -344,11 +344,11 @@
         ],
         [
           [
-            "This pen is {mine|העט *שלי*}.",
-            "That pen is {yours|העט *שלך*}.",
-            "The red ball is {his|הכדור *שלו*}.",
-            "The blue ball is {ours|הכדור *שלנו*}.",
-            "The big car is {theirs|המכונית *שלהם*}.",
+            "This pen is {mine|העט *שלי*}, and that pen is {yours|העט *שלך*}.",
+            "Your pen is blue.",
+            "The red ball is {his|הכדור *שלו*}, and the green ball is {mine|הכדור *שלי*}.",
+            "Our ball is blue. The blue ball is {ours|הכדור *שלנו*}.",
+            "Their car is big. The big car is {theirs|המכונית *שלהם*}.",
           ],
           [
             ask("The red ball is ___.", "של מי הכדור האדום?", ["his", "ours", "mine"]),
@@ -358,15 +358,15 @@
         ],
         [
           [
-            "Is this hat {yours|הכובע *שלך*}?",
-            "No, it is {his|הכובע *שלו*}.",
-            "The cat is {mine|החתול *שלי*}.",
-            "The garden is {ours|הגינה *שלנו*}.",
-            "The trees are {theirs|העצים *שלהם*}.",
+            "Is this hat {yours|הכובע *שלך*}? No, it is {his|הכובע *שלו*}.",
+            "Your cat is white, and {mine|החתול *שלי*} is black.",
+            "We are in our garden.",
+            "The garden is {ours|הגינה *שלנו*}. Is the ball {yours|הכדור *שלך*}?",
+            "Their trees are tall. The trees are {theirs|העצים *שלהם*}.",
           ],
           [
             ask("Whose hat is it?", "של מי הכובע?", ["It is his.", "It is mine.", "It is ours."]),
-            ask("The cat is ___.", "של מי החתול?", ["mine", "his", "theirs"]),
+            ask("The black cat is ___.", "של מי החתול השחור?", ["mine", "his", "theirs"]),
             ask("The trees are ___.", "של מי העצים?", ["theirs", "ours", "yours"]),
           ],
         ],
@@ -380,11 +380,11 @@
       texts: [
         [
           [
-            "I {have|*יש לי* כלב} a dog.",
-            "Tom {has|*יש לתום* כדור} a ball.",
-            "We {have|*יש לנו* בית גדול} a big house.",
-            "The dog {has|*יש לכלב* עצם} a bone.",
-            "They {have|*יש להם* שני חתולים} two cats.",
+            "I {have|*יש לי* כלב} a dog, and Tom {has|*יש לתום* כדור} a ball.",
+            "The dog is happy.",
+            "We {have|*יש לנו* בית} a big house, and it {has|*יש לו* – לבית} a garden.",
+            "Look! The dog {has|*יש לכלב* עצם} a bone.",
+            "My friends are here. They {have|*יש להם* חתולים} two cats.",
           ],
           [
             ask("Tom has a ___.", "מה יש לתום?", ["ball", "dog", "house"]),
@@ -394,11 +394,11 @@
         ],
         [
           [
-            "Ben {has|*יש לבן* אופניים} a bike.",
-            "I {don't have|*אין לי* אופניים} a bike.",
-            "Dan {has|*יש לדן* אח} a brother.",
-            "He {doesn't have|*אין לו* חיית מחמד} a pet.",
-            "We {have|*יש לנו* מחשב} a computer.",
+            "Ben {has|*יש לבן* אופניים} a bike, and I {don't have|*אין לי* אופניים} a bike.",
+            "Ben's bike is red.",
+            "Look, Dan {has|*יש לדן* אח} a brother!",
+            "His brother is ten, and he {doesn't have|*אין לו* חיית מחמד} a pet.",
+            "We {have|*יש לנו* מחשב} a computer, and Dan {has|*יש לדן* כדור} a ball.",
           ],
           [
             ask("Does Ben have a bike?", "האם יש לבן אופניים?", ["Yes, he does.", "No, he doesn't.", "Yes, I do."]),
@@ -408,11 +408,11 @@
         ],
         [
           [
-            "{Do you have|*יש לך*? (שאלה)} a pet?",
-            "Yes, I {have|*יש לי* חתול} a cat.",
-            "My cat {has|*יש לחתול* זנב} a long tail.",
-            "My friends {have|*יש לחברים* כלב} a dog.",
-            "Their dog {has|*יש לכלב* כדור} a red ball.",
+            "{Do you have|*יש לך*? (שאלה)} a pet? Yes, I {have|*יש לי* חתול} a cat.",
+            "My cat is black.",
+            "It {has|*יש לו* – לחתול} a long tail.",
+            "My friends {have|*יש לחברים* כלב} a dog. {Do you have|*יש לך*? (שאלה)} a dog?",
+            "The dog {has|*יש לכלב* כדור} a ball. The ball is red.",
           ],
           [
             ask("The cat has a long ___.", "מה יש לחתול?", ["tail", "ball", "bed"]),
@@ -428,11 +428,11 @@
       texts: [
         [
           [
-            "{There is|*יש* חתול} a cat in the garden.",
-            "{There are|*יש* שני עצים} two trees.",
-            "{There is|*יש* כדור} a ball under the tree.",
-            "{There are|*יש* שלושה כלבים} three dogs.",
-            "{There isn't|*אין* מכונית} a car here.",
+            "This is our garden. {There is|*יש* חתול} a cat in the garden.",
+            "{There are|*יש* עצים} two trees, and {there is|*יש* כדור} a ball under the tree.",
+            "It is a red ball.",
+            "Look! {There are|*יש* כלבים} three dogs, and {there's|*יש* – there is} a bird.",
+            "They are happy. {There isn't|*אין* מכונית} a car here.",
           ],
           [
             ask("Is there a cat in the garden?", "האם יש חתול בגינה?", ["Yes, there is.", "No, there isn't.", "Yes, there are."]),
@@ -442,11 +442,11 @@
         ],
         [
           [
-            "{There is|*יש* לוח} a board in the class.",
-            "{There are|*יש* עשרים כיסאות} twenty chairs.",
+            "This is my class. {There is|*יש* לוח} a board, and {there are|*יש* כיסאות} twenty chairs.",
+            "The clock is big.",
             "{There is|*יש* שעון} a clock on the wall.",
-            "{There are|*יש* ספרים} books on the table.",
-            "{There aren't|*אין* חתולים} cats in the class.",
+            "{There are|*יש* ספרים} books on the table. {Are there|*האם יש*} pens?",
+            "It is a nice class. {There aren't|*אין* חתולים} cats in the class.",
           ],
           [
             ask("How many chairs are there?", "כמה כיסאות יש?", ["twenty", "ten", "two"]),
@@ -456,11 +456,11 @@
         ],
         [
           [
-            "{There is|*יש* מיטה} a bed in my room.",
-            "{There are|*יש* שתי מנורות} two lamps.",
-            "{Is there|*האם יש*} a TV?",
-            "No, {there isn't|*אין* טלוויזיה}.",
-            "{There are|*יש* חמישה צעצועים} five toys.",
+            "This is my room. {There is|*יש* מיטה} a bed in my room.",
+            "In my room {there are|*יש* מנורות} two lamps.",
+            "{Is there|*האם יש*} a TV? No, {there isn't|*אין* טלוויזיה}.",
+            "My room is small.",
+            "Look! {There are|*יש* צעצועים} five toys, and {there's|*יש* – there is} a ball.",
           ],
           [
             ask("How many lamps are there?", "כמה מנורות יש?", ["two", "five", "one"]),
@@ -476,11 +476,11 @@
       texts: [
         [
           [
-            "The cat is {on|*על* המיטה} the bed.",
-            "The dog is {under|*מתחת* למיטה} the bed.",
+            "The cat is {on|*על* המיטה} the bed, and the dog is {under|*מתחת* למיטה} the bed.",
+            "The cat is black.",
             "The ball is {in|*בתוך* הקופסה} the box.",
-            "The box is {next to|*ליד* הדלת} the door.",
-            "The bag is {behind|*מאחורי* הדלת} the door.",
+            "The box is {next to|*ליד* הדלת} the door, and the bag is {behind|*מאחורי* הדלת} the door.",
+            "Dad is {at|*ב*בית} home.",
           ],
           [
             ask("Where is the dog?", "איפה הכלב?", ["under the bed", "on the bed", "in the box"]),
@@ -490,11 +490,11 @@
         ],
         [
           [
-            "Tom is {in|*ב*כיתה} the class.",
-            "His bag is {on|*על* הכיסא} the chair.",
+            "Tom is {in|*ב*כיתה} the class. His bag is {on|*על* הכיסא} the chair.",
             "Ben is {between|*בין* תום לדן} Tom and Dan.",
+            "The class is big.",
             "The teacher is {in front of|*מול* הלוח} the board.",
-            "The book is {under|*מתחת* לכיסא} the chair.",
+            "The book is {under|*מתחת* לכיסא} the chair, and the pen is {next to|*ליד* הספר} the book.",
           ],
           [
             ask("Where is Tom?", "איפה תום?", ["in the class", "in the box", "on the chair"]),
@@ -504,11 +504,11 @@
         ],
         [
           [
-            "The ball is {under|*מתחת* לעץ} the tree.",
-            "The dog is {behind|*מאחורי* העץ} the tree.",
+            "The dog is {behind|*מאחורי* העץ} the tree, and the ball is {under|*מתחת* לעץ} the tree.",
+            "The tree is tall.",
             "The cat is {on|*על* המכונית} the car.",
             "The bike is {next to|*ליד* המכונית} the car.",
-            "Grandpa is {in|*ב*בית} the house.",
+            "Grandpa is {in|*ב*בית} the house, and Dad is {at|*ב*עבודה} work.",
           ],
           [
             ask("Where is the ball?", "איפה הכדור?", ["under the tree", "on the car", "in the house"]),
@@ -526,11 +526,11 @@
       texts: [
         [
           [
-            "I {play|אני *משחק* כדורגל} football.",
-            "Tom {eats|תום *אוכל* תפוח} an apple.",
-            "We {read|אנחנו *קוראים* ספרים} books.",
-            "The dog {runs|הכלב *רץ* בפארק} in the park.",
-            "They {drink|הם *שותים* מים} water.",
+            "I {play|אני *משחק* כדורגל} football, and Tom {eats|תום *אוכל* תפוח} an apple.",
+            "Wow, a big park!",
+            "In the park, the dog {runs|הכלב *רץ*} fast.",
+            "We {read|אנחנו *קוראים* ספרים} books and {watch|אנחנו *צופים* בטלוויזיה} TV.",
+            "Hot day! They {drink|הם *שותים* מים} water.",
           ],
           [
             ask("Tom eats an ___.", "מה תום אוכל?", ["apple", "egg", "orange"]),
@@ -540,11 +540,11 @@
         ],
         [
           [
-            "Ben {goes|בן *הולך* לבית הספר} to school.",
-            "He {sleeps|הוא *ישן* בלילה} at night.",
-            "I {watch|אני *צופה* בטלוויזיה} TV.",
-            "Dad {washes|אבא *שוטף* את המכונית} the car.",
-            "The bird {flies|הציפור *עפה* גבוה} high.",
+            "Every day Ben {goes|בן *הולך* לבית הספר} to school.",
+            "At night he {sleeps|הוא *ישן*}, and I {watch|אני *צופה* בטלוויזיה} TV.",
+            "A big red car!",
+            "Dad {washes|אבא *שוטף* את המכונית} the car, and the dog {runs|הכלב *רץ*} to him.",
+            "Look up! The bird {flies|הציפור *עפה*} high.",
           ],
           [
             ask("Ben goes to ___.", "לאן בן הולך?", ["school", "the park", "the sea"]),
@@ -554,11 +554,11 @@
         ],
         [
           [
-            "We {eat|אנחנו *אוכלים* ארוחת צהריים} lunch.",
-            "Dan {plays|דן *משחק* עם כדור} with a ball.",
-            "The cat {sleeps|החתול *ישן* על המיטה} on the bed.",
-            "I {drink|אני *שותה* חלב} milk.",
-            "My friends {run|החברים שלי *רצים* מהר} fast.",
+            "We {eat|אנחנו *אוכלים* ארוחת צהריים} lunch at home.",
+            "After lunch, Dan {plays|דן *משחק*} with a ball.",
+            "The cat {sleeps|החתול *ישן*} on the bed, and I {drink|אני *שותה* חלב} milk.",
+            "Good night, cat!",
+            "My friends {run|החברים שלי *רצים*} fast, and they {go|הם *הולכים* לפארק} to the park.",
           ],
           [
             ask("The cat sleeps on the ___.", "איפה החתול ישן?", ["bed", "table", "car"]),
@@ -577,11 +577,11 @@
       texts: [
         [
           [
-            "I {enjoy|אני *נהנה* לשחות} swimming.",
-            "Tom {wants to|תום *רוצה* לשחק} play football.",
-            "He {needs to|הוא *צריך* לישון} sleep.",
-            "We {finish|אנחנו *מסיימים* לאכול} eating.",
-            "The dog {stops|הכלב *מפסיק* לרוץ} running.",
+            "I {enjoy|אני *נהנה* לשחות} swimming in the sea.",
+            "Tom wants a ball. He {wants to|הוא *רוצה* לשחק} play football.",
+            "It is late. He {needs to|הוא *צריך* לישון} sleep, and we {finish|אנחנו *מסיימים* לאכול} eating.",
+            "I need a big bed!",
+            "The dog {stops|הכלב *מפסיק* לרוץ} running, and it {stops|הוא *מפסיק* לנבוח} barking.",
           ],
           [
             ask("Tom wants to play ___.", "מה תום רוצה לשחק?", ["football", "chess", "tennis"]),
@@ -591,11 +591,11 @@
         ],
         [
           [
-            "Ben {enjoys|בן *נהנה* לקרוא} reading.",
-            "I {want to|אני *רוצה* ללכת} go home.",
-            "We {need to|אנחנו *צריכים* ללמוד} study.",
-            "Dan {finishes|דן *מסיים* לכתוב} writing.",
-            "The baby {stops|התינוק *מפסיק* לבכות} crying.",
+            "Ben {enjoys|בן *נהנה* לקרוא} reading books.",
+            "I am tired. I {want to|אני *רוצה* ללכת} go home.",
+            "I want a cake!",
+            "We {need to|אנחנו *צריכים* ללמוד} study, and Dan {finishes|דן *מסיים* לכתוב} writing.",
+            "The baby {stops|התינוק *מפסיק* לבכות} crying and {enjoys|הוא *נהנה* לשחק} playing.",
           ],
           [
             ask("Ben enjoys ___.", "ממה בן נהנה?", ["reading", "swimming", "eating"]),
@@ -605,11 +605,11 @@
         ],
         [
           [
-            "My dog {enjoys|הכלב שלי *נהנה* לרוץ} running.",
-            "He {wants to|הוא *רוצה* לאכול} eat.",
-            "I {need to|אני *צריך* לשתות} drink water.",
+            "My dog {enjoys|הכלב שלי *נהנה* לרוץ} running in the park.",
+            "He {wants to|הוא *רוצה* לאכול} eat, and I {need to|אני *צריך* לשתות} drink water.",
+            "I need a cup.",
             "They {stop|הם *מפסיקים* לדבר} talking.",
-            "We {enjoy|אנחנו *נהנים* לשיר} singing.",
+            "We {enjoy|אנחנו *נהנים* לשיר} singing, and we {finish|אנחנו *מסיימים* את השיר} the song.",
           ],
           [
             ask("My dog enjoys ___.", "ממה הכלב נהנה?", ["running", "singing", "reading"]),
@@ -625,11 +625,11 @@
       texts: [
         [
           [
-            "Dan helps {me|דן עוזר *לי*}.",
-            "I help {him|אני עוזר *לו*}.",
-            "Dad calls {us|אבא קורא *לנו*}.",
-            "We see {them|אנחנו רואים *אותם*}.",
-            "I like {it|אני אוהב *את זה*}.",
+            "Dan helps {me|דן עוזר *לי*}, and I help {him|אני עוזר *לו*}.",
+            "We are friends.",
+            "Dad calls {us|אבא קורא *לנו*}, and we run to {him|רצים *אליו*}.",
+            "The dogs are in the park. We see {them|אנחנו רואים *אותם*}.",
+            "I have a new ball. I like {it|אני אוהב *אותו*}.",
           ],
           [
             ask("___ helps me.", "מי עוזר לי?", ["Dan", "Dad", "Ben"]),
@@ -639,11 +639,11 @@
         ],
         [
           [
-            "Come with {me|בוא *איתי*}.",
-            "Ben plays with {him|בן משחק *איתו*}.",
-            "This is for {us|זה *בשבילנו*}.",
-            "I talk to {them|אני מדבר *איתם*}.",
-            "The ball is for {him|הכדור *בשבילו*}.",
+            "Come with {me|בוא *איתי*} and see {it|לראות *אותו*}!",
+            "Tom is here. Ben plays with {him|בן משחק *איתו*}.",
+            "They are my friends. I talk to {them|אני מדבר *איתם*} every day.",
+            "He is happy.",
+            "This cake is for {us|העוגה *בשבילנו*}, and the ball is for {him|הכדור *בשבילו*}.",
           ],
           [
             ask("Ben plays with ___.", "עם מי בן משחק?", ["him", "he", "his"]),
@@ -653,11 +653,11 @@
         ],
         [
           [
-            "Grandpa loves {us|סבא אוהב *אותנו*}.",
-            "We visit {him|אנחנו מבקרים *אותו*}.",
+            "Grandpa loves {us|סבא אוהב *אותנו*}, and we visit {him|אנחנו מבקרים *אותו*}.",
+            "He is very nice.",
             "He gives {me|הוא נותן *לי*} a book.",
-            "I read {it|אני קורא *אותו*} at night.",
-            "My friends come with {me|החברים שלי באים *איתי*}.",
+            "At night I read {it|אני קורא *אותו*} in bed.",
+            "My friends come with {me|באים *איתי*}, and Grandpa gives {them|נותן *להם*} cake.",
           ],
           [
             ask("Grandpa loves ___.", "את מי סבא אוהב?", ["us", "we", "our"]),
@@ -676,11 +676,11 @@
       texts: [
         [
           [
-            "I see {myself|אני רואה *את עצמי*} in the mirror.",
+            "In the mirror I see {myself|אני רואה *את עצמי*}, and Dad sees me.",
             "Dan makes {himself|דן מכין *לעצמו*} a sandwich.",
-            "We help {ourselves|אנחנו עוזרים *לעצמנו*}.",
-            "They build it by {themselves|הם בונים *בעצמם*}.",
-            "The cat washes {itself|החתול רוחץ *את עצמו*}.",
+            "We help {ourselves|אנחנו עוזרים *לעצמנו*}, and they build it by {themselves|הם בונים *בעצמם*}.",
+            "The cat is small.",
+            "The cat washes {itself|החתול רוחץ *את עצמו*}, and you wash {yourself|אתה רוחץ *את עצמך*}.",
           ],
           [
             ask("I see myself in the ___.", "איפה אני רואה את עצמי?", ["mirror", "window", "water"]),
@@ -690,11 +690,11 @@
         ],
         [
           [
-            "I clean my room by {myself|אני מנקה *לבד*}.",
-            "Ben cooks for {himself|בן מבשל *לעצמו*}.",
-            "We play by {ourselves|אנחנו משחקים *לבד*}.",
-            "You draw {yourself|אתה מצייר *את עצמך*}.",
-            "They make {themselves|הם מכינים *לעצמם*} lunch.",
+            "I clean my room by {myself|אני מנקה *לבד* – בעצמי}.",
+            "Ben cooks for {himself|בן מבשל *לעצמו*}, and we play by {ourselves|אנחנו משחקים *לבד* – בעצמנו}.",
+            "Dad helps us.",
+            "You draw {yourself|אתה מצייר *את עצמך*} in the picture.",
+            "They make {themselves|הם מכינים *לעצמם*} lunch, and the dog eats by {itself|הכלב אוכל *לבד* – בעצמו}.",
           ],
           [
             ask("Ben cooks for ___.", "בשביל מי בן מבשל?", ["himself", "myself", "ourselves"]),
@@ -704,11 +704,11 @@
         ],
         [
           [
-            "Tom looks at {himself|תום מסתכל *על עצמו*}.",
-            "I make {myself|אני מכין *לעצמי*} tea.",
+            "Tom looks at {himself|תום מסתכל *על עצמו*}, and I make {myself|אני מכין *לעצמי*} tea.",
+            "The water is cold.",
             "The dog sees {itself|הכלב רואה *את עצמו*} in the water.",
-            "We enjoy {ourselves|אנחנו *נהנים*} at the park.",
-            "They paint it by {themselves|הם צובעים *בעצמם*}.",
+            "At the park we enjoy {ourselves|אנחנו *נהנים* – את עצמנו}.",
+            "They paint it by {themselves|הם צובעים *בעצמם*}, and you paint by {yourself|אתה צובע *בעצמך*}.",
           ],
           [
             ask("I make myself ___.", "מה אני מכין לעצמי?", ["tea", "milk", "lunch"]),
@@ -724,11 +724,11 @@
       texts: [
         [
           [
-            "I {don't|אני *לא* אוהב} like fish.",
-            "Tom {doesn't|תום *לא* שוחה} swim.",
-            "We {don't|אנחנו *לא* משחקים} play here.",
-            "The cat {doesn't|החתול *לא* אוכל} eat bread.",
-            "{Do|*האם* אתה אוהב פיצה?} you like pizza?",
+            "I {don't|אני *לא* אוהב} like fish, and Tom {doesn't|תום *לא* שוחה} swim.",
+            "I am not hungry.",
+            "We {don't|אנחנו *לא* משחקים} play here. {Do|*האם* (שאלה)} you play here?",
+            "The cat {doesn't|החתול *לא* אוכל} eat bread. It eats fish.",
+            "Dan, {do|*האם* (שאלה)} you like pizza?",
           ],
           [
             ask("Does Tom swim?", "האם תום שוחה?", ["No, he doesn't.", "Yes, he does.", "Yes, I do."]),
@@ -738,11 +738,11 @@
         ],
         [
           [
-            "Dan {doesn't|דן *לא* אוהב} like milk.",
-            "He {doesn't|הוא *לא* שותה} drink tea.",
-            "My dogs {don't|הכלבים שלי *לא* רצים} run fast.",
-            "{Does|*האם* דן אוהב מיץ?} Dan like juice?",
-            "Yes, he {does|כן, *הוא אוהב*}.",
+            "Dan {doesn't|דן *לא* אוהב} like milk, and he {doesn't|הוא *לא* שותה} drink tea.",
+            "The tea is not hot.",
+            "My dogs {don't|הכלבים שלי *לא* רצים} run fast, and my cat {doesn't|החתול שלי *לא* רץ} run at all.",
+            "{Does|*האם* (שאלה)} Dan like juice?",
+            "Yes, he {does|כן, *הוא אוהב*}. He likes juice a lot.",
           ],
           [
             ask("Does Dan like milk?", "האם דן אוהב חלב?", ["No, he doesn't.", "Yes, he does.", "Yes, I do."]),
@@ -752,11 +752,11 @@
         ],
         [
           [
-            "{Do|*האם* אתה משחק כדורגל?} you play football?",
-            "No, I {don't|*לא*, אני לא משחק}.",
+            "{Do|*האם* (שאלה)} you play football? No, I {don't|*לא*, אני לא משחק}.",
             "I {don't|אני *לא* רץ} run fast.",
             "My brother {doesn't|אחי *לא* קורא} read books.",
-            "{Does|*האם* הוא אוהב משחקים?} he like games?",
+            "He is not tired.",
+            "{Does|*האם* (שאלה)} he like games? Yes, he {does|כן, *הוא אוהב*}.",
           ],
           [
             ask("Do you play football?", "האם אתה משחק כדורגל?", ["No, I don't.", "Yes, I do.", "Yes, he does."]),
@@ -772,11 +772,11 @@
       texts: [
         [
           [
-            "{Sit down|*שב*}, please.",
-            "{Open|*פתח* את הספר} your book.",
-            "{Listen|*הקשב* למורה} to the teacher.",
-            "{Don't|*אל* תרוץ} run in the class.",
-            "{Let's|*בואו* נקרא} read a story.",
+            "Good morning, children! {Sit down|*שבו*}, please.",
+            "{Open|*פתחו* את הספר} your book and {listen|*הקשיבו*} to the teacher.",
+            "Tom is fast.",
+            "Tom, {don't|*אל* תרוץ} run in the class!",
+            "Now {let's|*בואו* נקרא} read a story. {Look|*הסתכלו*} at the picture!",
           ],
           [
             ask("___ your book.", "מה עושים עם הספר?", ["Open", "Close", "Sit"]),
@@ -786,11 +786,11 @@
         ],
         [
           [
-            "{Stand up|*קום*}, Tom.",
-            "{Close|*סגור* את הדלת} the door.",
-            "{Don't|*אל* תאכל} eat in bed.",
-            "{Wash|*רחץ* את הידיים} your hands.",
-            "{Let's|*בואו* נלך} go to the park.",
+            "Tom, {stand up|*קום*} and {close|*סגור* את הדלת} the door, please.",
+            "It is cold in the room.",
+            "Ben eats in bed. Ben, {don't|*אל* תאכל} eat in bed!",
+            "Your hands are dirty. {Wash|*רחץ* את הידיים} your hands.",
+            "It is a nice day. {Let's|*בואו* נלך} go to the park! {Come|*בוא*}, Ben!",
           ],
           [
             ask("___ the door.", "מה עושים עם הדלת?", ["Close", "Open", "Sit"]),
@@ -800,11 +800,11 @@
         ],
         [
           [
-            "{Come|*בוא*} with me, Ben.",
-            "{Look|*תסתכל* על הציפור} at the bird.",
-            "{Don't|*אל* תיגע} touch the dog.",
-            "{Let's|*בואו* נשחק} play football.",
-            "{Let's|*בואו* נשיר} sing a song.",
+            "Ben, {come|*בוא*} with me! {Look|*תסתכל* על הציפור} at the bird.",
+            "The bird is small and blue.",
+            "The dog is angry. {Don't|*אל* תיגע} touch the dog!",
+            "Here is a ball. {Let's|*בואו* נשחק} play football.",
+            "After the game, {let's|*בואו* נשיר} sing a song. {Listen|*הקשב*}!",
           ],
           [
             ask("Look at the ___.", "על מה מסתכלים?", ["bird", "dog", "ball"]),
@@ -821,24 +821,24 @@
         [
           [
             "{What|*מה* זה?} is this? It is a ball.",
-            "{Who|*מי* הוא?} is he? He is Tom.",
-            "{Where|*איפה* תום?} is Tom? He is at school.",
-            "{When|*מתי* אתה ישן?} do you sleep? At night.",
-            "{How|*מה* שלומך?} are you? I am fine.",
+            "{Who|*מי* הוא?} is he, and {where|*איפה* הוא?} is he?",
+            "He is Tom. He is at school.",
+            "Tom, {when|*מתי* אתה ישן?} do you sleep? At night.",
+            "Tom, {how|*מה* שלומך?} are you? {How many|*כמה* כדורים?} balls do you have?",
           ],
           [
-            ask("What is it?", "מה זה בשורה 1?", ["a ball", "a book", "a dog"]),
+            ask("What is it?", "מה זה?", ["a ball", "a book", "a dog"]),
             ask("Where is Tom?", "איפה תום?", ["at school", "at home", "in the park"]),
             ask("When do you sleep?", "מתי אתה ישן?", ["at night", "at school", "in the park"]),
           ],
         ],
         [
           [
-            "{Where|*איפה* אתה גר?} do you live? In Haifa.",
+            "Hi! {What|*מה* השם שלך?} is your name, and {how old|*בן כמה* אתה?} are you?",
+            "My name is Dan. I am ten.",
+            "Dan, {where|*איפה* אתה גר?} do you live? In Haifa.",
             "{Who|*מי* החבר שלך?} is your friend? Ben.",
-            "{How many|*כמה* חתולים?} cats do you have? Two.",
-            "{How old|*בן כמה* אתה?} are you? I am ten.",
-            "{What|*מה* השם שלך?} is your name? Dan.",
+            "{How many|*כמה* חתולים?} cats do you have? Two. {What|*מה* השמות שלהם?} are their names?",
           ],
           [
             ask("Where does Dan live?", "איפה דן גר?", ["in Haifa", "in Eilat", "at school"]),
@@ -849,10 +849,10 @@
         [
           [
             "{Why|*למה* בן עצוב?} is Ben sad? He is sick.",
-            "{Where|*איפה* התיק שלי?} is my bag? On the chair.",
-            "{What|*מה* יש בתיק?} is in the bag? A book.",
-            "{When|*מתי* אוכלים?} do we eat lunch? At twelve.",
-            "{Who|*מי* בדלת?} is at the door? Grandpa!",
+            "{Where|*איפה* התיק שלי?} is my bag, and {what|*מה* יש בו?} is in it?",
+            "It is on the chair. A book is in it.",
+            "{When|*מתי* אוכלים?} do we eat lunch? At twelve. {How|*איך* האוכל?} is the food? Good!",
+            "Knock, knock! {Who|*מי* בדלת?} is at the door? It is Grandpa!",
           ],
           [
             ask("Why is Ben sad?", "למה בן עצוב?", ["He is sick.", "He is hungry.", "He is tired."]),
@@ -868,11 +868,11 @@
       texts: [
         [
           [
-            "I {always|אני *תמיד* אוכל} eat breakfast.",
-            "Tom {usually|תום *בדרך כלל* הולך} walks to school.",
-            "He {sometimes|הוא *לפעמים* משחק} plays chess.",
-            "We {often|אנחנו *הרבה פעמים* קוראים} read books.",
-            "I {never|אני *אף פעם לא* שותה} drink coffee.",
+            "I {always|אני *תמיד* אוכל} eat breakfast at home.",
+            "Tom {usually|תום *בדרך כלל* הולך} walks to school, and he {sometimes|הוא *לפעמים* רץ} runs.",
+            "On Friday he plays chess.",
+            "We {often|אנחנו *הרבה פעמים* קוראים} read books, and I {always|אני *תמיד* קורא} read at night.",
+            "Coffee? No! I {never|אני *אף פעם לא* שותה} drink coffee.",
           ],
           [
             ask("I always eat ___.", "מה אני תמיד אוכל?", ["breakfast", "pizza", "cake"]),
@@ -883,10 +883,10 @@
         [
           [
             "My dog is {always|הכלב שלי *תמיד* שמח} happy.",
-            "Dan {never|דן *אף פעם לא* ישן} sleeps late.",
-            "We {sometimes|אנחנו *לפעמים* שוחים} swim in the sea.",
-            "I {usually|אני *בדרך כלל* קורא} read at night.",
-            "Ben {often|בן *הרבה פעמים* עוזר} helps Dad.",
+            "Dan {never|דן *אף פעם לא* ישן} sleeps late, and I {usually|אני *בדרך כלל* קורא} read at night.",
+            "It is hot in summer.",
+            "In summer we {sometimes|אנחנו *לפעמים* שוחים} swim in the sea.",
+            "Ben {often|בן *הרבה פעמים* עוזר} helps Dad, and Dad {always|אבא *תמיד* אומר} says thank you.",
           ],
           [
             ask("My dog is always ___.", "איך הכלב שלי תמיד?", ["happy", "sad", "hungry"]),
@@ -896,11 +896,11 @@
         ],
         [
           [
-            "I {always|אני *תמיד* מצחצח} brush my teeth.",
-            "Tom {never|תום *אף פעם לא* אוכל} eats meat.",
-            "We {usually|אנחנו *בדרך כלל* משחקים} play in the park.",
-            "My cat {often|החתול שלי *הרבה פעמים* ישן} sleeps on my bed.",
-            "I {sometimes|אני *לפעמים* מבשל} cook with Grandpa.",
+            "I {always|אני *תמיד* מצחצח} brush my teeth, and Tom {never|תום *אף פעם לא* אוכל} eats meat.",
+            "After school, we {usually|אנחנו *בדרך כלל* משחקים} play in the park.",
+            "My cat is black and white.",
+            "It {often|הוא *הרבה פעמים* ישן} sleeps on my bed.",
+            "{How often|*כמה פעמים*} do you cook? I {sometimes|אני *לפעמים* מבשל} cook with Grandpa.",
           ],
           [
             ask("Tom never eats ___.", "מה תום אף פעם לא אוכל?", ["meat", "bread", "fish"]),
@@ -916,11 +916,11 @@
       texts: [
         [
           [
-            "Today is {Sunday|היום *יום ראשון*}.",
-            "I play football on {Monday|*ביום שני*}.",
+            "Today is {Sunday|היום *יום ראשון*}, and tomorrow is {Monday|מחר *יום שני*}.",
+            "I play football every week.",
             "Dan swims on {Tuesday|*ביום שלישי*}.",
-            "We eat challah on {Friday|*ביום שישי*}.",
-            "We rest on {Saturday|*בשבת*}.",
+            "On {Friday|*ביום שישי*} we eat challah.",
+            "We rest on {Saturday|*בשבת*}, and on {Sunday|*ביום ראשון*} we go to school.",
           ],
           [
             ask("What day is it today?", "איזה יום היום?", ["Sunday", "Monday", "Friday"]),
@@ -931,10 +931,10 @@
         [
           [
             "My birthday is in {May|*במאי*}.",
-            "It is cold in {January|*בינואר*}.",
+            "It is cold in {January|*בינואר*} and hot in {July|*ביולי*}.",
+            "I like the holidays.",
             "School starts in {September|*בספטמבר*}.",
-            "It is hot in {July|*ביולי*}.",
-            "Hanukkah is in {December|*בדצמבר*}.",
+            "In {December|*בדצמבר*} we light candles, and in {April|*באפריל*} we eat matzah.",
           ],
           [
             ask("When is my birthday?", "מתי יום ההולדת שלי?", ["in May", "in July", "in January"]),
@@ -945,10 +945,10 @@
         [
           [
             "It rains in {winter|*בחורף*}.",
-            "Flowers grow in {spring|*באביב*}.",
-            "We swim in {summer|*בקיץ*}.",
+            "In {spring|*באביב*} flowers grow, and in {summer|*בקיץ*} we swim.",
+            "The sea is blue and warm.",
             "Leaves fall in {autumn|*בסתיו*}.",
-            "I love {summer|אני אוהב את *הקיץ*}.",
+            "I love {summer|אני אוהב את *הקיץ*}, and Dan loves {winter|דן אוהב את *החורף*}.",
           ],
           [
             ask("When do we swim?", "מתי אנחנו שוחים?", ["in summer", "in winter", "in autumn"]),
@@ -964,11 +964,11 @@
       texts: [
         [
           [
-            "Dan is the {first|דן *הראשון*}.",
-            "Tom is the {second|תום *השני*}.",
-            "Ben is the {third|בן *השלישי*}.",
-            "Adam is the {fourth|אדם *הרביעי*}.",
-            "I am the {fifth|אני *החמישי*}.",
+            "Five boys run in a race.",
+            "Dan is the {first|דן *הראשון*}, and Tom is the {second|תום *השני*}.",
+            "Ben is the {third|בן *השלישי*}, and Adam is the {fourth|אדם *הרביעי*}.",
+            "Adam has two dogs.",
+            "I am the {fifth|אני *החמישי*}. It is my {first|המרוץ *הראשון*} race!",
           ],
           [
             ask("Who is first?", "מי ראשון?", ["Dan", "Tom", "Ben"]),
@@ -978,11 +978,11 @@
         ],
         [
           [
-            "I am in the {fifth|כיתה *ה׳* (החמישית)} grade.",
-            "We live on the {third|הקומה *השלישית*} floor.",
-            "This is the {second|הדלת *השנייה*} door.",
-            "The {first|השיעור *הראשון*} lesson is English.",
-            "Today is my {tenth|יום ההולדת *העשירי*} birthday.",
+            "I am ten, and I am in the {fifth|כיתה *ה׳* (החמישית)} grade.",
+            "We live on the {third|הקומה *השלישית*} floor, behind the {second|הדלת *השנייה*} door.",
+            "Our school has six classes.",
+            "The {first|השיעור *הראשון*} lesson is English, and the {second|השיעור *השני*} lesson is math.",
+            "Today is my {tenth|יום ההולדת *העשירי*} birthday!",
           ],
           [
             ask("I am in the ___ grade.", "באיזו כיתה אני?", ["fifth", "third", "tenth"]),
@@ -992,11 +992,11 @@
         ],
         [
           [
-            "The {first|היום *הראשון*} day is Sunday.",
-            "The {second|היום *השני*} day is Monday.",
-            "The {third|הבית *השלישי*} house is ours.",
+            "The {first|היום *הראשון*} day is Sunday, and the {second|היום *השני*} day is Monday.",
+            "There are seven days in a week.",
             "Ben is in the {sixth|כיתה *ו׳* (השישית)} grade.",
-            "Tom lives on the {ninth|הקומה *התשיעית*} floor.",
+            "Tom lives on the {ninth|הקומה *התשיעית*} floor, and Dan lives on the {fourth|הקומה *הרביעית*} floor.",
+            "Our house is the {third|הבית *השלישי*} house.",
           ],
           [
             ask("The second day is ___.", "מה היום השני?", ["Monday", "Sunday", "Friday"]),
@@ -1012,11 +1012,11 @@
       texts: [
         [
           [
-            "I wake up at {seven o'clock|*שבע* בדיוק}.",
+            "I am seven, and I wake up at {seven o'clock|*שבע* בדיוק}.",
             "I eat breakfast at {half past seven|*שבע וחצי*}.",
-            "School starts at {eight o'clock|*שמונה* בדיוק}.",
-            "We play at {ten o'clock|*עשר* בדיוק}.",
-            "I go home at {one o'clock|*אחת* בדיוק}.",
+            "I have two eggs and one apple.",
+            "School starts at {eight o'clock|*שמונה* בדיוק}, and we play at {ten o'clock|*עשר* בדיוק}.",
+            "At {one o'clock|*אחת* בדיוק} I go home, and at {quarter past four|*ארבע ורבע*} I play football.",
           ],
           [
             ask("When do I wake up?", "מתי אני מתעורר?", ["at seven o'clock", "at eight o'clock", "at ten o'clock"]),
@@ -1026,11 +1026,11 @@
         ],
         [
           [
-            "{What time is it|*מה השעה*}?",
-            "It is {four o'clock|*ארבע* בדיוק}.",
-            "Dan eats at {quarter past four|*ארבע ורבע*}.",
-            "He reads at {half past five|*חמש וחצי*}.",
-            "He sleeps at {quarter to nine|*רבע לתשע*}.",
+            "{What time is it|*מה השעה*}? It is {four o'clock|*ארבע* בדיוק}.",
+            "Dan has four books.",
+            "He eats at {quarter past four|*ארבע ורבע*}.",
+            "At {half past five|*חמש וחצי*} he reads one book.",
+            "He sleeps at {quarter to nine|*רבע לתשע*}, and Dad sleeps at {ten o'clock|*עשר* בדיוק}.",
           ],
           [
             ask("What time is it?", "מה השעה?", ["four o'clock", "five o'clock", "nine o'clock"]),
@@ -1040,11 +1040,11 @@
         ],
         [
           [
-            "It is {six o'clock|*שש* בדיוק}.",
+            "{What time is it|*מה השעה*}? It is {six o'clock|*שש* בדיוק}.",
             "Dad cooks at {quarter past six|*שש ורבע*}.",
-            "We eat at {seven o'clock|*שבע* בדיוק}.",
-            "Ben reads at {quarter to eight|*רבע לשמונה*}.",
-            "I sleep at {half past eight|*שמונה וחצי*}.",
+            "We are six at the table.",
+            "We eat at {seven o'clock|*שבע* בדיוק}, and Ben reads at {quarter to eight|*רבע לשמונה*}.",
+            "At {half past eight|*שמונה וחצי*} I sleep.",
           ],
           [
             ask("When does Dad cook?", "מתי אבא מבשל?", ["at quarter past six", "at six o'clock", "at seven o'clock"]),
@@ -1060,11 +1060,11 @@
       texts: [
         [
           [
-            "I wake up {at|*ב*שבע} seven.",
-            "We go to school {on|*ב*יום ראשון} Sunday.",
+            "I wake up {at|*ב*שבע} seven, and we go to school {on|*ב*יום ראשון} Sunday.",
             "My birthday is {in|*ב*מאי} May.",
-            "We swim {in|*ב*קיץ} summer.",
-            "I sleep {at|*ב*לילה} night.",
+            "I love my birthday!",
+            "{In|*ב*קיץ} summer we swim.",
+            "I sleep {at|*ב*לילה} night, and I read {in|*ב*ערב} the evening.",
           ],
           [
             ask("When do I wake up?", "מתי אני מתעורר?", ["at seven", "on Sunday", "in May"]),
@@ -1074,11 +1074,11 @@
         ],
         [
           [
-            "I eat breakfast {in|*ב*בוקר} the morning.",
-            "We play football {on|*ב*יום שני} Monday.",
-            "Dan reads {in|*ב*ערב} the evening.",
+            "{In|*ב*בוקר} the morning I eat breakfast.",
+            "We play football {on|*ב*יום שני} Monday, and Dan reads {in|*ב*ערב} the evening.",
+            "Dan likes books.",
             "It snows {in|*ב*חורף} winter.",
-            "We rest {on|*ב*שבת} Saturday.",
+            "We rest {on|*ב*שבת} Saturday, and we go to bed {at|*ב*תשע} nine.",
           ],
           [
             ask("When do I eat breakfast?", "מתי אני אוכל ארוחת בוקר?", ["in the morning", "in the evening", "at night"]),
@@ -1088,11 +1088,11 @@
         ],
         [
           [
-            "School starts {at|*ב*שמונה} eight.",
-            "We eat lunch {at|*ב*אחת} one.",
+            "School starts {at|*ב*שמונה} eight, and we eat lunch {at|*ב*אחת} one.",
             "Ben visits Grandpa {on|*ב*יום שישי} Friday.",
+            "Grandpa makes a cake for him.",
             "We light candles {in|*ב*דצמבר} December.",
-            "Flowers grow {in|*ב*אביב} spring.",
+            "Flowers grow {in|*ב*אביב} spring, and birds sing {in|*ב*בוקר} the morning.",
           ],
           [
             ask("When does school start?", "מתי מתחיל בית הספר?", ["at eight", "at one", "on Friday"]),
@@ -1110,11 +1110,11 @@
       texts: [
         [
           [
-            "Dan {reads|דן *קורא*} a book every day.",
-            "He {goes|הוא *הולך*} to school.",
+            "Dan {reads|דן *קורא*} a book every day, and he {goes|הוא *הולך*} to school.",
+            "A big dog with long ears!",
             "His dog {sleeps|הכלב שלו *ישן*} a lot.",
-            "Dad {washes|אבא *שוטף*} the car.",
-            "Tom {studies|תום *לומד*} English.",
+            "On Friday, Dad {washes|אבא *שוטף*} the car.",
+            "Tom {studies|תום *לומד*} English, and he {has|*יש לו*} many books.",
           ],
           [
             ask("Dan reads a ___ every day.", "מה דן קורא כל יום?", ["book", "story", "letter"]),
@@ -1124,11 +1124,11 @@
         ],
         [
           [
-            "I {play|אני *משחק*} in the park.",
-            "My brother {plays|אחי *משחק*} with me.",
+            "I {play|אני *משחק*} in the park, and my brother {plays|אחי *משחק*} with me.",
+            "Two cats and three birds!",
             "Cats {like|חתולים *אוהבים*} milk.",
             "The bird {flies|הציפור *עפה*} to the tree.",
-            "Ben {watches|בן *צופה*} TV at night.",
+            "At night Ben {watches|בן *צופה*} TV, and his dog {sleeps|הכלב שלו *ישן*}.",
           ],
           [
             ask("Cats like ___.", "מה חתולים אוהבים?", ["milk", "water", "bread"]),
@@ -1138,11 +1138,11 @@
         ],
         [
           [
-            "Omer {has|לעומר *יש*} a cat.",
-            "The cat {drinks|החתול *שותה*} milk.",
-            "Omer {feeds|עומר *מאכיל*} it every day.",
-            "The cat {plays|החתול *משחק*} with a ball.",
-            "At night, it {sleeps|הוא *ישן*} on the sofa.",
+            "Omer {has|לעומר *יש*} a cat. The cat {drinks|החתול *שותה*} milk.",
+            "A small cat with white legs.",
+            "Every day Omer {feeds|עומר *מאכיל*} it.",
+            "The cat {plays|החתול *משחק*} with balls and boxes.",
+            "At night, it {sleeps|הוא *ישן*} on the sofa, and Omer {reads|עומר *קורא*} a book.",
           ],
           [
             ask("Omer has a ___.", "מה יש לעומר?", ["cat", "dog", "bird"]),
@@ -1161,11 +1161,11 @@
       texts: [
         [
           [
-            "Tom {doesn't|תום *לא* אוכל} eat meat.",
-            "He {doesn't|הוא *לא* שותה} drink coffee.",
-            "We {don't|אנחנו *לא* הולכים} go to school on Saturday.",
-            "{Do|*האם* אתה שוחה?} you swim?",
-            "Yes, I {do|כן, *אני שוחה*}.",
+            "Tom {doesn't|תום *לא* אוכל} eat meat, and he {doesn't|הוא *לא* שותה} drink coffee.",
+            "Tom is not hungry.",
+            "On Saturday we {don't|אנחנו *לא* הולכים} go to school.",
+            "{Do|*האם* (שאלה)} you swim, Tom?",
+            "Yes, I {do|כן, *אני שוחה*}. My dog {doesn't|הכלב שלי *לא* שוחה} swim.",
           ],
           [
             ask("Does Tom eat meat?", "האם תום אוכל בשר?", ["No, he doesn't.", "Yes, he does.", "Yes, I do."]),
@@ -1175,11 +1175,11 @@
         ],
         [
           [
-            "{Does|*האם* האוטובוס עוצר?} the bus stop here?",
-            "No, it {doesn't|*לא*, הוא לא עוצר}.",
+            "{Does|*האם* (שאלה)} the bus stop here? No, it {doesn't|*לא*, הוא לא עוצר}.",
+            "The bus is not here.",
             "The cats {don't|החתולים *לא* שוחים} swim.",
             "My dog {doesn't|הכלב שלי *לא* אוהב} like cats.",
-            "{Do|*האם* אתה אוהב כלבים?} you like dogs?",
+            "Dan, {do|*האם* (שאלה)} you like dogs? I {do|*כן* – אני אוהב}!",
           ],
           [
             ask("Does the bus stop here?", "האם האוטובוס עוצר כאן?", ["No, it doesn't.", "Yes, it does.", "Yes, I do."]),
@@ -1189,11 +1189,11 @@
         ],
         [
           [
-            "{Does|*האם* בן משחק שחמט?} Ben play chess?",
-            "Yes, he {does|כן, *הוא משחק*}.",
-            "He {doesn't|הוא *לא* משחק} play football.",
+            "{Does|*האם* (שאלה)} Ben play chess? Yes, he {does|כן, *הוא משחק*}.",
+            "But he {doesn't|הוא *לא* משחק} play football.",
+            "Ben is not a football player.",
             "I {don't|אני *לא* משחק} play chess.",
-            "We {don't|אנחנו *לא* משחקים} play together.",
+            "We {don't|אנחנו *לא* משחקים} play together, and Ben {doesn't|בן *לא* אוהב} like it.",
           ],
           [
             ask("Does Ben play chess?", "האם בן משחק שחמט?", ["Yes, he does.", "No, he doesn't.", "No, I don't."]),
@@ -1209,11 +1209,11 @@
       texts: [
         [
           [
-            "Tom {is playing|תום *משחק* עכשיו} football now.",
-            "I {am reading|אני *קורא* עכשיו} a book.",
-            "The dog {is eating|הכלב *אוכל* עכשיו}.",
-            "We {are watching|אנחנו *צופים* עכשיו} TV.",
-            "The birds {are singing|הציפורים *שרות* עכשיו}.",
+            "Good morning! Tom {is playing|תום *משחק* עכשיו} football now.",
+            "I {am reading|אני *קורא* עכשיו} a book, and the dog {is eating|הכלב *אוכל* עכשיו}.",
+            "The dog is happy in the morning.",
+            "We {are watching|אנחנו *צופים* עכשיו} TV, and Dad {is cooking|אבא *מבשל* עכשיו}.",
+            "Listen! The birds {are singing|הציפורים *שרות* עכשיו} a nice song.",
           ],
           [
             ask("What is Tom playing?", "במה תום משחק עכשיו?", ["football", "chess", "tennis"]),
@@ -1223,11 +1223,11 @@
         ],
         [
           [
-            "Dad {is cooking|אבא *מבשל* עכשיו} dinner.",
-            "Ben {is helping|בן *עוזר* עכשיו} him.",
+            "Dad {is cooking|אבא *מבשל* עכשיו} dinner, and Ben {is helping|בן *עוזר* עכשיו} him.",
+            "The kitchen is warm this evening.",
             "I {am not sleeping|אני *לא ישן* עכשיו}.",
-            "The baby {is crying|התינוק *בוכה* עכשיו}.",
-            "{Are you listening|*האם אתה מקשיב* עכשיו}?",
+            "The baby {is crying|התינוק *בוכה* עכשיו}. He is hungry.",
+            "Dan, {are you listening|*האם אתה מקשיב* עכשיו}? The baby {is crying|התינוק *בוכה* עכשיו}!",
           ],
           [
             ask("What is Dad cooking?", "מה אבא מבשל?", ["dinner", "lunch", "breakfast"]),
@@ -1237,11 +1237,11 @@
         ],
         [
           [
-            "It {is raining|*יורד גשם* עכשיו} now.",
-            "The children {are running|הילדים *רצים* עכשיו} home.",
-            "Dan {is swimming|דן *שוחה* עכשיו} in the pool.",
+            "Look! It {is raining|*יורד גשם* עכשיו} now.",
+            "The children {are running|הילדים *רצים* עכשיו} home, and Dan {is swimming|דן *שוחה* עכשיו} in the pool.",
+            "It is a cold morning.",
             "I {am drinking|אני *שותה* עכשיו} hot tea.",
-            "My cat {is sleeping|החתול שלי *ישן* עכשיו} on my bed.",
+            "My cat {is sleeping|החתול שלי *ישן* עכשיו} on my bed, and I {am reading|אני *קורא* עכשיו}.",
           ],
           [
             ask("Is it raining?", "האם יורד גשם?", ["Yes, it is.", "No, it isn't.", "Yes, they are."]),
@@ -1257,11 +1257,11 @@
       texts: [
         [
           [
-            "Yesterday I {played|*שיחקתי*} football.",
-            "I {cleaned|*ניקיתי*} my room.",
-            "Dad {cooked|אבא *בישל*} pasta.",
-            "We {watched|*צפינו*} a movie.",
-            "I {liked|*אהבתי*} it a lot.",
+            "Every day I play chess. Yesterday I {played|*שיחקתי*} football.",
+            "I {cleaned|*ניקיתי*} my room, and Dad {cooked|אבא *בישל*} pasta.",
+            "My bed is red.",
+            "In the evening we {watched|*צפינו*} a movie.",
+            "I {liked|*אהבתי*} it, and Dad {liked|אבא *אהב*} it too.",
           ],
           [
             ask("Yesterday I played ___.", "במה שיחקתי אתמול?", ["football", "chess", "tennis"]),
@@ -1271,11 +1271,11 @@
         ],
         [
           [
-            "Last week we {went|*הלכנו*} to the beach.",
-            "We {swam|*שחינו*} in the sea.",
-            "Ben {saw|בן *ראה*} a big fish.",
+            "Last week we {went|*הלכנו*} to the beach and {swam|*שחינו*} in the sea.",
+            "The sea is big and blue.",
+            "In the water, Ben {saw|בן *ראה*} a big fish.",
             "We {ate|*אכלנו*} ice cream.",
-            "We {had|*היה לנו*} a great day.",
+            "We {had|*היה לנו*} a great day, and we {came|*חזרנו* (באנו)} home late.",
           ],
           [
             ask("We went to the ___.", "לאן הלכנו?", ["beach", "park", "school"]),
@@ -1285,11 +1285,11 @@
         ],
         [
           [
-            "Grandpa {came|סבא *בא*} yesterday.",
-            "He {played|הוא *שיחק*} with me.",
-            "We {baked|*אפינו*} a cake.",
-            "I {did|*עשיתי*} my homework.",
-            "Grandpa {stayed|סבא *נשאר*} for dinner.",
+            "Grandpa {came|סבא *בא*} yesterday, and he {played|הוא *שיחק*} with me.",
+            "Grandpa has a red hat.",
+            "Together we {baked|*אפינו*} a cake.",
+            "Then I {did|*עשיתי*} my homework.",
+            "Grandpa {stayed|סבא *נשאר*} for dinner, and we {ate|*אכלנו*} the cake.",
           ],
           [
             ask("___ came yesterday.", "מי בא אתמול?", ["Grandpa", "Dad", "Ben"]),
@@ -1308,11 +1308,11 @@
       texts: [
         [
           [
-            "I {didn't|*לא* הלכתי} go to school yesterday.",
-            "I {didn't|*לא* הרגשתי} feel well.",
-            "{Did|*האם* אכלת?} you eat lunch?",
+            "Yesterday I {didn't|*לא* הלכתי} go to school. I {didn't|*לא* הרגשתי} feel well.",
+            "I don't like to be sick!",
+            "Dad asked: {Did|*האם* (שאלה)} you eat lunch?",
             "No, I {didn't|*לא*, לא אכלתי}.",
-            "Dad {didn't|אבא *לא* הלך} go to work.",
+            "That day Dad {didn't|אבא *לא* הלך} go to work, and he {did|*עשה*} all the cooking.",
           ],
           [
             ask("Did I go to school yesterday?", "האם הלכתי לבית הספר אתמול?", ["No, I didn't.", "Yes, I did.", "Yes, he did."]),
@@ -1322,11 +1322,11 @@
         ],
         [
           [
-            "{Did|*האם* ראית?} you see the game?",
-            "Yes, I {did|כן, *ראיתי*}.",
-            "Our team {didn't|הקבוצה שלנו *לא* ניצחה} win.",
-            "{Did|*האם* תום שיחק?} Tom play?",
-            "No, he {didn't|*לא*, הוא לא שיחק}.",
+            "{Did|*האם* (שאלה)} you see the game? Yes, I {did|כן, *ראיתי*}.",
+            "I don't watch every game.",
+            "Our team {didn't|הקבוצה שלנו *לא* ניצחה} win, and we {didn't|*לא* הרגשנו} feel happy.",
+            "{Did|*האם* (שאלה)} Tom play?",
+            "No, he {didn't|*לא*, הוא לא שיחק}. He doesn't feel well.",
           ],
           [
             ask("Did I see the game?", "האם ראיתי את המשחק?", ["Yes, I did.", "No, I didn't.", "Yes, he does."]),
@@ -1336,11 +1336,11 @@
         ],
         [
           [
-            "Ben {didn't|בן *לא* ישן} sleep well.",
-            "He {didn't|הוא *לא* אכל} eat breakfast.",
-            "{Did|*האם* הוא הרגיש חולה?} he feel sick?",
-            "Yes, he {did|כן, *הוא הרגיש*}.",
-            "He {didn't|הוא *לא* הלך} go to class.",
+            "Ben {didn't|בן *לא* ישן} sleep well, and he {didn't|הוא *לא* אכל} eat breakfast.",
+            "He doesn't like to be tired.",
+            "Dad asked: {Did|*האם* (שאלה)} you feel sick?",
+            "Yes, I {did|כן, *הרגשתי*}.",
+            "So Ben {didn't|הוא *לא* הלך} go to class, and he {did|*עשה*} his homework at home.",
           ],
           [
             ask("Did Ben sleep well?", "האם בן ישן טוב?", ["No, he didn't.", "Yes, he did.", "Yes, I do."]),
@@ -1356,11 +1356,11 @@
       texts: [
         [
           [
-            "I {can|אני *יכול* לשחות} swim.",
-            "My dog {can|הכלב שלי *יכול* לרוץ} run fast.",
-            "Fish {can't|דגים *לא יכולים* ללכת} walk.",
-            "{Can|*האם אתה יכול*} you help me?",
-            "Yes, I {can|כן, *אני יכול*}.",
+            "I {can|אני *יכול* לשחות} swim, and my dog {can|הכלב שלי *יכול* לרוץ} run fast.",
+            "Fish swim in the sea.",
+            "But fish {can't|דגים *לא יכולים* ללכת} walk!",
+            "Dad, {can|*האם אתה יכול*} you help me?",
+            "Yes, I {can|כן, *אני יכול*}. I {had|*היה לי*} a lot of time today.",
           ],
           [
             ask("Can I swim?", "האם אני יכול לשחות?", ["Yes, I can.", "No, I can't.", "Yes, I do."]),
@@ -1370,11 +1370,11 @@
         ],
         [
           [
-            "Yesterday I {went|*הלכתי*} to the zoo.",
-            "I {saw|*ראיתי*} a big lion.",
-            "I {took|*צילמתי* (לקחתי)} a photo.",
-            "We {ate|*אכלנו*} sandwiches.",
-            "We {came|*חזרנו* (באנו)} home late.",
+            "Yesterday I {went|*הלכתי*} to the zoo, and I {saw|*ראיתי*} a big lion.",
+            "Lions eat meat.",
+            "I {took|*צילמתי* (לקחתי)} a photo of it.",
+            "At noon we {ate|*אכלנו*} sandwiches.",
+            "We {came|*חזרנו* (באנו)} home late, and I {couldn't|*לא יכולתי*} sleep.",
           ],
           [
             ask("I went to the ___.", "לאן הלכתי?", ["zoo", "sea", "park"]),
@@ -1384,11 +1384,11 @@
         ],
         [
           [
-            "At five, I {could|*יכולתי*} read.",
-            "I {couldn't|*לא יכולתי*} ride a bike.",
+            "At five, I {could|*יכולתי*} read, and I {couldn't|*לא יכולתי*} ride a bike.",
             "Now I {can|עכשיו אני *יכול*} ride a bike.",
+            "I ride every day.",
             "My brother {had|לאחי *היו*} a red bike.",
-            "He {can't|הוא *לא יכול*} find it now.",
+            "He {can't|הוא *לא יכול*} find it now. {Can|*האם אתה יכול*} you see it?",
           ],
           [
             ask("At five, could I read?", "בגיל חמש, יכולתי לקרוא?", ["Yes, I could.", "No, I couldn't.", "Yes, I can."]),
@@ -1405,10 +1405,10 @@
         [
           [
             "At eight, I {was reading|*קראתי* – באותו זמן} a book.",
-            "Dad {was cooking|אבא *בישל* – באותו זמן}.",
-            "My brothers {were playing|האחים שלי *שיחקו* – באותו זמן}.",
-            "The cat {was sleeping|החתול *ישן* – באותו זמן}.",
-            "We {were waiting|*חיכינו* – באותו זמן} for dinner.",
+            "Dad {was cooking|אבא *בישל* – באותו זמן}, and my brothers {were playing|האחים שלי *שיחקו* – באותו זמן}.",
+            "It was a cold evening.",
+            "The cat {was sleeping|החתול *ישן* – באותו זמן} on the sofa.",
+            "We {were waiting|*חיכינו* – באותו זמן} for dinner, and Dan {was talking|דן *דיבר* – באותו זמן}.",
           ],
           [
             ask("What was I doing at eight?", "מה עשיתי בשמונה?", ["reading", "cooking", "sleeping"]),
@@ -1418,11 +1418,11 @@
         ],
         [
           [
-            "I {was walking|*הלכתי* – באותו זמן} home.",
-            "It {was raining|*ירד גשם* – באותו זמן}.",
-            "A dog {was sitting|כלב *ישב* – באותו זמן} under a tree.",
+            "I {was walking|*הלכתי* – באותו זמן} home, and it {was raining|*ירד גשם* – באותו זמן}.",
+            "The street was wet.",
+            "Under a tree, a dog {was sitting|כלב *ישב* – באותו זמן}.",
             "It {was looking|הוא *הסתכל* – באותו זמן} at me.",
-            "I {was holding|*החזקתי* – באותו זמן} an umbrella.",
+            "I {was holding|*החזקתי* – באותו זמן} an umbrella, and the dog {was looking|הכלב *הסתכל* – באותו זמן} at it.",
           ],
           [
             ask("Was it raining?", "האם ירד גשם?", ["Yes, it was.", "No, it wasn't.", "Yes, it is."]),
@@ -1432,11 +1432,11 @@
         ],
         [
           [
-            "We {were eating|*אכלנו* – באותו זמן} dinner.",
-            "Ben {was talking|בן *דיבר* – באותו זמן} to Dad.",
-            "I {was drinking|*שתיתי* – באותו זמן} juice.",
-            "The baby {was sleeping|התינוק *ישן* – באותו זמן}.",
-            "The dogs {were barking|הכלבים *נבחו* – באותו זמן} outside.",
+            "We {were eating|*אכלנו* – באותו זמן} dinner, and Ben {was talking|בן *דיבר* – באותו זמן} to Dad.",
+            "The food was very good.",
+            "I {was drinking|*שתיתי* – באותו זמן} juice, and Grandpa {was cooking|סבא *בישל* – באותו זמן}.",
+            "In the next room, the baby {was sleeping|התינוק *ישן* – באותו זמן}.",
+            "Outside, the dogs {were barking|הכלבים *נבחו* – באותו זמן}.",
           ],
           [
             ask("What were we eating?", "מה אכלנו?", ["dinner", "lunch", "breakfast"]),
@@ -1452,11 +1452,11 @@
       texts: [
         [
           [
-            "I {used to|*פעם* גרתי – היום לא} live in Haifa.",
-            "I {used to|*פעם* הלכתי} walk to school.",
+            "I {used to|*פעם* גרתי – היום לא} live in Haifa, and I {used to|*פעם* הלכתי} walk to school.",
+            "Now I usually go by bus.",
             "My dog {used to|הכלב שלי *פעם* ישן} sleep on my bed.",
             "We {used to|*פעם* היה לנו} have a small car.",
-            "Grandpa {used to|סבא *פעם* עבד} work on a farm.",
+            "Grandpa {used to|סבא *פעם* עבד} work on a farm, and he {used to|הוא *פעם* קם} get up early.",
           ],
           [
             ask("Where did I use to live?", "איפה גרתי פעם?", ["in Haifa", "in Eilat", "on a farm"]),
@@ -1466,11 +1466,11 @@
         ],
         [
           [
-            "Ben {used to|בן *פעם* היה} be small.",
-            "He {used to|הוא *פעם* שתה} drink milk.",
+            "Ben {used to|בן *פעם* היה} be small, and he {used to|הוא *פעם* שתה} drink milk.",
+            "Now he is tall, and he uses a big cup.",
             "He {didn't use to|הוא *פעם לא* אהב} like fish.",
-            "{Did you use to|*האם פעם* שיחקת?} play here?",
-            "Yes, I {used to|כן, *פעם* שיחקתי} play here.",
+            "Ben, {did you use to|*האם פעם* שיחקת?} play here?",
+            "Yes, I {used to|כן, *פעם* שיחקתי} play here, and I {used to|*פעם* רצתי} run here.",
           ],
           [
             ask("Ben used to be ___.", "איך בן היה פעם?", ["small", "tall", "old"]),
@@ -1480,11 +1480,11 @@
         ],
         [
           [
-            "This park {used to|*פעם* היה} be a shop.",
-            "Children {used to|ילדים *פעם* קנו} buy toys here.",
+            "This park {used to|*פעם* היה} be a shop. {Did you use to|*האם פעם* באת?} come here?",
+            "Children {used to|ילדים *פעם* קנו} buy toys here, and they {used to|*פעם* שיחקו} play inside.",
             "Now they play here.",
             "We {used to|*פעם* באנו} come every summer.",
-            "I {used to|*פעם* קניתי} buy candy here.",
+            "I usually buy ice cream now, and I {used to|*פעם* קניתי} buy candy here.",
           ],
           [
             ask("The park used to be a ___.", "מה היה פעם הפארק?", ["shop", "school", "house"]),

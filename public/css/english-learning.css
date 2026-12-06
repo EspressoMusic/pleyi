@@ -9777,6 +9777,19 @@ html .eng-read-q-row .eng-read-hint[aria-pressed="true"] {
   animation: eng-wh-pop 0.35s ease;
 }
 
+/* A tap on a word that isn't one of the lesson's: red, and a short shake. */
+.eng-wh-w.is-miss {
+  background: #ffc9c9;
+  animation: eng-wh-miss 0.4s ease;
+}
+
+@keyframes eng-wh-miss {
+  20% { translate: -4px 0; }
+  40% { translate: 4px 0; }
+  60% { translate: -3px 0; }
+  80% { translate: 3px 0; }
+}
+
 @keyframes eng-wh-pop {
   45% {
     transform: scale(1.3);
@@ -9999,6 +10012,7 @@ html .eng-read-q-row .eng-read-hint[aria-pressed="true"] {
 
   .eng-wb-sway,
   .eng-wh-t.is-pop,
+  .eng-wh-w.is-miss,
   .eng-wh-slot.is-filled {
     animation: none;
   }

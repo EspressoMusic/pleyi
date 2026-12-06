@@ -4,9 +4,12 @@
    - Exercises: the "road-safety" area of subject-practice.js, run by
      english-learning.js in #engMain (its path, topic pages and runner).
    - Games: the four games below, each on a fixed screen over the page.
-   The home page (title, מי אנחנו, צור קשר), the lessons library, the games
-   and the exercises are each a page of their own: #lessons, #games,
-   #practice (showPage). Boys' names only, no pictures of girls. */
+   - Theory (#theory): all the theory test questions for a private car, on
+     the games' screen (the official bank, road-theory-data.js).
+   The home page (title, מי אנחנו, צור קשר), the lessons library, the games,
+   the exercises and the theory are each a page of their own: #lessons,
+   #games, #practice, #theory (showPage). Boys' names only, no pictures of
+   girls. */
 (function () {
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -43,13 +46,13 @@
   };
 
   /* ── Pages: the home page, and the lessons library, the games, the
-     exercises and מה חדש, each on its own address (#lessons, #games,
-     #practice, #news; מה חדש is road-news.js's). Any
+     exercises, the theory and מה חדש, each on its own address (#lessons,
+     #games, #practice, #theory, #news; מה חדש is road-news.js's). Any
      other address is the exercises engine's (a topic or an exercise).
      html[data-rs-page] shows the page's parts (road-safety.css); a script in
      the page's <head> sets it before the first paint. ── */
 
-  const PAGES = ["lessons", "games", "practice", "news"];
+  const PAGES = ["lessons", "games", "practice", "theory", "news"];
 
   function pageOf() {
     const hash = decodeURIComponent(location.hash.replace(/^#/, ""));
@@ -60,6 +63,8 @@
   function showPage() {
     const page = pageOf();
     document.documentElement.dataset.rsPage = page;
+    // The theory questions load when their page first opens.
+    if (page === "theory") renderTheory();
     // An exercise topic belongs to the exercises page.
     const current = page === "engine" ? "practice" : page;
     $$("[data-rs-page]").forEach((link) => {
@@ -470,7 +475,7 @@
       // arrow instead of the cross (road-safety.css, .rs-game.is-soft).
       $("#rsGame").classList.toggle("is-soft", !!game.soft);
       $("#rsGameClose").innerHTML = game.soft ? ICONS.back : ICONS.cross;
-      $("#rsGameClose").setAttribute("aria-label", game.soft ? "חזרה למשחקים" : "סגירה");
+      $("#rsGameClose").setAttribute("aria-label", game.backAria || (game.soft ? "חזרה למשחקים" : "סגירה"));
       $("#rsGame").classList.remove("hidden");
       $("#rsGame").setAttribute("aria-hidden", "false");
       document.documentElement.classList.add("rs-game-open");
@@ -489,21 +494,23 @@
         finish: (result) => this.results(result),
       });
     },
-    // The end of a game: stars, the score and what to do next.
-    results({ stars, score, text }) {
+    // The end of a game: stars, the score and what to do next (extra: more
+    // under it, as the mock test's mistakes; again: the button's own words).
+    results({ stars, score, text, extra = "", again = "עוד פעם" }) {
       this.stop?.();
       this.stop = null;
       saveBest(this.game.id, stars);
       $("#rsGameStatus").innerHTML = "";
       $("#rsGameStage").innerHTML = `
-        <div class="rs-results">
+        <div class="rs-results${extra ? " has-extra" : ""}">
           <div class="rs-stars" role="img" aria-label="${stars} כוכבים מתוך 3">${[1, 2, 3].map((n) => ICONS.star(n <= stars)).join("")}</div>
           <p class="rs-results-score font-cartoon">${esc(score)}</p>
           <p class="rs-results-text">${esc(text)}</p>
           <div class="rs-results-actions">
-            <button type="button" class="btn btn-primary btn-candy font-cartoon" data-rs-again>עוד פעם</button>
-            <button type="button" class="btn btn-candy font-cartoon rs-btn-soft" data-rs-close>למשחקים</button>
+            <button type="button" class="btn btn-primary btn-candy font-cartoon" data-rs-again>${esc(again)}</button>
+            <button type="button" class="btn btn-candy font-cartoon rs-btn-soft" data-rs-close>${esc(this.game.back || "למשחקים")}</button>
           </div>
+          ${extra}
         </div>`;
       $("#rsGameStage [data-rs-again]").focus();
     },
@@ -511,13 +518,14 @@
       if (!this.game) return;
       this.stop?.();
       this.stop = null;
-      const id = this.game.id;
+      const { id, onClose } = this.game;
       this.game = null;
       $("#rsGame").classList.add("hidden");
       $("#rsGame").setAttribute("aria-hidden", "true");
       $("#rsGameStage").innerHTML = "";
       document.documentElement.classList.remove("rs-game-open");
-      if (restoreFocus) $(`.rs-open[data-rs-game="${id}"]`)?.focus();
+      onClose?.();
+      if (restoreFocus) $(`.rs-open[data-rs-game="${id}"], .rs-open[data-rs-theory="${id}"]`)?.focus();
     },
   };
 
@@ -1193,6 +1201,355 @@
     };
   }
 
+  /* ── תאוריה (#theory): every question of the theory test for a private
+     car (licence B) — the Ministry of Transport's official bank
+     (road-theory-data.js, built by scripts/build-road-theory.py, loaded
+     only when the page opens). Practice by the bank's four parts, a test
+     like the real one (30 questions, 40 minutes, 26 right pass), and the
+     questions answered wrong. What each question got last is kept on this
+     device. ── */
+
+  const THEORY_DATA = "/js/road-theory-data.js?v=1";
+  const THEORY_PICS = "/images/road/theory/";
+  const THEORY_KEY = "pleyi-road-theory";
+  const THEORY_ROUND = 20;
+  // The real test: 30 questions in 40 minutes, 26 right pass. Its questions
+  // come from the four parts about as many as each part has in the bank.
+  const EXAM = { total: 30, minutes: 40, pass: 26, per: [12, 8, 7, 3] };
+
+  let theoryLoading = null;
+  function loadTheory() {
+    if (window.ROAD_THEORY) return Promise.resolve(window.ROAD_THEORY);
+    theoryLoading ||= new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = THEORY_DATA;
+      s.onload = () => (window.ROAD_THEORY ? resolve(window.ROAD_THEORY) : reject(new Error("no data")));
+      s.onerror = () => {
+        theoryLoading = null;
+        s.remove();
+        reject(new Error("load"));
+      };
+      document.head.appendChild(s);
+    });
+    return theoryLoading;
+  }
+
+  let theoryList = null;
+  function theoryQuestions() {
+    if (!theoryList && window.ROAD_THEORY) {
+      theoryList = window.ROAD_THEORY.q.map(([num, cat, text, right, w1, w2, w3, pic]) => ({ num, cat, text, right, wrong: [w1, w2, w3], pic }));
+    }
+    return theoryList || [];
+  }
+
+  // What each question got last: { number: 1 (right) or 0 (wrong) }.
+  function theoryMarks() {
+    try {
+      return JSON.parse(localStorage.getItem(THEORY_KEY) || "{}") || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function markTheory(results) {
+    const marks = theoryMarks();
+    results.forEach(([num, ok]) => (marks[num] = ok ? 1 : 0));
+    try {
+      localStorage.setItem(THEORY_KEY, JSON.stringify(marks));
+    } catch {
+      /* private window: nothing kept */
+    }
+  }
+
+  // A practice round: the questions not answered yet come first, a few
+  // that were answered wrong among them, and once all were answered the
+  // wrong ones and then any.
+  function theoryRound(pool) {
+    const marks = theoryMarks();
+    const fresh = shuffle(pool.filter((q) => !(q.num in marks)));
+    const wrong = shuffle(pool.filter((q) => marks[q.num] === 0));
+    const right = shuffle(pool.filter((q) => marks[q.num] === 1));
+    return shuffle([...wrong.slice(0, 5), ...fresh, ...wrong.slice(5), ...right].slice(0, THEORY_ROUND));
+  }
+
+  // The real test's mix: so many questions from each part.
+  function examRound() {
+    const all = theoryQuestions();
+    return shuffle(EXAM.per.flatMap((n, cat) => shuffle(all.filter((q) => q.cat === cat)).slice(0, n)));
+  }
+
+  const theoryPic = (q, cls = "rs-th-pic") =>
+    q.pic ? `<div class="${cls}"><img src="${THEORY_PICS}${esc(q.pic)}" alt="" draggable="false" /></div>` : "";
+
+  // The question as big as fits: its letters and picture shrink one step
+  // at a time until the answers and the line under them are on the screen.
+  function fitTheory(stage) {
+    const quiz = $(".rs-th", stage);
+    const body = $(".rs-th-body", stage);
+    if (!quiz || !body) return;
+    let k = 1;
+    quiz.style.setProperty("--th-k", "1");
+    while (k > 0.6 && body.scrollHeight > body.clientHeight + 1) {
+      k = Math.round((k - 0.05) * 100) / 100;
+      quiz.style.setProperty("--th-k", String(k));
+    }
+  }
+
+  function theoryScreen(stage, q, head, answers) {
+    stage.innerHTML = `
+      <div class="rs-quiz rs-th">
+        ${head}
+        <div class="rs-th-body">
+          <p class="rs-th-q">${esc(q.text)}</p>
+          ${theoryPic(q)}
+          <div class="eng-options rs-th-answers">${answers.map((a, i) => `<button type="button" class="eng-option" data-th="${i}">${esc(a)}</button>`).join("")}</div>
+        </div>
+        <div class="eng-feedback" id="rsThMsg" aria-live="polite"></div>
+      </div>`;
+    fitTheory(stage);
+    const img = $(".rs-th-pic img", stage);
+    if (img && !img.complete) img.addEventListener("load", () => fitTheory(stage), { once: true });
+  }
+
+  /* Practice (a part of the bank, or the questions answered wrong): a right
+     answer moves on by itself; after a wrong one the right answer turns
+     green, and "הבא" moves on. */
+  function theoryQuiz(stage, ui, items, label) {
+    const total = items.length;
+    let index = 0;
+    let right = 0;
+    let order = [];
+    let timer = 0;
+    function show() {
+      const q = items[index];
+      order = shuffle([q.right, ...q.wrong]);
+      theoryScreen(stage, q, quizHead(label ? `${label} · שאלה ${q.num} במאגר` : `שאלה ${q.num} במאגר`, total, index), order);
+    }
+    function next() {
+      clearTimeout(timer);
+      index++;
+      if (index < total) return show();
+      const stars = right >= total * 0.9 ? 3 : right >= total * 0.75 ? 2 : right >= total * 0.5 ? 1 : 0;
+      ui.finish({
+        stars,
+        score: `${right} מתוך ${total}`,
+        text: right === total ? "מושלם! כל התשובות נכונות." : "השאלות שטעיתם בהן מחכות ב„הטעויות שלי”.",
+        again: "עוד שאלות",
+      });
+    }
+    stage.addEventListener("click", (e) => {
+      if (e.target.closest("[data-rs-next]")) return next();
+      const b = e.target.closest(".eng-option");
+      if (!b || b.disabled) return;
+      const q = items[index];
+      const ok = order[b.dataset.th] === q.right;
+      if (ok) right++;
+      markTheory([[q.num, ok]]);
+      $$(".eng-option", stage).forEach((x) => {
+        x.disabled = true;
+        if (order[x.dataset.th] === q.right) x.classList.add("is-right");
+      });
+      if (!ok) b.classList.add("is-wrong");
+      const msg = $("#rsThMsg", stage);
+      quizSay(msg, ok, ok ? "נכון!" : "התשובה הנכונה בירוק");
+      if (ok) {
+        timer = setTimeout(next, 1100);
+        return;
+      }
+      msg.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-primary btn-candy font-cartoon eng-next" data-rs-next>${index === total - 1 ? "לתוצאות" : "הבא"}</button>`);
+      $("[data-rs-next]", msg).focus({ preventScroll: true });
+    });
+    const refit = () => fitTheory(stage);
+    addEventListener("resize", refit);
+    show();
+    return () => {
+      clearTimeout(timer);
+      removeEventListener("resize", refit);
+    };
+  }
+
+  /* מבחן לדוגמה: as in the real test — no right or wrong on the way, a
+     clock of 40 minutes, and at the end the score and every mistake with
+     its right answer. */
+  function theoryExam(stage, ui) {
+    const items = examRound();
+    const picked = [];
+    const ends = Date.now() + EXAM.minutes * 60000;
+    let index = 0;
+    let order = [];
+    let tick = 0;
+    let timer = 0;
+    const left = () => {
+      const s = Math.max(0, Math.ceil((ends - Date.now()) / 1000));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    };
+    function show() {
+      const q = items[index];
+      order = shuffle([q.right, ...q.wrong]);
+      theoryScreen(stage, q, quizHead(`שאלה ${index + 1} מתוך ${EXAM.total} · נשארו `, EXAM.total, index), order);
+      $(".eng-instructions", stage).insertAdjacentHTML("beforeend", `<span class="rs-th-clock" dir="ltr">${left()}</span>`);
+    }
+    function finish(timeUp) {
+      clearInterval(tick);
+      clearTimeout(timer);
+      const results = items.map((q, i) => [q, picked[i]]);
+      const right = results.filter(([q, a]) => a === q.right).length;
+      // A question left with no answer when the time ran out counts as wrong.
+      markTheory(results.map(([q, a]) => [q.num, a === q.right]));
+      const passed = right >= EXAM.pass;
+      const mistakes = results.filter(([q, a]) => a !== q.right);
+      const review = mistakes.length
+        ? `<div class="rs-th-review">
+            <h3 class="rs-th-review-title">הטעויות במבחן</h3>
+            <ol class="rs-th-review-list">${mistakes
+              .map(
+                ([q, a]) => `
+              <li class="rs-th-review-item">
+                <p class="rs-th-review-q">${esc(q.text)}</p>
+                ${theoryPic(q, "rs-th-review-pic")}
+                ${a ? `<p class="rs-th-review-a is-wrong">${ICONS.cross}<span>${esc(a)}</span></p>` : `<p class="rs-th-review-a is-wrong">${ICONS.cross}<span>לא נענתה</span></p>`}
+                <p class="rs-th-review-a is-right">${ICONS.check}<span>${esc(q.right)}</span></p>
+              </li>`
+              )
+              .join("")}</ol>
+          </div>`
+        : "";
+      ui.finish({
+        stars: right >= 29 ? 3 : passed ? 2 : right >= 22 ? 1 : 0,
+        score: `${passed ? "עברתם!" : "לא עברתם"} ${right} מתוך ${EXAM.total}`,
+        text: `${timeUp ? "נגמר הזמן. " : ""}כדי לעבור צריך ${EXAM.pass} תשובות נכונות.`,
+        extra: review,
+        again: "מבחן חדש",
+      });
+    }
+    stage.addEventListener("click", (e) => {
+      const b = e.target.closest(".eng-option");
+      if (!b || b.disabled) return;
+      picked[index] = order[b.dataset.th];
+      $$(".eng-option", stage).forEach((x) => (x.disabled = true));
+      b.classList.add("is-picked");
+      timer = setTimeout(() => {
+        index++;
+        if (index < EXAM.total) show();
+        else finish(false);
+      }, 350);
+    });
+    tick = setInterval(() => {
+      const clock = $(".rs-th-clock", stage);
+      if (clock) clock.textContent = left();
+      if (Date.now() >= ends) finish(true);
+    }, 1000);
+    const refit = () => fitTheory(stage);
+    addEventListener("resize", refit);
+    show();
+    return () => {
+      clearInterval(tick);
+      clearTimeout(timer);
+      removeEventListener("resize", refit);
+    };
+  }
+
+  const THEORY_ART = {
+    exam: `<svg viewBox="0 0 140 130" aria-hidden="true"><rect x="16" y="14" width="78" height="104" rx="12" fill="#fff59d" stroke="#000" stroke-width="5"/><rect x="38" y="6" width="34" height="18" rx="6" fill="#90a4ae" stroke="#000" stroke-width="4"/><path d="m28 46 6 6 11-12M28 74l6 6 11-12M28 100l6 6 11-12" fill="none" stroke="#12733a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 48h28M54 76h28M54 102h20" stroke="#000" stroke-width="5" stroke-linecap="round"/><circle cx="104" cy="88" r="28" fill="#b3e5fc" stroke="#000" stroke-width="5"/><path d="M104 70v18l12 8" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="98" y="52" width="12" height="8" rx="2" fill="#000"/></svg>`,
+    wrong: `<svg viewBox="0 0 140 130" aria-hidden="true"><rect x="14" y="16" width="84" height="100" rx="14" fill="#ff9a9a" stroke="#000" stroke-width="5"/><path d="M38 48l36 36M74 48 38 84" stroke="#000" stroke-width="9" stroke-linecap="round"/><circle cx="104" cy="88" r="26" fill="#9ff0b5" stroke="#000" stroke-width="5"/><path d="M94 88a10 10 0 1 0 3-7" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/><path d="M91 74v9h9" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    cats: [
+      () => fig("clight", { on: "green" }),
+      () => fig("signs", { ks: ["stop", "giveway"] }),
+      () => fig("seatbelt", { labels: false }),
+      () => ICONS.car,
+    ],
+  };
+
+  // What every theory card shares: the exercises' look, and back to the
+  // theory page, whose cards then show the new score.
+  const THEORY_GAME = { soft: true, back: "לתאוריה", backAria: "חזרה לתאוריה", onClose: () => renderTheory() };
+
+  // The theory page's cards: as games, each starting its own round.
+  function theoryGames() {
+    const data = window.ROAD_THEORY;
+    if (!data) return [];
+    const all = theoryQuestions();
+    const marks = theoryMarks();
+    const parts = data.cats.map((title, cat) => {
+      const pool = all.filter((q) => q.cat === cat);
+      return {
+        ...THEORY_GAME,
+        id: `theory-${cat}`,
+        title,
+        art: THEORY_ART.cats[cat],
+        done: pool.filter((q) => marks[q.num] === 1).length,
+        size: pool.length,
+        start: (stage, ui) => theoryQuiz(stage, ui, theoryRound(pool)),
+      };
+    });
+    const wrong = all.filter((q) => marks[q.num] === 0);
+    return [
+      {
+        ...THEORY_GAME,
+        id: "theory-exam",
+        title: "מבחן לדוגמה",
+        art: () => THEORY_ART.exam,
+        line: `${EXAM.total} שאלות · ${EXAM.minutes} דקות`,
+        start: theoryExam,
+      },
+      ...parts,
+      {
+        ...THEORY_GAME,
+        id: "theory-wrong",
+        title: "הטעויות שלי",
+        art: () => THEORY_ART.wrong,
+        line: wrong.length ? `${wrong.length} שאלות לתרגל שוב` : "אין טעויות כרגע",
+        empty: !wrong.length,
+        start: (stage, ui) => theoryQuiz(stage, ui, theoryRound(all.filter((q) => theoryMarks()[q.num] === 0)), "הטעויות שלי"),
+      },
+    ];
+  }
+
+  function renderTheory() {
+    const list = $("#rsTheoryList");
+    if (!list) return;
+    if (!window.ROAD_THEORY) {
+      list.innerHTML = `<p class="rs-th-wait">טוענים את השאלות…</p>`;
+      loadTheory()
+        .then(renderTheory)
+        .catch(() => {
+          list.innerHTML = `<p class="rs-th-wait">לא הצלחנו לטעון את השאלות. <button type="button" class="btn btn-primary btn-candy font-cartoon" data-rs-theory-retry>לנסות שוב</button></p>`;
+        });
+      return;
+    }
+    const total = theoryQuestions().length;
+    const count = $("#rsTheoryCount");
+    if (count) count.textContent = total.toLocaleString("he-IL");
+    list.innerHTML = theoryGames()
+      .map((g) => {
+        // A part: a bar and how many of its questions were last right.
+        const score =
+          g.size != null
+            ? `<div class="rs-th-progress" role="img" aria-label="${esc(`${g.done} מתוך ${g.size} נכונות`)}"><span style="width:${Math.round((g.done / g.size) * 100)}%"></span></div><p class="rs-th-line"><bdi>${g.done}</bdi> / <bdi>${g.size}</bdi> נכונות</p>`
+            : `<p class="rs-th-line">${esc(g.line)}</p>`;
+        return `
+      <div class="rs-card rs-game-card rs-th-card rs-asphalt rs-asphalt--soft${g.empty ? " is-empty" : ""}">
+        <button type="button" class="rs-card-art" data-rs-theory="${g.id}" aria-label="${esc(g.title)}"${g.empty ? " disabled" : ""}>${g.art()}</button>
+        <h3 class="rs-card-title">${esc(g.title)}</h3>
+        <div class="rs-th-score">${score}</div>
+        <div class="rs-card-actions">
+          <button type="button" class="btn btn-primary btn-candy font-cartoon rs-open" data-rs-theory="${g.id}"${g.empty ? " disabled" : ""}>${g.id === "theory-exam" ? "להתחיל" : "לתרגל"}</button>
+        </div>
+      </div>`;
+      })
+      .join("");
+    window.RsTraffic?.scan?.();
+  }
+
+  function openTheory(id) {
+    loadTheory()
+      .then(() => {
+        const game = theoryGames().find((g) => g.id === id);
+        if (game && !game.empty) shell.open(game);
+      })
+      .catch(renderTheory);
+  }
+
   /* ── Wiring ── */
 
   // The phone menu (the yellow button in the bar).
@@ -1230,6 +1587,9 @@
         if (game) shell.open(game);
         return;
       }
+      const theoryBtn = e.target.closest("[data-rs-theory]");
+      if (theoryBtn) return openTheory(theoryBtn.dataset.rsTheory);
+      if (e.target.closest("[data-rs-theory-retry]")) return renderTheory();
       if (e.target.closest("[data-rs-again]")) return shell.run();
       if (e.target.closest("[data-rs-close]")) return shell.close();
     });

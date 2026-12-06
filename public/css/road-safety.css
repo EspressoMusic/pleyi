@@ -1086,8 +1086,10 @@ body.page-road .rs-menu .mobile-nav-auth {
   font-size: clamp(2.35rem, 6.8vw, 3.75rem);
 }
 
-/* The games page: a little more room between its title and the cards. */
-.rs-page-games .rs-heading.rs-page-title {
+/* The games and theory pages: a little more room between the title and
+   the cards. */
+.rs-page-games .rs-heading.rs-page-title,
+.rs-page-theory .rs-heading.rs-page-title {
   margin-bottom: clamp(30px, 5vw, 46px);
 }
 
@@ -1109,9 +1111,11 @@ html:not([data-rs-page="home"]) .rs-page-home,
 html:not([data-rs-page="lessons"]) .rs-page-lessons,
 html:not([data-rs-page="games"]) .rs-page-games,
 html:not([data-rs-page="news"]) .rs-page-news,
+html:not([data-rs-page="theory"]) .rs-page-theory,
 html[data-rs-page="home"] #engMain,
 html[data-rs-page="lessons"] #engMain,
 html[data-rs-page="games"] #engMain,
+html[data-rs-page="theory"] #engMain,
 html[data-rs-page="news"] #engMain {
   display: none !important;
 }
@@ -1483,6 +1487,259 @@ html[data-rs-page="news"] #engMain {
 
 .rs-practice {
   background: var(--rs-sky);
+}
+
+/* ── תאוריה (#theory): the games' cards, each with how far it got; the
+   questions on the games' soft question screen. --th-k (road-safety.js,
+   fitTheory) shrinks a long question until it fits the screen. ── */
+
+.rs-page-theory .rs-heading.rs-page-title {
+  margin-bottom: clamp(12px, 2vw, 18px);
+}
+
+.rs-th-lead {
+  margin: 0 auto clamp(24px, 4vw, 38px);
+  text-align: center;
+  color: #000;
+}
+
+.rs-th-lead p {
+  margin: 0;
+  font-size: clamp(1.1rem, 2.6vw, 1.4rem);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.rs-th-wait {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 20px 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  text-align: center;
+  color: #000;
+}
+
+.rs-th-card .rs-card-title {
+  margin-bottom: 6px;
+}
+
+/* How many of the part's questions were last answered right. */
+.rs-th-progress {
+  position: relative;
+  height: 12px;
+  margin: 0 18px;
+  border: 2px solid var(--rs-ink);
+  border-radius: 999px;
+  background: #e8eef3;
+  overflow: hidden;
+}
+
+.rs-th-progress span {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--rs-green);
+}
+
+.rs-th-line {
+  position: relative;
+  margin: 6px 12px 12px;
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: center;
+  color: #fff;
+}
+
+.rs-th-card.is-empty .rs-open,
+.rs-th-card.is-empty .rs-card-art {
+  cursor: default;
+}
+
+.rs-th-card.is-empty .rs-open {
+  opacity: 0.55;
+}
+
+.rs-th-source {
+  margin: clamp(22px, 3vw, 32px) 0 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+  color: #33414c;
+}
+
+.rs-th-source a {
+  color: inherit;
+}
+
+/* The question screen. */
+.rs-th {
+  --th-k: 1;
+}
+
+.rs-th .eng-progress {
+  margin-bottom: clamp(8px, 1.6dvh, 18px);
+}
+
+.rs-th-clock {
+  display: inline-block;
+  min-width: 3.2em;
+  margin-inline-start: 4px;
+  font-weight: 900;
+  color: #000;
+  font-variant-numeric: tabular-nums;
+}
+
+.rs-th-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--th-k) * clamp(8px, 1.8dvh, 18px));
+  overflow: hidden;
+}
+
+.rs-th-q {
+  margin: 0;
+  font-size: calc(var(--th-k) * clamp(1.12rem, min(4.3vw, 3.2dvh), 1.6rem));
+  font-weight: 900;
+  line-height: 1.4;
+  text-align: center;
+  color: #000;
+}
+
+.rs-th-pic {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.rs-th-pic img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: calc(var(--th-k) * clamp(84px, 23dvh, 230px));
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.rs-quiz .rs-th-answers {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: calc(var(--th-k) * clamp(7px, 1.4dvh, 12px));
+}
+
+.rs-quiz.rs-th .eng-option {
+  min-width: 0;
+  padding: calc(var(--th-k) * clamp(8px, 1.4dvh, 13px)) 16px;
+  font-size: calc(var(--th-k) * clamp(1rem, min(3.8vw, 2.5dvh), 1.22rem));
+  line-height: 1.35;
+  text-align: start;
+}
+
+/* The mock test: the answer tapped, before the next question. */
+.rs-quiz.rs-th .eng-option.is-picked {
+  background: var(--soft-accent);
+  color: #000;
+}
+
+.rs-quiz.rs-th .eng-option:disabled:not(.is-right):not(.is-wrong):not(.is-picked) {
+  opacity: 0.6;
+}
+
+/* The mock test's results: the score on top, its mistakes below it, in a
+   list that scrolls on its own. */
+.rs-results.has-extra {
+  justify-content: flex-start;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.rs-results.has-extra .rs-star {
+  width: clamp(40px, 8dvh, 64px);
+  height: clamp(40px, 8dvh, 64px);
+}
+
+.rs-th-review {
+  align-self: stretch;
+  width: min(100%, 640px);
+  margin: clamp(8px, 2dvh, 18px) auto 0;
+  text-align: start;
+}
+
+.rs-th-review-title {
+  margin: 0 0 12px;
+  font-size: 1.3rem;
+  font-weight: 900;
+  text-align: center;
+  color: #000;
+}
+
+.rs-th-review-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rs-th-review-item {
+  padding: 14px 16px;
+  border: 3px solid var(--rs-ink);
+  border-radius: 16px;
+  background: var(--soft-fill, #dbf2ee);
+  box-shadow: 3px 4px 0 0 var(--rs-ink);
+}
+
+.rs-th-review-q {
+  margin: 0 0 8px;
+  font-size: 1.08rem;
+  font-weight: 900;
+  line-height: 1.4;
+  color: #000;
+}
+
+.rs-th-review-pic img {
+  display: block;
+  max-width: 100%;
+  height: 110px;
+  width: auto;
+  margin: 0 auto 8px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.rs-th-review-a {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #000;
+}
+
+.rs-th-review-a svg {
+  flex-shrink: 0;
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.rs-th-review-a.is-wrong svg {
+  color: var(--eng-wrong, #d32f2f);
+}
+
+.rs-th-review-a.is-right svg {
+  color: var(--eng-right, #12733a);
 }
 
 /* ── Footer ── */
@@ -2668,6 +2925,28 @@ html.rs-game-open body {
 
   .rs-game-card .rs-card-actions {
     justify-content: flex-end;
+  }
+
+  /* A theory card: the picture beside the name, the score and the button. */
+  .rs-th-card {
+    grid-template-rows: 1fr auto auto;
+  }
+
+  .rs-th-card .rs-card-art {
+    grid-row: 1 / 4;
+  }
+
+  .rs-th-card .rs-card-title {
+    margin-bottom: 6px;
+  }
+
+  .rs-th-progress {
+    margin: 0 12px;
+  }
+
+  .rs-th-line {
+    margin: 4px 12px 8px;
+    text-align: start;
   }
 
   .rs-game {

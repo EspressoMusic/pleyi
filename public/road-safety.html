@@ -3,8 +3,8 @@
 <head>
   <script src="/js/theme.js?v=2"></script>
   <!-- The page part from the address, before the first paint: home, lessons,
-       games, practice, news, or engine (an exercise topic). road-safety.js keeps it. -->
-  <script>(function (h) { document.documentElement.dataset.rsPage = !h ? "home" : /^(lessons|games|practice|news)$/.test(h) ? h : "engine"; })(location.hash.slice(1));</script>
+       games, practice, theory, news, or engine (an exercise topic). road-safety.js keeps it. -->
+  <script>(function (h) { document.documentElement.dataset.rsPage = !h ? "home" : /^(lessons|games|practice|theory|news)$/.test(h) ? h : "engine"; })(location.hash.slice(1));</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2f3a45" />
@@ -32,15 +32,15 @@
   <link rel="stylesheet" href="/styles.css?v=82"/>
   <link rel="stylesheet" href="/css/clean-site.css?v=110"/>
   <link rel="stylesheet" href="/css/service-landing.css?v=82"/>
-  <link rel="stylesheet" href="/css/lesson-player.css?v=129"/>
+  <link rel="stylesheet" href="/css/lesson-player.css?v=130"/>
   <link rel="stylesheet" href="/css/live-lesson.css?v=3"/>
-  <link rel="stylesheet" href="/css/english-learning.css?v=148"/>
+  <link rel="stylesheet" href="/css/english-learning.css?v=149"/>
   <link rel="stylesheet" href="/css/english-games.css?v=9"/>
   <link rel="stylesheet" href="/css/premium.css"/>
   <link rel="stylesheet" href="/css/legal.css?v=3"/>
   <link rel="stylesheet" href="/css/accessibility.css?v=1" />
   <link rel="stylesheet" href="/css/site-fox.css?v=26"/>
-  <link rel="stylesheet" href="/css/road-safety.css?v=66"/>
+  <link rel="stylesheet" href="/css/road-safety.css?v=67"/>
   <link rel="stylesheet" href="/css/road-traffic.css?v=16"/>
   <link rel="stylesheet" href="/css/road-cases.css?v=4"/>
   <script src="/js/site-lang.js?v=1" defer></script>
@@ -56,6 +56,7 @@
         <a class="rs-tab" href="#lessons" data-rs-page="lessons">שיעורים</a>
         <a class="rs-tab" href="#games" data-rs-page="games">משחקים</a>
         <a class="rs-tab" href="#practice" data-rs-page="practice">תרגילים</a>
+        <a class="rs-tab" href="#theory" data-rs-page="theory">תאוריה</a>
         <a class="rs-tab" href="#news" data-rs-page="news">מה חדש</a>
       </nav>
       <div class="rs-bar-end">
@@ -83,6 +84,7 @@
     <a class="rs-menu-link" href="#lessons" data-rs-page="lessons">שיעורים</a>
     <a class="rs-menu-link" href="#games" data-rs-page="games">משחקים</a>
     <a class="rs-menu-link" href="#practice" data-rs-page="practice">תרגילים</a>
+    <a class="rs-menu-link" href="#theory" data-rs-page="theory">תאוריה</a>
     <a class="rs-menu-link" href="#news" data-rs-page="news">מה חדש</a>
     <a class="rs-menu-link rs-menu-link--home" href="/">לאתר Pleyi</a>
     <button type="button" class="mobile-nav-auth rs-menu-login" id="mobileLoginBtn" data-i18n="nav.login">התחברות</button>
@@ -269,6 +271,20 @@
       <div class="container">
         <h2 class="rs-heading rs-page-title font-cartoon">משחקים</h2>
         <div class="rs-cards rs-games" id="rsGameList"></div>
+      </div>
+    </section>
+
+    <!-- The theory test for a private car (#theory): all the official bank's
+         questions, by its parts, a mock test and the mistakes (road-safety.js) -->
+    <section class="rs-section rs-page-theory" id="rsTheory">
+      <div class="container">
+        <h2 class="rs-heading rs-page-title font-cartoon">תאוריה</h2>
+        <div class="rs-th-lead">
+          <p>כל <span id="rsTheoryCount">1,273</span> השאלות של מבחן התאוריה לרכב פרטי</p>
+          <p>מהמאגר הרשמי של משרד התחבורה</p>
+        </div>
+        <div class="rs-cards rs-games rs-th-cards" id="rsTheoryList"></div>
+        <p class="rs-th-source">מקור: <a href="https://data.gov.il/dataset/tqhe" target="_blank" rel="noopener">מאגר השאלות והתשובות הרשמי למבחן נהיגה עיוני</a>, משרד התחבורה (data.gov.il)</p>
       </div>
     </section>
 
@@ -472,22 +488,22 @@
   <script src="/js/curriculum-grades.js?v=10"></script>
   <script src="/js/english-audio-clips.js?v=6"></script>
   <script src="/js/speech.js?v=1"></script>
-  <script src="/js/ready-lessons.js?v=156"></script>
+  <script src="/js/ready-lessons.js?v=159"></script>
   <script src="/js/live-lesson.js?v=3"></script>
   <script src="/js/subject-practice.js?v=20"></script>
   <script src="/js/student-progress.js?v=9"></script>
   <script src="/js/mistake-bank.js?v=1"></script>
   <script src="/js/english-games.js?v=8"></script>
   <script src="/js/ambient-bg.js?v=4"></script>
-  <script src="/js/english-learning.js?v=154"></script>
+  <script src="/js/english-learning.js?v=155"></script>
   <script src="/js/service-landing.js?v=5"></script>
   <script src="/js/road-scenes.js?v=1"></script>
   <script src="/js/road-city.js?v=8"></script>
   <script src="/js/road-cases.js?v=5"></script>
   <script src="/js/site-fox.js?v=32"></script>
-  <script src="/js/road-safety.js?v=32"></script>
+  <script src="/js/road-safety.js?v=33"></script>
   <script src="/js/road-news.js?v=3"></script>
-  <script src="/js/news-carousel.js?v=5"></script>
+  <script src="/js/news-carousel.js?v=6"></script>
   <script src="/js/about-demo.js?v=7"></script>
   <script src="/js/road-traffic.js?v=23"></script>
   <script src="/js/cookie-consent.js?v=4"></script>
