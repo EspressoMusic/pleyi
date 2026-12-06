@@ -1,10 +1,11 @@
 /* Pleyi — Hebrew / English UI strings */
 
 const I18n = {
-  lang: "he",
-  // The whole site stays in Hebrew for now. Set to null to let visitors
-  // switch languages again (english-worksheet.js has its own copy of this).
-  locked: "he",
+  // The page's language. The English site is translated by the server
+  // (lib/site-i18n.js) — even the Hebrew strings below come in English —
+  // so this only sets the direction (window.PLEYI_LANG = "en" there).
+  lang: window.PLEYI_LANG === "en" ? "en" : "he",
+  locked: null,
 
   strings: {
     he: {
@@ -404,7 +405,7 @@ const I18n = {
   },
 
   t(key) {
-    return this.strings[this.lang]?.[key] ?? this.strings.he[key] ?? key;
+    return this.strings.he[key] ?? key;
   },
 
   applyHeroSiteName(el) {
@@ -421,13 +422,8 @@ const I18n = {
       .join("");
   },
 
-  setLang(lang) {
-    this.lang = this.locked || (lang === "en" ? "en" : "he");
-    try {
-      localStorage.setItem("pleyi-lang", this.lang);
-    } catch {
-      /* ignore */
-    }
+  setLang() {
+    this.lang = window.PLEYI_LANG === "en" ? "en" : "he";
 
     document.documentElement.lang = this.lang;
     document.documentElement.dir = this.lang === "en" ? "ltr" : "rtl";
@@ -472,17 +468,11 @@ const I18n = {
   },
 
   toggle() {
-    this.setLang(this.lang === "he" ? "en" : "he");
+    if (window.PleyiLang) window.PleyiLang.toggle();
   },
 
   init() {
-    let saved = null;
-    try {
-      saved = localStorage.getItem("pleyi-lang");
-    } catch {
-      /* ignore */
-    }
-    this.setLang(this.locked || saved || "en");
+    this.setLang();
 
     if (!this._bound) {
       this._bound = true;

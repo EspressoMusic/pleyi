@@ -1,0 +1,42 @@
+/* The English site (html.lang-en, made by lib/site-i18n.js): left to right,
+   and room for English words, which are longer than the Hebrew ones. */
+
+/* Texts the Hebrew site pins to right-to-left come in English here. */
+html.lang-en [dir="rtl"] {
+  direction: ltr !important;
+}
+
+/* Home: the big button wraps instead of running off a phone screen. */
+html.lang-en .clean-hero-actions .btn {
+  white-space: normal;
+  text-align: center;
+  max-width: calc(100vw - 32px);
+}
+
+@media (max-width: 700px) {
+  html.lang-en .clean-hero-actions .btn {
+    font-size: clamp(20px, 7.4vw, 34px);
+  }
+}
+
+html.lang-en .rs-hero-actions .btn {
+  white-space: normal;
+  text-align: center;
+  max-width: calc(100vw - 32px);
+}
+
+@media (max-width: 700px) {
+  html.lang-en .rs-hero-actions .btn {
+    font-size: clamp(20px, 7.4vw, 34px);
+  }
+}
+
+/* Arrows drawn for right-to-left ("forward" = left) turn around. */
+html.lang-en .svc-lesson-preview .js-lesson-open::after {
+  transform: scaleX(-1);
+}
+
+/* The home and road-safety demos are screenshots of the Hebrew site. */
+html.lang-en [data-site-demo] {
+  display: none !important;
+}

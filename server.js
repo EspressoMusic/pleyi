@@ -53,6 +53,10 @@ const materialUpload = multer({
 
 app.use(express.json());
 
+// The site in English (the "EN" button): pages and scripts come translated
+// from i18n/en.json; the English lessons and the Hebrew subjects are left out.
+require("./lib/site-i18n").mount(app);
+
 const servicePages = ["ready-lessons", "english", "english-worksheet", "worksheets", "class-games", "family", "game-builder"];
 servicePages.forEach((slug) => {
   app.get(`/services/${slug}`, (_req, res) => {

@@ -4151,6 +4151,17 @@
 
   function bindLessonFilters() {
     const filtersRoot = $("#lessonFilters");
+    // The English site (for English speakers) leaves out the English lessons
+    // and the Hebrew subjects: their cards and their filter buttons.
+    if (window.PLEYI_LANG === "en") {
+      const HIDDEN = ["english", "hebrew", "lashon"];
+      $$(".svc-lesson-card[data-reading-lesson]").forEach((card) => card.remove());
+      $$(".svc-lesson-card[data-lesson]").forEach((card) => {
+        const subject = LESSON_CATALOG[card.dataset.lesson]?.subject;
+        if (!subject || HIDDEN.includes(subject)) card.remove();
+      });
+      HIDDEN.forEach((s) => $$(`[data-subject="${s}"]`, filtersRoot || document).forEach((btn) => (btn.closest("li") || btn).remove()));
+    }
     const topicMenu = $("#filterTopicMenu");
     const subjectValue = $("#filterSubjectValue");
     const gradeValue = $("#filterGradeValue");
@@ -5348,9 +5359,16 @@
       .join("");
   }
 
+  // Text, not math: Hebrew words — or, on the English site (where the
+  // lessons come translated), English words outside the $…$ math bits.
+  function isTextLine(src) {
+    if (containsHebrew(src)) return true;
+    return window.PLEYI_LANG === "en" && /[A-Za-z]{2,}/.test(String(src).replace(/\$[^$]*\$/g, ""));
+  }
+
   // A cell, card or answer of a subject lesson: Hebrew text or plain math.
   function subjectAutoHtml(src) {
-    return containsHebrew(src) ? { dir: "rtl", html: subjectTextHtml(src) } : { dir: "ltr", html: mathHtml(src) };
+    return isTextLine(src) ? { dir: "rtl", html: subjectTextHtml(src) } : { dir: "ltr", html: mathHtml(src) };
   }
 
   function isHebrewLetter(ch) {
