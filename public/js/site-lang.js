@@ -3,8 +3,8 @@
    The English site is made by the server (lib/site-i18n.js): with the
    pleyi_lang=en cookie every page and script comes translated, and the page
    has window.PLEYI_LANG = "en". This button only sets the cookie and reloads.
-   It goes into the top bar (.nav-actions) and the phone menu (#mobileNav);
-   pages without them get a small button in the corner. */
+   It goes at the bottom of the avatar menu (#authUserDropdown), the phone
+   menu (#mobileNav) and the footer — never in the top bar itself. */
 (function () {
   "use strict";
 
@@ -56,23 +56,28 @@
       "border-radius:999px;font-family:inherit;font-size:16px;font-weight:900;line-height:1;color:var(--ink,#111);background:#eaf5ff;" +
       "border:3px solid var(--ink,#111);box-shadow:3px 3px 0 var(--ink,#111);cursor:pointer;transition:scale .12s ease}" +
       ".site-lang-btn:hover{scale:1.06}" +
-      ".nav-actions .site-lang-btn{margin-inline-end:8px}" +
+      ".nav-user-dropdown .site-lang-btn{display:flex;width:100%;margin-top:10px;padding:10px 14px}" +
       "#mobileNav .site-lang-btn{align-self:center;margin-top:12px;font-size:18px;padding:10px 22px}" +
-      ".site-lang-btn--float{position:fixed!important;bottom:14px;inset-inline-start:14px;z-index:9000;opacity:.9}" +
-      "@media (max-width:900px){.nav-actions .site-lang-btn{display:none}}";
+      ".site-footer .site-lang-btn{margin:14px auto 0}" +
+      // Signed in: the button is in the avatar menu, so the footer one goes away.
+      "body:has(#authUserMenu:not(.hidden)) .site-footer .site-lang-btn{display:none}" +
+      ".site-lang-btn--float{position:fixed!important;bottom:14px;inset-inline-start:14px;z-index:9000;opacity:.9}";
     document.head.appendChild(s);
   }
 
+  // Not in the top bar: at the bottom of the avatar menu, at the end of the
+  // phone menu, and in the footer (for visitors who are not signed in).
   function mount() {
     style();
-    var actions = document.querySelector(".nav-actions");
+    var dropdown = document.getElementById("authUserDropdown");
     var mobile = document.getElementById("mobileNav");
-    if (actions && !actions.querySelector(".site-lang-btn")) {
-      actions.insertBefore(button(), actions.firstChild);
-    }
-    if (mobile && !mobile.querySelector(".site-lang-btn")) mobile.appendChild(button());
     var footer = document.querySelector(".site-footer");
-    if (!actions && !mobile && footer && !footer.querySelector(".site-lang-btn")) footer.appendChild(button());
+    if (dropdown && !dropdown.querySelector(".site-lang-btn")) dropdown.appendChild(button());
+    if (mobile && !mobile.querySelector(".site-lang-btn")) mobile.appendChild(button());
+    if (footer && !footer.querySelector(".site-lang-btn")) {
+      var b = button();
+      (footer.querySelector(".footer-inner") || footer).appendChild(b);
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
