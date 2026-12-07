@@ -6678,7 +6678,8 @@
       .map((key) => {
         const [topicId, exerciseId] = String(key).split("/");
         const ex = findExercise(findTopic(topicId), exerciseId);
-        if (!ex || ["reading", "exam", "speak"].includes(ex.type)) return [];
+        // Questions that need their passage, a microphone or a chat stay out.
+        if (!ex || ["reading", "exam", "speak", "word-hunt", "mini-read", "chat"].includes(ex.type)) return [];
         return shuffle(poolOf(ex)).map((item) => ({ id: `${topicId}/${exerciseId}/${itemKey(item)}`, topicId, exerciseId, item }));
       })
       .filter((pool) => pool.length);
@@ -7811,7 +7812,13 @@
         ${state.best > 1 ? `<p class="eng-daily-best">${esc(t("dailyBest", state.best))}</p>` : ""}
         ${state.doneToday ? `<p class="eng-daily-lead">${esc(t("dailyLeadDone"))}</p>` : ""}
         <a class="btn ${state.doneToday ? "" : "btn-primary "}btn-candy font-cartoon eng-daily-go" href="#${DAILY_ROUTE}/${DAILY_GO}">${esc(t(state.doneToday ? "dailyMore" : "dailyStart"))}</a>
-      </section>`;
+      </section>
+      <div class="eng-daily-reminder" id="engDailyReminder"></div>`;
+    // "תזכורת יומית" (daily-reminder.js): a tap on the notification opens
+    // the student's own page, or this page's daily challenge.
+    window.PleyiReminder?.mount(document.getElementById("engDailyReminder"), {
+      home: window.StudentProgress?.homeUrl?.() || `${location.pathname}#${DAILY_ROUTE}`,
+    });
     dockBack();
     refreshTopDaily();
   }

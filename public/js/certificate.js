@@ -2,8 +2,10 @@
    It is drawn on a canvas, so the same picture shows in the dialog,
    downloads, shares and prints.
 
-   PleyiCertificate.draw({ name, line, stage, stageEn, date }) resolves to
-   the canvas: `line` is the "על סיום שלב …" sentence, `date` a ready string. */
+   PleyiCertificate.draw({ name, line, stage, stageEn, date, kicker?, sign? })
+   resolves to the canvas: `line` is the "על סיום שלב …" sentence, `date` a
+   ready string; `kicker` replaces the title ("תעודת הצטיינות") and `sign`
+   the signature line's label ("חתימת המורה"), for the courses' certificate. */
 
 (function () {
   const W = 2000;
@@ -123,7 +125,7 @@
     ctx.fill();
   }
 
-  async function draw({ name, line: forLine, stage, stageEn, date }) {
+  async function draw({ name, line: forLine, stage, stageEn, date, kicker: title, sign }) {
     await Promise.all([loadFonts(), loadFox()]);
     const fox = await loadFox();
     const canvas = document.createElement("canvas");
@@ -153,7 +155,7 @@
 
     // The title on the teal marker.
     ctx.font = `900 118px ${FONT}`;
-    const kicker = "תעודת הצטיינות";
+    const kicker = title || "תעודת הצטיינות";
     const kw = ctx.measureText(kicker).width;
     ctx.beginPath();
     ctx.roundRect(cx - kw / 2 - 30, 418, kw + 60, 96, 18);
@@ -173,7 +175,7 @@
     // Signature lines on both sides, the fox and the site in the middle.
     const sides = [
       { x: W - 470, label: "תאריך", value: date },
-      { x: 470, label: "חתימת המורה", value: "" },
+      { x: 470, label: sign || "חתימת המורה", value: "" },
     ];
     sides.forEach(({ x, label, value }) => {
       if (value) text(ctx, value, x, 1220, { size: 44, weight: 700, max: 380 });

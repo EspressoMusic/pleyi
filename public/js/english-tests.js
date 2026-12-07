@@ -59,14 +59,14 @@
       c("w___b", ["e", "a", "i"], "e", "רשת של עכביש"),
       c("h___n", ["e", "a", "u"], "e", "תרנגולת"),
       c("j___m", ["a", "i", "o"], "a", "ריבה"),
-      c("C, D, ___", ["E", "F", "B"], "E"),
-      c("M, N, ___", ["O", "P", "L"], "O"),
+      c("G, H, ___", ["I", "J", "F"], "I"),
+      c("S, T, ___", ["U", "V", "R"], "U"),
       tf("fox — f", null, "letter"),
       tf("sun — c", "sun — s", "letter"),
       tf("map — n", "map — m", "letter"),
       ask(w("___ox", "f", "שועל"), "letterWrite"),
-      o("L M N O P", "abc"),
-      o("R S T U V", "abc"),
+      o("C G K P", "abc"),
+      o("E I N S", "abc"),
     ],
 
     phonics: [

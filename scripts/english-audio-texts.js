@@ -20,7 +20,7 @@ const context = {
   localStorage: { getItem: () => null, setItem() {} },
 };
 vm.createContext(context);
-["english-vocab", "english-data", "english-more", "english-chat", "english-lessons", "english-dict", "lesson-sentences-he", "english-tests"].forEach((file) => {
+["english-vocab", "english-data", "english-more", "english-chat", "english-lessons", "english-dict", "lesson-sentences-he", "english-tests", "holiday-words"].forEach((file) => {
   vm.runInContext(fs.readFileSync(path.join(JS, `${file}.js`), "utf8"), context);
 });
 const { window: w } = context;
@@ -36,6 +36,12 @@ Object.keys(w.ENGLISH_DICT).forEach(add);
 Object.keys(w.LESSON_SENTENCES_HE).forEach(add);
 
 (w.ENGLISH_VOCAB_CATEGORIES || []).forEach((cat) => cat.sentences.forEach((s) => add(s.en)));
+
+// The holidays' words and sentences (/services/holidays).
+Object.values(w.HOLIDAY_WORDS || {}).forEach((unit) => {
+  unit.words.forEach((word) => add(word.en));
+  unit.sentences.forEach((s) => add(s.en));
+});
 
 // The lessons' examples and speakable lines.
 const walk = (node) => {

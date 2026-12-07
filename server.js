@@ -58,7 +58,7 @@ app.use(express.json());
 // from i18n/en.json; the English lessons and the Hebrew subjects are left out.
 require("./lib/site-i18n").mount(app);
 
-const servicePages = ["ready-lessons", "english", "english-worksheet", "worksheets", "class-games", "family", "game-builder"];
+const servicePages = ["ready-lessons", "english", "english-worksheet", "worksheets", "class-games", "family", "courses", "printables", "game-builder", "holidays"];
 servicePages.forEach((slug) => {
   app.get(`/services/${slug}`, (_req, res) => {
     res.sendFile(path.join(__dirname, "public", "services", `${slug}.html`));
@@ -108,6 +108,9 @@ blogPosts.forEach((slug) => {
 // The English guide as plain HTML (/english/...), /sitemap.xml and /llms.txt.
 seo.mount(app);
 siteSearch.mount(app);
+// "תזכורת יומית": a notification on the phone on days the student hasn't
+// practiced yet (lib/daily-reminder.js).
+require("./lib/daily-reminder").mount(app);
 // "שאלו את השועל": the fox points to lessons and exercises (lib/fox-chat.js).
 foxChat.mount(app, clientIp);
 // "שאלו על השקופית": questions about the slide in any lesson (lib/lesson-ask.js).
@@ -752,6 +755,12 @@ studentAdmin.get("/days", studentRoute(async (req) => ({
 studentAdmin.get("/class", studentRoute(async (req) => ({
   class: await studentProgress.classView(req.uid),
 })));
+
+// "שיעורי בית אוטומטיים" in the class report: the same tasks to every
+// student at once — before "/:id" too.
+studentAdmin.post("/homework-all", studentRoute((req) =>
+  studentProgress.addHomeworkToAll(req.uid, req.body?.items, pick(req.body, ["dueDate", "note", "ids"]))
+));
 
 studentAdmin.post("/claim", studentRoute((req) => {
   if (!bookingsLib.verifyTeacherPin(req.get("x-teacher-pin"))) {

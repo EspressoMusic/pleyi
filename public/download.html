@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="/css/clean-site.css?v=110"/>
   <link rel="stylesheet" href="/css/legal.css?v=3"/>
   <link rel="stylesheet" href="/css/download.css?v=4"/>
-  <link rel="stylesheet" href="/css/site-fox.css?v=26"/>
+  <link rel="stylesheet" href="/css/site-fox.css?v=27"/>
   <link rel="stylesheet" href="/css/site-pro.css?v=5"/>
   <script src="/js/site-lang.js?v=1" defer></script>
 </head>
@@ -55,6 +55,9 @@
       <!-- PRINT-HIDDEN <a href="/services/worksheets" class="nav-services-link" role="menuitem">דפי עבודה</a> -->
       <a href="/services/class-games" class="nav-services-link" role="menuitem">משחקים</a>
       <a href="/services/family" class="nav-services-link" role="menuitem">הורים וילדים</a>
+      <a href="/services/holidays" class="nav-services-link" role="menuitem">חגים</a>
+      <a href="/services/courses" class="nav-services-link" role="menuitem">קורסים</a>
+      <a href="/services/printables" class="nav-services-link" role="menuitem">יצירה והדפסה</a>
       <a href="/private-lessons" class="nav-services-link" role="menuitem">שיעורים פרטיים</a>
     </div>
   </header>
@@ -68,6 +71,9 @@
         <!-- PRINT-HIDDEN <a href="/services/worksheets" role="menuitem">דפי עבודה</a> -->
         <a href="/services/class-games" role="menuitem">משחקים</a>
         <a href="/services/family" role="menuitem">הורים וילדים</a>
+        <a href="/services/holidays" role="menuitem">חגים</a>
+        <a href="/services/courses" role="menuitem">קורסים</a>
+        <a href="/services/printables" role="menuitem">יצירה והדפסה</a>
         <a href="/private-lessons" role="menuitem">שיעורים פרטיים</a>
       </div>
     </div>
@@ -101,6 +107,8 @@
       <span><span class="dl-key">תלמידים?</span> פתחו קודם את הקישור מהמורה.</span>
       <span>ככה האפליקציה תיפתח ישר בדף שלכם.</span>
     </p>
+    <!-- "תזכורת יומית": public/js/daily-reminder.js draws it. -->
+    <div class="dl-reminder" id="dlReminder"></div>
   </main>
 
   <footer class="site-footer-mini">
@@ -117,7 +125,10 @@
   </footer>
 
   <script src="/js/hub-nav.js"></script>
+  <script src="/js/student-progress.js?v=10"></script>
+  <script src="/js/daily-reminder.js?v=1"></script>
+  <script>window.PleyiReminder && window.PleyiReminder.mount(document.getElementById("dlReminder"), {});</script>
   <script src="/js/cookie-consent.js?v=4"></script>
-  <script src="/js/site-fox.js?v=32" defer></script>
+  <script src="/js/site-fox.js?v=33" defer></script>
 </body>
 </html>

@@ -2620,6 +2620,9 @@
         ${tile("נושאים", fmtNum(c.topics.length), "שתורגלו")}
       </div>
 
+      <h2 class="adm-h1 adm-solved-head adm-file-section" id="admAutoSection">שיעורי בית אוטומטיים</h2>
+      <div id="admAuto">${autoHomeworkHtml()}</div>
+
       ${classActivity ? activitySectionHtml(classActivity) : ""}
 
       <h2 class="adm-h1 adm-solved-head adm-file-section">נושאים</h2>
@@ -2653,7 +2656,107 @@
       const btn = e.target.closest("#admClassPlaceSend");
       if (btn) sendPlacementToClass(btn);
     });
+    $("#admAuto").addEventListener("click", (e) => {
+      const btn = e.target.closest("#admAutoSend");
+      if (btn) sendAutoHomework(btn);
+    });
     bindActivity(view);
+  }
+
+  /* "שיעורי בית אוטומטיים": the site picks the topics the class finds
+     hardest (the class report's order, under AUTO_GOOD) and, in each, the
+     exercises most students scored under CLASS_LOW in — or the topic's
+     other exercises when there are too few. One click sends every student
+     the same mixed practice of them (#mix/<task id> on the English page:
+     MIX_SIZE questions taken in turn from each exercise). */
+
+  const AUTO_TOPICS = 3;
+  const AUTO_GOOD = 85;
+  // english-learning.js MIX_SIZE.
+  const MIX_QUESTIONS = 12;
+  const AUTO_MIN_EX = 3;
+  const AUTO_MAX_EX = 6;
+  // Types a mixed round can't ask: their questions need their text, a
+  // microphone or a conversation (english-learning.js buildMix).
+  const NOT_MIXED = new Set(["reading", "exam", "speak", "word-hunt", "mini-read", "chat"]);
+
+  function mixable(topicId, exId) {
+    const ex = EXERCISES_BY_KEY.get(`${topicId}/${exId}`);
+    return !!ex && !NOT_MIXED.has(ex.type);
+  }
+
+  function autoPlan() {
+    return classData.topics
+      .filter((topic) => topic.average < AUTO_GOOD && TOPICS.some((tp) => tp.id === topic.id))
+      .slice(0, AUTO_TOPICS)
+      .map((topic) => {
+        // The exercises the most students got under CLASS_LOW in, first.
+        const weak = new Map();
+        topic.students.forEach((s) => (s.weak || []).forEach((id) => weak.set(id, (weak.get(id) || 0) + 1)));
+        const ids = [...weak.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .map(([id]) => id)
+          .filter((id) => mixable(topic.id, id));
+        const all = TOPICS.find((tp) => tp.id === topic.id)?.exercises || [];
+        for (const ex of all) {
+          if (ids.length >= AUTO_MIN_EX) break;
+          if (!ids.includes(ex.id) && mixable(topic.id, ex.id)) ids.push(ex.id);
+        }
+        return { topic, ids: ids.slice(0, AUTO_MAX_EX), weak: weak.size };
+      })
+      .filter((row) => row.ids.length);
+  }
+
+  function autoTask(plan) {
+    return {
+      topicId: "mix",
+      exerciseId: "mix",
+      topicTitle: "שיעורי בית",
+      exerciseTitle: `חיזוק: ${plan.map((row) => classTopicTitle(row.topic)).join(", ")}`,
+      type: "mix",
+      items: plan.flatMap((row) => row.ids.map((id) => `${row.topic.id}/${id}`)),
+    };
+  }
+
+  function autoHomeworkHtml() {
+    if (!classData.topics.length) {
+      return `<p class="adm-muted">כשהתלמידים יתרגלו, האתר יבנה מכאן שיעורי בית על מה שקשה לכיתה.</p>`;
+    }
+    const plan = autoPlan();
+    if (!plan.length) {
+      return `<p class="adm-muted">הכיתה מצליחה בכל הנושאים שתרגלה. אין כרגע מה לחזק.</p>`;
+    }
+    const exercises = plan.reduce((n, row) => n + row.ids.length, 0);
+    const rows = plan
+      .map((row) => {
+        const lv = level(row.topic.average);
+        const titles = row.ids.map((id) => EXERCISES_BY_KEY.get(`${row.topic.id}/${id}`)?.title).filter(Boolean);
+        return `
+          <li class="adm-solved-card adm-auto-row">
+            <span class="adm-auto-topic">
+              <span class="adm-solved-title">${esc(classTopicTitle(row.topic))}</span>
+              <span class="adm-auto-ex">${esc(titles.join(" · "))}</span>
+            </span>
+            ${pill(lv.cls, `${row.topic.average}% · ${lv.label}`)}
+          </li>`;
+      })
+      .join("");
+    return `
+      <p class="adm-muted adm-class-lead">האתר בחר את הנושאים שהכי קשים לכיתה.</p>
+      <p class="adm-muted adm-class-lead">כל תלמיד יקבל תרגול אחד של ${MIX_QUESTIONS} שאלות רק עליהם.</p>
+      <ul class="adm-solved adm-auto-list">${rows}</ul>
+      <p class="adm-auto-sum">${plan.length === 1 ? "נושא אחד" : `${plan.length} נושאים`} · ${exercises === 1 ? "תרגיל אחד" : `${exercises} תרגילים`}</p>
+      <button type="button" class="btn btn-primary btn-candy btn-sm adm-auto-send" id="admAutoSend">שליחה לכל התלמידים</button>`;
+  }
+
+  async function sendAutoHomework(btn) {
+    const plan = autoPlan();
+    if (!plan.length) return;
+    await withBusy(btn, async () => {
+      const res = await api("/api/admin/students/homework-all", { method: "POST", body: { items: [autoTask(plan)] } });
+      const n = res.students || 0;
+      showToast(n ? (n === 1 ? "שיעורי הבית נשלחו לתלמיד אחד" : `שיעורי הבית נשלחו ל-${n} תלמידים`) : "שיעורי הבית האלה כבר במשימות של כולם");
+    });
   }
 
   /* The placement test in the class report: the students by the stage it
@@ -3694,6 +3797,7 @@
     else if (period) loadReports(period[1], period[2]);
     else if (id === "class") loadClass();
     else if (id === "activity") loadClass("admActSection");
+    else if (id === "homework") loadClass("admAutoSection");
     else if (id) loadStudent(id);
     else loadList();
     window.scrollTo({ top: 0 });

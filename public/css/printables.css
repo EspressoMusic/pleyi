@@ -1,0 +1,1314 @@
+/* Printable activities (/services/printables, js/printables*.js). The cards
+   grid, the filters and the screen come from class-games.css + family-games.css
+   (the page has body.page-class-games page-family). This file: the print
+   screen's options + page preview, the A4 sheets, and @media print. */
+
+/* --- The print screen --- */
+.pr-opts {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+}
+
+.pr-opts[hidden],
+.pr-nav[hidden] {
+  display: none;
+}
+
+.pr-opt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 8px;
+}
+
+.pr-opt-label {
+  font-weight: 900;
+  font-size: clamp(0.95rem, 2.4vmin, 1.1rem);
+}
+
+.pr-opt-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pr-chip {
+  padding: 5px 13px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: #eaf5ff;
+  color: #000;
+  font: inherit;
+  font-size: clamp(0.9rem, 2.3vmin, 1.02rem);
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: 2px 3px 0 var(--ink);
+  transition: transform 0.2s;
+}
+
+.pr-chip:hover {
+  transform: scale(1.06);
+}
+
+.pr-chip.is-on {
+  background: var(--memteal, #00c9b7);
+}
+
+.pr-stage {
+  gap: 10px;
+}
+
+.pr-paper-box {
+  position: relative;
+  flex: none;
+  border: 2.5px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 4px 5px 0 var(--ink);
+  overflow: hidden;
+}
+
+.pr-paper-scale {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 794px;
+  height: 1123px;
+  transform-origin: 0 0;
+}
+
+.pr-nav {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #eaf5ff;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 3px 4px 0 var(--ink);
+}
+
+.pr-nav svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* The arrow points right; "back" turns it (in Hebrew, "next" does). */
+.pr-nav--prev svg,
+[dir="rtl"] .pr-nav--next svg {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .pr-nav--prev svg {
+  transform: none;
+}
+
+.pr-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pr-print-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pr-print-btn svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+
+/* Phones: the arrows sit over the page's edges, so the page gets the width. */
+@media (max-width: 600px) {
+  .pr-stage {
+    position: relative;
+  }
+
+  .pr-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+  }
+
+  .pr-nav--prev {
+    inset-inline-start: -4px;
+  }
+
+  .pr-nav--next {
+    inset-inline-end: -4px;
+  }
+
+  .pr-runner .cg-controls {
+    min-height: 0;
+  }
+}
+
+/* --- The A4 sheet: 794x1123 px = 210x297 mm --- */
+.pr-sheet {
+  position: relative;
+  width: 794px;
+  height: 1123px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 34px 40px 16px;
+  background: #fff;
+  color: #000;
+  direction: rtl;
+  font-family: "Rubik", system-ui, sans-serif;
+  text-align: right;
+  overflow: hidden;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+html.lang-en .pr-sheet {
+  direction: ltr;
+  text-align: left;
+}
+
+.pr-sheet *,
+.pr-sheet *::before,
+.pr-sheet *::after {
+  box-sizing: border-box;
+}
+
+.pr-sheet svg {
+  display: block;
+  overflow: visible;
+}
+
+.pr-sheet--full {
+  padding: 30px 40px 12px;
+}
+
+.pr-sh-head {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+  border-bottom: 5px solid #00c9b7;
+}
+
+.pr-sh-title {
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.pr-sh-sub {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.pr-sh-name {
+  flex: none;
+  font-size: 19px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pr-sh-name span {
+  display: inline-block;
+  width: 150px;
+  border-bottom: 2px solid #000;
+}
+
+.pr-sh-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pr-sh-foot {
+  flex: none;
+  padding-top: 6px;
+  text-align: center;
+  font-size: 12px;
+  color: #777;
+  direction: ltr;
+}
+
+.pr-steps {
+  margin: 0;
+  padding: 0 28px 0 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+html.lang-en .pr-steps {
+  padding: 0 0 0 28px;
+}
+
+.pr-steps--big {
+  font-size: 26px;
+  line-height: 1.6;
+}
+
+.pr-steps--big li + li {
+  margin-top: 14px;
+}
+
+.pr-rules {
+  margin: 14px 0 0;
+  padding: 0 24px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.45;
+  columns: 2;
+}
+
+html.lang-en .pr-rules {
+  padding: 0 0 0 24px;
+}
+
+/* Quartets: 3x3 cards of 63x88 mm */
+.pr-q-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 238px);
+  grid-auto-rows: 333px;
+  justify-content: center;
+  align-content: center;
+}
+
+.pr-q-card {
+  display: flex;
+  flex-direction: column;
+  border: 1.5px dashed #888;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.pr-q-card > * {
+  flex: none;
+}
+
+.pr-q-top {
+  padding: 6px 8px;
+  border: 2.5px solid #000;
+  border-radius: 10px;
+  background: var(--qc);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.pr-q-pic {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0 2px;
+}
+
+.pr-q-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pr-q-name {
+  padding: 2px 0 4px;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.pr-q-name small,
+.pr-mem--word small {
+  display: block;
+  font-size: 0.72em;
+  font-weight: 700;
+}
+
+.pr-q-list {
+  margin: 0;
+  padding: 5px 8px;
+  border-top: 2.5px solid #000;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  background: color-mix(in srgb, var(--qc) 35%, #fff);
+  border-radius: 0 0 8px 8px;
+}
+
+.pr-q-list li {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pr-q-list li.is-me {
+  font-weight: 900;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.pr-q-digit {
+  font-size: 110px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.pr-q-digit--sum {
+  font-size: 62px;
+}
+
+.pr-q-word {
+  font-size: 48px;
+  font-weight: 900;
+}
+
+.pr-q-frame svg {
+  width: 200px;
+}
+
+.pr-q-shape svg {
+  width: 150px;
+  height: 150px;
+}
+
+.pr-q-math {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 40px;
+  font-weight: 900;
+}
+
+.pr-q-math svg {
+  max-width: 170px;
+  max-height: 100px;
+  width: auto;
+  height: 100px;
+}
+
+/* Origami steps */
+.pr-ori-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pr-ori-step {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 2.5px solid #000;
+  border-radius: 16px;
+}
+
+.pr-ori-step.is-last {
+  background: #fff8d1;
+}
+
+.pr-ori-num {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 2.5px solid #000;
+  border-radius: 50%;
+  background: #00c9b7;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.pr-ori-fig {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pr-ori-fig svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pr-ori-text {
+  flex: none;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* Squares to cut and fold */
+.pr-paper-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 300px);
+  grid-auto-rows: 300px;
+  gap: 18px;
+  justify-content: center;
+  align-content: center;
+}
+
+.pr-paper-sq {
+  width: 100%;
+  height: 100%;
+}
+
+.pr-paper-one svg {
+  width: 690px;
+  height: 690px;
+  margin: 0 auto;
+}
+
+.pr-cut-note {
+  margin-bottom: 14px;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* The box game */
+.pr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.pr-box-svg {
+  width: 620px;
+  height: 620px;
+}
+
+.pr-fo {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.pr-fo--die {
+  align-items: center;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.pr-box .pr-steps {
+  align-self: stretch;
+}
+
+/* Die */
+.pr-die-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  height: 100%;
+}
+
+.pr-die {
+  width: 620px;
+}
+
+/* Mini book: 2 columns x 4 rows, each little page turned a quarter */
+.pr-mb {
+  position: relative;
+  flex: 1;
+  direction: ltr;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(4, 1fr);
+  border: 2px dotted #aaa;
+}
+
+.pr-mb-cell {
+  position: relative;
+  border: 1px dotted #aaa;
+  overflow: hidden;
+}
+
+.pr-mb-rot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 262px;
+  height: 357px;
+  margin: -178.5px 0 0 -131px;
+}
+
+.pr-mb-rot--cw {
+  transform: rotate(90deg);
+}
+
+.pr-mb-rot--ccw {
+  transform: rotate(-90deg);
+}
+
+.pr-mb-page {
+  position: absolute;
+  inset: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pr-mb-cover {
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #000;
+  border-radius: 14px;
+  background: #e6faf7;
+  text-align: center;
+}
+
+.pr-mb-title {
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.pr-mb-star svg {
+  width: 90px;
+  height: 90px;
+}
+
+.pr-mb-line {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.pr-mb-line span {
+  display: inline-block;
+  width: 120px;
+  border-bottom: 2px solid #000;
+}
+
+.pr-mb-small {
+  font-size: 12px;
+  color: #777;
+}
+
+.pr-mb-head {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.pr-mb-draw {
+  flex: 1;
+  border: 2.5px dashed #999;
+  border-radius: 12px;
+}
+
+.pr-mb-num {
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.pr-mb-cut {
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  left: 50%;
+  border-left: 4px dashed #e8414e;
+  transform: translateX(-2px);
+}
+
+/* Masks + puppets + bookmarks */
+.pr-mask svg {
+  width: 690px;
+  height: 690px;
+  margin: 0 auto;
+}
+
+.pr-pup-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 26px 18px;
+  align-content: center;
+}
+
+.pr-pup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pr-pup svg {
+  width: 165px;
+  height: 165px;
+  position: relative;
+  z-index: 1;
+}
+
+.pr-pup-band {
+  width: 160px;
+  height: 175px;
+  margin-top: -14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 8px;
+  border: 2.5px solid #000;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.pr-pup-band span {
+  width: 100%;
+  padding-top: 6px;
+  border-top: 2px dashed #999;
+}
+
+.pr-bm-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 160px);
+  justify-content: space-between;
+}
+
+.pr-bm {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 10px;
+  border: 2.5px dashed #000;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.pr-bm-hole {
+  width: 22px;
+  height: 22px;
+  border: 2px dashed #000;
+  border-radius: 50%;
+}
+
+.pr-bm-face {
+  width: 130px;
+  height: 130px;
+}
+
+.pr-bm-text {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.pr-bm-pat {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+/* Memory + domino + bingo */
+.pr-mem-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 238px);
+  grid-auto-rows: 258px;
+  justify-content: center;
+  align-content: center;
+}
+
+.pr-mem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  border: 1.5px dashed #888;
+  text-align: center;
+}
+
+.pr-mem img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pr-mem--word {
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.pr-dom-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 220px);
+  grid-auto-rows: 84px;
+  gap: 6px 22px;
+  justify-content: center;
+  align-content: center;
+}
+
+.pr-dom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 3px solid #000;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.pr-dom-half {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+.pr-dom-half + .pr-dom-half {
+  border-inline-start: 3px solid #000;
+}
+
+.pr-dom-half svg,
+.pr-dom-half img {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+}
+
+.pr-dom-digit {
+  font-size: 52px;
+  font-weight: 900;
+}
+
+.pr-bingo-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  height: 100%;
+}
+
+.pr-bingo {
+  width: 480px;
+  border: 3px solid #000;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.pr-bingo-head {
+  padding: 6px 0;
+  background: #00c9b7;
+  border-bottom: 3px solid #000;
+  font-size: 32px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.pr-bingo-head small {
+  font-size: 18px;
+}
+
+.pr-bingo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.pr-bingo-grid > div {
+  height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 1.5px solid #000;
+}
+
+.pr-bingo-grid img,
+.pr-call img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pr-bingo-num {
+  font-size: 44px;
+  font-weight: 900;
+}
+
+.pr-bingo-word {
+  font-size: 22px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.pr-call-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: 136px;
+  align-content: center;
+}
+
+.pr-call {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border: 1.5px dashed #888;
+}
+
+/* Board games */
+.pr-snakes {
+  width: 690px;
+  height: 690px;
+  margin: 0 auto;
+}
+
+.pr-ttt-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 26px 40px;
+  align-content: center;
+}
+
+.pr-ttt svg {
+  width: 100%;
+}
+
+.pr-dots-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  height: 100%;
+}
+
+.pr-dots svg {
+  width: 400px;
+  margin: 0 auto;
+}
+
+.pr-score {
+  display: flex;
+  justify-content: center;
+  gap: 60px;
+  margin-top: 8px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.pr-ships {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.pr-ships-board svg {
+  width: 380px;
+}
+
+.pr-ships-title {
+  font-size: 22px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.pr-fleet {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 26px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.pr-fleet li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pr-ship {
+  display: inline-flex;
+}
+
+.pr-ship i {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #000;
+  background: #b8c0c8;
+}
+
+.pr-ship i + i {
+  margin-inline-start: -2px;
+}
+
+/* Activities */
+.pr-maze {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.pr-maze svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pr-ws {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+.pr-ws-grid {
+  width: 560px;
+}
+
+.pr-ws--answers .pr-ws-grid {
+  width: 620px;
+}
+
+.pr-ws-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 26px;
+  width: 100%;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.pr-ws-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pr-ws-list img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+
+.pr-ws-box {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid #000;
+  border-radius: 5px;
+}
+
+.pr-sud-legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.pr-sud-legend svg {
+  width: 46px;
+  height: 46px;
+}
+
+.pr-sud-grid {
+  display: grid;
+  gap: 34px 50px;
+  justify-content: center;
+  align-content: center;
+}
+
+.pr-sud-grid--6 {
+  grid-template-columns: repeat(2, 270px);
+}
+
+.pr-sud-grid--4 {
+  grid-template-columns: repeat(2, 330px);
+}
+
+.pr-sud-grid--2 {
+  grid-template-columns: 460px;
+}
+
+.pr-sud-grid--answers {
+  grid-template-columns: repeat(2, 240px);
+}
+
+.pr-sud {
+  width: 100%;
+}
+
+.pr-legend {
+  flex: none;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.pr-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pr-swatch {
+  width: 26px;
+  height: 26px;
+  border: 2px solid #000;
+  border-radius: 6px;
+}
+
+.pr-pix {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.pr-pix svg {
+  height: 100%;
+  max-width: 100%;
+}
+
+.pr-sym {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pr-sym + .pr-sym {
+  margin-top: 16px;
+}
+
+.pr-sym-name {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.pr-sym svg {
+  flex: 1;
+  min-height: 0;
+  max-width: 100%;
+}
+
+.pr-con-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 16px;
+}
+
+.pr-con {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  border: 2px dashed #bbb;
+  border-radius: 16px;
+  padding: 8px;
+}
+
+.pr-con svg {
+  height: 100%;
+}
+
+.pr-mandala svg {
+  width: 700px;
+  height: 700px;
+  margin: 0 auto;
+}
+
+.pr-key-grid {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  border: 2.5px solid #000;
+  border-radius: 12px;
+  overflow: hidden;
+  direction: rtl;
+}
+
+.pr-key-grid.is-ltr {
+  grid-template-columns: repeat(13, 1fr);
+  direction: ltr;
+}
+
+.pr-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid #000;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.pr-key b {
+  width: 100%;
+  background: #d6f7f3;
+  text-align: center;
+  font-weight: 900;
+}
+
+.pr-key span {
+  font-weight: 700;
+}
+
+.pr-code {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  margin: 10px 0;
+}
+
+.pr-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 26px;
+}
+
+.pr-code-n {
+  font-size: 18px;
+  font-weight: 900;
+  color: #fff;
+  background: #000;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  align-self: center;
+}
+
+.pr-code-word {
+  display: flex;
+  gap: 6px;
+}
+
+.pr-code-ch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 34px;
+}
+
+.pr-code-ch span {
+  font-size: 17px;
+  font-weight: 800;
+  direction: ltr;
+}
+
+.pr-code-ch i {
+  width: 34px;
+  height: 30px;
+  border-bottom: 2.5px solid #000;
+}
+
+.pr-code-own b {
+  font-size: 19px;
+}
+
+.pr-lines i {
+  display: block;
+  height: 44px;
+  border-bottom: 2px solid #000;
+}
+
+/* --- Printing: only the pages, one sheet per A4 page --- */
+#prPrintRoot {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html.pr-printing,
+  html.pr-printing body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  html.pr-printing body > *:not(#prPrintRoot) {
+    display: none !important;
+  }
+
+  html.pr-printing #prPrintRoot {
+    display: block !important;
+    position: static !important;
+  }
+
+  html.pr-printing #prPrintRoot .pr-sheet {
+    width: 210mm;
+    height: 296mm;
+    margin: 0;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  html.pr-printing #prPrintRoot .pr-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

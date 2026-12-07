@@ -629,7 +629,8 @@
       ${homework}
       ${soon}
       ${newPrizeHtml(student)}
-      ${cardsHtml(student.cards)}`;
+      ${cardsHtml(student.cards)}
+      <div class="stu-reminder" id="stuReminder"></div>`;
   }
 
   /* ── "My map": the learning path, a stage at a time. On top, how far the
@@ -1623,6 +1624,9 @@
     else if (tab === "prizes") bindPrizes(student);
     else if (tab === "class") bindClass();
     else if (tab === "tasks") bindTasks();
+    // "תזכורת יומית" (daily-reminder.js) at the bottom of the tasks: a tap on
+    // the notification opens this page.
+    if (tab === "tasks") window.PleyiReminder?.mount(document.getElementById("stuReminder"), { home: window.StudentProgress?.homeUrl?.() || "/" });
   }
 
   window.addEventListener("hashchange", () => {

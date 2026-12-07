@@ -365,6 +365,8 @@
       </div>`;
     const guideBtn = makeGuideButton();
     if (guideBtn) el.querySelector(".site-search-actions").append(guideBtn);
+    const videoBtn = makeVideoButton();
+    if (videoBtn) el.querySelector(".site-search-actions").append(videoBtn);
     const input = el.querySelector(".site-search-input");
     input.addEventListener("input", render);
     input.addEventListener("keydown", (e) => {
@@ -1080,6 +1082,121 @@
       startGuides();
     });
     return btn;
+  }
+
+  /* ── The explanation videos ("סרטוני הסבר") ──
+     The guide, as short videos: the real site on a phone screen, a finger
+     that shows where to tap, and the fox's captions — no voice, no sound.
+     The "סרטון הסבר" button in the list the fox opens plays the videos of
+     the page you are on (a page without one has no button). Recorded by
+     scripts/capture-guide-videos.js into public/videos/guides/<id>.mp4;
+     bump `v` after a new recording. Not in English mode: the captions are
+     in Hebrew. */
+
+  const VIDEO_DIR = "/videos/guides/";
+  const GUIDE_VIDEOS = [
+    { id: "english", title: "לומדים אנגלית", page: /^\/services\/english\/?$/, v: 1 },
+    { id: "subject", title: "לומדים מקצוע", page: SUBJECT, v: 1 },
+    { id: "exercise", title: "איך מתרגלים", page: LEARN, v: 1 },
+    { id: "library", title: "ספריית השיעורים", page: /^\/services\/ready-lessons\/?$/, v: 1 },
+    { id: "class-games", title: "משחקים לכיתה", page: /^\/services\/class-games\/?$/, v: 1 },
+    { id: "family", title: "הורים וילדים", page: /^\/services\/family\/?$/, v: 1 },
+    { id: "courses", title: "קורסים", page: /^\/services\/courses\/?$/, v: 1 },
+  ];
+  const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
+
+  function pageVideos() {
+    if (window.PLEYI_LANG === "en") return [];
+    return GUIDE_VIDEOS.filter((video) => video.page.test(location.pathname));
+  }
+
+  // In the list the fox opens, beside the guide button.
+  function makeVideoButton() {
+    const videos = pageVideos();
+    if (!videos.length) return null;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "site-guide-btn site-video-btn";
+    btn.innerHTML = `<span class="site-guide-btn-icon" aria-hidden="true">${ICON_PLAY}</span><span class="site-guide-btn-text">${videos.length > 1 ? "סרטוני הסבר" : "סרטון הסבר"}</span>`;
+    btn.addEventListener("click", () => {
+      closeSearch(false);
+      openVideos(videos);
+    });
+    return btn;
+  }
+
+  // The player: one video, and when the page has more, a button for each.
+  function openVideos(videos) {
+    const back = document.activeElement;
+    const el = document.createElement("div");
+    el.className = "site-video";
+    el.dir = "rtl";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-labelledby", "site-video-title");
+    el.innerHTML = `
+      <div class="site-video-backdrop"></div>
+      <div class="site-video-box">
+        <div class="site-search-head site-video-head">
+          <span class="site-search-fox" aria-hidden="true">${draw()}</span>
+          <p class="site-search-title" id="site-video-title"><span class="site-search-key">סרטון הסבר</span></p>
+          <button type="button" class="site-search-close" aria-label="סגירה"></button>
+        </div>
+        <div class="site-video-tabs"${videos.length > 1 ? "" : " hidden"}></div>
+        <video class="site-video-player" controls playsinline muted preload="metadata" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>
+      </div>`;
+    const player = el.querySelector(".site-video-player");
+    const tabs = el.querySelector(".site-video-tabs");
+    videos.forEach((video, i) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "site-video-tab";
+      tab.textContent = video.title;
+      tab.addEventListener("click", () => show(i));
+      tabs.append(tab);
+    });
+
+    function show(i) {
+      const video = videos[i];
+      [...tabs.children].forEach((tab, at) => tab.setAttribute("aria-pressed", String(at === i)));
+      player.poster = `${VIDEO_DIR}${video.id}.jpg?v=${video.v}`;
+      player.src = `${VIDEO_DIR}${video.id}.mp4?v=${video.v}`;
+      player.setAttribute("aria-label", `סרטון הסבר: ${video.title}`);
+      player.play().catch(() => {});
+    }
+
+    function onKey(e) {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        close();
+      } else if (e.key === "Tab") {
+        // Focus stays in the player.
+        const stops = [...el.querySelectorAll("button, video")].filter((stop) => stop.getClientRects().length);
+        const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+        if (document.activeElement === edge) {
+          e.preventDefault();
+          (e.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
+        }
+      }
+    }
+
+    function close() {
+      player.pause();
+      window.removeEventListener("keydown", onKey, true);
+      document.documentElement.classList.remove("site-video-open");
+      el.classList.remove("is-on");
+      setTimeout(() => el.remove(), 200);
+      back?.focus?.({ preventScroll: true });
+    }
+
+    el.querySelector(".site-video-backdrop").addEventListener("click", close);
+    el.querySelector(".site-search-close").addEventListener("click", close);
+    window.addEventListener("keydown", onKey, true);
+    document.body.append(el);
+    document.documentElement.classList.add("site-video-open");
+    show(0);
+    requestAnimationFrame(() => el.classList.add("is-on"));
+    el.querySelector(".site-search-close").focus({ preventScroll: true });
   }
 
   // Home: on the site name. Other pages: on the first line of the big title,

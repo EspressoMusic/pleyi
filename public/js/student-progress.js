@@ -101,7 +101,39 @@ window.StudentProgress = (() => {
   // this activity earned and the student's new totals (and after a daily
   // challenge, `daily`: the streak) — or null. Pages that
   // show the totals listen for the "pleyi:points" event.
+  // The daily reminder (daily-reminder.js): a round finished on this device
+  // tells the server it practiced today — once a day, and once more after
+  // the daily challenge — so no reminder comes tonight. Visitors too.
+  const REMINDER_KEY = "pleyi-reminder";
+
+  function notePractice(activity) {
+    let saved;
+    try {
+      saved = JSON.parse(localStorage.getItem(REMINDER_KEY) || "null");
+    } catch {
+      return;
+    }
+    if (!saved?.endpoint) return;
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
+    const daily = activity?.type === "daily";
+    if (saved.pinged === today && (!daily || saved.dailyPinged === today)) return;
+    saved.pinged = today;
+    if (daily) saved.dailyPinged = today;
+    try {
+      localStorage.setItem(REMINDER_KEY, JSON.stringify(saved));
+    } catch {
+      /* ignore */
+    }
+    fetch("/api/reminder/practiced", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint: saved.endpoint, daily, lang: window.PLEYI_LANG === "en" ? "en" : "he" }),
+      keepalive: true,
+    }).catch(() => {});
+  }
+
   async function record(activity) {
+    notePractice(activity);
     const current = key();
     if (!current) return null;
     try {

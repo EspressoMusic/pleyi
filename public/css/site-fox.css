@@ -592,8 +592,120 @@ body:has(.modal-overlay:not(.hidden), .lesson-player:not(.hidden), [aria-modal="
 }
 
 html.site-search-open,
-html.site-search-open body {
+html.site-search-open body,
+html.site-video-open,
+html.site-video-open body {
   overflow: hidden;
+}
+
+/* The explanation videos (site-fox.js): the button in the fox's list, and
+   the player. !important: see .site-fox-dock. Over the lessons and games. */
+.site-video-btn {
+  background: #c9b8ff;
+}
+
+.site-video-btn .site-guide-btn-icon svg {
+  width: 13px;
+  height: 13px;
+  margin-inline-start: 2px;
+  fill: #fff;
+}
+
+.site-video {
+  position: fixed !important;
+  inset: 0;
+  z-index: 6100 !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px));
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--ink, #000);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.site-video.is-on {
+  opacity: 1;
+}
+
+.site-video-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.site-video-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  padding: 14px 16px 16px;
+  background: #b9e2ff;
+  border: 3px solid var(--ink, #000);
+  border-radius: 24px;
+  box-shadow: 6px 8px 0 var(--ink, #000);
+}
+
+.site-video-head {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.site-video-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.site-video-tabs[hidden] {
+  display: none;
+}
+
+.site-video-tab {
+  padding: 6px 14px;
+  font: 900 15px/1.1 var(--font-sans, system-ui, sans-serif);
+  color: #000;
+  background: #eaf5ff;
+  border: 3px solid var(--ink, #000);
+  border-radius: 999px;
+  box-shadow: 3px 4px 0 var(--ink, #000);
+  cursor: pointer;
+  transition: scale 0.15s ease;
+}
+
+.site-video-tab:hover {
+  scale: 1.05;
+}
+
+.site-video-tab[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--memteal, #00e5cc) 55%, #fff);
+}
+
+/* A phone screen (9:16), as tall as the window lets it be. */
+.site-video-player {
+  display: block;
+  height: min(720px, calc(100dvh - 190px), (100vw - 62px) * 16 / 9);
+  aspect-ratio: 9 / 16;
+  background: #2ee6d0;
+  border: 3px solid var(--ink, #000);
+  border-radius: 16px;
+  box-shadow: 4px 5px 0 var(--ink, #000);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-video {
+    transition: none;
+  }
+}
+
+@media print {
+  .site-video {
+    display: none !important;
+  }
 }
 
 /* The search, or the talk with the fox ("שאלו את השועל", site-fox.js): one

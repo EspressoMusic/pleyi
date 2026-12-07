@@ -1,0 +1,1551 @@
+/* קורסים (/services/courses, js/courses.js) — the catalog of taped course
+   stickers, a course's page, and the full-screen question / tool screen.
+   The site's look: ink edges, hard offset shadows, soft tints, black text. */
+
+body.page-courses {
+  --crs-soft: #eaf5ff;
+  --crs-teal: #00c9b7;
+  --crs-right: #9ff0b5;
+  --crs-wrong: #ffb3b3;
+}
+
+/* ── The catalog ── */
+body.page-courses #crsCatalog.clean-section--soft {
+  background: transparent;
+  padding-top: 0 !important;
+  overflow: visible;
+}
+
+body.page-courses .cg-filters {
+  max-width: 540px;
+  gap: 18px;
+  margin: 0 auto 44px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.crs-h2 {
+  margin: 0 0 18px;
+  font-size: clamp(1.45rem, 3vw, 1.8rem);
+  font-weight: 900;
+  line-height: 1.25;
+  color: #000;
+}
+
+.crs-h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #000;
+}
+
+/* The teal marker (same as .lp-key). */
+.crs-key {
+  padding: 0 0.18em;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--memteal) 45%, #fff);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.crs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: clamp(26px, 3.2vw, 40px);
+  margin: 0;
+  padding: 14px 4px 0;
+  list-style: none;
+}
+
+/* A course = a taped sticker in its subject's color, slightly tilted. */
+.crs-card {
+  --stk-bg: #b8fff5;
+  --stk-tilt: -1.4deg;
+  position: relative;
+  min-height: 232px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--stk-bg);
+  box-shadow: var(--shadow-sticker);
+  rotate: var(--stk-tilt);
+  transition: scale 0.32s cubic-bezier(0.34, 1.25, 0.64, 1);
+}
+
+.crs-card:hover {
+  scale: 1.05;
+  z-index: 2;
+}
+
+.crs-card::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  z-index: 1;
+  width: 64px;
+  height: 22px;
+  translate: -50% 0;
+  rotate: 3deg;
+  background: rgba(234, 245, 255, 0.82);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+
+.crs-card:nth-child(odd)::before { rotate: -4deg; }
+.crs-card:nth-child(3n + 2) { --stk-tilt: 1.2deg; }
+.crs-card:nth-child(3n + 3) { --stk-tilt: -0.7deg; }
+.crs-card:nth-child(4n + 4) { --stk-tilt: 1.7deg; }
+
+.crs-card[data-cat="internet"] { --stk-bg: #cfe8ff; }
+.crs-card[data-cat="office"] { --stk-bg: #d9f7a8; }
+.crs-card[data-cat="code"] { --stk-bg: #e6d6ff; }
+.crs-card[data-cat="life"] { --stk-bg: #ffd9b5; }
+
+.crs-card-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 100%;
+  min-height: inherit;
+  padding: 34px 18px 24px;
+  color: #000;
+  text-align: center;
+  text-decoration: none;
+}
+
+.crs-card-icon,
+.crs-head-icon,
+.crs-continue-icon,
+.crs-row-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 76px;
+  height: 76px;
+  padding: 14px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--memyellow);
+  box-shadow: 4px 4px 0 var(--ink);
+  color: #000;
+  rotate: -5deg;
+}
+
+.crs-card:nth-child(even) .crs-card-icon { rotate: 4deg; }
+
+.crs-card-icon svg,
+.crs-head-icon svg,
+.crs-continue-icon svg,
+.crs-row-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.crs-card-title {
+  font-size: clamp(1.35rem, 2.3vw, 1.7rem);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.crs-card-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--crs-right);
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.crs-card-done svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* A progress bar: ink edge, teal fill. */
+.crs-bar {
+  display: block;
+  width: min(100%, 180px);
+  height: 14px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--crs-soft);
+  overflow: hidden;
+}
+
+.crs-bar > span {
+  display: block;
+  height: 100%;
+  background: #00a99a;
+  border-inline-end: 2.5px solid var(--ink);
+}
+
+.crs-bar--big {
+  width: 100%;
+  height: 20px;
+}
+
+.crs-card-info {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--crs-soft);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: #000;
+  cursor: pointer;
+}
+
+.crs-card-info svg {
+  width: 100%;
+  height: 100%;
+}
+
+.crs-card-info:hover,
+.crs-card-info:focus-visible {
+  background: var(--memyellow);
+}
+
+.crs-card-back {
+  display: none;
+}
+
+.crs-card.is-flipped .crs-card-face {
+  visibility: hidden;
+}
+
+.crs-card.is-flipped .crs-card-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 46px 18px 22px;
+  cursor: pointer;
+}
+
+.crs-card-back-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: clamp(1.15rem, 2vw, 1.35rem);
+  font-weight: 800;
+  line-height: 1.35;
+  color: #000;
+  text-align: center;
+}
+
+/* "ממשיכים ללמוד": started courses, above the filters. */
+.crs-continue {
+  margin: 0 auto 44px;
+}
+
+.crs-continue .crs-h2 {
+  text-align: center;
+}
+
+.crs-continue-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crs-continue-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--crs-soft);
+  box-shadow: var(--shadow-sticker);
+  color: #000;
+  text-decoration: none;
+  transition: scale 0.32s cubic-bezier(0.34, 1.25, 0.64, 1);
+}
+
+.crs-continue-item:hover {
+  scale: 1.03;
+}
+
+.crs-continue-icon {
+  width: 58px;
+  height: 58px;
+  padding: 10px;
+  border-radius: 16px;
+}
+
+.crs-continue-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.crs-continue-text b {
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+/* ── A course's page ── */
+body.crs-on-course #crsHero,
+body.crs-on-course #crsCatalog {
+  display: none;
+}
+
+/* The page starts under the menu bar (it takes its own room here). */
+.crs-course {
+  padding: 24px 0 90px !important;
+}
+
+.crs-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 26px;
+  padding: 8px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--crs-soft);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: #000;
+  font-size: 1.1rem;
+  font-weight: 900;
+  text-decoration: none;
+  transition: scale 0.25s ease;
+}
+
+.crs-back:hover {
+  scale: 1.05;
+}
+
+.crs-back svg {
+  width: 22px;
+  height: 22px;
+}
+
+.crs-head {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(18px, 3vw, 30px);
+  margin-bottom: clamp(28px, 4vw, 44px);
+}
+
+.crs-head-icon {
+  width: clamp(84px, 11vw, 118px);
+  height: clamp(84px, 11vw, 118px);
+  padding: clamp(14px, 2vw, 22px);
+  border-radius: 26px;
+  margin-top: 8px;
+}
+
+.crs-head-text {
+  min-width: 0;
+}
+
+.crs-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #000;
+}
+
+.crs-kicker-level {
+  padding: 2px 12px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: #fff3b0;
+}
+
+.crs-title {
+  margin: 0 0 12px;
+  font-size: clamp(2rem, 4.6vw, 3.2rem);
+  font-weight: 900;
+  line-height: 1.12;
+  color: #000;
+}
+
+.crs-about {
+  max-width: 62ch;
+  margin: 0 0 18px;
+  font-size: clamp(1.1rem, 2vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.55;
+  color: #000;
+}
+
+.crs-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crs-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--crs-soft);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #000;
+}
+
+.crs-meta svg {
+  width: 20px;
+  height: 20px;
+}
+
+.crs-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-areas: "main side";
+  gap: clamp(26px, 4vw, 54px);
+  align-items: start;
+}
+
+.crs-main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(30px, 4vw, 44px);
+}
+
+.crs-side {
+  grid-area: side;
+  position: sticky;
+  top: 96px;
+}
+
+.crs-progress-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 22px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: #cdf5ee;
+  box-shadow: var(--shadow-sticker);
+  rotate: -0.8deg;
+}
+
+.crs-progress-num {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #000;
+}
+
+.crs-progress-num b {
+  font-size: 1.9rem;
+  font-weight: 900;
+}
+
+.crs-progress-exam {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #000;
+}
+
+.crs-progress-exam svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: #0a8f5a;
+}
+
+.crs-main-btn,
+.crs-runner .btn,
+.crs-cert .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.crs-main-btn {
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.crs-main-btn svg,
+.crs-runner .btn svg,
+.crs-cert .btn svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+/* "מה תלמדו": two columns of checked lines. */
+.crs-learn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 26px;
+  margin: 0;
+  padding: 22px 24px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--crs-soft);
+  box-shadow: var(--shadow-sticker);
+  list-style: none;
+}
+
+.crs-learn li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: clamp(1.05rem, 1.8vw, 1.2rem);
+  font-weight: 700;
+  line-height: 1.4;
+  color: #000;
+}
+
+.crs-learn svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  color: #0a8f5a;
+}
+
+/* The lessons in order, and the tool / test / certificate rows. */
+.crs-syllabus {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crs-lesson,
+.crs-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--crs-soft);
+  box-shadow: var(--shadow-sticker);
+  color: #000;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: scale 0.28s cubic-bezier(0.34, 1.25, 0.64, 1);
+}
+
+.crs-row + .crs-row {
+  margin-top: 16px;
+}
+
+.crs-lesson:hover,
+.crs-row:hover {
+  scale: 1.02;
+}
+
+.crs-lesson.is-done {
+  background: #dcfbe6;
+}
+
+.crs-lesson.is-next {
+  background: #c8faf5;
+}
+
+.crs-lesson-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--memyellow);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: var(--title-font, "Fredoka"), var(--font-sans);
+  font-size: 1.6rem;
+  font-weight: 700;
+  rotate: -4deg;
+}
+
+.crs-syllabus li:nth-child(even) .crs-lesson-num {
+  rotate: 3deg;
+}
+
+.crs-lesson-text,
+.crs-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.crs-lesson-text b,
+.crs-row-text b {
+  font-size: clamp(1.2rem, 2vw, 1.4rem);
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.crs-lesson-text > span,
+.crs-row-text > span {
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.crs-lesson-state,
+.crs-row-go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.crs-lesson-state svg,
+.crs-row-go svg {
+  width: 26px;
+  height: 26px;
+}
+
+.crs-lesson.is-done .crs-lesson-state svg {
+  color: #0a8f5a;
+}
+
+.crs-row-icon {
+  width: 56px;
+  height: 56px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #ffc77a;
+}
+
+.crs-row--tool .crs-row-icon {
+  background: #c6f37a;
+}
+
+.crs-row.is-locked {
+  opacity: 0.6;
+}
+
+@media (max-width: 960px) {
+  .crs-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "side" "main";
+  }
+
+  .crs-side {
+    position: static;
+  }
+
+  .crs-progress-card {
+    rotate: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .crs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 16px;
+  }
+
+  .crs-card {
+    min-height: 200px;
+  }
+
+  .crs-card-face {
+    gap: 10px;
+    padding: 30px 10px 18px;
+  }
+
+  .crs-card-icon {
+    width: 62px;
+    height: 62px;
+    padding: 11px;
+    border-radius: 16px;
+  }
+
+  .crs-card-title {
+    font-size: clamp(1.15rem, 5vw, 1.35rem);
+  }
+
+  .crs-card-back-text {
+    font-size: 1.05rem;
+  }
+
+  .crs-head {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .crs-learn {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+
+  .crs-lesson,
+  .crs-row {
+    gap: 12px;
+    padding: 12px 12px;
+  }
+
+  .crs-lesson-num {
+    width: 44px;
+    height: 44px;
+    font-size: 1.35rem;
+  }
+
+  .crs-lesson-state span {
+    display: none;
+  }
+
+  .crs-continue-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 360px) {
+  .crs-grid {
+    gap: 20px 12px;
+  }
+
+  .crs-card-info {
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+  }
+}
+
+/* ── The question / tool screen ── */
+html.crs-runner-open,
+html.crs-runner-open body {
+  overflow: hidden;
+}
+
+.crs-runner {
+  position: fixed !important;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  background: #f4fbff;
+  color: #000;
+}
+
+.crs-runner-bar {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px clamp(12px, 3vw, 28px);
+}
+
+.crs-round-btn {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 11px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--crs-soft);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: #000;
+  cursor: pointer;
+}
+
+.crs-round-btn svg {
+  width: 100%;
+  height: 100%;
+}
+
+.crs-runner-title {
+  margin: 0;
+  overflow: hidden;
+  font-size: clamp(1.15rem, 3vw, 1.6rem);
+  font-weight: 900;
+  color: #000;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crs-runner-count {
+  min-width: 56px;
+  font-size: 1.2rem;
+  font-weight: 900;
+  text-align: center;
+  direction: ltr;
+}
+
+.crs-runner-dots {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 14px;
+  padding: 0 16px;
+}
+
+.crs-runner[data-mode="tool"] .crs-runner-dots {
+  display: none;
+}
+
+.crs-runner-dots span {
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.crs-runner-dots .is-now { background: var(--memyellow); }
+.crs-runner-dots .is-right { background: #2fd06b; }
+.crs-runner-dots .is-wrong { background: #ff6b6b; }
+
+.crs-runner-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(12px, 3vh, 30px) clamp(14px, 4vw, 40px) 30px;
+}
+
+/* A question fills the screen: big text, big answers. */
+.crs-q {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(14px, 3vh, 30px);
+  max-width: 1100px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: clamp(18px, 3vw, 34px);
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  background: #fff;
+}
+
+.crs-q-time {
+  display: block;
+  height: 12px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--crs-soft);
+  overflow: hidden;
+}
+
+.crs-q-time span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ff9f43;
+  transition: width 0.1s linear;
+}
+
+.crs-q-ask {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  font-weight: 800;
+  color: #444;
+  text-align: center;
+}
+
+.crs-q-text {
+  margin: 0;
+  font-size: clamp(1.6rem, 4.4vw, 2.7rem);
+  font-weight: 900;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.crs-q-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 20px);
+}
+
+.crs-opt {
+  min-height: clamp(64px, 11vh, 96px);
+  padding: 12px 16px;
+  border: 3.5px solid var(--ink);
+  border-radius: 18px;
+  background: var(--crs-soft);
+  box-shadow: 4px 4px 0 var(--ink);
+  color: #000;
+  font: inherit;
+  font-size: clamp(1.2rem, 3.2vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: scale 0.2s ease;
+}
+
+.crs-opt:hover:not(:disabled) {
+  scale: 1.03;
+}
+
+.crs-opt:disabled {
+  cursor: default;
+}
+
+.crs-opt.is-right {
+  background: var(--crs-right);
+}
+
+.crs-opt.is-wrong {
+  background: var(--crs-wrong);
+}
+
+.crs-q-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 1.5em;
+  margin: 0;
+  font-size: clamp(1.1rem, 2.6vw, 1.4rem);
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.crs-q-feedback:empty {
+  display: none;
+}
+
+.crs-q-feedback.is-right { color: #0a7a4c; }
+.crs-q-feedback.is-wrong { color: #b3261e; }
+
+.crs-q-feedback svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.crs-q-next {
+  display: flex;
+  justify-content: center;
+}
+
+.crs-q-next:empty {
+  display: none;
+}
+
+.crs-next-btn {
+  min-width: 180px;
+  padding: 12px 30px;
+  font-size: 1.4rem;
+}
+
+/* The end of a quiz or a typing round. */
+.crs-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 100%;
+  text-align: center;
+}
+
+.crs-end-score {
+  font-family: var(--title-font, "Fredoka"), var(--font-sans);
+  font-size: clamp(4rem, 14vw, 7rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--memyellow);
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+  direction: ltr;
+}
+
+.crs-end-title {
+  margin: 0;
+  font-size: clamp(1.7rem, 5vw, 2.4rem);
+  font-weight: 900;
+  color: #000;
+}
+
+.crs-end p {
+  margin: 0;
+  font-size: clamp(1.1rem, 2.8vw, 1.35rem);
+  font-weight: 700;
+}
+
+.crs-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.crs-end-actions .btn {
+  min-width: 150px;
+  padding: 12px 24px;
+  font-size: 1.25rem;
+}
+
+.btn.crs-btn-soft {
+  background: var(--crs-soft);
+  color: #000;
+}
+
+/* Chips: a tool's levels. */
+.crs-type-levels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: clamp(14px, 3vh, 26px);
+}
+
+.crs-chip {
+  padding: 7px 14px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--crs-soft);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: #000;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.crs-chip.is-on {
+  background: var(--memteal);
+}
+
+.crs-chip.is-solved:not(.is-on) {
+  background: var(--crs-right);
+}
+
+/* מאמן ההקלדה */
+.crs-type {
+  position: relative;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.crs-type-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2.4vh, 22px);
+}
+
+.crs-type-text {
+  width: 100%;
+  padding: clamp(16px, 3vw, 26px);
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  background: #fff;
+  color: #555;
+  font: inherit;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: clamp(1.35rem, 3.6vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.7;
+  text-align: start;
+  cursor: text;
+}
+
+.crs-type-text span {
+  border-radius: 4px;
+}
+
+.crs-type-text .is-done {
+  color: #0a8f5a;
+}
+
+.crs-type-text .is-now {
+  background: var(--memyellow);
+  color: #000;
+  box-shadow: inset 0 -4px 0 var(--ink);
+}
+
+.crs-type-text .is-now.is-wrong {
+  background: var(--crs-wrong);
+}
+
+.crs-type-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.crs-type-hint {
+  color: #b3261e;
+}
+
+.crs-type-kb {
+  width: min(100%, 640px);
+}
+
+.crs-type-kb svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.crs-type-input {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font-size: 16px; /* iOS: no zoom on focus */
+}
+
+/* בודק הסיסמאות */
+.crs-pass {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.crs-pass-note {
+  margin: 0;
+  padding: 10px 16px;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  background: #fff3b0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.crs-pass-input {
+  width: 100%;
+  padding: 14px 18px;
+  border: 3.5px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: clamp(1.3rem, 4vw, 1.7rem);
+  font-weight: 700;
+  text-align: center;
+}
+
+.crs-pass-meter {
+  width: min(100%, 460px);
+}
+
+.crs-pass-meter svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.crs-pass-checks {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crs-pass-checks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  background: var(--crs-soft);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.crs-pass-checks li.is-ok {
+  background: #dcfbe6;
+}
+
+.crs-pass-checks svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: #b3261e;
+}
+
+.crs-pass-checks li.is-ok svg {
+  color: #0a8f5a;
+}
+
+.crs-pass-time {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* הרובוט והכוכב */
+.crs-robot {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.crs-robot-tip {
+  margin: 0 0 18px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.crs-robot-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 36px);
+  align-items: start;
+}
+
+.crs-robot-board svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.crs-robot-code {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.crs-robot-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.crs-block {
+  padding: 10px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: #4da6ff;
+  box-shadow: 3px 3px 0 var(--ink);
+  color: #000;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.crs-block--right,
+.crs-block--left {
+  background: #9fd3ff;
+}
+
+.crs-robot-prog {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 120px;
+  margin: 0;
+  padding: 14px;
+  border: 3px dashed var(--ink);
+  border-radius: 16px;
+  background: var(--crs-soft);
+  list-style: none;
+  counter-reset: step;
+}
+
+.crs-robot-prog li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.crs-robot-prog li .crs-block {
+  flex: 1;
+  text-align: start;
+}
+
+.crs-robot-prog li.is-now .crs-block {
+  outline: 4px solid #ff7a00;
+  outline-offset: 2px;
+}
+
+.crs-robot-empty {
+  justify-content: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #555;
+}
+
+.crs-block-del {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+
+.crs-block-del svg {
+  width: 100%;
+  height: 100%;
+}
+
+.crs-robot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.crs-robot-actions .btn {
+  padding: 10px 22px;
+  font-size: 1.2rem;
+}
+
+.crs-robot .crs-q-feedback {
+  justify-content: flex-start;
+  text-align: start;
+}
+
+@media (max-width: 760px) {
+  .crs-q-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .crs-robot-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .crs-robot-board {
+    width: min(100%, 320px, 31dvh);
+    margin: 0 auto;
+  }
+
+  /* The robot fits one phone screen: levels as numbers, the program as a
+     row of small blocks. */
+  .crs-robot .crs-type-levels {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .crs-robot .crs-chip {
+    min-width: 44px;
+    padding: 6px 10px;
+  }
+
+  .crs-robot .crs-chip-word {
+    display: none;
+  }
+
+  .crs-robot-tip {
+    margin-bottom: 10px;
+    font-size: 1rem;
+  }
+
+  .crs-robot-grid {
+    gap: 12px;
+  }
+
+  .crs-robot-code {
+    gap: 10px;
+  }
+
+  .crs-robot-palette {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .crs-robot-palette .crs-block {
+    padding: 8px 10px;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .crs-robot-prog {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-height: 58px;
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .crs-robot-prog {
+    padding-top: 12px;
+    row-gap: 12px;
+  }
+
+  /* The delete "×" sits on the block's corner, so 3 blocks fit a row. */
+  .crs-robot-prog li {
+    position: relative;
+  }
+
+  .crs-robot-prog li .crs-block-del {
+    position: absolute;
+    top: -9px;
+    left: -7px;
+    z-index: 1;
+  }
+
+  .crs-robot-prog li .crs-block {
+    flex: none;
+    padding: 4px 8px;
+    font-size: 0.86rem;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .crs-block-del {
+    width: 22px;
+    height: 22px;
+    padding: 4px;
+    border-width: 2px;
+  }
+
+  .crs-runner-body:has(.crs-robot) {
+    padding-top: 8px;
+    padding-bottom: 12px;
+  }
+
+  .crs-robot-empty {
+    flex: 1;
+    font-size: 0.95rem;
+  }
+
+  .crs-robot-actions {
+    justify-content: center;
+  }
+
+  .crs-robot-actions .btn {
+    padding: 8px 18px;
+    font-size: 1.1rem;
+  }
+}
+
+/* The back-to-top button stays under the question screen and certificate. */
+html.crs-runner-open .back-to-top-btn,
+body:has(.crs-cert-modal:not(.hidden)) .back-to-top-btn {
+  visibility: hidden !important;
+  pointer-events: none;
+}
+
+/* ── The certificate ── */
+.crs-cert-modal {
+  position: fixed !important;
+  z-index: 3100;
+}
+
+.crs-cert.modal {
+  width: min(94vw, 820px);
+  max-width: none;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.crs-cert h2 {
+  margin: 0 0 14px;
+  color: #000 !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+  font-size: clamp(1.5rem, 4vw, 1.9rem);
+  font-weight: 900;
+  text-align: center;
+}
+
+.crs-cert-name {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.crs-cert-name input {
+  padding: 10px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--crs-soft);
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.crs-cert-pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+}
+
+.crs-cert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.crs-cert-actions .btn {
+  padding: 10px 24px;
+  font-size: 1.15rem;
+}
+
+/* English site: the back arrows point the other way. */
+html.lang-en .crs-back svg,
+html.lang-en .crs-round-btn[data-run="close"] svg {
+  transform: scaleX(-1);
+}

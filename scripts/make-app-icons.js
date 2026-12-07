@@ -5,6 +5,9 @@
    the Android app's launcher icon when ../pleyi-android is there.
 
    Run: node scripts/make-app-icons.js
+   node scripts/make-app-icons.js --badge writes only badge-96.png: the
+   fox's outline in white on nothing, the small icon Android shows in the
+   status bar with a notification (the daily reminder, public/sw.js).
    Then bump ?v= on the icon links (pages, lib/seo.js, server.js manifest).
 
    Uses the installed Chrome over the DevTools protocol (no extra packages). */
@@ -56,6 +59,17 @@ function iconSvg({ rounded = false, maskable = false } = {}) {
 `;
 }
 
+// The notification badge: Android uses only its shape (white where drawn).
+function badgeSvg() {
+  const shape = FOX.replace(/fill="#[0-9a-f]+"/gi, 'fill="#fff"').replace(/stroke="#000"/, 'stroke="#fff"').replace(/<circle[^>]*\/>|<path fill="#000"[^>]*\/>/g, "");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <g transform="translate(256 256) scale(3.55) translate(${-FOX_CENTER[0]} ${-FOX_CENTER[1]})">
+  ${shape}
+  </g>
+</svg>
+`;
+}
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function getJSON(url) {
@@ -70,9 +84,13 @@ function getJSON(url) {
   );
 }
 
+const BADGE_ONLY = process.argv.includes("--badge");
+
 async function main() {
-  fs.writeFileSync(path.join(ICONS, "icon.svg"), iconSvg({ rounded: true }));
-  console.log("saved icon.svg");
+  if (!BADGE_ONLY) {
+    fs.writeFileSync(path.join(ICONS, "icon.svg"), iconSvg({ rounded: true }));
+    console.log("saved icon.svg");
+  }
 
   const port = 9300 + Math.floor(Math.random() * 500);
   const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${port}`, "--no-first-run", "--disable-gpu", "--hide-scrollbars", `--user-data-dir=${process.env.TEMP || "/tmp"}/app-icons-${port}`, "about:blank"], { stdio: "ignore" });
@@ -98,7 +116,7 @@ async function main() {
 
     const render = async (file, size, options) => {
       await send("Emulation.setDeviceMetricsOverride", { width: size, height: size, deviceScaleFactor: 1, mobile: false });
-      const html = `<!DOCTYPE html><style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${size}px}</style>${iconSvg(options)}`;
+      const html = `<!DOCTYPE html><style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${size}px}</style>${options.badge ? badgeSvg() : iconSvg(options)}`;
       await send("Page.navigate", { url: `data:text/html;charset=utf-8,${encodeURIComponent(html)}` });
       await sleep(400);
       const { data } = await send("Page.captureScreenshot", { format: "png" });
@@ -106,6 +124,7 @@ async function main() {
       console.log("saved", path.relative(path.join(__dirname, ".."), file));
     };
 
+    if (BADGE_ONLY) return await render(path.join(ICONS, "badge-96.png"), 96, { badge: true });
     await render(path.join(ICONS, "icon-192.png"), 192, {});
     await render(path.join(ICONS, "icon-512.png"), 512, {});
     await render(path.join(ICONS, "icon-maskable-512.png"), 512, { maskable: true });

@@ -3376,3 +3376,58 @@ a.adm-fold-toggle {
     font-size: 0.9rem;
   }
 }
+
+/* "שיעורי בית אוטומטיים" in the class report: the hardest topics, each
+   with the exercises that go into the practice, and one button. */
+.adm-auto-list {
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-auto-row {
+  align-items: stretch;
+  gap: 10px;
+  cursor: default;
+}
+
+/* not a button: it stays put */
+.adm-auto-row:hover,
+.adm-auto-row:active {
+  transform: none;
+  box-shadow: 5px 6px 0 0 var(--ink);
+}
+
+.adm-auto-row > .adm-pill {
+  align-self: flex-start;
+}
+
+.adm-auto-topic {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* the exercises that go in: two lines at most */
+.adm-auto-ex {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+  opacity: 0.75;
+}
+
+.adm-auto-sum {
+  margin: 14px 0 0;
+  font-weight: 800;
+}
+
+.adm-auto-send {
+  margin-top: 12px;
+}
