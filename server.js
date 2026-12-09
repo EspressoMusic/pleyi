@@ -1819,4 +1819,8 @@ io.on("connection", (socket) => {
 const PORT = process.env.PORT || 3456;
 server.listen(PORT, () => {
   console.log(`Pleyi → http://localhost:${PORT}`);
+  studentProgress
+    .unblockAllOnce()
+    .then((n) => n && console.log(`Student logins turned back on: ${n}`))
+    .catch((err) => console.error("Turning student logins back on failed:", err.message));
 });
