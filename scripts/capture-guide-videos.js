@@ -260,6 +260,25 @@ try {
    click); v.spot(spec) lights a part; v.scroll(spec) brings it to the
    middle. A spec is a selector, or { css, text }. */
 
+// The exercise the "exercise" video does: multiple choice, one round long
+// (so it is done — coloured, with a star — after that round).
+const EXERCISE = { topic: "greetings", id: "greetings-polite", title: "תודה, בבקשה, סליחה" };
+const EXERCISE_STICKER = `.eng-stk-link[href="#${EXERCISE.topic}/${EXERCISE.id}"]`;
+
+// The answer button of the question on screen: the right one, or a wrong
+// one (found by its sentence in the exercise's data, ENGLISH_TOPICS).
+async function answerSpec(v, right) {
+  const answer = await v.js(`(() => {
+    const ex = (window.ENGLISH_TOPICS || []).find((t) => t.id === ${JSON.stringify(EXERCISE.topic)})?.exercises.find((e) => e.id === ${JSON.stringify(EXERCISE.id)});
+    const norm = (s) => String(s || "").replace(/___/g, "").replace(/[\\s\\u00a0]+/g, "");
+    const shown = norm(document.querySelector(".eng-exercise-view #engSentence")?.textContent);
+    return ex?.questions.find((q) => norm(q.text) === shown)?.answer ?? null;
+  })()`);
+  if (answer == null) throw new Error(`exercise: no answer found for the question on screen`);
+  const option = `[data-option=${JSON.stringify(answer)}]`;
+  return `.eng-exercise-view .js-answer${right ? option : `:not(${option})`}`;
+}
+
 const VIDEOS = {
   library: {
     title: "ספריית השיעורים",
@@ -327,13 +346,15 @@ const VIDEOS = {
     title: "איך מתרגלים",
     sub: "עונים, רואים ציון, מתרגלים שוב",
     url: "/services/english#greetings",
-    ready: ".eng-ex-card--choice .eng-ex-note-link",
+    ready: EXERCISE_STICKER,
     async play(v) {
-      await v.scroll(".eng-ex-card--choice");
-      await v.spot(".eng-ex-card--choice");
-      await v.say("תרגיל", ["כל פתק הוא תרגיל", "הראשון הכי קל"]);
+      await v.scroll(".eng-stk-level--1");
+      await v.spot(".eng-stk-level--1");
+      await v.say("תרגילים", ["כל מדבקה היא תרגיל", "רמה 1 הכי קלה"]);
+      await v.spot(".eng-stk-level--1 .eng-stk-label");
+      await v.say("רמות", "התרגילים מסודרים לפי רמות");
       await v.spot(null);
-      await v.tap(".eng-ex-card--choice .eng-ex-note-link", { say: ["פתיחה", "לוחצים ומתחילים לתרגל"] });
+      await v.tap(EXERCISE_STICKER, { say: ["פתיחה", "לוחצים על מדבקה ומתחילים"] });
       await v.waitFor(".eng-exercise-view .js-answer", 8000);
       await v.hold(900);
       await v.spot(".eng-exercise-view .eng-instructions");
@@ -341,24 +362,42 @@ const VIDEOS = {
       await v.spot("#engProgress");
       await v.say("הפס", "כאן רואים כמה שאלות נשארו");
       await v.spot(null);
-      await v.tap(".eng-exercise-view .js-answer", { say: ["עונים", "לוחצים על התשובה"], spot: false });
+      // A right answer goes on by itself.
+      await v.tap(await answerSpec(v, true), { say: ["עונים", "לוחצים על התשובה"], spot: false });
       await v.hold(150);
-      if (await v.has(".eng-exercise-view .js-answer.is-wrong")) await v.say("טעות?", ["לא נורא", "רואים מה נכון וממשיכים"]);
-      else await v.say("נכון!", "התשובה הנכונה נצבעת בירוק");
-      // A wrong answer waits for "הבא"; a right one goes on by itself.
+      await v.say("נכון!", "התשובה הנכונה נצבעת בירוק");
+      // A wrong one shows the right one and waits for "הבא".
+      await v.waitFor(unanswered, 6000);
+      await v.hold(500);
+      await v.tap(await answerSpec(v, false), { say: ["ואם טועים?", "בואו נראה"], spot: false });
+      await v.hold(150);
+      // (Lit, so the caption keeps off the right answer shown there.)
+      await v.spot("#engFeedback");
+      await v.say("טעות?", ["לא נורא", "רואים מה נכון וממשיכים"]);
+      await v.spot(null);
       if (await v.has("#engNext")) await v.tap("#engNext", { say: ["הבא", "ממשיכים לשאלה הבאה"] });
       await v.waitFor(unanswered, 6000);
       await v.say("עוד שאלה", "וכך עד סוף התרגיל", { hold: 1800 });
-      // The other questions, off camera.
+      // The other questions, off camera, answered right.
       await v.cut(async () => {
         for (let i = 0; i < 60 && !(await v.has(".eng-results")); i++) {
           if (await v.has("#engNext")) await v.js(`window.__gv.click("#engNext")`);
-          else if (await v.has(unanswered)) await v.js(`window.__gv.click(".eng-exercise-view .js-answer")`);
+          else if (await v.has(unanswered)) await v.js(`window.__gv.click(${JSON.stringify(await answerSpec(v, true))})`);
           await v.hold(900);
         }
         await v.waitFor(".eng-results", 8000);
-        await v.hold(1500);
+        await v.hold(300);
       });
+      // The cheer with confetti (celebrate.js) comes over the results.
+      const cheer = await v.waitFor(".pc-cheer-card", 3000).catch(() => null);
+      if (cheer) {
+        await v.hold(900);
+        await v.spot(".pc-cheer-card");
+        await v.say("כל הכבוד!", ["על כל הצלחה", "יש חגיגה קטנה"]);
+        await v.spot(null);
+        await v.tap(".pc-cheer-more", { say: ["המשך", "סוגרים ורואים את הציון"] });
+        await v.hold(700);
+      }
       await v.spot(".eng-results .eng-grade");
       await v.say("הציון", "בסוף רואים כמה הצלחתם");
       if (await v.has("#engEarned .eng-earned-pill")) {
@@ -373,7 +412,15 @@ const VIDEOS = {
       await v.say("סבב חדש", "מתרגלים שוב, עם שאלות חדשות");
       await v.spot(null);
       await v.tap(".eng-runner-top .eng-back", { say: ["יציאה", "חוזרים לנושא"] });
-      await v.hold(1200);
+      await v.waitFor(EXERCISE_STICKER, 8000);
+      await v.hold(600);
+      // Back on the topic's page: the sticker shows how it went.
+      const sticker = { css: ".eng-stk", text: EXERCISE.title };
+      await v.scroll(sticker);
+      await v.spot(sticker);
+      if (await v.has(".eng-stk.is-done")) await v.say("סיימתם!", ["המדבקה נצבעת", "ומקבלת כוכב"]);
+      else await v.say("התחלתם", ["המדבקה זוכרת איפה עצרתם", "כשמסיימים היא נצבעת"]);
+      await v.spot(null);
     },
   },
 
@@ -486,6 +533,14 @@ const unanswered = { css: ".eng-exercise-view .js-answer", within: { css: ".eng-
 async function learnPath(v, { hello, topic }) {
   const card = topic ? { css: "#engTopicGrid .eng-topic-card", text: topic } : "#engTopicGrid .eng-topic-card";
   await v.say("שלום!", hello);
+  if (await v.has(".eng-place-btn")) {
+    await v.spot(".eng-place-btn");
+    await v.say("מבחן מיון", ["לא יודעים מאיפה להתחיל?", "המבחן מוצא לכם את השלב"]);
+  }
+  if (await v.has("#engToc summary")) {
+    await v.spot("#engToc summary");
+    await v.say("תוכן עניינים", "כל השלבים והנושאים ברשימה אחת");
+  }
   await v.scroll("#engTopicGrid .eng-path-title", "start");
   await v.spot("#engTopicGrid .eng-path-title");
   await v.say("שלבים", ["הנושאים מסודרים בשלבים", "מתחילים בשלב 1"]);
@@ -507,10 +562,21 @@ async function learnPath(v, { hello, topic }) {
   await v.hold(900);
   await v.spot(".eng-lesson-card");
   await v.say("שיעור", ["קודם רואים את השיעור", "שקופיות קצרות וברורות"]);
-  const practice = [".eng-set-notes .eng-set-note", ".eng-ex-card.eng-ex-note:not(.eng-ex-card--game)"];
+  // The practice: stickers by level (a topic of practice sets: its notes).
+  const practice = [".eng-stk-level", ".eng-set-notes .eng-set-note"];
   await v.scroll(practice);
   await v.spot(practice);
-  await v.say("תרגילים", ["אחרי השיעור מתרגלים", "הראשון הכי קל"]);
+  const stickers = await v.has(".eng-stk-level");
+  await v.say("תרגילים", ["אחרי השיעור מתרגלים", stickers ? "כל מדבקה היא תרגיל" : "לכל שיעור יש תרגול משלו"]);
+  if (stickers && (await v.has(".eng-stk-level .eng-stk-label"))) {
+    await v.spot(".eng-stk-level .eng-stk-label");
+    await v.say("רמות", ["התרגילים מסודרים לפי רמות", "מתחילים ברמה 1"]);
+  }
+  if (await v.has(".eng-ex-card--topic-test")) {
+    await v.scroll(".eng-ex-card--topic-test");
+    await v.spot(".eng-ex-card--topic-test");
+    await v.say("מבחן", ["בסוף יש מבחן", "על כל הנושא"]);
+  }
   if (await v.has(".eng-ex-card--game")) {
     await v.scroll(".eng-ex-card--game");
     await v.spot(".eng-ex-card--game");

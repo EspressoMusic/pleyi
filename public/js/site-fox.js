@@ -1092,12 +1092,12 @@
 
   const VIDEO_DIR = "/videos/guides/";
   const GUIDE_VIDEOS = [
-    { id: "english", title: "לומדים אנגלית", page: /^\/services\/english\/?$/, v: 1 },
-    { id: "subject", title: "לומדים מקצוע", page: SUBJECT, v: 1 },
-    { id: "exercise", title: "איך מתרגלים", page: LEARN, v: 1 },
-    { id: "library", title: "ספריית השיעורים", page: /^\/services\/ready-lessons\/?$/, v: 1 },
-    { id: "class-games", title: "משחקים לכיתה", page: /^\/services\/class-games\/?$/, v: 1 },
-    { id: "family", title: "הורים וילדים", page: /^\/services\/family\/?$/, v: 1 },
+    { id: "english", title: "לומדים אנגלית", page: /^\/services\/english\/?$/, v: 2 },
+    { id: "subject", title: "לומדים מקצוע", page: SUBJECT, v: 2 },
+    { id: "exercise", title: "איך מתרגלים", page: LEARN, v: 2 },
+    { id: "library", title: "ספריית השיעורים", page: /^\/services\/ready-lessons\/?$/, v: 2 },
+    { id: "class-games", title: "משחקים לכיתה", page: /^\/services\/class-games\/?$/, v: 2 },
+    { id: "family", title: "הורים וילדים", page: /^\/services\/family\/?$/, v: 2 },
     { id: "courses", title: "קורסים", page: /^\/services\/courses\/?$/, v: 1 },
   ];
   const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
