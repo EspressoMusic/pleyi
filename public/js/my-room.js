@@ -1,7 +1,7 @@
 /* Personal room (/my-room) — "שלום" + a bell with the students' updates
-   (a task done, a request for help, joining a class), then one equal tile
-   per category: students, the teacher's classes, recent activity, saved
-   lessons and games. A tile opens its list in a dialog. */
+   (a task done, a request for help, joining a class), then all the
+   students as cards (a tap opens the file) and "היומן שלי" as a button on
+   the side, which opens the diary in a dialog (2026-12-09). */
 
 (function () {
   const catalog = window.GAMES_CATALOG;
@@ -137,6 +137,7 @@
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     chart: '<path d="M3 20h18M6 16v-4M11 16V6M16 16v-7"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
     pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
     heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/>',
     create: '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
@@ -181,9 +182,21 @@
     );
   }
 
+  // While a dialog is open the toast shows inside it, at the top of the
+  // screen: the dialog is in the browser's top layer, so the page's toast
+  // stayed behind it and peeked out under the dialog's buttons.
   function showToast(msg) {
-    const t = document.getElementById("toast");
+    const dlg = document.querySelector(".room-dlg[open]");
+    let t = dlg ? dlg.querySelector(":scope > .toast") : document.getElementById("toast");
+    if (dlg && !t) {
+      t = document.createElement("div");
+      t.className = "toast toast--dlg hidden";
+      t.setAttribute("role", "status");
+      dlg.append(t);
+    }
     if (!t) return;
+    if (showToast._el && showToast._el !== t) showToast._el.classList.add("hidden");
+    showToast._el = t;
     t.textContent = msg;
     t.classList.remove("hidden");
     clearTimeout(showToast._t);
@@ -1245,7 +1258,7 @@
      The English page's data loads the first time the library opens. ── */
 
   const ENGLISH_DATA_SCRIPTS = [
-    "/js/english-data.js?v=34",
+    "/js/english-data.js?v=36",
     "/js/english-reading.js?v=13",
     "/js/english-reading-sets.js?v=4",
     "/js/english-more.js?v=5",
@@ -1797,7 +1810,8 @@
 
   function openBox(key) {
     const dialog = document.getElementById("roomBoxDlg");
-    const tile = document.querySelector(`.room-tile[data-box="${key}"]`);
+    // A tile, or the diary's button on the side (2026-12-09).
+    const tile = document.querySelector(`[data-box="${key}"]`);
     if (!dialog || !tile || !BOX_BODIES[key]) return;
     dialog.dataset.box = key;
     delete dialog.dataset.dirty;
@@ -1810,10 +1824,106 @@
     if (!dialog.open) dialog.showModal();
   }
 
-  document.querySelectorAll(".room-tile").forEach((tile) => {
+  function setupTile(tile) {
     tile.querySelector("[data-icon]").innerHTML = icon(tile.querySelector("[data-icon]").dataset.icon);
     if (tile.dataset.box) tile.addEventListener("click", () => openBox(tile.dataset.box));
-  });
+  }
+
+  document.querySelectorAll(".room-tile, .room-side-btn").forEach(setupTile);
+
+  /* ── All the students, straight on the page (user's ask, 2026-12-09):
+     a card each, a tap opens the file. The name only, no score line
+     (user's ask, 2026-12-09); the score is in the file. ── */
+
+  let studentsLoaded = false;
+  let studentsError = false;
+
+  function studentCardHtml(s) {
+    const initial = String(s.name || "?").trim().charAt(0) || "?";
+    return `
+      <a class="room-stu" href="/admin/students#${encodeURIComponent(s.id)}">
+        <span class="room-stu-avatar" aria-hidden="true">${escapeHtml(initial)}</span>
+        <span class="room-stu-text">
+          <span class="room-stu-name"><bdi>${escapeHtml(s.name)}</bdi></span>
+        </span>
+      </a>`;
+  }
+
+  function renderStudents() {
+    const box = document.getElementById("roomStudents");
+    if (!box || !studentsLoaded) return;
+    if (studentsError) {
+      box.innerHTML = `<p class="room-students-empty">לא הצלחנו לטעון את התלמידים.<br><a href="/admin/students">לרשימת התלמידים</a></p>`;
+      return;
+    }
+    box.innerHTML = `
+      ${students.length ? "" : `<p class="room-students-empty">עוד אין לך תלמידים.<br>מוסיפים תלמיד, ושולחים לו את הקישור האישי.</p>`}
+      <div class="room-stu-grid">
+        ${students.map(studentCardHtml).join("")}
+        <button type="button" class="room-stu room-stu--add" id="roomAddStudent" aria-haspopup="dialog">
+          <span class="room-stu-avatar" aria-hidden="true">${icon("created")}</span>
+          <span class="room-stu-name">הוספת תלמיד</span>
+        </button>
+      </div>`;
+    document.getElementById("roomAddStudent")?.addEventListener("click", openAddStudent);
+  }
+
+  // The same form as on the students page; the new file opens after it.
+  function openAddStudent() {
+    const dialog = document.getElementById("roomBoxDlg");
+    if (!dialog) return;
+    dialog.dataset.box = "add-student";
+    delete dialog.dataset.dirty;
+    dialog.innerHTML = dialogHtml(
+      "roomBoxTitle",
+      "הוספת תלמיד",
+      `<form class="room-add-stu" id="roomAddStudentForm">
+        <label class="room-add-stu-field">
+          <span>שם התלמיד</span>
+          <input type="text" name="name" maxlength="80" required placeholder="למשל: יוסי כ." autocomplete="off" />
+        </label>
+        <p class="room-add-stu-hint">מספיק שם פרטי ואות משם המשפחה.</p>
+        <p class="room-add-stu-hint">בלי מידע רגיש: בריאות, אבחונים או ת״ז.</p>
+        <p class="room-add-stu-hint">פתיחת תיק = אישור שיש לכם רשות מההורים או מבית הספר.</p>
+        <button type="submit" class="btn btn-primary btn-candy room-add-stu-btn">הוספה</button>
+      </form>`
+    );
+    const form = dialog.querySelector("#roomAddStudentForm");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = form.elements.name.value.trim();
+      if (!name) return;
+      const btn = form.querySelector("button[type=submit]");
+      btn.disabled = true;
+      try {
+        if (usePreviewData()) {
+          students = [{ id: `preview-${Date.now()}`, name, createdAt: new Date().toISOString(), homework: [], help: [] }, ...students];
+          dialog.close();
+          renderStudents();
+          showToast("התלמיד נוסף");
+          return;
+        }
+        const token = await window.FirebaseApp?.auth?.currentUser?.getIdToken().catch(() => "");
+        const res = await fetch("/api/admin/students", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+          body: JSON.stringify({ name }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false || !data.student) throw new Error(data.error || "לא הצלחנו להוסיף את התלמיד");
+        // Straight into the new file, to add tasks and send the link.
+        location.href = `/admin/students#${encodeURIComponent(data.student.id)}`;
+      } catch (err) {
+        showToast(err.message);
+        btn.disabled = false;
+      }
+    });
+    if (!dialog.open) dialog.showModal();
+    form.elements.name.focus();
+  }
+
+  // The "סיכום לשון" tile was removed at the user's request (2026-12-08);
+  // its dialog code (lashonHtml/bindLashon) is kept but nothing opens it.
 
   function renderAll() {
     // A dialog left open shows the fresh list (after a star, a remove…).
@@ -1830,6 +1940,7 @@
       openBox(dialog.dataset.box);
     }
     renderBell();
+    renderStudents();
     // The "+ פתיחת חדר" button under the tiles is hidden for now.
   }
 
@@ -1902,6 +2013,7 @@
       students = PREVIEW_STUDENTS;
       myLessons = PREVIEW_MY_LESSONS;
       classes = PREVIEW_CLASSES;
+      studentsLoaded = true;
       renderAll();
       return;
     }
@@ -1921,6 +2033,8 @@
       if (r.status === "rejected") console.error(`my-room: ${names[i]} failed to load`, r.reason);
     });
     [savedGames, playHistory, savedLessons, lessonHistory, students, myLessons, classes] = results.map((r) => (r.status === "fulfilled" ? r.value : []));
+    studentsLoaded = true;
+    studentsError = results[4].status === "rejected";
     // Newest saved lesson first.
     savedLessons.sort((a, b) => b.at - a.at);
     renderAll();

@@ -1014,8 +1014,11 @@ html[data-visual="minimal"] #home .hero-site-ch::after {
   background: #0f766e;
 }
 
-/* Title look: one row each — ring, name, and the title drawn in that look. */
-.logo-style-list {
+/* Title look: one row each — ring, name, and the title drawn in that look.
+   The on/off rows (games, lesson print) use the same list. */
+.logo-style-list,
+.look-games-list,
+.look-print-list {
   display: flex;
   flex-direction: column;
   border: 3px solid var(--ink);
@@ -1621,56 +1624,6 @@ body.clean-site .clean-section--contact .clean-section-title.font-cartoon {
   border-radius: 20px;
   box-shadow: var(--shadow-sticker);
   overflow: hidden;
-}
-
-.about-demo-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border-bottom: 3px solid var(--ink);
-}
-
-.about-demo-dot {
-  flex-shrink: 0;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 2px solid var(--ink);
-}
-
-.about-demo-dot--a { background: var(--mempink); }
-.about-demo-dot--b { background: var(--memyellow); }
-.about-demo-dot--c { background: var(--memteal); }
-
-.about-demo-url {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  margin-inline-start: 8px;
-  padding: 3px 12px;
-  border-radius: 999px;
-  background: #d3e9fb;
-  font-size: clamp(0.66rem, 2vw, 0.8rem);
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-.about-demo-url-path {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: #3d5566;
-}
-
-.about-demo-lock {
-  flex-shrink: 0;
-  width: 0.95em;
-  height: 0.95em;
-  margin-right: 5px;
 }
 
 /* The screenshots are 1024x640 pages; one sits on top at a time. */

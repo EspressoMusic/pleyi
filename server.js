@@ -54,6 +54,12 @@ const materialUpload = multer({
 
 app.use(express.json());
 
+// The courses aren't open yet (COURSES_ENABLED in lib/seo.js): their page
+// sends visitors to the lessons.
+app.get(["/services/courses", "/services/courses.html"], (_req, res, next) =>
+  seo.COURSES_ENABLED ? next() : res.redirect(302, "/services/ready-lessons")
+);
+
 // The site in English (the "EN" button): pages and scripts come translated
 // from i18n/en.json; the English lessons and the Hebrew subjects are left out.
 require("./lib/site-i18n").mount(app);
@@ -666,8 +672,8 @@ app.post("/api/student-login", studentRoute(async (req) => {
 
 app.post("/api/progress", studentRoute(async (req) => {
   const key = req.get("x-student-key") || req.body?.key;
-  const { activity, points, daily } = await studentProgress.recordActivity(key, req.body?.activity);
-  return { id: activity.id, earned: activity.points || 0, points, ...(daily ? { daily } : {}) };
+  const { activity, points, daily, achievements } = await studentProgress.recordActivity(key, req.body?.activity);
+  return { id: activity.id, earned: activity.points || 0, points, ...(daily ? { daily } : {}), ...(achievements?.length ? { achievements } : {}) };
 }));
 
 // The parents' page (/p/<key>): read only.
@@ -756,12 +762,6 @@ studentAdmin.get("/class", studentRoute(async (req) => ({
   class: await studentProgress.classView(req.uid),
 })));
 
-// "שיעורי בית אוטומטיים" in the class report: the same tasks to every
-// student at once — before "/:id" too.
-studentAdmin.post("/homework-all", studentRoute((req) =>
-  studentProgress.addHomeworkToAll(req.uid, req.body?.items, pick(req.body, ["dueDate", "note", "ids"]))
-));
-
 studentAdmin.post("/claim", studentRoute((req) => {
   if (!bookingsLib.verifyTeacherPin(req.get("x-teacher-pin"))) {
     throw Object.assign(new Error("קוד מורה שגוי"), { status: 403 });
@@ -804,6 +804,12 @@ studentAdmin.delete("/:id/notes/:noteId", studentRoute((req) =>
 
 studentAdmin.post("/:id/homework", studentRoute((req) =>
   studentProgress.addHomework(req.uid, req.params.id, req.body?.items, pick(req.body, ["dueDate", "note"]))
+));
+
+// "שליחה כמשימה" on a topic of the student's map (his file): the topic's
+// lessons and their practice sets, as the diary sends them, open at once.
+studentAdmin.post("/:id/topic-tasks", studentRoute((req) =>
+  studentProgress.addTopicTasks(req.uid, req.params.id, teacherDiary.topicTasks(req.body?.area, req.body?.topicId))
 ));
 
 studentAdmin.delete("/:id/homework/:homeworkId", studentRoute((req) =>
@@ -872,6 +878,8 @@ app.get("/api/lessons/custom/:id", studentRoute((req) => teacherLessons.getLesso
 // day, and the lessons' tasks sent to the students, locked until their day.
 // The lessons to pick from are the site's own, so anyone may list them.
 app.get("/api/diary-catalog", studentRoute(async () => teacherDiary.getCatalog()));
+// One lesson before it is added: where to look at it, and its exercises.
+app.get("/api/diary-catalog/lesson/:id", studentRoute(async (req) => teacherDiary.lessonDetail(req.params.id)));
 const myDiary = express.Router();
 myDiary.use(requireAuth);
 myDiary.get("/", studentRoute((req) => teacherDiary.get(req.uid)));

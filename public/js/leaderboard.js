@@ -168,57 +168,18 @@ window.Leaderboard = (() => {
       .join("");
   }
 
-  // A student's practice totals, opened by a click on their name.
-  let detailSeq = 0;
-
-  function statsHtml(stats, id) {
-    const num = (n) => Number(n || 0).toLocaleString(lang() === "en" ? "en-US" : "he-IL");
-    const tiles = [
-      ["statFinished", num(stats.finished)],
-      ["statRounds", num(stats.rounds)],
-      ["statTime", t("duration", stats.practiceSec || 0)],
-      ["statGames", num(stats.games)],
-    ];
-    return `
-      <div class="lb-detail" id="${id}" hidden>
-        <span class="lb-detail-label">${esc(t("statsSince"))}</span>
-        <dl class="lb-stats">
-          ${tiles.map(([key, value]) => `<div class="lb-stat"><dt>${esc(t(key))}</dt><dd>${esc(value)}</dd></div>`).join("")}
-        </dl>
-      </div>`;
-  }
-
   function rowHtml(row) {
     const medal = row.points > 0 && row.rank <= 3 ? ` is-rank-${row.rank}` : "";
     const leader = row.points > 0 && row.rank === 1;
     const name = leader ? `<span class="lb-name-rainbow">${rainbowHtml(row.name)}</span>` : esc(row.name);
-    const detailId = row.stats ? `lbDetail${++detailSeq}` : "";
+    // No arrow / details under the name (removed 2026-12-09).
     return `
       <li class="lb-row${row.isMe ? " is-me" : ""}${medal}">
         ${leader ? confettiHtml() : ""}
         <span class="lb-rank" aria-label="${esc(t("rank", row.rank))}">${row.rank}</span>
-        <span class="lb-name">${
-          row.stats
-            ? `<button type="button" class="lb-name-btn" aria-expanded="false" aria-controls="${detailId}" title="${esc(t("showDetails"))}">${name}<span class="lb-more">${ICONS.chevron}</span></button>`
-            : name
-        }${row.isMe ? ` <span class="lb-me">${esc(t("me"))}</span>` : ""}</span>
+        <span class="lb-name">${name}${row.isMe ? ` <span class="lb-me">${esc(t("me"))}</span>` : ""}</span>
         <span class="lb-points" aria-label="${esc(t("pointsFull", row.points))}">${esc(t("points", row.points))}</span>
-        ${row.stats ? statsHtml(row.stats, detailId) : ""}
       </li>`;
-  }
-
-  // One student's details are open at a time.
-  function toggleDetail(box, btn) {
-    const opening = btn.getAttribute("aria-expanded") !== "true";
-    box.querySelectorAll('.lb-name-btn[aria-expanded="true"]').forEach((other) => {
-      other.setAttribute("aria-expanded", "false");
-      document.getElementById(other.getAttribute("aria-controls"))?.setAttribute("hidden", "");
-    });
-    if (!opening) return;
-    btn.setAttribute("aria-expanded", "true");
-    const detail = document.getElementById(btn.getAttribute("aria-controls"));
-    detail?.removeAttribute("hidden");
-    detail?.scrollIntoView({ block: "nearest" });
   }
 
   function boardHtml(rows, { period = "week", limit = 0 } = {}) {
@@ -272,9 +233,7 @@ window.Leaderboard = (() => {
           draw();
           box.querySelector(`.lb-tab[data-period="${period}"]`)?.focus({ preventScroll: true });
         })
-      );
-      box.querySelectorAll(".lb-name-btn").forEach((btn) => btn.addEventListener("click", () => toggleDetail(box, btn)));
-    };
+      );    };
     draw();
   }
 

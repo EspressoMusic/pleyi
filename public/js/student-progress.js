@@ -11,6 +11,7 @@ window.StudentProgress = (() => {
   // stays the site's (no hello with the student's name, no student menu).
   const SESSION_KEY = "pleyi-student-session";
   const KEY_PATTERN = /^[A-Za-z0-9_-]{20,64}$/;
+  const PEEK = new URLSearchParams(location.search).has("peek");
   let profilePromise = null;
 
   function key() {
@@ -127,12 +128,22 @@ window.StudentProgress = (() => {
     fetch("/api/reminder/practiced", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ endpoint: saved.endpoint, daily, lang: window.PLEYI_LANG === "en" ? "en" : "he" }),
+      body: JSON.stringify({ endpoint: saved.endpoint, daily, lang: (window.PLEYI_LANG || "he") !== "he" ? "en" : "he" }),
       keepalive: true,
     }).catch(() => {});
   }
 
+  // A topic finished or a certificate earned by what was just saved:
+  // "כל הכבוד!!!" on the screen (celebrate.js).
+  function cheer(data) {
+    if (data?.achievements?.length) window.PleyiCelebrate?.achievements(data.achievements);
+  }
+
   async function record(activity) {
+    // The teacher's look before adding a lesson (?peek=1, the diary's
+    // "צפייה"): nothing is saved, not even to a student's file this device
+    // once opened.
+    if (PEEK) return null;
     notePractice(activity);
     const current = key();
     if (!current) return null;
@@ -148,6 +159,7 @@ window.StudentProgress = (() => {
       const data = await res.json();
       const result = { earned: data.earned || 0, points: data.points || null, ...(data.daily ? { daily: data.daily } : {}) };
       if (result.points) window.dispatchEvent(new CustomEvent("pleyi:points", { detail: result }));
+      cheer(data);
       return result;
     } catch (err) {
       console.warn("progress save failed", err);
@@ -159,6 +171,7 @@ window.StudentProgress = (() => {
   // { ok, earned, points } or { ok: false, error, done } — `done` when the
   // test was handed in already (on this device or another).
   async function submitTest(activity) {
+    if (PEEK) return { ok: false, error: "בתצוגה מקדימה המבחן לא נשמר" };
     const current = key();
     if (!current) return { ok: false, error: "המבחן נשמר רק מהקישור האישי" };
     try {
@@ -173,6 +186,7 @@ window.StudentProgress = (() => {
       profilePromise = null;
       const result = { ok: true, earned: data.earned || 0, points: data.points || null };
       if (result.points) window.dispatchEvent(new CustomEvent("pleyi:points", { detail: result }));
+      cheer(data);
       return result;
     } catch {
       return { ok: false, error: "אין חיבור לאינטרנט — המבחן לא נשמר עדיין" };

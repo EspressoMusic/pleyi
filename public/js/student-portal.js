@@ -72,7 +72,10 @@
     }
     // A task from the teacher's diary may be in a school subject's area (`page`).
     const page = /^\/[a-z/-]+$/.test(hw.page || "") ? hw.page : "/services/english";
-    return `${page}?s=${encodeURIComponent(key)}#${encodeURIComponent(hw.topicId)}/${encodeURIComponent(hw.exerciseId)}`;
+    // &from=tasks: leaving the exercise, or finishing it, comes back here to
+    // the tasks, not to the topic's page (english-learning.js, user request
+    // 2026-12-09).
+    return `${page}?s=${encodeURIComponent(key)}&from=tasks#${encodeURIComponent(hw.topicId)}/${encodeURIComponent(hw.exerciseId)}`;
   }
 
   // A task from the teacher's diary opens on its lesson's day (`opensOn`):
@@ -115,10 +118,14 @@
   const exerciseIcon = (level) =>
     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="15" height="19" rx="2.5"/><path d="M3 7h4M3 12h4M3 17h4"/><text class="stu-ex-num" x="13" y="16.4" text-anchor="middle">${level}</text></svg>`;
 
-  // A task looks much as its exercise does on the topic page
-  // (english-learning.js exerciseCard): the notebook with the level, the
-  // name and the yellow "לתרגול" — no "i". "בוצע" / "באיחור" is a tag on
-  // the card's top edge.
+  // The gold star stuck on a done sticker, as on the topic page.
+  const DONE_STAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8L12 2.8Z"/></svg>`;
+
+  // A task is a die-cut sticker, as the exercises on the topic page
+  // (english-learning.js stickerCard; the user's ask, 2026-12-09): the
+  // notebook with the level and the name, no button and no "i". Gray until
+  // done, then the level's colour and a gold star. "באיחור" / "נפתח ב…" is
+  // a tag on the sticker's top edge.
   // A lesson's practice from the diary (type "set") has a notebook pile for
   // an icon, and once started, how many of its exercises are done.
   function homeworkCard(hw) {
@@ -126,29 +133,30 @@
     const lesson = hw.type === "lesson";
     const set = hw.type === "set";
     const locked = isLocked(hw);
-    const tag = hw.doneAt
-      ? `<span class="stu-ex-tag is-done">${ICONS.statusDone}<span>${lesson ? "צפית" : "בוצע"}</span></span>`
-      : locked
-        ? `<span class="stu-ex-tag is-locked">${ICONS.lock}<span>${esc(opensLabel(hw.opensOn))}</span></span>`
-        : late
-          ? `<span class="stu-ex-tag is-late">${ICONS.clock}<span>באיחור</span></span>`
-          : "";
-    const icon = lesson ? TASK_ICONS.lesson : set ? TASK_ICONS.set : exerciseIcon(TYPE_LEVEL[hw.type] || 1);
+    const done = !!hw.doneAt;
+    const tag = locked
+      ? `<span class="stu-ex-tag is-locked">${ICONS.lock}<span>${esc(opensLabel(hw.opensOn))}</span></span>`
+      : late
+        ? `<span class="stu-ex-tag is-late">${ICONS.clock}<span>באיחור</span></span>`
+        : "";
+    const level = lesson ? "lesson" : set ? 1 : TYPE_LEVEL[hw.type] || 1;
+    const icon = lesson ? TASK_ICONS.lesson : set ? TASK_ICONS.set : exerciseIcon(level);
     const total = set ? (hw.items || []).length : 0;
     const did = set ? (hw.parts || []).length : 0;
-    const progress = set && !hw.doneAt && !locked && did ? `<span class="stu-ex-sub">${did} מתוך ${total} תרגילים</span>` : "";
+    const progress = set && !done && !locked && did ? `<span class="stu-ex-sub">${did} מתוך ${total} תרגילים</span>` : "";
+    const doneSr = done ? `<span class="stu-ex-sr">${lesson ? " (צפית)" : " (בוצע)"}</span>` : "";
     const title = locked
       ? `<span class="stu-ex-title">${esc(hw.exerciseTitle)}</span>`
-      : `<a class="stu-ex-title" href="${esc(exerciseUrl(hw))}">${esc(hw.exerciseTitle)}</a>`;
+      : `<a class="stu-ex-title" href="${esc(exerciseUrl(hw))}">${esc(hw.exerciseTitle)}${doneSr}</a>`;
     return `
-      <li class="stu-ex-card${locked ? " is-locked" : ""}">
+      <li class="stu-ex-card stu-ex-card--${level}${done ? " is-done" : ""}${locked ? " is-locked" : ""}">
         ${tag}
-        <span class="stu-ex-icon${lesson || set ? "" : " stu-ex-icon--level"}">${icon}</span>
+        <span class="stu-ex-icon">${icon}</span>
         <span class="stu-ex-text">
           ${title}
           ${progress}
         </span>
-        ${locked ? "" : `<span class="stu-ex-action" aria-hidden="true">${lesson ? "לשיעור" : hw.topicId === "placement" ? "למבחן" : "לתרגול"}</span>`}
+        ${done ? `<span class="stu-ex-star" aria-hidden="true">${DONE_STAR}</span>` : ""}
       </li>`;
   }
 
@@ -517,7 +525,7 @@
   function testsHtml(student) {
     const list = sortedTests(student.tests || []);
     if (!list.length) return "";
-    return boxHtml("מבחנים", list.filter(testIsOpen).length, `<ol class="stu-hw-list">${list.map(testCard).join("")}</ol>`);
+    return boxHtml("", list.filter(testIsOpen).length, `<ol class="stu-hw-list">${list.map(testCard).join("")}</ol>`);
   }
 
   /* ── The tasks tab: the homework, and the tests when the teacher sent
@@ -525,6 +533,9 @@
      left, then a row for each. ── */
 
   function boxHtml(title, left, details, extra = "") {
+    // No title (the tests and the homework, 2026-12-09): just the rows,
+    // straight on the page.
+    if (!title) return `<section class="stu-box stu-box--plain${extra ? ` ${extra}` : ""}">${details}</section>`;
     // No "how many left" pill — only a "done" mark once nothing is left.
     const count = left ? "" : `<span class="stu-box-count is-done">${ICONS.check}הכול בוצע</span>`;
     return `
@@ -608,9 +619,8 @@
     // The homework sits under the tests, when the teacher sent any; with no
     // homework, one line.
     const homework = list.length
-      ? boxHtml("משימות", left, `<ul class="stu-ex-grid">${list.map(homeworkCard).join("")}</ul>`, "stu-box--ex")
-      : `<section class="stu-box stu-box--empty">
-          <h2 class="stu-box-title"><span class="stu-key">משימות</span></h2>
+      ? boxHtml("", left, `<ul class="stu-ex-grid">${list.map(homeworkCard).join("")}</ul>`, "stu-box--ex")
+      : `<section class="stu-box stu-box--plain stu-box--empty">
           <p class="stu-box-none">${locked.length ? "אין משימות פתוחות היום" : "המורה לא השאיר משימות בינתיים"}</p>
         </section>`;
     // What the teacher planned for the coming days: locked until its day.
@@ -644,7 +654,12 @@
      than one, buttons on top pick it — at first the one practiced last. ── */
 
   // What the page can show, by the link's #hash; the tasks when there's none.
-  const VIEWS = ["tasks", "class", "daily", "map", "prizes", "library"];
+  const VIEWS = ["tasks", "class", "daily", "map", "prizes", "board", "library"];
+
+  // The map as one winding road with a dot per topic (progress-road.js) —
+  // the same map the teacher sees in the student's file. false brings back
+  // the stage cards below.
+  const ROAD_MAP = true;
 
   const STATUS = {
     done: { node: "סיימת", about: "סיימת את כל הנושא — כל הכבוד!" },
@@ -689,9 +704,23 @@
     if (!fromSite) history.replaceState(null, "", location.pathname + location.search);
   })();
 
+  // The map's links tell the page they open (english-learning.js) that the
+  // student came from the map: leaving the lesson or exercise, or finishing
+  // it, goes back here (user request, 2026-12-09). Not on the teacher's screen.
+  const FROM_MAP = teacherView ? "" : "&from=map";
+
   function topicUrl(topic) {
     const page = SUBJECT_PAGES[shown.id] || `/services/${shown.id}`;
-    return `${page}?s=${encodeURIComponent(key)}#${encodeURIComponent(topic.id)}`;
+    return `${page}?s=${encodeURIComponent(key)}${FROM_MAP}#${encodeURIComponent(topic.id)}`;
+  }
+
+  // A tap on a topic on the map: its lesson, open over the topic's page
+  // (english-learning.js #<topic>/lesson-<id>, as a lesson task's link).
+  // On the teacher's screen without ?s=, which would link it to the student.
+  function lessonUrl(topic, lesson) {
+    const page = SUBJECT_PAGES[shown.id] || `/services/${shown.id}`;
+    const linked = teacherView ? "" : `?s=${encodeURIComponent(key)}${FROM_MAP}`;
+    return `${page}${linked}#${encodeURIComponent(topic.id)}/lesson-${encodeURIComponent(lesson.id)}`;
   }
 
   function percent(topic) {
@@ -837,6 +866,14 @@
     const english = { id: "english", title: "אנגלית", map: student.map };
     const list = [english, ...(student.subjects || [])].filter((subject) => subject.map?.here);
     return list.length ? list : [english];
+  }
+
+  // The map's sign switches to any subject: the ones above first, then the
+  // ones not started yet (the user's ask, 2026-12-09).
+  function signSubjects(student) {
+    const english = { id: "english", title: "אנגלית", map: student.map };
+    const all = [...mapSubjects(student), english, ...(student.subjects || []), ...(student.moreSubjects || [])];
+    return all.filter((subject, i) => subject.map?.stages?.length && all.findIndex((other) => other.id === subject.id) === i);
   }
 
   function lastPractice(map) {
@@ -999,37 +1036,25 @@
   }
 
   // Where to go on: the topic the student practiced last while it isn't
-  // done, or else the first one after it on the road that isn't (then from
-  // the road's start, then the vocabulary topics). None once all are done.
+  // done, or else the next one on the road that isn't (progress-road.js).
   function nextTopic(map) {
-    const road = map.stages.filter((stage) => !stage.side).flatMap((stage) => stage.topics);
-    const side = map.stages.filter((stage) => stage.side).flatMap((stage) => stage.topics);
-    const open = (topic) => topic.status !== "done";
-    // Just after a placement test: the first open topic from its stage on.
-    const placed = placedStage(map);
-    if (placed >= 0) {
-      const from = road.indexOf(map.stages[placed].topics[0]);
-      const after = from >= 0 ? road.slice(from).find(open) : null;
-      if (after) return after;
-    }
-    const here = [...road, ...side].find((topic) => topic.id === map.here);
-    if (here && open(here)) return here;
-    return road.slice(road.indexOf(here) + 1).find(open) || road.find(open) || side.find(open) || null;
+    return window.ProgressRoad.nextTopic(map);
   }
 
   function mapHtml(student) {
     return `
-      <div class="stu-map">${mapBodyHtml(student)}</div>
+      <div class="stu-map${ROAD_MAP ? " is-road" : ""}">${mapBodyHtml(student)}</div>
       <dialog class="stu-dlg" id="stuTopicDlg" aria-labelledby="stuDlgTitle"></dialog>`;
   }
 
   function mapBodyHtml(student) {
     const list = mapSubjects(student);
     shown =
-      list.find((subject) => subject.id === pickedSubject) ||
+      signSubjects(student).find((subject) => subject.id === pickedSubject) ||
       list.reduce((last, subject) => (lastPractice(subject.map) > lastPractice(last.map) ? subject : last));
     const map = shown.map;
     if (!map?.stages?.length) return `<p class="stu-lead">לא הצלחנו לטעון את המפה. נסו לרענן.</p>`;
+    if (ROAD_MAP) return `<div id="stuRoad"></div>`;
     const start = startPoint(map);
     const firsts = firstNums(map.stages);
     // Where the student goes on: its stage's card says so (not the teacher's).
@@ -1106,6 +1131,31 @@
       </div>`;
   }
 
+  // The road (progress-road.js) of the subject shown; the subject on top of
+  // it switches to another one the student practiced.
+  function mountRoad(student) {
+    const host = document.getElementById("stuRoad");
+    if (!host) return;
+    window.ProgressRoad.mount(host, shown.map, {
+      who: teacherView ? "teacher" : "student",
+      topicUrl,
+      lessonUrl,
+      // A stage's stop: its summary test (english-learning.js #stage-test),
+      // for the student only — on the teacher's screen ?s= would link it.
+      testUrl:
+        teacherView || shown.id !== "english"
+          ? null
+          : (test) => `/services/english?s=${encodeURIComponent(key)}${FROM_MAP}#stage-test/${encodeURIComponent(test.id)}`,
+      subjects: signSubjects(student).map(({ id, title }) => ({ id, title })),
+      subject: shown.id,
+      onSubject: (id) => {
+        pickedSubject = id;
+        app.querySelector(".stu-map").innerHTML = mapBodyHtml(student);
+        mountRoad(student);
+      },
+    });
+  }
+
   function setStageOpen(card, open) {
     card.classList.toggle("is-open", open);
     card.querySelector(".stu-stage-open").setAttribute("aria-expanded", String(open));
@@ -1116,6 +1166,7 @@
     const box = app.querySelector(".stu-map");
     const dialog = document.getElementById("stuTopicDlg");
     if (box) bindFinish(box);
+    if (ROAD_MAP) mountRoad(student);
     box?.addEventListener("click", (e) => {
       // The box on top: the subjects the student started, to switch to.
       if (e.target.closest(".stu-tank") && dialog) {
@@ -1164,6 +1215,7 @@
       pickedSubject = pick.dataset.subject;
       box.innerHTML = mapBodyHtml(student);
       bindFinish(box);
+      if (ROAD_MAP) mountRoad(student);
       box.querySelector(".stu-tank")?.focus();
     });
   }
@@ -1321,8 +1373,33 @@
   }
 
   /* ── The library is a page of its own: the English area for a student who
-     learns English only, else the site's lesson library — each with this
-     page's bar at the bottom (StudentBar.libraryUrl, student-bar.js). ── */
+     learns English only, else the site's lesson library (StudentBar.
+     libraryUrl, student-bar.js). Off the bar since 2026-12-09 — the
+     leaderboard took its square; an old #library link still goes there. ── */
+
+  /* ── "טבלת השיאים" (#board): the class leaderboard — every student of the
+     same teacher, by the points they earned (leaderboard.js draws the week /
+     all-time tabs and the rows; StudentProgress.leaderboard() loads them). ── */
+
+  function boardHtml() {
+    return `
+      <section class="stu-board" aria-label="טבלת השיאים">
+        <div class="stu-board-list" id="stuBoard"><p class="lb-empty">טוען את הטבלה…</p></div>
+        ${window.Leaderboard?.rulesHtml() || ""}
+      </section>`;
+  }
+
+  // A newer render (a hash change, a live update) drops an older load.
+  let boardRun = 0;
+
+  async function bindBoard() {
+    const run = ++boardRun;
+    const box = document.getElementById("stuBoard");
+    const data = await window.StudentProgress?.leaderboard();
+    if (run !== boardRun || !box?.isConnected) return;
+    if (data && window.Leaderboard) window.Leaderboard.bind(box, data.rows);
+    else box.innerHTML = `<p class="lb-empty">לא הצלחנו לטעון את הטבלה. בדקו את החיבור ונסו שוב.</p>`;
+  }
 
   /* ── "My prizes": the certificates, then the stickers. A sticker the
      student earned since they last opened this tab is marked new (this
@@ -1604,14 +1681,15 @@
       : tab === "daily" ? dailyHtml(student.daily)
       : tab === "map" ? mapHtml(student)
       : tab === "prizes" ? prizesHtml(student)
+      : tab === "board" ? boardHtml()
       : tasksHtml(student);
     // A dot on the prizes while a new sticker or certificate waits there.
     const fresh = tab !== "prizes" && ((STICKERS_ON && newStickers(student).length > 0) || (window.StudentProgress?.newCertificates(student) || []).length > 0);
     const classDot = classes.length ? newPosts(student).length > 0 : null;
     // The other tabs have a small way back to the tasks in the corner — not
     // the daily challenge (its square on the bar leads back instead), the
-    // map or the certificates.
-    const back = ["tasks", "daily", "map", "prizes"].includes(tab)
+    // map, the certificates or the leaderboard.
+    const back = ["tasks", "daily", "map", "prizes", "board"].includes(tab)
       ? ""
       : `<a class="stu-back-btn" href="#tasks" aria-label="חזרה לשיעורי הבית">${ICONS.arrow}<span>חזרה</span></a>`;
     // On top: hello on the tasks; the other tabs have no title.
@@ -1622,6 +1700,7 @@
       ${body}`;
     if (tab === "map") bindMap(student);
     else if (tab === "prizes") bindPrizes(student);
+    else if (tab === "board") bindBoard();
     else if (tab === "class") bindClass();
     else if (tab === "tasks") bindTasks();
     // "תזכורת יומית" (daily-reminder.js) at the bottom of the tasks: a tap on

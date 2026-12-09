@@ -95,16 +95,11 @@
   "ביום שעוד לא תרגלת, הטלפון יזכיר לך.": "On a day you haven't practiced yet, your phone will remind you.",
   "מראשון עד חמישי. לא בשישי, בשבת ובחגים.": "Sunday to Thursday. Not on Friday, Shabbat or holidays.",
   "נשלחה!": "Sent!",
-  "שיעורי בית אוטומטיים": "Automatic homework",
-  "חיזוק: [[0]]": "Extra practice: [[0]]",
-  "כשהתלמידים יתרגלו, האתר יבנה מכאן שיעורי בית על מה שקשה לכיתה.": "Once your students practice, the site will build homework here on what the class finds hard.",
-  "הכיתה מצליחה בכל הנושאים שתרגלה. אין כרגע מה לחזק.": "The class is doing well in every topic it practiced. Nothing to work on right now.",
-  "האתר בחר את הנושאים שהכי קשים לכיתה.": "The site picked the topics the class finds hardest.",
-  "כל תלמיד יקבל תרגול אחד של [[0]] שאלות רק עליהם.": "Every student gets one practice of [[0]] questions on just these topics.",
+  "אין בנושא הזה שיעור לשליחה": "This topic has no lesson to send",
+  "הנושא הזה כבר במשימות ועוד לא בוצע": "This topic is already in the tasks and not done yet",
+  "הנושא נשלח כמשימה": "The topic was sent as a task",
+  "שליחה כמשימה": "Send as a task",
   "שליחה לכל התלמידים": "Send to all students",
-  "שיעורי הבית נשלחו לתלמיד אחד": "The homework was sent to one student",
-  "שיעורי הבית נשלחו ל-[[0]] תלמידים": "The homework was sent to [[0]] students",
-  "שיעורי הבית האלה כבר במשימות של כולם": "Everyone already has this homework in their tasks",
   "ההרשמה לתזכורת לא תקינה": "The reminder sign-up isn't valid",
   "אי אפשר להירשם כרגע": "You can't sign up right now",
   "הרצף שלך בסכנה": "Your streak is in danger",
@@ -130,5 +125,6 @@
   "נשמרים: כתובת ההתראות שהדפדפן נותן למכשיר, השעה שבחרתם, השפה, הדף שנפתח בלחיצה, ואם זה הטלפון של תלמיד עם קישור אישי — המפתח של הקישור.": "We keep: the notification address the browser gives the device, the hour you picked, the language, the page a tap opens, and — on the phone of a student with a personal link — that link's key.",
   "כדי לדעת אם לשלוח תזכורת, נשמר גם היום האחרון שבו תרגלתם במכשיר הזה והרצף באתגר היומי. לא נשמרים שם, מייל או מספר טלפון.": "To know whether to send a reminder, we also keep the last day you practiced on this device and your daily challenge streak. No name, email or phone number is kept.",
   "<strong>שירות ההתראות של הדפדפן</strong> (Google בכרום ובאנדרואיד, Apple באייפון, Mozilla בפיירפוקס) — מעביר את התזכורת היומית לטלפון. הוא מקבל רק את נוסח התזכורת, מוצפן.": "<strong>The browser's notification service</strong> (Google in Chrome and on Android, Apple on iPhone, Mozilla in Firefox) — delivers the daily reminder to the phone. It gets only the reminder's text, encrypted.",
-  "<strong>התזכורת היומית</strong> — עד שתכבו אותה, או עד ששירות ההתראות יודיע שהכתובת כבר לא פעילה (למשל, אחרי שהאפליקציה נמחקה).": "<strong>The daily reminder</strong> — until you turn it off, or until the notification service reports that the address is no longer active (for example, after the app was removed)."
+  "<strong>התזכורת היומית</strong> — עד שתכבו אותה, או עד ששירות ההתראות יודיע שהכתובת כבר לא פעילה (למשל, אחרי שהאפליקציה נמחקה).": "<strong>The daily reminder</strong> — until you turn it off, or until the notification service reports that the address is no longer active (for example, after the app was removed).",
+  "חזרה לבית": "Back home"
 }

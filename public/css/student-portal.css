@@ -40,9 +40,9 @@ body.stu-body {
 
 .stu-hello {
   margin: 0;
-  font-family: "Playpen Sans Hebrew", var(--font-sans);
+  font-family: var(--title-font, "Fredoka"), var(--font-sans);
   font-size: clamp(1.8rem, 7vw, 2.5rem);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.3;
   text-align: center;
   color: var(--ink);
@@ -131,6 +131,16 @@ body.stu-body {
   height: 100%;
 }
 
+/* Tests and homework without a title (2026-12-09): one list, so the
+   section padding between them goes. */
+.stu-box--plain:has(+ .stu-box--plain) {
+  padding-bottom: 0;
+}
+
+.stu-box--plain + .stu-box--plain {
+  padding-top: 0;
+}
+
 /* No homework yet: one line. */
 .stu-box--empty .stu-box-title {
   text-align: center;
@@ -150,50 +160,74 @@ body.stu-body {
   }
 }
 
-/* ── The tasks: cards just like the exercise cards on the topic page
-   (english-learning.css .eng-ex-card) — two in a row, one on phones. ── */
+/* ── The tasks: die-cut stickers, as the exercises on the topic page
+   (english-learning.css .eng-stk; the user's ask, 2026-12-09) — a white
+   frame, a little tilt, a soft shadow, the icon and the name, no button.
+   Not done = faded gray; done = the level's colour and a gold star. Fixed
+   colours, so the text stays black in every theme. ── */
 .stu-box--ex {
   max-width: none;
 }
 
 .stu-ex-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 22px 16px;
   margin: 0;
-  padding: 0;
+  padding: 14px 6px 4px;
   list-style: none;
 }
 
-/* Room for the "בוצע" / "באיחור" tags on the cards' top edge. */
-.stu-ex-grid:has(.stu-ex-tag) {
-  row-gap: 24px;
-  padding-top: 10px;
+.stu-ex-card {
+  --stk: #b2f2bb;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 72px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 5px solid #fff;
+  border-radius: 16px;
+  background: #e3e7e8;
+  color: #3d4548;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  rotate: 2deg;
+  transition: scale 0.15s ease;
 }
 
-.stu-ex-card {
-  position: relative;
-  container-type: inline-size;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px 14px;
-  padding: 16px;
-  border: 3px solid var(--ink);
-  border-radius: 18px;
-  background: #eaf5ff;
-  color: var(--ink);
-  box-shadow: 4px 5px 0 0 var(--ink);
-  transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+.stu-ex-card:nth-child(4n + 2) {
+  rotate: -2.5deg;
+}
+
+.stu-ex-card:nth-child(4n + 3) {
+  rotate: -1.5deg;
+}
+
+.stu-ex-card:nth-child(4n) {
+  rotate: 2.5deg;
+}
+
+.stu-ex-card--2 {
+  --stk: #ffd8a8;
+}
+
+.stu-ex-card--3 {
+  --stk: #fcc2d7;
+}
+
+.stu-ex-card--lesson {
+  --stk: #a5d8ff;
+}
+
+.stu-ex-card.is-done {
+  background: var(--stk);
+  color: #000;
 }
 
 .stu-ex-card:hover,
 .stu-ex-card:has(.stu-ex-title:focus-visible) {
-  transform: translateY(-2px);
-  background: #d6ebff;
-  box-shadow: 5px 7px 0 0 var(--ink);
+  scale: 1.05;
 }
 
 .stu-ex-card:has(.stu-ex-title:focus-visible) {
@@ -202,21 +236,11 @@ body.stu-body {
 }
 
 .stu-ex-icon {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
-  background: var(--memteal);
+  flex: none;
+  display: flex;
 }
 
 .stu-ex-icon svg {
-  width: 24px;
-  height: 24px;
-}
-
-.stu-ex-icon--level svg {
   width: 30px;
   height: 30px;
 }
@@ -237,11 +261,11 @@ body.stu-body {
   gap: 2px;
 }
 
-/* The name's link stretches over the whole card. */
-.stu-ex-title {
-  font-size: 1.08rem;
-  font-weight: 900;
-  line-height: 1.25;
+/* The name's link stretches over the whole sticker. */
+.stu-ex-card .stu-ex-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.2;
   color: inherit;
   text-decoration: none;
   text-wrap: balance;
@@ -259,23 +283,44 @@ body.stu-body {
   outline: none;
 }
 
-.stu-ex-action {
-  flex-shrink: 0;
-  padding: 5px 15px;
-  border: 3px solid var(--ink);
-  border-radius: 999px;
-  background: var(--memyellow);
-  box-shadow: 2px 3px 0 0 var(--ink);
-  font-size: 0.9rem;
-  font-weight: 900;
-  line-height: 1.65;
+.stu-ex-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/* "בוצע" / "באיחור": a tag on the card's top edge; taps go through it. */
+/* A gold star stuck on the done sticker's corner, with its own white edge. */
+.stu-ex-star {
+  position: absolute;
+  top: -16px;
+  inset-inline-end: -14px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.3));
+  pointer-events: none;
+}
+
+.stu-ex-star svg {
+  width: 100%;
+  height: 100%;
+}
+
+.stu-ex-star path {
+  fill: #ffd43b;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+/* "באיחור" / "נפתח ב…": a tag on the sticker's top edge; taps go through it. */
 .stu-ex-tag {
   position: absolute;
-  top: -13px;
-  inset-inline-start: 18px;
+  top: -15px;
+  inset-inline-start: 12px;
   z-index: 2;
   pointer-events: none;
   display: inline-flex;
@@ -298,14 +343,6 @@ body.stu-body {
   height: 18px;
 }
 
-.stu-ex-tag.is-done {
-  background: var(--stu-done-soft);
-}
-
-.stu-ex-tag.is-done svg {
-  color: var(--stu-done);
-}
-
 .stu-ex-tag.is-late {
   background: var(--stu-late-soft);
 }
@@ -314,28 +351,18 @@ body.stu-body {
   color: var(--stu-late);
 }
 
-/* A task from the teacher's diary before its day: locked, no button, the
-   day it opens on its tag. */
+/* A task from the teacher's diary before its day: locked, paler, the day
+   it opens on its tag. */
 .stu-ex-tag.is-locked {
   background: #fff3c4;
 }
 
 .stu-ex-card.is-locked {
-  background: #e3e9ef;
+  opacity: 0.75;
 }
 
 .stu-ex-card.is-locked:hover {
-  transform: none;
-  background: #e3e9ef;
-  box-shadow: 4px 5px 0 0 var(--ink);
-}
-
-.stu-ex-card.is-locked .stu-ex-icon {
-  background: #c5d0da;
-}
-
-.stu-ex-card.is-locked .stu-ex-title {
-  color: #2c3a47;
+  scale: none;
 }
 
 /* "נפתח בקרוב" sits right under the tasks (styles.css pads every <section>). */
@@ -350,85 +377,31 @@ body.stu-body {
 
 /* A lesson's practice under way: how many of its exercises are done. */
 .stu-ex-sub {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 800;
   color: #24313d;
 }
 
-/* A narrow card: the button gets a row of its own under the name. */
-@container (max-width: 340px) {
-  .stu-ex-card .stu-ex-text {
-    flex-basis: calc(100% - 76px);
-  }
-}
-
-@media (max-width: 768px) {
+/* A computer: bigger stickers and text, as on the topic page. */
+@media (min-width: 900px) {
   .stu-ex-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Phones: a smaller icon and pill, as on the topic page. */
-@media (max-width: 600px) {
-  .stu-ex-grid {
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 24px 20px;
   }
 
   .stu-ex-card {
+    min-height: 84px;
     gap: 10px;
-    padding: 12px;
-    border-radius: 16px;
+    padding: 10px 14px;
   }
 
-  .stu-ex-card .stu-ex-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
-  }
-
-  .stu-ex-card .stu-ex-icon--level svg {
-    width: 26px;
-    height: 26px;
-  }
-
-  .stu-ex-card .stu-ex-icon:not(.stu-ex-icon--level) svg {
-    width: 22px;
-    height: 22px;
-  }
-
-  .stu-ex-title {
-    font-size: 1.02rem;
-  }
-
-  .stu-ex-card .stu-ex-action {
-    padding: 4px 12px;
-    font-size: 0.85rem;
-  }
-}
-
-@media (max-width: 400px) {
-  .stu-ex-card {
-    gap: 8px;
-    padding: 10px;
-  }
-
-  .stu-ex-card .stu-ex-icon {
+  .stu-ex-icon svg {
     width: 36px;
     height: 36px;
   }
 
-  .stu-ex-card .stu-ex-icon--level svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  .stu-ex-title {
-    font-size: 0.98rem;
-  }
-
-  .stu-ex-card .stu-ex-action {
-    padding: 4px 10px;
-    font-size: 0.8rem;
+  .stu-ex-card .stu-ex-title {
+    font-size: 1.2rem;
   }
 }
 
@@ -1010,6 +983,11 @@ body.stu-body {
 .stu-map {
   max-width: 460px;
   margin: 14px auto 0;
+}
+
+/* The map as one road (progress-road.css): the whole page's width. */
+.stu-map.is-road {
+  max-width: none;
 }
 
 /* On top: how far the student got on the whole path — a box that fills
@@ -2508,6 +2486,50 @@ button.stu-finish-cup:focus-visible {
 
 .stu-prizes.is-certs .stu-cert-tiles {
   margin-top: 0;
+}
+
+/* ── "טבלת השיאים" (#board): the class leaderboard (leaderboard.js /
+   leaderboard.css) in a soft blue box; its rows, tabs and box tinted,
+   never white, each with the hard shadow. ── */
+
+.stu-board {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 520px;
+  margin: 8px auto 0;
+  padding: 14px 14px 16px;
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  background: #d6ebff;
+  box-shadow: 4px 5px 0 0 var(--ink);
+  color: var(--ink);
+}
+
+.stu-board .lb-tabs {
+  background: #e0fbf8;
+  box-shadow: 3px 4px 0 0 var(--ink);
+}
+
+.stu-board .lb-list {
+  gap: 10px;
+}
+
+.stu-board .lb-row {
+  background: #e0fbf8;
+  box-shadow: 3px 4px 0 0 var(--ink);
+}
+
+.stu-board .lb-row.is-me {
+  background: var(--memyellow);
+}
+
+.stu-board .lb-board {
+  padding: 0 4px 4px 0;
+}
+
+.stu-board .lb-rules {
+  text-align: start;
 }
 
 /* A tile per stage, each in its own color: the number in a dashed circle

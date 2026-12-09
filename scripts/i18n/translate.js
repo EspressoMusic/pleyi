@@ -1,26 +1,29 @@
 /* Fills i18n/en.json — the English of every Hebrew unit in i18n/units.json
    (made by scripts/i18n/extract.js) — with Gemini (GEMINI_API_KEY in .env).
+   With --lang es it fills i18n/es.json (Spanish) the same way.
 
    It sends the units in batches, checks each answer (the same tags, [[n]]
    places, math bits and bold marks as the Hebrew) and saves after every
    batch, so it can stop and go on later. Units that fail the check are
    tried again one by one; what still fails stays in Hebrew.
 
-   Run: node scripts/i18n/translate.js [--limit N] [--workers N] [--only file-part] */
+   Run: node scripts/i18n/translate.js [--lang es] [--limit N] [--workers N] [--only file-part] */
 
 require("dotenv").config({ quiet: true });
 const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..", "..");
-const UNITS = path.join(ROOT, "i18n", "units.json");
-const DICT = path.join(ROOT, "i18n", "en.json");
-const FAILS = path.join(ROOT, "i18n", "failed.json");
-
 const arg = (name, def) => {
   const i = process.argv.indexOf(name);
   return i >= 0 ? process.argv[i + 1] : def;
 };
+const LANG = arg("--lang", "en");
+if (!["en", "es"].includes(LANG)) throw new Error(`unknown --lang ${LANG}`);
+
+const UNITS = path.join(ROOT, "i18n", "units.json");
+const DICT = path.join(ROOT, "i18n", `${LANG}.json`);
+const FAILS = path.join(ROOT, "i18n", LANG === "en" ? "failed.json" : `${LANG}-failed.json`);
 const LIMIT = +arg("--limit", 1e9);
 const WORKERS = +arg("--workers", 6);
 const ONLY = arg("--only", "");
@@ -58,6 +61,29 @@ Rules:
 - If a text is not language (a list of letters, a code, an id), return it unchanged.
 - Hebrew letters or words that are themselves the subject (e.g. "the letter א") may stay in Hebrew; otherwise no Hebrew may remain.
 Return only the JSON object of pairs.`;
+
+const SYSTEM_ES = `You translate the Hebrew website "Pleyschool" (פלייסקול; also "Pleyi") into natural, neutral Latin American Spanish.
+The site has learning games, ready-made lessons (slides, quizzes, practice questions) and class tools for teachers and for kids in grades 1–9. The Spanish site is for Spanish-speaking teachers and kids.
+
+You get a JSON object of numbered Hebrew texts from one file of the site, in the order they appear: buttons, labels, messages, lesson slides, quiz questions and answer options, explanations. Return ONE JSON object with exactly the same keys. Each value is a pair: [the FIRST Hebrew word of that text, copied exactly, then the Spanish translation of the whole text]. Example: {"1": ["בחרו", "Elige la respuesta correcta."], "2": ["שלום", "¡Hola, [[0]]!"]}. The copied word lets us check that every translation sits under its own key — never skip or merge texts.
+
+Rules:
+- Keep unchanged: HTML tags with their attributes (only translate Hebrew attribute values such as title, alt, aria-label, placeholder), HTML entities (&nbsp; &quot; …), emoji, numbers, URLs, e-mail addresses, code and English words already in the text.
+- Placeholders [[0]], [[1]] … stand for values the code fills in (numbers, names, words, HTML). Each one must appear exactly once in your translation; move it if Spanish word order needs it. Example: "לפני [[0]] ימים" → "hace [[0]] días".
+- Bold: "**…**" marks the key words. Put the same number of ** pairs around the matching Spanish words ("**שווים**" → "**iguales**"). Never drop them.
+- Math: keep every $…$ math bit (also a single letter like $x$ or $y$ stays "$x$") (translate only Hebrew words inside it), **bold** markers, {a|b} fractions, √{…}, ___ blanks, \\n line breaks, arrows and symbols. Keep metric units (ס"מ → cm, מ' → m, ק"ג → kg, ש"ח → NIS/₪).
+- Many texts are fragments that code joins with numbers or names. Translate each so the joined result reads naturally; keep leading/trailing punctuation, and use the Spanish opening marks ¿ ¡ inside a whole sentence.
+- Tone: short, simple, friendly, for kids and teachers. Speak to the reader as "tú". Hebrew plural imperatives ("בחרו", "לחצו") become "tú" imperatives ("Elige", "Toca"/"Haz clic"). Use sentence case for labels and buttons.
+- Keep Israeli facts as they are (places, history, holidays, road rules) but use the standard Spanish names (ירושלים → Jerusalén, הכנרת → el mar de Galilea, תנ"ך → la Biblia, צה"ל → las FDI). School grades: כיתה ג' → 3.er grado.
+- The same Hebrew word or phrase must get the same Spanish everywhere (quiz answers are matched by text).
+- The Hebrew site reads right to left, so mirror arrows for Spanish (outside $…$ math): "←" becomes "→" and "→" becomes "←" ("הבא ←" → "Siguiente →", "→ חזרה" → "← Atrás"); the same for ⬅/➡, ◀/▶ and «/».
+- Write "Pleyschool" for פלייסקול. Keep "Pleyi".
+- Lessons that teach English words: keep the English words in English; translate only the Hebrew around them.
+- If a text is not language (a list of letters, a code, an id), return it unchanged.
+- Hebrew letters or words that are themselves the subject (e.g. "the letter א") may stay in Hebrew; otherwise no Hebrew may remain.
+Return only the JSON object of pairs.`;
+
+const PROMPT = LANG === "es" ? SYSTEM_ES : SYSTEM;
 
 const units = JSON.parse(fs.readFileSync(UNITS, "utf8"));
 let dict = {};
@@ -144,12 +170,12 @@ async function callModel(model, files, items) {
   const prompt = `File: ${files.join(", ")}
 ${JSON.stringify(items, null, 1)}`;
   const body = {
-    contents: [{ role: "user", parts: [{ text: model.system ? prompt : `${SYSTEM}
+    contents: [{ role: "user", parts: [{ text: model.system ? prompt : `${PROMPT}
 
 ${prompt}` }] }],
     generationConfig: { temperature: 0.2, maxOutputTokens: /gemma/.test(model.name) ? 32000 : 65000 },
   };
-  if (model.system) body.systemInstruction = { parts: [{ text: SYSTEM }] };
+  if (model.system) body.systemInstruction = { parts: [{ text: PROMPT }] };
   if (model.json) body.generationConfig.responseMimeType = "application/json";
   if (model.think) body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model.name}:generateContent?key=${encodeURIComponent(KEY)}`, {

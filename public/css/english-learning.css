@@ -391,6 +391,15 @@ body.page-english .eng-section {
   color: #000;
 }
 
+/* Closed: only as wide as its label; opens to the full width. */
+.eng-toc:not([open]) {
+  width: fit-content;
+}
+
+.eng-toc:not([open]) > .eng-toc-head {
+  padding: 12px 28px;
+}
+
 .eng-toc-head,
 .eng-toc-stage-head {
   display: flex;
@@ -660,7 +669,7 @@ body.page-english .eng-section {
   top: 10px;
   inset-inline-start: 10px;
   z-index: 2;
-  background: #eaf5ff;
+  background: var(--white);
   transition: scale 0.14s ease, background 0.12s ease;
 }
 
@@ -824,6 +833,44 @@ body.page-english .eng-section {
 
 .eng-settings-btn:active {
   transform: scale(0.92);
+}
+
+/* Inside the "תצוגה מקדימה" window (?peek=1, peek-window.js): a red X in
+   place of the settings closes the window; the back arrow keeps its place
+   (the title stays centered) but is gone (user, 2026-12-09). */
+html.is-peek-window .eng-runner-top .eng-back {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.eng-peek-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #fff;
+  background: #d63c3c;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 2px 3px 0 0 var(--ink);
+  cursor: pointer;
+  transition: scale 0.2s cubic-bezier(0.34, 1.25, 0.64, 1);
+}
+
+.eng-peek-close svg {
+  width: 22px;
+  height: 22px;
+}
+
+.eng-peek-close:hover {
+  scale: 1.06;
+}
+
+.eng-peek-close:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .eng-settings-menu {
@@ -1141,7 +1188,7 @@ body.clean-site .eng-runner-title.font-cartoon {
   width: 32px;
   height: 32px;
   border-width: 2.5px;
-  background: var(--eng-card);
+  background: var(--white);
 }
 
 .eng-lesson-card > .eng-flip-btn svg {
@@ -1709,6 +1756,103 @@ body.clean-site .eng-runner-title.font-cartoon {
   inset-inline-start: auto;
 }
 
+/* The topic test (#<topic>/topic-test) is an exam paper (2026-12-07, the
+   user's pick of 3 designs): lined paper with a red margin on the start
+   side, "topic / grade" blanks on top, the grade circled in red the way a
+   teacher marks it. The page's last note is the paper, and so are the
+   test's intro and grade cards (.eng-paper, at the end of this file). The
+   text on the paper stays black in every theme. */
+.eng-ex-card--topic-test,
+.eng-paper {
+  --paper-red: #e03131;
+  /* Thin, soft lines (2026-12-09: the user wanted them fainter). */
+  --paper-lines: repeating-linear-gradient(to bottom, #eaf5ff 0 37px, #cde1f5 37px 38px);
+  --paper-margin: linear-gradient(to left, transparent 34px, #ff6b6b 34px 36px, transparent 36px);
+}
+
+.eng-ex-card--topic-test:dir(ltr),
+.eng-paper:dir(ltr) {
+  --paper-margin: linear-gradient(to right, transparent 34px, #ff6b6b 34px 36px, transparent 36px);
+}
+
+.eng-ex-card.eng-ex-note.eng-ex-card--topic-test,
+.eng-ex-card.eng-ex-note.eng-ex-card--topic-test:hover:not(:has(.eng-info-btn:hover)),
+.eng-ex-card.eng-ex-note.eng-ex-card--topic-test:has(.eng-card-link:focus-visible) {
+  background: var(--paper-margin), var(--paper-lines);
+}
+
+.eng-ex-card.eng-ex-note.eng-ex-card--topic-test {
+  flex-basis: 100%;
+  max-width: 370px;
+  min-height: 0;
+  padding: 26px 18px 20px;
+  padding-inline-start: 48px;
+  border-radius: 4px;
+  color: #000;
+  /* Not tilted: a tilt made the thin lines jagged (2026-12-09). */
+  rotate: 0deg;
+}
+
+.eng-ex-card--topic-test .eng-ex-note-link {
+  align-items: stretch;
+  width: 100%;
+  text-align: start;
+}
+
+.eng-ex-card.eng-ex-note.eng-ex-card--topic-test .eng-ex-title {
+  margin-top: 8px;
+  font-size: 1.5rem;
+}
+
+.eng-ex-card--topic-test .eng-ex-best {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #000;
+}
+
+.eng-ex-card--topic-test .eng-set-note-icon {
+  display: none;
+}
+
+/* The paper's top line: "topic: …  grade: ___" (or the circled grade). */
+.eng-paper-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 6px 14px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #000;
+}
+
+.eng-paper-head > span {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.eng-paper-blank {
+  display: inline-block;
+  width: 70px;
+  height: 1.2em;
+  border-bottom: 2.5px solid #000;
+}
+
+.eng-paper-grade.font-cartoon {
+  display: inline-grid;
+  place-items: center;
+  min-width: 64px;
+  height: 50px;
+  margin-bottom: -12px;
+  border: 3.5px solid var(--paper-red);
+  border-radius: 50%;
+  color: var(--paper-red);
+  font-size: 1.7rem;
+  line-height: 1;
+  rotate: -8deg;
+}
+
 .eng-empty {
   margin: 0;
   padding: 18px 8px;
@@ -1910,7 +2054,7 @@ body.page-english {
   width: 28px;
   height: 28px;
   border-width: 2.5px;
-  background: #eaf5ff;
+  background: var(--white);
   box-shadow: none;
 }
 
@@ -2046,6 +2190,12 @@ html.eng-runner-open .eng-exercise-view {
 html.eng-runner-open body.page-english .eng-section {
   padding-top: clamp(12px, 2.5dvh, 28px) !important;
   padding-bottom: clamp(12px, 2.5dvh, 28px);
+}
+
+/* Inside the "תצוגה מקדימה" window (peek-window.js): the card ends above
+   the window's floating "בחירה". */
+html.eng-runner-open.is-peek-window body.page-english .eng-section {
+  padding-bottom: 80px !important;
 }
 
 html.eng-runner-open .eng-runner-head {
@@ -4872,83 +5022,13 @@ body.eng-viewer-open {
   color: var(--body);
 }
 
-/* "Words" on a question screen (english-learning.js, wordTap): the button at
-   the end of the progress row, the dots kept in the middle; with it on, every
-   English word is underlined, the open one marked, and its bubble sits on
+/* Words on a question screen (english-learning.js, wordTap): a click on an
+   English word of the question opens it. No button and no line under the
+   words (user, 2026-12-08); the open one is marked, and its bubble sits on
    the page over everything. */
-.eng-progress-row {
-  align-self: center;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: min(100%, 560px);
-  min-height: 42px;
-  padding-inline: 108px;
-}
-
-.eng-progress-row > .eng-progress {
-  width: 100%;
-}
-
-/* Too narrow for both on one line: the button goes under the dots. */
-@media (max-width: 340px) {
-  .eng-progress-row {
-    flex-direction: column;
-    gap: 8px;
-    padding-inline: 0;
-  }
-
-  .eng-progress-row > .eng-words-btn {
-    position: static;
-    translate: none;
-  }
-}
-
-.eng-progress-row > .eng-words-btn {
-  position: absolute;
-  inset-inline-end: 0;
-  top: 50%;
-  translate: 0 -50%;
-}
-
-.eng-words-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 4px 13px;
-  /* a dark frame, like the answers (2026-12-01, user request) */
-  border: 3px solid var(--ink);
-  border-radius: 999px;
-  background: var(--soft-fill, #dbf2ee);
-  box-shadow: 2px 3px 0 0 var(--ink);
-  color: var(--ink);
-  font: 800 1rem/1 var(--font-sans), system-ui, sans-serif;
-  cursor: pointer;
-  transition: scale 0.12s ease, background-color 0.12s ease;
-}
-
-.eng-words-btn svg {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-}
-
-.eng-words-btn:hover {
-  scale: 1.06;
-}
-
-.eng-words-btn[aria-pressed="true"] {
-  background: var(--soft-accent, #00bfae);
-}
-
 .eng-wt {
   cursor: pointer;
   border-radius: 6px;
-  text-decoration: underline dotted 3px var(--soft-accent, #00bfae);
-  text-underline-offset: 0.2em;
-  text-decoration-skip-ink: none;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -4956,7 +5036,6 @@ body.eng-viewer-open {
 .eng-wt.is-on {
   background: #eaf5ff;
   box-shadow: 0 0 0 3px var(--soft-accent, #00bfae);
-  text-decoration: none;
 }
 
 /* One slim rectangle: speaker, word | meaning, with the thin turquoise frame
@@ -4983,13 +5062,15 @@ body.eng-viewer-open {
   gap: 10px;
 }
 
+/* The English word stays whole on one line ("tooths", not "tooth / s"):
+   the meaning beside it wraps instead. */
 .eng-word-pop-en {
-  min-width: 0;
+  flex-shrink: 0;
   font-family: "Varela Round", var(--font-sans), system-ui, sans-serif;
   font-size: 1.45rem;
   font-weight: 800;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .eng-word-pop .eng-speak {
@@ -5036,23 +5117,6 @@ html.eng-runner-open .toast {
   width: max-content;
   max-width: calc(100vw - 32px);
   text-align: center;
-}
-
-/* Pulses when the student tries to answer while it is on. */
-.eng-words-btn.is-nudge {
-  animation: eng-words-nudge 0.45s ease 2;
-}
-
-@keyframes eng-words-nudge {
-  50% {
-    scale: 1.18;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .eng-words-btn.is-nudge {
-    animation: none;
-  }
 }
 
 .eng-dict-base,
@@ -8646,25 +8710,26 @@ span.eng-fc-word {
   }
 }
 
-/* The page title and the placement note on one row (user request,
-   2026-12-02): the title on the right, a small note on its left. */
+/* The page title exactly in the middle, the placement note to its side
+   (user request, 2026-12-08): three columns, the title in the middle one
+   and the note in the left one (RTL: the third). */
 .eng-title-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: clamp(10px, 3vw, 36px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  column-gap: clamp(10px, 3vw, 36px);
 }
 
 .eng-title-row > .hero-title {
+  grid-column: 2;
   min-width: 0;
   margin-inline: 0;
 }
 
 .eng-place-slot {
-  flex: none;
+  grid-column: 3;
+  justify-self: center;
   margin-bottom: 14px;
-  /* a bit further left, away from the title (user request, 2026-12-02) */
-  translate: calc(-1 * clamp(14px, 5vw, 48px)) 0;
 }
 
 .eng-place-slot:empty {
@@ -8672,7 +8737,7 @@ span.eng-fc-word {
 }
 
 .eng-place-slot .eng-place {
-  width: clamp(104px, 24vw, 190px);
+  width: clamp(110px, 16vw, 190px);
   max-width: none;
   gap: 7px;
   padding: 15px 7px 10px;
@@ -8712,6 +8777,40 @@ span.eng-fc-word {
   font-size: clamp(0.7rem, 1.9vw, 0.88rem);
 }
 
+/* A phone has no room beside the centered title: the note goes under it,
+   still centered, the question and the button on one line. */
+@media (max-width: 600px) {
+  .eng-title-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+
+  .eng-title-row > .hero-title,
+  .eng-place-slot {
+    grid-column: 1;
+  }
+
+  .eng-place-slot {
+    margin-bottom: 0;
+  }
+
+  .eng-place-slot .eng-place {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 12px;
+    width: auto;
+    max-width: 100%;
+    padding: 14px 14px 10px;
+    rotate: -1.5deg;
+  }
+
+  .eng-place-slot .eng-place-title,
+  .eng-place-slot .eng-place .eng-place-btn {
+    font-size: 0.95rem;
+  }
+}
+
 .eng-place-text {
   min-width: 0;
 }
@@ -8734,8 +8833,13 @@ span.eng-fc-word {
   font-weight: 800;
 }
 
+/* The placement card's heading: plain bold black, no marker. */
+.eng-place-key {
+  color: #000;
+  font-weight: 900;
+}
+
 /* Bold with the lesson slides' teal marker (.lp-key). */
-.eng-place-key,
 .eng-place-here {
   padding: 0 0.18em;
   border-radius: 6px;
@@ -9796,12 +9900,6 @@ html .eng-read-q-row .eng-read-hint[aria-pressed="true"] {
   }
 }
 
-/* Read and find: no dotted line under the words of the question and its
-   answers (user, 2026-12-03); they still open on a tap. */
-.eng-runner-card--word-hunt .eng-wt {
-  text-decoration: none;
-}
-
 .eng-wh-stack {
   display: grid;
 }
@@ -10015,5 +10113,315 @@ html .eng-read-q-row .eng-read-hint[aria-pressed="true"] {
   .eng-wh-w.is-miss,
   .eng-wh-slot.is-filled {
     animation: none;
+  }
+}
+
+/* The topic test's intro and grade cards: the exam paper (see
+   .eng-ex-card--topic-test). Here, at the end, to beat the soft practice
+   screens' frame (html.eng-soft .eng-runner-card…). */
+.eng-runner-card.eng-paper,
+html.eng-soft .eng-exercise-view .eng-runner-card.eng-paper {
+  padding-inline: 34px 12px;
+  border-radius: 6px;
+  background: linear-gradient(to left, transparent 26px, #ff6b6b 26px 29px, transparent 29px), repeating-linear-gradient(to bottom, #eaf5ff 0 41px, #cde1f5 41px 42px);
+  color: #000;
+}
+
+.eng-runner-card.eng-paper:dir(ltr),
+html.eng-soft .eng-exercise-view .eng-runner-card.eng-paper:dir(ltr) {
+  background: linear-gradient(to right, transparent 26px, #ff6b6b 26px 29px, transparent 29px), repeating-linear-gradient(to bottom, #eaf5ff 0 41px, #cde1f5 41px 42px);
+}
+
+html .eng-runner-card.eng-paper .eng-paper-head {
+  width: 100%;
+  margin-bottom: 6px;
+  font-size: 1.1rem;
+}
+
+html .eng-runner-card.eng-paper .eng-test-topics li {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 1.8rem;
+}
+
+html .eng-runner-card.eng-paper :is(.eng-test-count, .eng-test-resume, .eng-test-status, .eng-results-count, .eng-grade-label) {
+  color: #000;
+}
+
+html .eng-runner-card.eng-paper .eng-test-count {
+  font-size: 1.25rem;
+}
+
+/* The rules: numbered lines on the paper, no box. */
+html .eng-runner-card.eng-paper .eng-test-rules {
+  counter-reset: paper-rule;
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 1.16rem;
+  color: #000;
+}
+
+html .eng-runner-card.eng-paper .eng-test-rules li {
+  counter-increment: paper-rule;
+  padding: 0;
+}
+
+html .eng-runner-card.eng-paper .eng-test-rules li::before {
+  content: counter(paper-rule) ".";
+  position: static;
+  display: inline-block;
+  width: auto;
+  height: auto;
+  margin-inline-end: 8px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-weight: 900;
+}
+
+/* The grade: circled in red, no yellow box. */
+html .eng-runner-card.eng-paper .eng-grade {
+  padding: 8px 0 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+html .eng-runner-card.eng-paper .eng-grade-label,
+html .eng-runner-card.eng-paper .eng-results-count {
+  font-size: 1.3rem;
+}
+
+html .eng-runner-card.eng-paper .eng-score.font-cartoon {
+  display: grid;
+  place-items: center;
+  min-width: 150px;
+  height: 110px;
+  border: 5px solid var(--paper-red);
+  border-radius: 50%;
+  color: var(--paper-red);
+  rotate: -7deg;
+}
+
+/* True / false buttons (2026-12-08, user request): "נכון" is green and
+   "לא נכון" red, before an answer too. Black text and icon on the color.
+   The answer marks (is-right / is-wrong / is-picked / is-selected) still
+   win, since they carry more classes. */
+.eng-tf-btn--true,
+.eng-tf-btn--true:hover:not(:disabled),
+html.eng-soft .eng-tf-btn--true,
+html.eng-soft .eng-tf-btn--true:hover:not(:disabled) {
+  background: #7fd9a3;
+}
+
+.eng-tf-btn--false,
+.eng-tf-btn--false:hover:not(:disabled),
+html.eng-soft .eng-tf-btn--false,
+html.eng-soft .eng-tf-btn--false:hover:not(:disabled) {
+  background: #f59a9a;
+}
+
+.eng-tf-btn--true svg,
+.eng-tf-btn--false svg {
+  color: var(--ink);
+}
+
+/* A topic's practice by level (2026-12-09, the user's pick "מדבקות
+   חתוכות"): a label sticker per level with "x of y" done, then the level's
+   exercises as die-cut stickers — a white frame, a little tilt, a soft
+   shadow, the type's icon and the title. Done = the level's colour and a
+   gold star; not done yet = faded gray, with a bar once started. Fixed
+   colours, so the text stays black in every theme. */
+.eng-stk-level {
+  --stk: #b2f2bb;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+.eng-stk-level--2 {
+  --stk: #ffd8a8;
+}
+
+.eng-stk-level--3 {
+  --stk: #fcc2d7;
+}
+
+.eng-stk-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.eng-stk-label {
+  margin: 0;
+  padding: 2px 14px;
+  background: var(--stk);
+  color: #000;
+  border: 4px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 3px 6px rgba(0, 0, 0, 0.25);
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.3;
+  rotate: -2deg;
+}
+
+.eng-stk-level:nth-child(even) .eng-stk-label {
+  rotate: 2deg;
+}
+
+.eng-stk-count {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.eng-stk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 18px 16px;
+}
+
+.eng-stk {
+  position: relative;
+  display: flex;
+  min-height: 68px;
+  box-sizing: border-box;
+  background: #e3e7e8;
+  color: #3d4548;
+  border: 5px solid #fff;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  overflow: visible;
+  rotate: 2deg;
+  transition: scale 0.15s ease;
+}
+
+.eng-stk:nth-child(4n + 2) {
+  rotate: -2.5deg;
+}
+
+.eng-stk:nth-child(4n + 3) {
+  rotate: -1.5deg;
+}
+
+.eng-stk:nth-child(4n) {
+  rotate: 2.5deg;
+}
+
+.eng-stk.is-done {
+  background: var(--stk);
+  color: #000;
+}
+
+.eng-stk:hover,
+.eng-stk:has(.eng-card-link:focus-visible) {
+  scale: 1.05;
+}
+
+.eng-stk:has(.eng-card-link:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.eng-stk-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  color: inherit;
+}
+
+.eng-stk-icon {
+  display: flex;
+  flex: none;
+}
+
+.eng-stk-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.eng-stk-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.eng-stk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A gold star stuck on the done sticker's corner, with its own white edge. */
+.eng-stk-star {
+  position: absolute;
+  top: -16px;
+  inset-inline-end: -14px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.3));
+  pointer-events: none;
+}
+
+.eng-stk-star svg {
+  width: 100%;
+  height: 100%;
+}
+
+.eng-stk-star path {
+  fill: #ffd43b;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+/* The black "started" bar was removed (2026-12-09, the user's ask); hidden
+   here too in case an old cached script still draws it. */
+.eng-stk-bar {
+  display: none;
+}
+
+.eng-stk-level + .eng-practice-games {
+  margin-top: 6px;
+}
+
+/* A computer: bigger stickers and text, about four a row. */
+@media (min-width: 900px) {
+  .eng-stk-grid {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 22px 20px;
+  }
+
+  .eng-stk {
+    min-height: 82px;
+  }
+
+  .eng-stk-link {
+    gap: 10px;
+    padding: 10px 14px;
+  }
+
+  .eng-stk-icon svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .eng-stk-title {
+    font-size: 1.2rem;
   }
 }

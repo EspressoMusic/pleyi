@@ -216,14 +216,14 @@ window.ENGLISH_LESSON_LEVELS = {
   bagrut: 3,
 };
 
-/* The letters topic's practice sets: the same very easy exercises (capital
-   and small, the letter's name, its sound, a picture's first letter, ABC
-   order) once for the letters of each lesson — A–G, H–T, U–Z — so a student
-   practices only the letters the lesson taught. Every exercise carries its
-   `set`: the topic page shows each set under its own heading, a set doesn't
-   count toward the certificate (lib/english-map.js), and it has no AI-made
-   items (its few letters are all there is). `exactCase` write exercises check
-   the capital / small letter too. */
+/* The letters topic's drills: very easy exercises on the whole ABC (capital
+   and small, the letter's name, its sound, the missing letter), with the
+   topic's other exercises in its one practice page (2026-12-08, the user's
+   ask: one lesson and one practice group; they were three sets, A–G, H–T and
+   U–Z). Only the kinds the topic doesn't have already. Each carries `drill`:
+   a drill doesn't count toward the certificate (lib/english-map.js) and has
+   no AI-made items (the ABC is all there is). `exactCase` write exercises
+   check the capital / small letter too. */
 const LETTER_INFO = {
   A: ["אֵי", "אֶ"], B: ["בִּי", "בּ"], C: ["סִי", "ק"], D: ["דִי", "ד"], E: ["אִי", "אֶ"], F: ["אֶף", "פ"],
   G: ["גִ׳י", "ג"], H: ["אֵייץ׳", "ה"], I: ["אַיי", "אִ"], J: ["גֵ׳יי", "ג׳"], K: ["קֵיי", "ק"], L: ["אֶל", "ל"],
@@ -235,54 +235,14 @@ const LETTER_INFO = {
 };
 
 // The letters that are easy to mix up with each one, offered first as the
-// wrong buttons when they are in the set.
+// wrong buttons.
 const LETTER_LOOK_ALIKE = {
   a: "eo", b: "dp", c: "eo", d: "bq", e: "ac", f: "te", g: "qj", h: "nk", i: "lj", j: "ig", k: "hx", l: "it", m: "nw",
   n: "mh", o: "qc", p: "qb", q: "pg", r: "nl", s: "zc", t: "fl", u: "vw", v: "uw", w: "vm", x: "zy", y: "vx", z: "xs",
 };
 
-// Each set: its lesson's letters, and picture words (with a clip) that start
-// with one of them in its lesson sound — not "ice cream" (אַייס) or "knife".
-const LETTER_SETS = [
-  {
-    id: "a-g",
-    lesson: "letters-1",
-    letters: "ABCDEFG",
-    title: "A עד G",
-    titleEn: "A to G",
-    pics: [
-      ["apple", "תפוח"], ["ball", "כדור"], ["bus", "אוטובוס"], ["bed", "מיטה"], ["book", "ספר"], ["bag", "תיק"],
-      ["cat", "חתול"], ["cup", "כוס"], ["car", "מכונית"], ["cake", "עוגה"], ["dog", "כלב"], ["duck", "ברווז"],
-      ["door", "דלת"], ["egg", "ביצה"], ["elephant", "פיל"], ["fish", "דג"], ["foot", "כף רגל"], ["fork", "מזלג"],
-      ["glass", "כוס זכוכית"], ["sport-guitar", "גיטרה"],
-    ],
-  },
-  {
-    id: "h-t",
-    lesson: "letters-h-n",
-    letters: "HIJKLMNOPQRST",
-    title: "H עד T",
-    titleEn: "H to T",
-    pics: [
-      ["hat", "כובע"], ["horse", "סוס"], ["house", "בית"], ["hand", "יד"], ["act-jump", "לקפוץ"], ["kettle", "קומקום"],
-      ["lion", "אריה"], ["lamp", "מנורה"], ["leg", "רגל"], ["monkey", "קוף"], ["milk", "חלב"], ["moon", "ירח"],
-      ["nose", "אף"], ["notebook", "מחברת"], ["num-9", "תשע", "n"], ["orange", "תפוז"], ["pig", "חזיר"], ["pen", "עט"],
-      ["pizza", "פיצה"], ["pot", "סיר"], ["rabbit", "ארנב"], ["ruler", "סרגל"], ["rain", "גשם"], ["sun", "שמש"],
-      ["star", "כוכב"], ["sofa", "ספה"], ["table", "שולחן"], ["tree", "עץ"], ["num-10", "עשר", "t"],
-    ],
-  },
-  {
-    id: "u-z",
-    lesson: "letters-u-z",
-    letters: "UVWXYZ",
-    title: "U עד Z",
-    titleEn: "U to Z",
-    pics: [["umbrella", "מטרייה"], ["job-vet", "וטרינר"], ["window", "חלון"], ["water", "מים"], ["wind", "רוח"], ["color-yellow", "צהוב"]],
-  },
-];
-
-function letterSetExercises(set) {
-  const caps = [...set.letters];
+function letterDrills() {
+  const caps = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
   const small = caps.map((l) => l.toLowerCase());
   const n = caps.length;
   const name = (l) => LETTER_INFO[l.toUpperCase()][0];
@@ -292,8 +252,8 @@ function letterSetExercises(set) {
     Object.keys(LETTER_INFO)
       .map((x) => x.toLowerCase())
       .filter((x) => x !== l && sound(x) && sound(x) === sound(l));
-  // Two wrong buttons from the set: a look-alike first, then the letters
-  // next to it — never one that makes the same sound.
+  // Two wrong buttons: a look-alike first, then the letters next to it —
+  // never one that makes the same sound.
   const wrong = (l, without = []) => {
     const i = small.indexOf(l);
     const near = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6].map((d) => small[(((i + d) % n) + n) % n]);
@@ -305,9 +265,6 @@ function letterSetExercises(set) {
   const voiced = small.filter((l) => sound(l));
   const firstBySound = voiced.filter((l, i) => voiced.findIndex((x) => sound(x) === sound(l)) === i);
   const round = (list) => Math.min(10, list.length);
-  // ABC runs of `size` letters in a row, in capitals and in small letters.
-  const runs = (size) =>
-    [caps, small].flatMap((list) => list.slice(0, Math.max(0, n - size + 1)).map((_, s) => list.slice(s, s + size)));
   // Every letter once as the gap in four letters in a row.
   const gaps = [caps, small].flatMap((list) =>
     list.map((l, p) => {
@@ -317,32 +274,22 @@ function letterSetExercises(set) {
     })
   );
   const ex = (part, type, title, titleEn, instructions, instructionsEn, body) => ({
-    id: `letters-${set.id}-${part}`,
+    id: `letters-drill-${part}`,
     type,
-    set: set.id,
+    drill: true,
     level: 1,
-    title: `${set.title} – ${title}`,
-    titleEn: `${set.titleEn}: ${titleEn}`,
-    cardTitle: title,
-    cardTitleEn: titleEn,
+    title,
+    titleEn,
     instructions,
     instructionsEn,
     ...(type === "choice" ? { noDerived: true } : {}),
     ...body,
   });
   const nameQs = small.map((l) => ({ text: `${name(l)} → ___`, answer: l }));
-  // A picture's letter is its id's first ("act-jump" → j), or the one given.
-  const pics = set.pics.map(([pic, context, letter]) => {
-    const l = letter || pic.replace(/^[a-z]+-/, "")[0];
-    return { text: "___", pic, context, options: [l, ...wrong(l)], answer: l };
-  });
   // Sound questions leave W out of the wrong buttons too: ו could be read as its sound.
   const unvoiced = small.filter((l) => !sound(l));
 
   return [
-    ex("case-match", "match", "התאמה: אות גדולה ואות קטנה", "Match: capital and small letters",
-      "לחצו על אות גדולה ואז על אותה אות בכתב קטן.", "Click a capital letter, then the same letter written small.",
-      { boardSize: Math.min(6, n), pairs: caps.map((l) => ({ a: l, b: l.toLowerCase() })) }),
     ex("to-small", "choice", "מה האות הקטנה?", "Which is the small letter?",
       "בחרו את אותה אות בכתב קטן.", "Choose the same letter, written small.",
       { roundSize: round(caps), questions: small.map((l) => ({ text: `${up(l)} → ___`, options: [l, ...wrong(l)], answer: l })) }),
@@ -358,44 +305,9 @@ function letterSetExercises(set) {
           { text: `${up(l)} – ${wrong(l)[0]}`, correct: false, fix: `${up(l)} – ${l}` },
         ]),
       }),
-    ex("name-match", "match", "התאמה: אות והשם שלה", "Match: a letter and its name",
-      "לחצו על אות ואז על השם שלה – כמו בשיר של ה-ABC.", "Click a letter, then its name — as in the ABC song.",
-      { boardSize: Math.min(6, n), pairs: small.map((l) => ({ a: pair(l), b: name(l) })) }),
     ex("name-choice", "choice", "איזו אות לפי השם?", "Which letter has this name?",
       "השם של האות כתוב בעברית. בחרו את האות.", "The letter's name is written in Hebrew. Choose the letter.",
       { roundSize: round(nameQs), questions: nameQs.map((q) => ({ ...q, options: [q.answer, ...wrong(q.answer)].map(pair), answer: pair(q.answer) })) }),
-    ex("sound-match", "match", "התאמה: אות והצליל שלה", "Match: a letter and its sound",
-      "לחצו על אות ואז על הצליל שהיא עושה בתוך מילה.", "Click a letter, then the sound it makes in a word.",
-      { boardSize: Math.min(6, firstBySound.length), pairs: firstBySound.map((l) => ({ a: pair(l), b: sound(l) })) }),
-    ex("sound-of", "choice", "איזה צליל עושה האות?", "What sound does the letter make?",
-      "בחרו את הצליל שהאות עושה בתוך מילה.", "Choose the sound the letter makes in a word.",
-      {
-        roundSize: round(voiced),
-        questions: voiced.map((l) => ({
-          text: `${pair(l)} → ___`,
-          options: [sound(l), ...wrong(l, unvoiced).map(sound)],
-          answer: sound(l),
-        })),
-      }),
-    ex("sound-choice", "choice", "איזו אות לפי הצליל?", "Which letter makes the sound?",
-      "הצליל כתוב באות עברית. בחרו את האות באנגלית שעושה אותו.", "The sound is written in a Hebrew letter. Choose the English letter that makes it.",
-      { roundSize: round(voiced), questions: voiced.map((l) => ({ text: `${sound(l)} → ___`, options: [l, ...wrong(l, unvoiced)], answer: l })) }),
-    ex("pic-first", "choice", "באיזו אות מתחילה התמונה?", "Which letter does the picture start with?",
-      "הסתכלו על התמונה ולחצו על הרמקול כדי לשמוע את המילה. באיזו אות היא מתחילה?", "Look at the picture and click the speaker to hear the word. Which letter does it start with?",
-      { roundSize: round(pics), questions: pics }),
-    ex("missing", "choice", "איזו אות חסרה?", "Which letter is missing?",
-      "השלימו את האות שחסרה לפי הסדר של ה-ABC.", "Fill in the missing letter in ABC order.",
-      {
-        roundSize: 10,
-        questions: gaps.map((q) => {
-          const cap = q.answer === up(q.answer);
-          const options = [q.answer.toLowerCase(), ...wrong(q.answer.toLowerCase())];
-          return { ...q, options: cap ? options.map(up) : options };
-        }),
-      }),
-    ex("abc", "order", "סדרו לפי ה-ABC", "Put them in ABC order",
-      "לחצו על האותיות לפי הסדר שלהן ב-ABC.", "Click the letters in their ABC order.",
-      { roundSize: 8, questions: [...runs(3), ...runs(4)].map((run) => ({ answer: run.join(" ") })) }),
     ex("write-small", "write", "כתבו את האות הקטנה", "Type the small letter",
       "כתבו את אותה אות בכתב קטן.", "Type the same letter, written small.",
       { exactCase: true, roundSize: round(caps), questions: small.map((l) => ({ text: `${up(l)} → ___`, answer: l })) }),
@@ -423,11 +335,9 @@ window.ENGLISH_TOPICS = [
     id: "letters",
     title: "אותיות וצלילים",
     titleEn: "Letters and Sounds",
-    lessons: ["letters-1", "letters-h-n", "letters-u-z"],
-    // The practice sets, one per lesson, in its order (letterSetExercises).
-    sets: LETTER_SETS.map(({ id, lesson, title, titleEn }) => ({ id, lesson, title, titleEn })),
+    lessons: ["letters-1"],
     exercises: [
-      ...LETTER_SETS.flatMap(letterSetExercises),
+      ...letterDrills(),
       {
         id: "letters-match",
         type: "match",
@@ -8864,6 +8774,8 @@ window.ENGLISH_PATH = [
     // hard inside every tile. Like the vocabulary stage, a side stage: it
     // goes with every stage of the road, so the map never counts it as a step.
     side: true,
+    // On the map, an island off the road after this stage (progress-road.js).
+    after: "what-i-do",
     level: 2,
     topics: [
       "read-animals", "read-school", "read-family", "read-food", "read-sports", "read-nature", "read-israel", "read-science", "read-holidays", "read-stories",
@@ -8875,6 +8787,8 @@ window.ENGLISH_PATH = [
     titleEn: "Vocabulary",
     // Not the hardest stage, only the last one: its tiles get the easy color.
     level: 0,
+    // On the map, an island off the road after this stage (progress-road.js).
+    after: "first-sentence",
     topics: [
       "vocabulary", "vocab-numbers", "vocab-colors", "vocab-animals", "vocab-family", "vocab-body", "vocab-school",
       "vocab-feelings", "vocab-food", "vocab-kitchen", "vocab-clothes", "vocab-home", "vocab-places", "vocab-transport",

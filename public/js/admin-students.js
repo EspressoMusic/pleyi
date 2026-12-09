@@ -25,6 +25,12 @@
   // Due dates and "באיחור" are off for now (on the student's page too);
   // true brings the date fields back.
   const DUE_DATES = false;
+  // The file's "תרגילים" grid and "מתקדם" rows are hidden (2026-12-08);
+  // true shows them again.
+  const FILE_EXTRAS = false;
+  // The file's "פרטי התלמיד" button is removed (user's ask, 2026-12-09); its
+  // window stays in the page, and true brings the button back.
+  const DETAILS_TILE = false;
 
   const TYPE_LABELS = {
     choice: "בחירה",
@@ -72,7 +78,6 @@
   ICONS.note = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>`;
   ICONS.plus = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
   ICONS.phone = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>`;
-  ICONS.map = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>`;
   ICONS.pencil = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>`;
   // One person: the student's details.
   ICONS.user = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>`;
@@ -88,6 +93,45 @@
   ICONS.print = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>`;
   ICONS.pulse = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>`;
   ICONS.calendar = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`;
+  ICONS.eye = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+
+  // The big colored pictures over the file's top buttons (user's ask,
+  // 2026-12-09): a page and a pencil, two chain links, a student card.
+  const TILE_ICONS = {
+    tasks: `<svg viewBox="-2 -2 68 68" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="6" width="38" height="50" rx="5" fill="#fff1a8"/>
+      <path d="M12 18h22M12 27h22M12 36h14" fill="none"/>
+      <g transform="rotate(32 44 32)">
+        <rect x="38" y="13" width="12" height="33" fill="#ffb627"/>
+        <rect x="38" y="6" width="12" height="8" rx="2" fill="#ff7aa8"/>
+        <path d="M38 46 44 58 50 46Z" fill="#ffd9a8"/>
+        <path d="M42.2 54.4 44 58 45.8 54.4Z" fill="currentColor"/>
+      </g>
+    </svg>`,
+    link: `<svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" aria-hidden="true">
+      <g transform="rotate(-45 32 32)">
+        <rect x="6" y="24" width="30" height="16" rx="8" stroke="currentColor" stroke-width="10"/>
+        <rect x="6" y="24" width="30" height="16" rx="8" stroke="#4da3ff" stroke-width="4.5"/>
+        <rect x="28" y="24" width="30" height="16" rx="8" stroke="currentColor" stroke-width="10"/>
+        <rect x="28" y="24" width="30" height="16" rx="8" stroke="#ff9f43" stroke-width="4.5"/>
+        <path d="M34.93 36A8 8 0 0 1 28 40" stroke="currentColor" stroke-width="10"/>
+        <path d="M34.93 36A8 8 0 0 1 28 40" stroke="#4da3ff" stroke-width="4.5"/>
+      </g>
+    </svg>`,
+    details: `<svg viewBox="0 0 64 64" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="11" width="56" height="42" rx="7" fill="#c9b6ff"/>
+      <path d="M9 47a11 9 0 0 1 22 0Z" fill="#4da3ff"/>
+      <circle cx="20" cy="27" r="7" fill="#ffcf99"/>
+      <path d="M38 24h14M38 32h14M38 40h9" fill="none"/>
+    </svg>`,
+    // A pinned sticky note with a folded corner: "הערות" (2026-12-09).
+    notes: `<svg viewBox="-2 -2 68 68" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 10h52v34L44 58H6Z" fill="#fff59d"/>
+      <path d="M58 44H44v14Z" fill="#ffd43b"/>
+      <path d="M15 25h29M15 34h29M15 43h18" fill="none"/>
+      <circle cx="32" cy="9" r="6" fill="#ff6b6b"/>
+    </svg>`,
+  };
 
   // The signed-in teacher ({ name, email, photoURL }), null when signed out.
   let account = null;
@@ -476,23 +520,10 @@
   function renderList() {
     const view = $("#admListView");
     view.innerHTML = `
-      <div class="adm-page-head">
-        <h2 class="adm-h1">התלמידים שלי</h2>
-      </div>
-
       ${listNotices()}
 
       <div class="adm-students adm-add-row">
         ${foldToggleHtml("admAddToggle", "admCreateForm", ICONS.plus, "הוספת תלמיד")}
-        ${students.length ? classLinkHtml() + reportsLinkHtml() : ""}
-      </div>
-
-      <div class="adm-install" data-pwa-install>
-        <button type="button" class="adm-fold-toggle" data-pwa-install-btn aria-expanded="false">
-          <span class="adm-fold-icon">${ICONS.phone}</span>
-          <span>התקנה כאפליקציה</span>
-        </button>
-        <div class="adm-card adm-install-help" data-pwa-help hidden></div>
       </div>
 
       <form class="adm-card adm-create hidden" id="admCreateForm">
@@ -507,30 +538,14 @@
           </label>
           <button type="submit" class="btn btn-primary btn-candy adm-create-btn">הוספה</button>
         </div>
-        <div class="adm-create-hints">
-          <p class="adm-muted adm-small">מספיק שם פרטי ואות משם המשפחה. בלי מידע רגיש: בריאות, אבחונים או ת״ז</p>
-          <p class="adm-muted adm-small">פתיחת תיק = אישור שיש לכם רשות מההורים או מבית הספר</p>
-        </div>
       </form>
 
       ${students.length ? `<div class="adm-students">${students.map(studentCardHtml).join("")}</div>` : ""}`;
 
     bindFold($("#admAddToggle"), $("#admCreateForm"), "#admNewName");
 
-    // The trash on a card deletes the whole file, after a confirm.
-    $$("[data-del-student]", view).forEach((btn) =>
-      btn.addEventListener("click", () => {
-        const s = students.find((x) => x.id === btn.dataset.delStudent);
-        if (!s) return;
-        if (!confirm(`למחוק את ${s.name}?\nכל ההתקדמות, המשימות וההערות יימחקו.\nהקישור שלו יפסיק לעבוד, ואי אפשר לבטל את זה.`)) return;
-        withBusy(btn, async () => {
-          await api(`/api/admin/students/${encodeURIComponent(s.id)}`, { method: "DELETE" });
-          students = students.filter((x) => x.id !== s.id);
-          renderList();
-          showToast("התלמיד נמחק");
-        });
-      })
-    );
+    // No trash on the cards (user's ask, 2026-12-09): a file is deleted
+    // from inside it (#admDeleteStudent).
 
     $("#admCreateForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -552,8 +567,19 @@
   function foldToggleHtml(id, panelId, icon, label) {
     return `
       <button type="button" class="adm-fold-toggle" id="${id}" aria-expanded="false" aria-controls="${panelId}">
-        <span class="adm-fold-icon">${icon}</span>
+        ${icon ? `<span class="adm-fold-icon">${icon}</span>` : ""}
         <span>${label}</span>
+      </button>`;
+  }
+
+  // A file's top button: a die-cut sticker with the picture and its name
+  // (2026-12-09, like the topic page's exercise stickers).
+  function fileTileHtml(id, panelId, icon, label) {
+    const fold = panelId ? ` aria-expanded="false" aria-controls="${panelId}"` : ` aria-haspopup="dialog"`;
+    return `
+      <button type="button" class="adm-file-tile" id="${id}"${fold}>
+        <span class="adm-file-tile-icon">${icon}</span>
+        <span class="adm-file-tile-label">${label}</span>
       </button>`;
   }
 
@@ -562,30 +588,22 @@
   }
 
   /* The rows behind "מתקדם": a title only, and an "i" that says what the
-     row holds. Clicking a row opens its card in place (bindFold); the map
-     row opens the student's map in a new tab instead. */
+     row holds. Clicking a row opens its card in place (bindFold). */
 
   const FILE_ROWS = {
-    map: { id: "admMap", title: "מפת ההתקדמות", info: ["המפה שהתלמיד רואה בקישור שלו.", "רואים אילו נושאים סיים, איפה הוא עכשיו ומה עוד לפניו.", "נפתחת בחלון חדש."] },
     trend: { id: "admTrend", title: "מגמת ציונים", info: ["הציון בכל סבב תרגול מלא, לפי הסדר.", `רואים את ${TREND_ROUNDS} הסבבים האחרונים.`] },
     review: { id: "admReview", title: "נקודות לחיזוק", info: ["השאלות שהתלמיד טעה בהן.", "שאלה יוצאת מהרשימה אחרי 3 תשובות נכונות ברצף."] },
     history: { id: "admHistory", title: "היסטוריית פעילות", info: ["כל מה שהתלמיד עשה דרך הקישור, מהחדש לישן."] },
     focus: { id: "admFocus", title: "איפה אנחנו עומדים", info: ["על מה עובדים עכשיו ומה השלב הבא.", "רק אתם רואים את זה."] },
-    notes: { id: "admNotes", title: "יומן הערות", info: ["הערות שלכם על השיעורים ועל התלמיד.", "רק אתם רואים אותן."] },
     login: { id: "admLogin", title: "כניסה עם מייל", info: ["התלמיד נכנס עם המייל הזה בכל מכשיר, גם בלי הקישור.", `באתר: "התחברות", ואז "תלמיד".`] },
     renew: { id: "admRenew", title: "קישור חדש", info: ["כשהקישור נשלח בטעות למישהו אחר.", "הקישור הקודם יפסיק לעבוד, וצריך לשלוח לתלמיד את החדש."] },
   };
 
-  function rowHtml(key, icon, href = "") {
+  function rowHtml(key, icon) {
     const row = FILE_ROWS[key];
-    const inner = `<span class="adm-fold-icon">${icon}</span><span>${row.title}</span>`;
     return `
       <div class="adm-row">
-        ${
-          href
-            ? `<a class="adm-row-btn" href="${esc(href)}" target="_blank" rel="noopener">${inner}</a>`
-            : `<button type="button" class="adm-row-btn" id="${row.id}Toggle" aria-expanded="false" aria-controls="${row.id}Card">${inner}</button>`
-        }
+        <button type="button" class="adm-row-btn" id="${row.id}Toggle" aria-expanded="false" aria-controls="${row.id}Card"><span class="adm-fold-icon">${icon}</span><span>${row.title}</span></button>
         <button type="button" class="adm-info-btn" data-row-info="${key}" aria-haspopup="dialog" aria-label="מה זה ${row.title}" title="מה זה">${ICONS.info}</button>
       </div>`;
   }
@@ -664,7 +682,6 @@
           <span class="adm-student-score-val">${avg == null ? "—" : `${avg}%`}</span>
           <span class="adm-student-score-label">${lv ? `ציון כללי · ${lv.label}` : "ציון כללי"}</span>
         </div>
-        <button type="button" class="adm-student-del" data-del-student="${esc(s.id)}" aria-label="מחיקת ${esc(s.name)}" title="מחיקת התלמיד">${ICONS.trash}</button>
       </div>`;
   }
 
@@ -730,7 +747,9 @@
 
   /* ── One file ── */
 
-  async function loadStudent(id) {
+  // `toMap`: back from a lesson or exercise the file's map opened
+  // (#<id>/map): the file opens scrolled to its map.
+  async function loadStudent(id, toMap) {
     showOnly("admDetailView");
     const view = $("#admDetailView");
     view.innerHTML = `<p class="adm-loading">טוען…</p>`;
@@ -738,30 +757,68 @@
       current = (await api(`/api/admin/students/${encodeURIComponent(id)}`)).student;
       historyShown = HISTORY_PAGE;
       renderStudent();
+      if (toMap) {
+        history.replaceState(null, "", `#${encodeURIComponent(id)}`);
+        $("#admRoad")?.scrollIntoView({ block: "start" });
+      }
     } catch (e) {
       if (account) view.innerHTML = `<p class="adm-error">${esc(e.message)}</p>`;
     }
   }
 
+  // The header's title: the student's name in a student's file (user's ask,
+  // 2026-12-09), "ניהול תלמידים" everywhere else.
+  function setTopTitle(text) {
+    const el = $(".adm-top-title");
+    if (el) el.textContent = text || "ניהול תלמידים";
+  }
+
   function renderStudent() {
     const s = current;
     const view = $("#admDetailView");
+    setTopTitle(s.name);
+    // The tasks window moves to <body> when it opens: the old one goes.
+    tasksDialog.close(false);
+    tasksDialog.drop();
+    linkDialog.close(false);
+    linkDialog.drop();
+    detailsDialog.close(false);
+    detailsDialog.drop();
+    notesDialog.close(false);
+    notesDialog.drop();
 
     view.innerHTML = `
+      <!-- Three buttons in a row (user's ask, 2026-12-09): "משימות" on the
+           right opens the tasks window in the middle, the personal link in the
+           middle, the student's details on the left. Each is a coloured
+           die-cut sticker with a picture and its name (2026-12-09, like the
+           exercise stickers), the same space between them. -->
       <div class="adm-file-top">
-        <div class="adm-file-tools">
-          ${foldToggleHtml("admLinkToggle", "admLinkCard", ICONS.link, "הקישור האישי")}
-          ${foldToggleHtml("admDetailsToggle", "admDetailsCard", ICONS.user, "פרטי התלמיד")}
-          ${PARENTS_ENABLED ? foldToggleHtml("admParentToggle", "admParentCard", ICONS.parents, "קישור להורים") : ""}
+        <div class="adm-file-tools adm-file-notes">
+          ${fileTileHtml("admTasksJump", "", TILE_ICONS.tasks, "משימות")}
+          ${fileTileHtml("admLinkToggle", "", TILE_ICONS.link, "הקישור האישי")}
+          ${fileTileHtml("admNotesJump", "", TILE_ICONS.notes, "הערות")}
+          ${DETAILS_TILE ? fileTileHtml("admDetailsToggle", "", TILE_ICONS.details, "פרטי התלמיד") : ""}
+          ${PARENTS_ENABLED ? fileTileHtml("admParentToggle", "admParentCard", ICONS.parents, "קישור להורים") : ""}
         </div>
       </div>
       <p class="adm-blocked-note${s.blocked ? "" : " hidden"}" id="admBlockedNote">${ICONS.lock}<span>הכניסה של התלמיד מושבתת</span></p>
-      <div class="adm-card adm-link-card hidden" id="admLinkCard">${linkCardHtml()}</div>
+      <!-- The personal link: a window in the middle (user's ask, 2026-12-09),
+           like "משימות". -->
+      <div class="adm-info adm-link-dlg hidden" id="admLinkDlg" role="dialog" aria-modal="true" aria-labelledby="admLinkHead">
+        <div class="adm-info-backdrop" data-dlg-close></div>
+        <div class="adm-info-card">${linkCardHtml()}</div>
+      </div>
       ${PARENTS_ENABLED ? `<div class="adm-card adm-link-card hidden" id="admParentCard">${parentCardHtml(s)}</div>` : ""}
-      <div class="adm-card hidden" id="admDetailsCard">
-        <div class="adm-fold-head">
-          <h3 class="adm-h3">פרטי התלמיד</h3>
-          ${foldCloseHtml()}
+      ${notesDialogHtml(s)}
+      <!-- The student's details: a window in the middle (user's ask,
+           2026-12-09), like "משימות" and the personal link. -->
+      <div class="adm-info adm-details-dlg hidden" id="admDetailsDlg" role="dialog" aria-modal="true" aria-labelledby="admDetailsHead">
+      <div class="adm-info-backdrop" data-dlg-close></div>
+      <div class="adm-info-card adm-details-card" id="admDetailsCard">
+        <div class="adm-info-head">
+          <h2 class="adm-info-title" id="admDetailsHead">פרטי התלמיד</h2>
+          <button type="button" class="adm-info-close" data-dlg-close aria-label="סגירה">${ICONS.cross}</button>
         </div>
         <form id="admNameForm">
           <label class="adm-field">
@@ -774,25 +831,75 @@
           </div>
         </form>
         <div class="adm-access" id="admAccess">${accessHtml(s)}</div>
+        <!-- The email sign-in, the new link and the delete button moved here
+             from the hidden "מתקדם" (user's ask, 2026-12-08). -->
+        <!-- Signing in on the site instead of the link (the login dialog's
+             "תלמיד"): the student's own email, Google or with a password. -->
+        <form class="adm-access adm-email-form" id="admLoginCard">
+          <p class="adm-access-title">כניסה עם מייל</p>
+          <label class="adm-field">
+            <span>המייל של התלמיד</span>
+            <input type="email" id="admEmail" maxlength="254" dir="ltr" placeholder="student@gmail.com" value="${esc(s.email || "")}" />
+          </label>
+          <div class="adm-form-foot">
+            <span class="adm-muted adm-small">באתר: "התחברות", ואז "תלמיד"</span>
+            <button type="submit" class="btn btn-primary btn-candy btn-sm">שמירה</button>
+          </div>
+        </form>
+        <div class="adm-access">
+          <p class="adm-access-title">קישור חדש</p>
+          <p class="adm-muted adm-small">כשהקישור נשלח בטעות למישהו אחר.</p>
+          <p class="adm-muted adm-small">הקישור הקודם יפסיק לעבוד. ההתקדמות לא נמחקת.</p>
+          <div class="adm-form-foot">
+            <span></span>
+            <button type="button" class="btn btn-primary btn-candy btn-sm" id="admNewKey">יצירת קישור חדש</button>
+          </div>
+        </div>
+        <div class="adm-access">
+          <button type="button" class="adm-danger-btn" id="admDeleteStudent">${ICONS.trash}<span>מחיקת התיק וכל הנתונים שבו</span></button>
+        </div>
+      </div>
       </div>
 
-      <!-- Up top: the links and the student at a glance; the tasks and the
-           solved exercises come below. -->
-      <h2 class="adm-h1 adm-solved-head">סיכום</h2>
-      <div class="adm-tiles adm-file-summary" id="admFileSummary">${summaryHtml(s)}</div>
+      <!-- Up top: the links and the road map; the tasks and the solved
+           exercises come below. The "סיכום" tiles were removed (user's ask,
+           2026-12-08). -->
 
-      <!-- The tasks the student sees on his link — the only thing there. -->
-      <h2 class="adm-h1 adm-solved-head adm-file-section">משימות</h2>
-      ${homeworkFormHtml(s)}
-      <div id="admHomework">${homeworkListHtml(s)}</div>
+      <!-- The same road map the student sees on his link ("המפה"); no
+           "התקדמות התלמיד" title over it (user's ask, 2026-12-09). -->
+      ${roadFoldHtml(s)}
 
-      <!-- Tests: new questions from the topics the teacher picks, a grade
-           at the end, and the student's requests for a retake. -->
-      <h2 class="adm-h1 adm-solved-head adm-file-section">מבחנים</h2>
-      ${testFormHtml()}
-      <div id="admTests">${testListHtml(s)}</div>
-      <div id="admPlacement">${placementCardHtml(s)}</div>
+      <!-- Tasks and tests in one area (user's ask, 2026-12-08): the two
+           buttons side by side, then one grid — the tasks as rectangles,
+           the tests (and the placement test) as taped notes. Since
+           2026-12-09 it's a window in the middle that "משימות" opens; the
+           file itself ends with the road map. -->
+      <div class="adm-info adm-tasks-dlg hidden" id="admTasksDlg" role="dialog" aria-modal="true" aria-labelledby="admTasksHead">
+        <div class="adm-info-backdrop" data-tasks-close></div>
+        <div class="adm-info-card adm-tasks-card">
+          <div class="adm-info-head">
+            <h2 class="adm-info-title" id="admTasksHead">משימות</h2>
+            <button type="button" class="adm-info-close" data-tasks-close aria-label="סגירה">${ICONS.cross}</button>
+          </div>
+          <div class="adm-tasks-body">
+            <div class="adm-task-tools">
+              ${foldToggleHtml("admHwToggle", "admHwForm", ICONS.plus, "הוספת משימה")}
+              ${foldToggleHtml("admTestToggle", "admTestForm", ICONS.plus, "הוספת מבחן")}
+            </div>
+            ${homeworkFormHtml(s)}
+            ${testFormHtml()}
+            <div class="adm-task-area">
+              <div id="admHomework">${homeworkListHtml(s)}</div>
+              <div id="admTests">${testListHtml(s)}</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
+      <!-- "תרגילים" and "מתקדם" are hidden (user's ask, 2026-12-08); they
+           stay in the page so their buttons keep their bindings — set
+           FILE_EXTRAS to true to bring them back. -->
+      <div class="adm-file-extras"${FILE_EXTRAS ? "" : " hidden"}>
       <h2 class="adm-h1 adm-solved-head">תרגילים</h2>
       ${solvedGridHtml(s)}
 
@@ -805,8 +912,6 @@
         </summary>
 
         <div class="adm-rows">
-          ${rowHtml("map", ICONS.map, `${portalUrl(s)}?view=teacher#map`)}
-
           ${rowHtml("trend", ICONS.trend)}
           <div class="adm-card hidden" id="admTrendCard">
             ${rowHeadHtml("trend")}
@@ -834,47 +939,11 @@
               <button type="submit" class="btn btn-primary btn-candy btn-sm">שמירה</button>
             </div>
           </form>
-
-          ${rowHtml("notes", ICONS.note)}
-          <div class="adm-card hidden" id="admNotesCard">
-            ${rowHeadHtml("notes")}
-            <form id="admNoteForm" class="adm-note-form">
-              <textarea id="admNoteText" rows="3" placeholder="הערה על השיעור או על התלמיד…" required></textarea>
-              <button type="submit" class="btn btn-primary btn-candy btn-sm">הוספת הערה</button>
-            </form>
-            <ul class="adm-notes" id="admNotes">${notesHtml(s)}</ul>
-          </div>
-
-          <!-- Signing in on the site instead of the link (the login dialog's
-               "תלמיד"): the student's own email, Google or with a password. -->
-          ${rowHtml("login", ICONS.chat)}
-          <form class="adm-card adm-email-form hidden" id="admLoginCard">
-            ${rowHeadHtml("login")}
-            <label class="adm-field">
-              <span>המייל של התלמיד</span>
-              <input type="email" id="admEmail" maxlength="254" dir="ltr" placeholder="student@gmail.com" value="${esc(s.email || "")}" />
-            </label>
-            <p class="adm-muted adm-small">באתר: "התחברות", ואז "תלמיד".</p>
-            <div class="adm-form-foot">
-              <span></span>
-              <button type="submit" class="btn btn-primary btn-candy btn-sm">שמירה</button>
-            </div>
-          </form>
-
-          ${rowHtml("renew", ICONS.link)}
-          <div class="adm-card adm-email-form hidden" id="admRenewCard">
-            ${rowHeadHtml("renew")}
-            <p class="adm-muted adm-small">הקישור הקודם יפסיק לעבוד.</p>
-            <p class="adm-muted adm-small">ההתקדמות שנשמרה לא נמחקת.</p>
-            <div class="adm-form-foot">
-              <span></span>
-              <button type="button" class="btn btn-primary btn-candy btn-sm" id="admNewKey">יצירת קישור חדש</button>
-            </div>
-          </div>
+          <!-- The notes moved to the "הערות" window up top (2026-12-09). -->
         </div>
 
-        <button type="button" class="adm-danger-btn" id="admDeleteStudent">${ICONS.trash}<span>מחיקת התיק וכל הנתונים שבו</span></button>
-      </details>`;
+      </details>
+      </div>`;
 
     bindStudent();
     drawTrend();
@@ -902,30 +971,87 @@
       <button type="button" class="adm-danger-btn" id="admAccessBtn">${ICONS.lock}<span>השבתת כניסה</span></button>`;
   }
 
-  // The student at a glance, right under the links.
-  function summaryHtml(s) {
-    const { avg } = summarize(s);
-    const homework = s.homework || [];
-    const done = homework.filter((hw) => hw.doneAt).length;
-    // Day and month only, so the date fits a phone's half-width tile.
-    const shortDate = (iso) => new Date(iso).toLocaleDateString("he-IL", { day: "numeric", month: "short" });
-    const lastActive = s.lastActive && relTime(s.lastActive) === fmtDate(s.lastActive) ? shortDate(s.lastActive) : relTime(s.lastActive);
-    return `
-      ${tile("ציון ממוצע", avg == null ? "—" : `${avg}%`, avg == null ? "" : level(avg).label)}
-      ${tile("זמן תרגול", esc(fmtDuration(s.counts?.practiceSec || 0)))}
-      ${tile("משימות שבוצעו", homework.length ? `<span dir="ltr">${done}/${homework.length}</span>` : "—")}
-      ${tile("פעילות אחרונה", s.lastActive ? esc(lastActive) : "—", s.lastActive ? `התיק נפתח: ${shortDate(s.createdAt)}` : "עוד לא נכנס לקישור")}`;
+  /* "מפת ההתקדמות": the student's path (progress-road.js), the same map he
+     sees on his link — open in a rectangle, without a title line of its
+     own (the user's ask, 2026-12-08). With school subjects practiced, the subject on top
+     of the path switches to another. */
+
+  const SUBJECT_PAGES = { english: "/services/english", "road-safety": "/road-safety" };
+  let road = null;
+  let roadSubject = "english";
+
+  function roadSubjects(s) {
+    // Then the subjects not started yet: the sign switches to any (2026-12-09).
+    return [{ id: "english", title: "אנגלית", map: s.map }, ...(s.subjects || []), ...(s.moreSubjects || [])].filter((subject) => subject.map?.stages?.length);
   }
 
-  // Copy and share only; the email sign-in and a new link sit in "מתקדם".
+  function roadFoldHtml(s) {
+    const list = roadSubjects(s);
+    if (!list.length || !window.ProgressRoad) return `<p class="adm-muted">המפה לא נטענה. נסו לרענן.</p>`;
+    if (!list.some((subject) => subject.id === roadSubject)) roadSubject = list[0].id;
+    // Right on the page, not inside a rectangle (user's ask, 2026-12-09).
+    return `
+      <div class="adm-road-fold">
+        <div class="adm-road-body" id="admRoad"></div>
+      </div>`;
+  }
+
+  function drawRoad() {
+    const host = $("#admRoad");
+    const list = roadSubjects(current);
+    const subject = list.find((item) => item.id === roadSubject);
+    road?.destroy();
+    road = null;
+    if (!host || !subject) return;
+    const page = SUBJECT_PAGES[subject.id] || `/services/${subject.id}`;
+    // The English page's arrows, X and results come back here, to this
+    // file's map (english-learning.js mapHome, user request 2026-12-09).
+    const back = subject.id === "english" ? `?from=map&file=${encodeURIComponent(current.id)}` : "";
+    road = window.ProgressRoad.mount(host, subject.map, {
+      who: "teacher",
+      head: false,
+      topicUrl: (topic) => `${page}${back}#${encodeURIComponent(topic.id)}`,
+      // The lesson over its topic's page (english-learning.js #<topic>/lesson-<id>).
+      lessonUrl: (topic, lesson) => `${page}${back}#${encodeURIComponent(topic.id)}/lesson-${encodeURIComponent(lesson.id)}`,
+      subjects: list.map(({ id, title }) => ({ id, title })),
+      subject: subject.id,
+      onSubject: (id) => {
+        roadSubject = id;
+        drawRoad();
+      },
+      onSend: (topic, btn) => sendTopic(subject.id, topic, btn),
+    });
+  }
+
+  // "שליחה כמשימה" on a topic of the map: its lessons and their practice
+  // sets go into this student's tasks, open at once (lib/teacher-diary.js
+  // topicTasks — the same tasks the diary sends).
+  function sendTopic(area, topic, btn) {
+    const id = current.id;
+    withBusy(btn, async () => {
+      const res = await api(`/api/admin/students/${encodeURIComponent(id)}/topic-tasks`, { method: "POST", body: { area, topicId: topic.id } });
+      if (current?.id !== id) return;
+      current.homework = res.homework;
+      syncListEntry();
+      const list = $("#admHomework");
+      if (list) list.innerHTML = homeworkListHtml(current);
+      showToast(res.added ? "הנושא נשלח כמשימה" : "הנושא הזה כבר במשימות ועוד לא בוצע");
+    });
+  }
+
+  function bindRoad() {
+    road?.destroy();
+    road = null;
+    if ($("#admRoad")) drawRoad();
+  }
+
+  // The personal link's window: copy and share only; the email sign-in and
+  // a new link sit in "פרטי התלמיד".
   function linkCardHtml() {
     return `
-      <div class="adm-link-head adm-link-head--solo">
-        <span class="adm-link-icon">${ICONS.link}</span>
-        <div class="adm-link-text">
-          <h3 class="adm-h3">הקישור האישי</h3>
-        </div>
-        ${foldCloseHtml()}
+      <div class="adm-info-head">
+        <h2 class="adm-info-title" id="admLinkHead">הקישור האישי</h2>
+        <button type="button" class="adm-info-close" data-dlg-close aria-label="סגירה">${ICONS.cross}</button>
       </div>
       <div class="adm-link-row">
         <div class="adm-link-actions">
@@ -1091,7 +1217,7 @@
      until the form adds it to the tasks. */
 
   const PATH = window.ENGLISH_PATH || [];
-  const LESSONS_SRC = "/js/english-lessons.js?v=12";
+  const LESSONS_SRC = "/js/english-lessons.js?v=13";
   // "topicId/exerciseId" (or "mix") → the task the form sends.
   let picked = new Map();
   let lessonsLoading = null;
@@ -1117,22 +1243,6 @@
     return lessonsLoading;
   }
 
-  // A topic's slide lessons as tasks: "שיעור 2 – לא ושאלות" in a topic split
-  // into numbered lessons, else "שיעור – <its name>". The student's link
-  // opens the lesson (#<topic>/lesson-<id>) and the task is done once seen.
-  function lessonTasks(topic) {
-    const ids = topic.lessons || (topic.lesson ? [topic.lesson] : []);
-    const short = window.ENGLISH_SHORT_LESSONS || [];
-    return ids.map((id, i) => {
-      const lesson = short.find((l) => l.id === id);
-      const title =
-        ids.length > 1
-          ? lesson?.part ? `שיעור ${i + 1} – ${lesson.part}` : `שיעור ${i + 1}`
-          : `שיעור – ${lesson?.name || topic.title}`;
-      return { topicId: topic.id, exerciseId: `lesson-${id}`, topicTitle: topic.title, exerciseTitle: title, type: "lesson" };
-    });
-  }
-
   // Practice in level order, easiest first, as on the topic's page.
   function practiceLevel(ex) {
     return Math.min(3, Math.max(1, ex.level || window.ENGLISH_TYPE_LEVEL?.[ex.type] || 1));
@@ -1142,10 +1252,11 @@
     const task = (ex) => ({ topicId: topic.id, exerciseId: ex.id, topicTitle: topic.title, exerciseTitle: ex.title, type: ex.type });
     const exercises = topic.exercises || [];
     const byLevel = (a, b) => (a.level || 1) - (b.level || 1);
+    // No lessons here: a topic shows its exercises only, with no heading
+    // over them (the user's ask, 2026-12-09).
     return [
-      { title: "שיעורים", tasks: lessonTasks(topic) },
       {
-        title: "תרגילים",
+        title: "",
         tasks: exercises
           .filter((ex) => ex.type !== "reading" && ex.type !== "exam")
           .sort((a, b) => practiceLevel(a) - practiceLevel(b))
@@ -1183,6 +1294,106 @@
     return n === 1 ? "נבחרה משימה אחת" : `נבחרו ${n} משימות`;
   }
 
+  // The file's windows in the middle of the screen: "משימות" and the
+  // personal link (2026-12-09). Their markup is drawn with the file
+  // (renderStudent); on opening a window moves to <body>, so it covers the
+  // whole page. The library and the "i" dialogs open over the tasks window.
+  // `anchored`: the window opens right at the button that opened it, not in
+  // the middle (the personal link, the user's ask 2026-12-09).
+  /* The home page's background with its effects (side waves, falling dots)
+     inside a window's card, under its content (the user's ask, 2026-12-09);
+     ambient-bg.js is already on the page. */
+  function addAmbient(card) {
+    if (!card || !window.PleyiAmbient || card.querySelector(":scope > .ambient-bg")) return;
+    card.classList.add("has-ambient");
+    card.prepend(window.PleyiAmbient.build());
+  }
+
+  function centerDialog(id, { anchored = false, ambient = false } = {}) {
+    let lastFocus = null;
+    const root = () => document.getElementById(id);
+    const isOpen = () => !!root() && !root().classList.contains("hidden");
+    // Another dialog (the library, an "i") over this window.
+    const covered = () => $$(".adm-info:not(.hidden)").some((el) => el.id !== id);
+
+    // Under the button (above it if there's no room), inside the screen.
+    function place() {
+      const el = root();
+      if (!anchored || !el || !lastFocus?.isConnected) return;
+      const card = $(".adm-info-card", el);
+      const r = lastFocus.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      const w = card.offsetWidth;
+      const h = card.offsetHeight;
+      const gap = 10;
+      const left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, vw - w - 12));
+      let top = r.bottom + gap;
+      if (top + h > vh - 12 && r.top - gap - h >= 12) top = r.top - gap - h;
+      top = Math.max(12, Math.min(top, vh - h - 12));
+      card.style.left = `${left}px`;
+      card.style.top = `${top}px`;
+      card.style.transformOrigin = `${r.left + r.width / 2 - left}px ${top >= r.bottom ? 0 : h}px`;
+    }
+
+    function open(opener) {
+      const el = root();
+      if (!el) return;
+      if (el.parentElement !== document.body) document.body.appendChild(el);
+      lastFocus = opener;
+      if (ambient) addAmbient($(".adm-info-card", el));
+      el.classList.toggle("is-anchored", anchored && !!opener);
+      el.classList.remove("hidden");
+      if (anchored) {
+        place();
+        window.addEventListener("resize", place);
+        window.addEventListener("scroll", place, { capture: true, passive: true });
+      }
+      $(".adm-info-close", el).focus({ preventScroll: true });
+    }
+
+    function close(restoreFocus = true) {
+      if (!isOpen()) return;
+      root().classList.add("hidden");
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, { capture: true });
+      if (restoreFocus && lastFocus?.isConnected) lastFocus.focus({ preventScroll: true });
+    }
+
+    // A window left in <body> by the file drawn before.
+    function drop() {
+      const el = root();
+      if (el && el.parentElement === document.body) el.parentElement.removeChild(el);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!isOpen() || covered()) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close();
+      } else if (e.key === "Tab") {
+        // Keep keyboard focus inside the window.
+        const items = $$("button, a[href], input, select, textarea, summary", $(".adm-info-card", root())).filter((el) => el.offsetParent);
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    return { open, close, drop };
+  }
+
+  const tasksDialog = centerDialog("admTasksDlg", { ambient: true });
+  const linkDialog = centerDialog("admLinkDlg", { anchored: true });
+  const detailsDialog = centerDialog("admDetailsDlg");
+  const notesDialog = centerDialog("admNotesDlg");
+
   const library = (() => {
     let root = null;
     let opener = null;
@@ -1213,9 +1424,10 @@
           <div class="adm-lib-body"></div>
           <div class="adm-lib-foot">
             <span class="adm-lib-count" aria-live="polite"></span>
-            <button type="button" class="btn btn-primary btn-candy btn-sm" data-lib-close>סיום</button>
+            <button type="button" class="btn btn-primary btn-candy" data-lib-close>סיום</button>
           </div>
         </div>`;
+      addAmbient($(".adm-lib-card", root));
       document.body.appendChild(root);
       root.addEventListener("click", onClick);
       document.addEventListener("keydown", (e) => {
@@ -1246,15 +1458,35 @@
       else if (el.matches("[data-lib-home]")) show("");
       else if (el.dataset.libTopic && mode === "test") toggleTestTopic(el.dataset.libTopic);
       else if (el.dataset.libTopic) show(el.dataset.libTopic);
+      else if (el.dataset.libPeek) peek(el.dataset.libPeek);
       else if (el.dataset.libItem) setPicked([el.dataset.libItem], !picked.has(el.dataset.libItem));
-      else if (el.matches("[data-lib-all]")) {
-        const keys = groupKeys(el);
-        setPicked(keys, !keys.every((key) => picked.has(key)));
-      }
     }
 
-    function groupKeys(el) {
-      return $$("[data-lib-item]", el.closest(".adm-lib-group")).map((item) => item.dataset.libItem);
+    // Where a lesson or an exercise opens for the student: the teacher's
+    // own lesson in the library's player, the rest on the English page.
+    // The mixed practice has nothing fixed to show.
+    function peekUrl(task) {
+      if (task.topicId === "mix") return "";
+      if (task.topicId === "my-lessons") return `/services/ready-lessons?mylesson=${encodeURIComponent(task.exerciseId.replace(/^lesson-my-/, ""))}`;
+      return `/services/english#${encodeURIComponent(task.topicId)}/${encodeURIComponent(task.exerciseId)}`;
+    }
+
+    // "תצוגה מקדימה": the lesson or exercise in a small window in the middle
+    // (peek-window.js), with "בחירה" under it (the user's ask, 2026-12-09).
+    function peek(key) {
+      const task = shown.get(key);
+      const url = task && peekUrl(task);
+      if (!url || !window.PleyiPeek) return;
+      window.PleyiPeek.open({
+        url,
+        title: task.exerciseTitle,
+        chosen: picked.has(key),
+        pickLabel: task.type === "lesson" ? "בחירת השיעור" : "בחירת התרגיל",
+        onToggle: () => {
+          setPicked([key], !picked.has(key));
+          return picked.has(key);
+        },
+      });
     }
 
     function setPicked(keys, on) {
@@ -1287,32 +1519,36 @@
         el.classList.toggle("is-picked", on);
         el.setAttribute("aria-pressed", String(on));
       });
-      $$("[data-lib-all]", root).forEach((btn) => {
-        btn.textContent = groupKeys(btn).every((key) => picked.has(key)) ? "ביטול הבחירה" : "בחירת הכל";
-      });
       $(".adm-lib-count", root).textContent = pickedCountText(picked.size);
     }
 
+    // A card to tick; at its far side, "תצוגה מקדימה" as an eye sticker with
+    // no words (a button of its own, user's ask 2026-12-09). HIDDEN the same
+    // day at the user's ask (PEEK_STICKER = false); the code stays.
+    const PEEK_STICKER = false;
     function itemHtml(task, title, sub = "") {
       const key = taskKey(task);
       shown.set(key, task);
+      const canPeek = PEEK_STICKER && !!peekUrl(task);
       return `
-        <button type="button" class="adm-lib-item" data-lib-item="${esc(key)}" aria-pressed="false">
-          <span class="adm-lib-check" aria-hidden="true">${ICONS.check}</span>
-          <span class="adm-lib-item-text">
-            <span class="adm-lib-item-title"><bdi>${esc(title)}</bdi></span>
-            ${sub ? `<span class="adm-lib-item-sub">${esc(sub)}</span>` : ""}
-          </span>
-        </button>`;
+        <div class="adm-lib-cell${canPeek ? " has-peek" : ""}">
+          <button type="button" class="adm-lib-item" data-lib-item="${esc(key)}" aria-pressed="false">
+            <span class="adm-lib-check" aria-hidden="true">${ICONS.check}</span>
+            <span class="adm-lib-item-text">
+              <span class="adm-lib-item-title"><bdi>${esc(title)}</bdi></span>
+              ${sub ? `<span class="adm-lib-item-sub">${esc(sub)}</span>` : ""}
+            </span>
+          </button>
+          ${canPeek ? `<button type="button" class="adm-lib-peek" data-lib-peek="${esc(key)}" aria-label="${esc(`תצוגה מקדימה: ${title}`)}" title="תצוגה מקדימה">${ICONS.eye}</button>` : ""}
+        </div>`;
     }
 
-    function groupHtml(title, body, allBtn = false) {
+    // No "בחירת הכל" button (the user's ask, 2026-12-09). A group with no
+    // title has no head ("השיעורים שלי" was removed, 2026-12-09).
+    function groupHtml(title, body) {
       return `
         <div class="adm-lib-group">
-          <div class="adm-lib-group-head">
-            <h3 class="adm-lib-heading">${title}</h3>
-            ${allBtn ? `<button type="button" class="adm-lib-all" data-lib-all></button>` : ""}
-          </div>
+          ${title ? `<div class="adm-lib-group-head"><h3 class="adm-lib-heading">${title}</h3></div>` : ""}
           ${body}
         </div>`;
     }
@@ -1357,19 +1593,19 @@
       const mine = myLessons.map((lesson) => itemHtml(myLessonTask(lesson), lesson.title, SUBJECT_NAMES[lesson.subject] || "")).join("");
       return `
         ${mix ? groupHtml(`<span class="adm-lib-key">תרגול מעורב</span>`, `<div class="adm-lib-items">${itemHtml(mix, "תרגול מעורב", mix.exerciseTitle)}</div>`) : ""}
-        ${mine ? groupHtml(`<span class="adm-lib-key">השיעורים שלי</span>`, `<div class="adm-lib-items">${mine}</div>`, myLessons.length > 1) : ""}
+        ${mine ? groupHtml("", `<div class="adm-lib-items">${mine}</div>`) : ""}
         ${stages.map((stage) => groupHtml(stage.title, `<div class="adm-lib-tiles">${stage.topics.map(tile).join("")}</div>`)).join("")}`;
     }
 
     function topicHtml(topic) {
       const groups = topicGroups(topic);
-      if (!groups.length) return `<p class="adm-muted">בנושא הזה אין עדיין שיעורים או תרגילים.</p>`;
+      if (!groups.length) return `<p class="adm-muted">בנושא הזה אין עדיין תרגילים.</p>`;
       return groups
         .map((group) => {
           const items = group.tasks
-            .map((task) => itemHtml(task, task.exerciseTitle, group.title === "תרגילים" ? TYPE_LABELS[task.type] || "" : ""))
+            .map((task) => itemHtml(task, task.exerciseTitle, group.title ? "" : TYPE_LABELS[task.type] || ""))
             .join("");
-          return groupHtml(`<span class="adm-lib-key">${group.title}</span>`, `<div class="adm-lib-items">${items}</div>`, group.tasks.length > 1);
+          return groupHtml(group.title ? `<span class="adm-lib-key">${group.title}</span>` : "", `<div class="adm-lib-items">${items}</div>`);
         })
         .join("");
     }
@@ -1442,40 +1678,36 @@
       })
       .join("");
     list.classList.toggle("hidden", !picked.size);
-    $("#admLibOpenLabel").textContent = picked.size ? `${pickedCountText(picked.size)} · שינוי` : "בחירה מהספרייה";
+    $("#admLibOpenLabel").textContent = picked.size ? `${pickedCountText(picked.size)} · שינוי` : "הוספה";
+    // "הוספה למשימות" stays gray until something is chosen.
+    const add = $("#admHwForm .adm-hw-add");
+    if (add) add.disabled = !picked.size;
   }
 
+  // The form only — its toggle sits by the test's one (.adm-task-tools).
   function homeworkFormHtml() {
     return `
-      ${foldToggleHtml("admHwToggle", "admHwForm", ICONS.plus, "הוספת משימה")}
       <form class="adm-hw-form hidden" id="admHwForm">
         <div class="adm-hw-form-head">
           <span class="adm-hw-form-title">הוספת משימה</span>
           ${foldCloseHtml()}
         </div>
-        <button type="button" class="adm-lib-open" id="admLibOpen" aria-haspopup="dialog">
-          <span class="adm-lib-open-icon">${ICONS.books}</span>
-          <b id="admLibOpenLabel">בחירה מהספרייה</b>
-          <small>נושא ותרגילים לתלמיד</small>
+        <button type="button" class="adm-hw-pick-btn" id="admLibOpen" aria-haspopup="dialog">
+          ${ICONS.plus}<span id="admLibOpenLabel">הוספה</span>
         </button>
         <ul class="adm-hw-chosen hidden" id="admHwChosen" aria-label="מה נבחר"></ul>
-        <div class="adm-hw-extras">
-          ${DUE_DATES ? `<button type="button" class="adm-hw-extra" data-hw-extra="admHwDueField" aria-expanded="false" aria-controls="admHwDueField">${ICONS.calendar}<span>תאריך</span></button>` : ""}
-          <button type="button" class="adm-hw-extra" data-hw-extra="admHwNoteField" aria-expanded="false" aria-controls="admHwNoteField">${ICONS.pencil}<span>הערה</span></button>
-        </div>
         ${
           DUE_DATES
-            ? `<label class="adm-field hidden" id="admHwDueField">
+            ? `<div class="adm-hw-extras">
+          <button type="button" class="adm-hw-extra" data-hw-extra="admHwDueField" aria-expanded="false" aria-controls="admHwDueField">${ICONS.calendar}<span>תאריך</span></button>
+        </div>
+        <label class="adm-field hidden" id="admHwDueField">
           <span>עד תאריך</span>
           <input type="date" id="admHwDue" min="${todayKey()}" />
         </label>`
             : ""
         }
-        <label class="adm-field hidden" id="admHwNoteField">
-          <span>הערה לתלמיד</span>
-          <input type="text" id="admHwNote" maxlength="300" placeholder="למשל: שימו לב להבדל בין is ל-are" />
-        </label>
-        <button type="submit" class="btn btn-primary btn-candy adm-hw-add">${ICONS.plus}<span>הוספה למשימות</span></button>
+        <button type="submit" class="btn btn-primary btn-candy adm-hw-add" disabled>${ICONS.plus}<span>הוספה למשימות</span></button>
       </form>`;
   }
 
@@ -1490,19 +1722,17 @@
         ${list
           .map((hw) => {
             const status = homeworkStatus(hw);
+            // The topic line only when the name doesn't already say it
+            // ("תרגול: <topic>" / the lesson named as its topic, 2026-12-09).
+            const topic = String(hw.topicTitle || "").trim();
+            const showTopic = topic && !String(hw.exerciseTitle || "").includes(topic);
             return `
-              <li class="adm-solved-card adm-task${status.done ? " is-done" : ""}${status.late ? " is-late" : ""}">
-                <span class="adm-solved-topic">${esc(hw.topicTitle)}</span>
+              <li class="adm-solved-card adm-task${status.done ? " is-done" : ""}${status.late ? " is-late" : ""}" data-card-id="${esc(hw.id)}">
+                ${showTopic ? `<span class="adm-solved-topic adm-task-topic">${esc(topic)}</span>` : ""}
                 <span class="adm-solved-title">${esc(hw.exerciseTitle)}</span>
                 ${DUE_DATES && hw.dueDate ? `<span class="adm-task-due">עד: ${esc(fmtDue(hw.dueDate))}</span>` : ""}
                 ${hw.note ? `<span class="adm-task-note">הערה: ${esc(hw.note)}</span>` : ""}
-                <span class="adm-task-foot">
-                  ${status.html}
-                  <span class="adm-hw-actions">
-                    <button type="button" class="adm-icon-btn" data-copy-hw="${esc(hw.id)}" aria-label="העתקת קישור ישיר" title="העתקת קישור ישיר">${ICONS.link}</button>
-                    <button type="button" class="adm-icon-btn" data-del-hw="${esc(hw.id)}" aria-label="הסרה מהמשימות" title="הסרה מהמשימות">${ICONS.trash}</button>
-                  </span>
-                </span>
+                <span class="adm-task-foot">${status.html}</span>
               </li>`;
           })
           .join("")}
@@ -1510,8 +1740,9 @@
   }
 
   /* ── The placement test (#placement on the English page): the stage it
-     said the student should start in, and a way to send it as a task
-     (lib/student-progress.js). ── */
+     said the student should start in, and a way to send it as a task to
+     the class (lib/student-progress.js). The student file has no card of
+     it (user's ask, 2026-12-09). ── */
 
   const PLACEMENT = "placement";
   const PLACEMENT_TASK = { topicId: PLACEMENT, exerciseId: PLACEMENT, topicTitle: "מבחן מיון", exerciseTitle: "מבחן מיון", type: PLACEMENT };
@@ -1520,25 +1751,6 @@
   function placementStage(placement) {
     const i = PATH.findIndex((stage) => stage.id === placement?.stageId);
     return i >= 0 ? { num: i + 1, title: PATH[i].title } : null;
-  }
-
-  function placementCardHtml(s) {
-    const stage = placementStage(s.placement);
-    const waiting = (s.homework || []).some((hw) => hw.topicId === PLACEMENT && !hw.doneAt);
-    const send = waiting
-      ? pill("none", "נשלח כמשימה")
-      : `<button type="button" class="btn btn-primary btn-candy btn-sm" id="admPlaceSend">${stage ? "שליחה שוב" : "שליחה כמשימה"}</button>`;
-    return `
-      <ul class="adm-solved adm-tasks adm-place">
-        <li class="adm-solved-card adm-task${stage ? " is-done" : ""}">
-          <span class="adm-solved-topic">מבחן מיון</span>
-          <span class="adm-solved-title">${stage ? esc(`מתחילים בשלב ${stage.num} · ${stage.title}`) : "עוד לא נעשה"}</span>
-          <span class="adm-task-foot">
-            ${stage ? pill("good", esc(fmtDate(s.placement.at))) : "<span></span>"}
-            <span class="adm-hw-actions">${send}</span>
-          </span>
-        </li>
-      </ul>`;
   }
 
   /* ── Tests: "שליחת מבחן" picks topics in the library (a tile is a whole
@@ -1590,29 +1802,25 @@
       )
       .join("");
     list.classList.toggle("hidden", !testPicked.size);
-    $("#admTestLibLabel").textContent = testPicked.size ? `${testTopicsText(testPicked.size)} · שינוי` : "בחירת נושאים";
-    const sum = $("#admTestSum");
-    const count = testQuestionCount([...testPicked.keys()]);
-    sum.textContent = count ? `${count} שאלות במבחן` : "";
-    sum.classList.toggle("hidden", !count);
-    $("#admTestTitle").placeholder = testPicked.size === 1 ? `מבחן: ${[...testPicked.values()][0].title}` : testPicked.size ? `מבחן ב־${testPicked.size} נושאים` : "מבחן";
+    $("#admTestLibLabel").textContent = testPicked.size ? `${testTopicsText(testPicked.size)} · שינוי` : "הוספה";
+    // "הוספה למשימות" stays gray until a topic is chosen.
+    const add = $("#admTestForm .adm-hw-add");
+    if (add) add.disabled = !testPicked.size;
   }
 
+  // Just like "הוספת משימה" (the user's ask, 2026-12-09): a title, a
+  // plain "הוספה" button that opens the topics, and "הוספה למשימות".
   function testFormHtml() {
     return `
-      ${foldToggleHtml("admTestToggle", "admTestForm", ICONS.plus, "שליחת מבחן")}
       <form class="adm-hw-form hidden" id="admTestForm">
         <div class="adm-hw-form-head">
-          <span class="adm-hw-form-title">שליחת מבחן</span>
+          <span class="adm-hw-form-title">הוספת מבחן</span>
           ${foldCloseHtml()}
         </div>
-        <div class="adm-field adm-hw-pick">
-          <span>נושאי המבחן</span>
-          <button type="button" class="adm-lib-open" id="admTestLibOpen" aria-haspopup="dialog">
-            <span class="adm-lib-open-icon">${ICONS.books}</span>
-            <span id="admTestLibLabel">בחירת נושאים</span>
-          </button>
-        </div>
+        <button type="button" class="adm-hw-pick-btn" id="admTestLibOpen" aria-haspopup="dialog">
+          ${ICONS.plus}<span id="admTestLibLabel">הוספה</span>
+        </button>
+        <ul class="adm-hw-chosen hidden" id="admTestChosen" aria-label="הנושאים שנבחרו"></ul>
         ${
           DUE_DATES
             ? `<label class="adm-field adm-hw-due">
@@ -1621,18 +1829,7 @@
         </label>`
             : ""
         }
-        <ul class="adm-hw-chosen hidden" id="admTestChosen" aria-label="הנושאים שנבחרו"></ul>
-        <p class="adm-test-sum hidden" id="admTestSum" aria-live="polite"></p>
-        <p class="adm-test-about">השאלות במבחן חדשות — הן לא מופיעות בתרגולים.</p>
-        <label class="adm-field adm-hw-note">
-          <span>שם המבחן (לא חובה)</span>
-          <input type="text" id="admTestTitle" maxlength="120" placeholder="מבחן" />
-        </label>
-        <label class="adm-field adm-hw-note">
-          <span>הערה לתלמיד (לא חובה)</span>
-          <input type="text" id="admTestNote" maxlength="300" placeholder="למשל: קראו כל שאלה עד הסוף. בהצלחה!" />
-        </label>
-        <button type="submit" class="btn btn-primary btn-candy btn-sm adm-hw-add">שליחת המבחן</button>
+        <button type="submit" class="btn btn-primary btn-candy adm-hw-add" disabled>${ICONS.plus}<span>הוספה למשימות</span></button>
       </form>`;
   }
 
@@ -1659,9 +1856,20 @@
     });
   }
 
-  function testTopicsLine(test) {
-    const topics = test.topics || [];
-    return topics.length <= 3 ? topics.map((tp) => tp.title).join(" · ") : `${topics.length} נושאים`;
+  // The card shows a very short name (the user asked, 2026-12-09): the
+  // automatic "מבחן: X" / "מבחן ב־N נושאים" become just "מבחן"; the topics
+  // are in the "i" window.
+  function testShortTitle(test) {
+    const t = String(test.title || "").trim();
+    return !t || /^מבחן(:| ב־\d+ נושאים$)/.test(t) ? "מבחן" : t;
+  }
+
+  // Over the name, a very short line with the test's topic (the user
+  // asked, 2026-12-09): the first one, and "ועוד N" for the rest.
+  function testTopicLine(test) {
+    const topics = (test.topics || []).map((tp) => tp.title).filter(Boolean);
+    if (!topics.length) return "";
+    return topics.length > 1 ? `${topics[0]} ועוד ${topics.length - 1}` : topics[0];
   }
 
   function testListHtml(s) {
@@ -1672,10 +1880,14 @@
         ${list
           .map((test) => {
             const status = testStatus(test);
+            const topic = testTopicLine(test);
+            // Plain, like a task: a short topic line, a short name and the
+            // status, no "i" button and no trash — a tap on the card opens
+            // the details, a long press "מחיקה" (the user asked, 2026-12-09).
             return `
-              <li class="adm-solved-card adm-task adm-test${status.done ? " is-done" : ""}${status.late ? " is-late" : ""}${status.asked ? " is-asked" : ""}">
-                <span class="adm-solved-topic">מבחן · ${esc(testTopicsLine(test))}</span>
-                <span class="adm-solved-title">${esc(test.title)}</span>
+              <li class="adm-solved-card adm-task adm-test${status.done ? " is-done" : ""}${status.late ? " is-late" : ""}${status.asked ? " is-asked" : ""}" data-test-info="${esc(test.id)}" data-card-id="${esc(test.id)}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="פרטי המבחן: ${esc(topic || testShortTitle(test))}">
+                ${topic ? `<span class="adm-solved-topic adm-task-topic">${esc(topic)}</span>` : ""}
+                <span class="adm-solved-title">${esc(testShortTitle(test))}</span>
                 ${DUE_DATES && test.dueDate && testIsOpen(test) ? `<span class="adm-task-due">עד: ${esc(fmtDue(test.dueDate))}</span>` : ""}
                 ${
                   status.asked
@@ -1685,13 +1897,7 @@
                       </span>`
                     : ""
                 }
-                <span class="adm-task-foot">
-                  ${status.html}
-                  <span class="adm-hw-actions">
-                    <button type="button" class="adm-icon-btn" data-test-info="${esc(test.id)}" aria-haspopup="dialog" aria-label="פרטי המבחן" title="פרטי המבחן">${ICONS.info}</button>
-                    <button type="button" class="adm-icon-btn" data-del-test="${esc(test.id)}" aria-label="מחיקת המבחן" title="מחיקת המבחן">${ICONS.trash}</button>
-                  </span>
-                </span>
+                <span class="adm-task-foot">${status.html}</span>
               </li>`;
           })
           .join("")}
@@ -1762,8 +1968,105 @@
       </div>`;
   }
 
+  /* ── No trash on a task / test card (the user asked, 2026-12-09): a long
+     press on it — or a right click — opens a small "מחיקה" menu on the
+     card itself. Its button carries delAttr (data-del-hw / data-del-test),
+     so the list's own click handler deletes. ── */
+  const LONG_PRESS_MS = 550;
+
+  function closeCardMenus() {
+    document.querySelectorAll(".adm-card-menu").forEach((menu) => {
+      menu.closest("[data-card-id]")?.classList.remove("is-menu");
+      menu.remove();
+    });
+  }
+
+  function bindCardMenu(box, delAttr, ask) {
+    let timer = 0;
+    let start = null;
+    let pressed = false; // a long press just opened the menu: its click opens nothing
+    const cancel = () => {
+      clearTimeout(timer);
+      timer = 0;
+      start = null;
+    };
+    const open = (card) => {
+      closeCardMenus();
+      card.classList.add("is-menu");
+      card.insertAdjacentHTML(
+        "beforeend",
+        `<span class="adm-card-menu" role="group" aria-label="${esc(ask(card))}">
+          <span class="adm-card-menu-q">${esc(ask(card))}</span>
+          <span class="adm-card-menu-btns">
+            <button type="button" class="adm-card-menu-del" ${delAttr}="${esc(card.dataset.cardId)}">${ICONS.trash}<span>מחיקה</span></button>
+            <button type="button" class="adm-card-menu-no" data-menu-no>ביטול</button>
+          </span>
+        </span>`
+      );
+      card.querySelector(".adm-card-menu-del").focus({ preventScroll: true });
+    };
+    box.addEventListener("pointerdown", (e) => {
+      pressed = false;
+      const card = e.target.closest("li[data-card-id]");
+      if (!card || e.button !== 0 || card.classList.contains("is-menu") || e.target.closest("button, a")) return;
+      start = { x: e.clientX, y: e.clientY };
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        cancel();
+        pressed = true;
+        open(card);
+        navigator.vibrate?.(15);
+      }, LONG_PRESS_MS);
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) cancel();
+    });
+    ["pointerup", "pointercancel"].forEach((type) => box.addEventListener(type, cancel));
+    box.addEventListener("contextmenu", (e) => {
+      const card = e.target.closest("li[data-card-id]");
+      if (!card) return;
+      e.preventDefault();
+      cancel();
+      if (!card.classList.contains("is-menu")) open(card);
+    });
+    // Before the list's own handler: the click that ends a long press,
+    // "ביטול" and a tap on the menu around its buttons do nothing else.
+    box.addEventListener(
+      "click",
+      (e) => {
+        const inMenu = e.target.closest(".adm-card-menu");
+        const stop = pressed || (inMenu && !e.target.closest(`[${delAttr}]`));
+        pressed = false;
+        if (e.target.closest("[data-menu-no]")) closeCardMenus();
+        if (stop) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      },
+      true
+    );
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && box.querySelector(".adm-card-menu")) {
+        e.stopPropagation();
+        const card = e.target.closest("[data-card-id]");
+        closeCardMenus();
+        card?.focus?.();
+      }
+    });
+    // A tap anywhere else closes the menu.
+    if (!window.__admCardMenuOut) {
+      window.__admCardMenuOut = true;
+      document.addEventListener("pointerdown", (e) => {
+        if (!e.target.closest(".adm-card-menu")) closeCardMenus();
+      });
+    }
+  }
+
   function bindTests() {
     const id = encodeURIComponent(current.id);
+    bindCardMenu($("#admTests"), "data-del-test", (card) =>
+      (current.tests || []).find((t) => t.id === card.dataset.cardId)?.attempts?.length ? "למחוק? גם הציון יימחק" : "למחוק את המבחן?"
+    );
     bindFold($("#admTestToggle"), $("#admTestForm"), "#admTestLibOpen");
     // A new file starts with no topic chosen.
     testPicked = new Map();
@@ -1798,18 +2101,24 @@
       withBusy(e.submitter, async () => {
         const res = await api(`/api/admin/students/${id}/tests`, {
           method: "POST",
-          body: { topics: [...testPicked.values()], title: $("#admTestTitle").value, dueDate: $("#admTestDue")?.value || "", note: $("#admTestNote").value },
+          body: { topics: [...testPicked.values()], title: "", dueDate: $("#admTestDue")?.value || "", note: "" },
         });
         current.tests = res.tests;
         syncListEntry();
         redraw();
         testPicked = new Map();
         renderTestPicked();
-        $("#admTestTitle").value = "";
-        $("#admTestNote").value = "";
         if ($("#admTestDue")) $("#admTestDue").value = "";
         showToast("המבחן נשלח — התלמיד יראה אותו בקישור שלו");
       });
+    });
+
+    // The card itself opens the details: Enter / Space too.
+    $("#admTests").addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches("li[data-test-info]")) {
+        e.preventDefault();
+        e.target.click();
+      }
     });
 
     $("#admTests").addEventListener("click", (e) => {
@@ -1820,7 +2129,8 @@
       else if (el.dataset.testInfo) {
         infoDialog.open(testDialogHtml(current, el.dataset.testInfo), el);
         $(".adm-info:not(.adm-lib) [data-test-allow]")?.addEventListener("click", (ev) => answer(ev.currentTarget, ev.currentTarget.dataset.testAllow, true));
-      } else if (confirm("למחוק את המבחן? הציונים שלו יימחקו מהתיק.")) {
+      } else {
+        // From the long-press menu (bindCardMenu): it was the asking.
         withBusy(el, async () => {
           const res = await api(`/api/admin/students/${id}/tests/${encodeURIComponent(el.dataset.delTest)}`, { method: "DELETE" });
           current.tests = res.tests;
@@ -2036,17 +2346,47 @@
       ${all.length > historyShown ? `<button type="button" class="adm-more" id="admMore">הצגת פעילות קודמת</button>` : ""}`;
   }
 
+  /* "הערות" (the user's ask, 2026-12-09): a sticker in the file's top row
+     opens a window in the middle with short notes and their date. Only
+     the teacher sees them. A note has no trash: a long press deletes it,
+     like a task. The "הערכה" part was removed (2026-12-09): notes only.
+     Like the students list: a big "הוספת הערה" rectangle that opens the
+     form, and every note in a rectangle of its own. */
+  function notesDialogHtml(s) {
+    return `
+      <div class="adm-info adm-notes-dlg hidden" id="admNotesDlg" role="dialog" aria-modal="true" aria-labelledby="admNotesHead">
+        <div class="adm-info-backdrop" data-dlg-close></div>
+        <div class="adm-info-card adm-notes-card">
+          <div class="adm-info-head">
+            <h2 class="adm-info-title" id="admNotesHead">הערות</h2>
+            <button type="button" class="adm-info-close" data-dlg-close aria-label="סגירה">${ICONS.cross}</button>
+          </div>
+          <div class="adm-notes-add">
+            ${foldToggleHtml("admNoteToggle", "admNoteForm", ICONS.plus, "הוספת הערה")}
+          </div>
+          <form class="adm-card adm-notes-part adm-note-new hidden" id="admNoteForm">
+            <div class="adm-fold-head">
+              <h3 class="adm-h3">הוספת הערה</h3>
+              ${foldCloseHtml()}
+            </div>
+            <textarea id="admNoteText" rows="2" maxlength="2000" placeholder="הערה על השיעור או על התלמיד" aria-label="הערה חדשה" required></textarea>
+            <div class="adm-form-foot">
+              <span></span>
+              <button type="submit" class="btn btn-primary btn-candy btn-sm">הוספה</button>
+            </div>
+          </form>
+          <ul class="adm-notes" id="admNotes">${notesHtml(s)}</ul>
+        </div>
+      </div>`;
+  }
+
   function notesHtml(s) {
     const notes = s.notes || [];
-    if (!notes.length) return `<li class="adm-muted adm-notes-empty">עוד אין הערות.</li>`;
     return notes
       .map(
         (n) => `
-        <li class="adm-note">
-          <div class="adm-note-head">
-            <span class="adm-note-date">${esc(fmtDate(n.at))}</span>
-            <button type="button" class="adm-icon-btn" data-note="${esc(n.id)}" aria-label="מחיקת ההערה">${ICONS.trash}</button>
-          </div>
+        <li class="adm-note" data-card-id="${esc(n.id)}">
+          <span class="adm-note-date">${esc(fmtDate(n.at))}</span>
           <p class="adm-note-text" dir="auto">${esc(n.text)}</p>
         </li>`
       )
@@ -2145,7 +2485,7 @@
 
   function bindStudent() {
     const id = encodeURIComponent(current.id);
-    bindFold($("#admLinkToggle"), $("#admLinkCard"), "#admCopyLink");
+    bindRoad();
     if (PARENTS_ENABLED) bindFold($("#admParentToggle"), $("#admParentCard"), "#admMakeParent, #admCopyParent");
     bindFold($("#admHwToggle"), $("#admHwForm"), "#admLibOpen");
     // The chart was drawn while folded, with no width to measure.
@@ -2153,10 +2493,24 @@
     bindFold($("#admReviewToggle"), $("#admReviewCard"), "[data-fold-close]");
     bindFold($("#admHistoryToggle"), $("#admHistoryCard"), "[data-fold-close]");
     bindFold($("#admFocusToggle"), $("#admFocusCard"), "#admFocus");
-    bindFold($("#admNotesToggle"), $("#admNotesCard"), "#admNoteText");
-    bindFold($("#admDetailsToggle"), $("#admDetailsCard"), "#admName");
-    bindFold($("#admLoginToggle"), $("#admLoginCard"), "#admEmail");
-    bindFold($("#admRenewToggle"), $("#admRenewCard"), "#admNewKey");
+    // "משימות" on top opens the tasks window in the middle of the screen
+    // (user's ask, 2026-12-09).
+    $("#admTasksJump").addEventListener("click", (e) => tasksDialog.open(e.currentTarget));
+    $("#admTasksDlg").addEventListener("click", (e) => {
+      if (e.target.closest("[data-tasks-close]")) tasksDialog.close();
+    });
+    // The personal link and the student's details open in a window in the
+    // middle too (2026-12-09).
+    [
+      ["#admLinkToggle", "#admLinkDlg", linkDialog],
+      ["#admDetailsToggle", "#admDetailsDlg", detailsDialog],
+      ["#admNotesJump", "#admNotesDlg", notesDialog],
+    ].forEach(([toggle, dlg, dialog]) => {
+      $(toggle)?.addEventListener("click", (e) => dialog.open(e.currentTarget));
+      $(dlg).addEventListener("click", (e) => {
+        if (e.target.closest("[data-dlg-close]")) dialog.close();
+      });
+    });
     bindLinkCard();
     if (PARENTS_ENABLED) bindParentCard();
     $$("[data-solved]").forEach((btn) =>
@@ -2166,11 +2520,10 @@
       btn.addEventListener("click", () => infoDialog.open(rowInfoHtml(btn.dataset.rowInfo), btn))
     );
 
-    // The summary counts the tasks, so it's redrawn with the list.
     const redrawHomework = () => {
       $("#admHomework").innerHTML = homeworkListHtml(current);
-      $("#admFileSummary").innerHTML = summaryHtml(current);
     };
+    bindCardMenu($("#admHomework"), "data-del-hw", () => "למחוק את המשימה?");
 
     // A new file starts with nothing chosen.
     picked = new Map();
@@ -2182,7 +2535,7 @@
       renderPicked();
       $("#admLibOpen").focus();
     });
-    // "תאריך" / "הערה" open their field; closing one empties it, so what's
+    // "תאריך" opens its field; closing one empties it, so what's
     // hidden isn't sent.
     $$("[data-hw-extra]").forEach((btn) =>
       btn.addEventListener("click", () => {
@@ -2205,48 +2558,28 @@
       withBusy(e.submitter, async () => {
         const res = await api(`/api/admin/students/${id}/homework`, {
           method: "POST",
-          body: { items, dueDate: $("#admHwDue")?.value || "", note: $("#admHwNote").value },
+          body: { items, dueDate: $("#admHwDue")?.value || "", note: "" },
         });
         current.homework = res.homework;
         syncListEntry();
         redrawHomework();
         picked = new Map();
         renderPicked();
-        $("#admHwNote").value = "";
         if (!res.added) showToast("המשימות האלה כבר ברשימה ועוד לא בוצעו");
         else showToast(res.skipped ? `נוספו ${res.added} משימות (${res.skipped} כבר היו ברשימה)` : res.added === 1 ? "המשימה נוספה" : `נוספו ${res.added} משימות`);
-      });
+      }).then(renderPicked); // withBusy turns the button back on: gray again if nothing's left
     });
 
     $("#admHomework").addEventListener("click", async (e) => {
-      const copyBtn = e.target.closest("[data-copy-hw]");
       const delBtn = e.target.closest("[data-del-hw]");
-      if (copyBtn) {
-        const hw = (current.homework || []).find((h) => h.id === copyBtn.dataset.copyHw);
-        if (hw) showToast((await copyText(exerciseUrl(current, hw))) ? (hw.type === "lesson" ? "הקישור הישיר לשיעור הועתק" : "הקישור הישיר לתרגיל הועתק") : "לא הצלחנו להעתיק");
-        return;
-      }
-      if (!delBtn || !confirm("להסיר את המשימה?")) return;
+      // No copy-link button on a task card (user's ask, 2026-12-09).
+      // The delete button is in the long-press menu (bindCardMenu).
+      if (!delBtn) return;
       withBusy(delBtn, async () => {
         const res = await api(`/api/admin/students/${id}/homework/${encodeURIComponent(delBtn.dataset.delHw)}`, { method: "DELETE" });
         current.homework = res.homework;
         syncListEntry();
         redrawHomework();
-        $("#admPlacement").innerHTML = placementCardHtml(current);
-      });
-    });
-
-    // "שליחה כמשימה" on the placement test's rectangle.
-    $("#admPlacement").addEventListener("click", (e) => {
-      const btn = e.target.closest("#admPlaceSend");
-      if (!btn) return;
-      withBusy(btn, async () => {
-        const res = await api(`/api/admin/students/${id}/homework`, { method: "POST", body: { items: [PLACEMENT_TASK] } });
-        current.homework = res.homework;
-        syncListEntry();
-        redrawHomework();
-        $("#admPlacement").innerHTML = placementCardHtml(current);
-        showToast(res.added ? "מבחן המיון נשלח כמשימה" : "מבחן המיון כבר במשימות");
       });
     });
 
@@ -2263,7 +2596,7 @@
       });
     });
 
-    $("#admDetailsCard").addEventListener("submit", (e) => {
+    $("#admNameForm").addEventListener("submit", (e) => {
       e.preventDefault();
       withBusy(e.submitter, async () => {
         const res = await api(`/api/admin/students/${id}`, {
@@ -2273,6 +2606,8 @@
         current.name = res.name;
         syncListEntry();
         renderStudent();
+        // The file is drawn again: its details window stays open.
+        detailsDialog.open($("#admDetailsToggle") || $("#admLinkToggle"));
         showToast("השם נשמר");
       });
     });
@@ -2294,6 +2629,7 @@
       });
     });
 
+    bindFold($("#admNoteToggle"), $("#admNoteForm"), "#admNoteText");
     $("#admNoteForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const text = $("#admNoteText").value.trim();
@@ -2304,13 +2640,17 @@
         syncListEntry();
         $("#admNoteText").value = "";
         $("#admNotes").innerHTML = notesHtml(current);
+        // Folds back to the "הוספת הערה" rectangle (bindFold).
+        $("#admNoteForm [data-fold-close]").click();
         showToast("ההערה נוספה");
       });
     });
 
+    // The delete button is in the long-press menu (bindCardMenu).
+    bindCardMenu($("#admNotes"), "data-note", () => "למחוק את ההערה?");
     $("#admNotes").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-note]");
-      if (!btn || !confirm("למחוק את ההערה?")) return;
+      if (!btn) return;
       withBusy(btn, async () => {
         await api(`/api/admin/students/${id}/notes/${encodeURIComponent(btn.dataset.note)}`, { method: "DELETE" });
         current.notes = (current.notes || []).filter((n) => n.id !== btn.dataset.note);
@@ -2612,6 +2952,13 @@
           ${reportsLinkHtml()}
         </div>
       </div>
+      <div class="adm-install" data-pwa-install>
+        <button type="button" class="adm-fold-toggle" data-pwa-install-btn aria-expanded="false">
+          <span class="adm-fold-icon">${ICONS.phone}</span>
+          <span>התקנה כאפליקציה</span>
+        </button>
+        <div class="adm-card adm-install-help" data-pwa-help hidden></div>
+      </div>
       <h2 class="adm-h1 adm-solved-head">דוח הכיתה</h2>
       <div class="adm-tiles adm-file-summary">
         ${tile("תרגלו", `<span dir="ltr">${t.practiced}/${t.students}</span>`, "תלמידים")}
@@ -2619,9 +2966,6 @@
         ${tile("זמן תרגול", esc(fmtDuration(t.practiceSec)), "של כל הכיתה")}
         ${tile("נושאים", fmtNum(c.topics.length), "שתורגלו")}
       </div>
-
-      <h2 class="adm-h1 adm-solved-head adm-file-section" id="admAutoSection">שיעורי בית אוטומטיים</h2>
-      <div id="admAuto">${autoHomeworkHtml()}</div>
 
       ${classActivity ? activitySectionHtml(classActivity) : ""}
 
@@ -2656,107 +3000,7 @@
       const btn = e.target.closest("#admClassPlaceSend");
       if (btn) sendPlacementToClass(btn);
     });
-    $("#admAuto").addEventListener("click", (e) => {
-      const btn = e.target.closest("#admAutoSend");
-      if (btn) sendAutoHomework(btn);
-    });
     bindActivity(view);
-  }
-
-  /* "שיעורי בית אוטומטיים": the site picks the topics the class finds
-     hardest (the class report's order, under AUTO_GOOD) and, in each, the
-     exercises most students scored under CLASS_LOW in — or the topic's
-     other exercises when there are too few. One click sends every student
-     the same mixed practice of them (#mix/<task id> on the English page:
-     MIX_SIZE questions taken in turn from each exercise). */
-
-  const AUTO_TOPICS = 3;
-  const AUTO_GOOD = 85;
-  // english-learning.js MIX_SIZE.
-  const MIX_QUESTIONS = 12;
-  const AUTO_MIN_EX = 3;
-  const AUTO_MAX_EX = 6;
-  // Types a mixed round can't ask: their questions need their text, a
-  // microphone or a conversation (english-learning.js buildMix).
-  const NOT_MIXED = new Set(["reading", "exam", "speak", "word-hunt", "mini-read", "chat"]);
-
-  function mixable(topicId, exId) {
-    const ex = EXERCISES_BY_KEY.get(`${topicId}/${exId}`);
-    return !!ex && !NOT_MIXED.has(ex.type);
-  }
-
-  function autoPlan() {
-    return classData.topics
-      .filter((topic) => topic.average < AUTO_GOOD && TOPICS.some((tp) => tp.id === topic.id))
-      .slice(0, AUTO_TOPICS)
-      .map((topic) => {
-        // The exercises the most students got under CLASS_LOW in, first.
-        const weak = new Map();
-        topic.students.forEach((s) => (s.weak || []).forEach((id) => weak.set(id, (weak.get(id) || 0) + 1)));
-        const ids = [...weak.entries()]
-          .sort((a, b) => b[1] - a[1])
-          .map(([id]) => id)
-          .filter((id) => mixable(topic.id, id));
-        const all = TOPICS.find((tp) => tp.id === topic.id)?.exercises || [];
-        for (const ex of all) {
-          if (ids.length >= AUTO_MIN_EX) break;
-          if (!ids.includes(ex.id) && mixable(topic.id, ex.id)) ids.push(ex.id);
-        }
-        return { topic, ids: ids.slice(0, AUTO_MAX_EX), weak: weak.size };
-      })
-      .filter((row) => row.ids.length);
-  }
-
-  function autoTask(plan) {
-    return {
-      topicId: "mix",
-      exerciseId: "mix",
-      topicTitle: "שיעורי בית",
-      exerciseTitle: `חיזוק: ${plan.map((row) => classTopicTitle(row.topic)).join(", ")}`,
-      type: "mix",
-      items: plan.flatMap((row) => row.ids.map((id) => `${row.topic.id}/${id}`)),
-    };
-  }
-
-  function autoHomeworkHtml() {
-    if (!classData.topics.length) {
-      return `<p class="adm-muted">כשהתלמידים יתרגלו, האתר יבנה מכאן שיעורי בית על מה שקשה לכיתה.</p>`;
-    }
-    const plan = autoPlan();
-    if (!plan.length) {
-      return `<p class="adm-muted">הכיתה מצליחה בכל הנושאים שתרגלה. אין כרגע מה לחזק.</p>`;
-    }
-    const exercises = plan.reduce((n, row) => n + row.ids.length, 0);
-    const rows = plan
-      .map((row) => {
-        const lv = level(row.topic.average);
-        const titles = row.ids.map((id) => EXERCISES_BY_KEY.get(`${row.topic.id}/${id}`)?.title).filter(Boolean);
-        return `
-          <li class="adm-solved-card adm-auto-row">
-            <span class="adm-auto-topic">
-              <span class="adm-solved-title">${esc(classTopicTitle(row.topic))}</span>
-              <span class="adm-auto-ex">${esc(titles.join(" · "))}</span>
-            </span>
-            ${pill(lv.cls, `${row.topic.average}% · ${lv.label}`)}
-          </li>`;
-      })
-      .join("");
-    return `
-      <p class="adm-muted adm-class-lead">האתר בחר את הנושאים שהכי קשים לכיתה.</p>
-      <p class="adm-muted adm-class-lead">כל תלמיד יקבל תרגול אחד של ${MIX_QUESTIONS} שאלות רק עליהם.</p>
-      <ul class="adm-solved adm-auto-list">${rows}</ul>
-      <p class="adm-auto-sum">${plan.length === 1 ? "נושא אחד" : `${plan.length} נושאים`} · ${exercises === 1 ? "תרגיל אחד" : `${exercises} תרגילים`}</p>
-      <button type="button" class="btn btn-primary btn-candy btn-sm adm-auto-send" id="admAutoSend">שליחה לכל התלמידים</button>`;
-  }
-
-  async function sendAutoHomework(btn) {
-    const plan = autoPlan();
-    if (!plan.length) return;
-    await withBusy(btn, async () => {
-      const res = await api("/api/admin/students/homework-all", { method: "POST", body: { items: [autoTask(plan)] } });
-      const n = res.students || 0;
-      showToast(n ? (n === 1 ? "שיעורי הבית נשלחו לתלמיד אחד" : `שיעורי הבית נשלחו ל-${n} תלמידים`) : "שיעורי הבית האלה כבר במשימות של כולם");
-    });
   }
 
   /* The placement test in the class report: the students by the stage it
@@ -2970,9 +3214,6 @@
     return `<a class="adm-fold-toggle" href="#${lastReportMode()}"><span class="adm-fold-icon">${ICONS.calendar}</span><span>דוחות</span></a>`;
   }
 
-  function classLinkHtml() {
-    return `<a class="adm-fold-toggle" href="#class"><span class="adm-fold-icon">${ICONS.trend}</span><span>דוח הכיתה</span></a>`;
-  }
 
   /* ── Who is active (a part of the class report; #activity scrolls to it):
      every student in one of three groups by the days they practiced in the
@@ -3207,8 +3448,14 @@
     return e.topicId ? TOPIC_TITLES.get(e.topicId) || e.topicTitle || "" : "";
   }
 
+  // A test's round: a teacher's, a stage's, or one on all of a topic (the
+  // last note of the topic's page, type "topic-test").
+  function isTestEntry(e) {
+    return TEST_ROUNDS.has(e.topicId) || e.type === "test" || e.type === "stage-test" || e.type === "topic-test";
+  }
+
   function entryKind(e) {
-    if (e.kind === "exercise") return TEST_ROUNDS.has(e.topicId) || e.type === "test" || e.type === "stage-test" ? "מבחן" : "תרגיל";
+    if (e.kind === "exercise") return isTestEntry(e) ? "מבחן" : "תרגיל";
     if (e.kind === "game") return "משחק";
     return e.kind === "presentation" ? "מצגת" : "שיעור";
   }
@@ -3234,7 +3481,7 @@
           topicOf(e).lessons.set(e.itemId, entryTitle(e));
           return;
         }
-        if (TEST_ROUNDS.has(e.topicId) || e.type === "test" || e.type === "stage-test") {
+        if (isTestEntry(e)) {
           if (e.total != null) tests.push({ title: entryTitle(e), score: e.score, total: e.total, day: d.day });
           return;
         }
@@ -3783,6 +4030,10 @@
   function route() {
     infoDialog.close(false);
     library.close(false);
+    tasksDialog.close(false);
+    linkDialog.close(false);
+    detailsDialog.close(false);
+    setTopTitle("");
     if (!account) {
       showGate(gateError);
       gateError = "";
@@ -3797,7 +4048,7 @@
     else if (period) loadReports(period[1], period[2]);
     else if (id === "class") loadClass();
     else if (id === "activity") loadClass("admActSection");
-    else if (id === "homework") loadClass("admAutoSection");
+    else if (/\/map$/.test(id)) loadStudent(id.slice(0, -4), true);
     else if (id) loadStudent(id);
     else loadList();
     window.scrollTo({ top: 0 });

@@ -1,7 +1,8 @@
 /* The "נראות" button in the footer: picks the site's look (colorful, or
    clean and professional — site-pro.css, set early on every page by
-   theme.js), the home title's look (clean-site.css) and the mascot animal
-   (site-fox.js). All are kept in this browser. */
+   theme.js), the home title's look (clean-site.css), the mascot animal
+   (site-fox.js) and two switches (games on the topic pages, a print button
+   in the lessons). All are kept in this browser. */
 
 (function () {
   const KEY = "pleyi-logo-style";
@@ -18,6 +19,37 @@
     { id: "colorful", name: "צבעוני", desc: "שמח ומשחקי" },
     { id: "pro", name: "מקצועי", desc: "נקי ורגוע" },
   ];
+  // On/off switches, kept in this browser ("1" = on):
+  // - the "משחקים" card on the topic pages (english-learning.js gamesShown);
+  // - the printer button in the lesson player (ready-lessons.js printShown),
+  //   which prints the whole lesson.
+  // Both are off unless turned on here.
+  const TOGGLES = [
+    {
+      list: ".look-games-list",
+      key: "pleyi-show-games",
+      choices: [
+        { id: "0", name: "מוסתרים" },
+        { id: "1", name: "מוצגים" },
+      ],
+    },
+    {
+      list: ".look-print-list",
+      key: "pleyi-show-lesson-print",
+      choices: [
+        { id: "0", name: "מוסתר" },
+        { id: "1", name: "מוצג" },
+      ],
+    },
+  ];
+
+  function toggleChoice(key) {
+    try {
+      return localStorage.getItem(key) === "1" ? "1" : "0";
+    } catch {
+      return "0";
+    }
+  }
 
   function stored() {
     try {
@@ -57,7 +89,18 @@
     const list = dialog.querySelector(".logo-style-list");
     const logoGroup = dialog.querySelector(".look-group--logo");
     const animalGrid = dialog.querySelector(".look-animal-grid");
+    const toggles = TOGGLES.map((t) => ({ ...t, el: dialog.querySelector(t.list) })).filter((t) => t.el);
     const fox = () => window.PleyiFox;
+
+    toggles.forEach((t) => {
+      t.el.innerHTML = t.choices
+        .map(
+          (c) =>
+            `<button type="button" class="logo-style-row look-toggle-row" data-id="${c.id}">` +
+            `${CHECK}<span class="logo-style-name">${c.name}</span></button>`
+        )
+        .join("");
+    });
 
     siteGrid.innerHTML = SITE_STYLES.map(
       (s) =>
@@ -100,6 +143,11 @@
       animalGrid.querySelectorAll(".look-animal-tile").forEach((tile) => {
         tile.setAttribute("aria-pressed", String(tile.dataset.id === fox().animal()));
       });
+      toggles.forEach((t) => {
+        t.el.querySelectorAll(".look-toggle-row").forEach((row) => {
+          row.setAttribute("aria-pressed", String(row.dataset.id === toggleChoice(t.key)));
+        });
+      });
       // The professional look has its own plain title, so the title looks are only for the colorful one.
       logoGroup.hidden = siteStyle() === "pro";
     }
@@ -138,6 +186,21 @@
       markChosen();
       dialog.close();
       if (siteStyle() !== "pro") document.getElementById("home")?.scrollIntoView({ behavior: "smooth" });
+    });
+
+    // A switch on or off: kept in this browser, the box stays open.
+    toggles.forEach((t) => {
+      t.el.addEventListener("click", (e) => {
+        const row = e.target.closest(".look-toggle-row");
+        if (!row) return;
+        try {
+          if (row.dataset.id === "1") localStorage.setItem(t.key, "1");
+          else localStorage.removeItem(t.key);
+        } catch {
+          /* ignore */
+        }
+        markChosen();
+      });
     });
 
     dialog.querySelector(".news-zoom-close").addEventListener("click", () => dialog.close());

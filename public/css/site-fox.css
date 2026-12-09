@@ -188,20 +188,99 @@
 .site-fox-dock {
   position: fixed !important;
   z-index: 140 !important;
-  right: max(14px, env(safe-area-inset-right, 0px));
+  right: env(safe-area-inset-right, 0px);
   bottom: max(14px, env(safe-area-inset-bottom, 0px));
   width: 64px;
+  /* Only the fox (or its ear) takes taps, not its box over the page. */
+  pointer-events: none;
   transform-origin: 50% 100%;
   transition: opacity 0.3s ease, scale 0.3s ease, translate 0.3s ease, visibility 0s;
 }
 
 @media (min-width: 900px) {
   .site-fox-dock {
-    right: 22px;
     bottom: 22px;
     width: 76px;
   }
 }
+
+/* It waits at the edge of the screen with its whole head in sight, leaning
+   in from the side, the body behind the edge, and every so often it comes
+   out and asks if help is needed (site-fox.js). Only the drawing takes
+   taps (they open the search), not its empty box over the page. The mouse
+   on it, or the keyboard (Tab), brings it out too. */
+.site-fox-dock .site-fox,
+.site-fox-dock .site-fox-svg {
+  pointer-events: none;
+}
+
+.site-fox-dock .site-fox-svg * {
+  pointer-events: visiblePainted;
+}
+
+.site-fox-dock .site-fox-fig {
+  transform-origin: 100% 100%;
+  translate: 33% -18%;
+  rotate: -40deg;
+  transition: translate 0.35s ease-in, rotate 0.35s ease-in;
+}
+
+@media (min-width: 900px) {
+  .site-fox-dock .site-fox-fig {
+    translate: 34% -10%;
+  }
+}
+
+.site-fox-dock.is-peek .site-fox-fig,
+.site-fox-dock:has(.site-fox:focus-visible) .site-fox-fig {
+  translate: 10% -12%;
+  rotate: -8deg;
+  transition: translate 0.55s cubic-bezier(0.34, 1.5, 0.64, 1), rotate 0.55s cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+/* The mouse on it: out, and its whole box keeps the mouse while it moves. */
+@media (hover: hover) {
+  .site-fox-dock .site-fox:hover {
+    pointer-events: auto;
+  }
+
+  .site-fox-dock .site-fox:hover .site-fox-fig {
+    translate: 10% -12%;
+    rotate: -8deg;
+    transition: translate 0.55s cubic-bezier(0.34, 1.5, 0.64, 1), rotate 0.55s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+}
+
+.site-fox-dock .site-fox:focus-visible {
+  outline: none;
+}
+
+/* Its question beside its head, pointing at it. */
+.site-fox-dock .site-fox-bubble {
+  top: -12px;
+  bottom: auto;
+  right: calc(100% + 6px);
+  max-width: min(270px, calc(100vw - 100px));
+  translate: 8px 0;
+  transform-origin: 100% 50%;
+}
+
+.site-fox-dock .site-fox-bubble.is-on {
+  translate: 0 0;
+}
+
+.site-fox-dock .site-fox-bubble::after {
+  top: 18px;
+  right: -9px;
+  bottom: auto;
+  border-top: 3px solid var(--ink, #000);
+  border-bottom: 0;
+}
+
+/* The ears and tail say hello as it peeks out. */
+.site-fox.is-wave .fox-ear-l { animation: site-fox-ear-l 0.35s ease-in-out 3; }
+.site-fox.is-wave .fox-ear-r { animation: site-fox-ear-r 0.35s ease-in-out 3; }
+.site-fox.is-wave .fox-tail { animation: site-fox-wag 0.35s ease-in-out 3; }
 
 .site-fox-dock.is-away {
   opacity: 0;
@@ -1232,6 +1311,7 @@ html.site-video-open body {
     animation: none !important;
   }
   .site-fox-dock,
+  .site-fox-dock .site-fox-fig,
   .site-fox-bubble,
   .site-tour,
   .site-tour.is-on .site-tour-hole,
@@ -1248,6 +1328,10 @@ html[data-visual="minimal"] .site-fox .fox-ear,
 html[data-visual="minimal"] .site-fox .fox-tail,
 html[data-visual="minimal"] .site-fox-svg .fox-eyes {
   animation: none !important;
+}
+
+html[data-visual="minimal"] .site-fox-dock .site-fox-fig {
+  transition: none;
 }
 
 @media print {

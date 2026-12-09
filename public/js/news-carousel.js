@@ -15,7 +15,7 @@
   if (!root) return;
   const list = root.querySelector(".news-list");
   // The English site has no English lessons: their cards go.
-  if (window.PLEYI_LANG === "en") root.querySelectorAll("[data-he-only]").forEach((el) => el.remove());
+  if ((window.PLEYI_LANG || "he") !== "he") root.querySelectorAll("[data-he-only]").forEach((el) => el.remove());
   const items = [...root.querySelectorAll(".news-item")];
   if (items.length < 2) return;
 

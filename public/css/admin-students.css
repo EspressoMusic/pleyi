@@ -19,9 +19,20 @@ body.adm-body {
   --adm-border: 3px solid var(--ink);
   --adm-btn-shadow: 4px 5px 0 0 var(--ink);
   min-height: 100vh;
-  background: var(--adm-bg);
+  /* The home page's background (2026-12-09): ambient-bg.js lays the
+     turquoise layer with the side waves and falling dots under the page. */
+  background: #62ebe0;
   color: var(--ink);
   font-size: 16px;
+}
+
+/* Keep the top row (and its account menu) above the main area: the file's
+   tilted stickers ("הערות") covered the open menu (2026-12-09).
+   !important: styles.css gives every <body> child z-index 1 with a
+   stronger selector (the ambient background). */
+body.adm-body > .adm-top {
+  position: relative;
+  z-index: 20 !important;
 }
 
 .adm-sr {
@@ -33,11 +44,13 @@ body.adm-body {
   white-space: nowrap;
 }
 
-/* ── Top bar ── */
+/* ── Top row ── */
 
+/* No colored bar (user's ask, 2026-12-09): "חזרה", the title and the
+   account sit right on the site's background. */
 .adm-top {
-  background: var(--memteal);
-  border-bottom: var(--adm-border);
+  background: none;
+  border-bottom: 0;
 }
 
 /* Back link on the right, title in the middle, account on the left. Fixed
@@ -64,8 +77,11 @@ body.adm-body {
 
 .adm-top-title {
   grid-column: 2;
+  min-width: 0;
   margin: 0;
-  font-size: clamp(1.25rem, 3vw, 1.6rem);
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
   font-weight: 900;
   /* Yellow with a thick ink outline, as the site's page titles. */
   color: var(--memyellow);
@@ -272,7 +288,6 @@ body.adm-body {
 .adm-pill--low .adm-pill-dot { background: var(--adm-low); }
 
 .adm-pill--none {
-  border-style: dashed;
   background: var(--adm-none-soft);
   color: var(--muted);
 }
@@ -374,7 +389,7 @@ body.adm-body {
   line-height: 1.5;
 }
 
-/* ── Signed-in teacher (top bar) ── */
+/* ── Signed-in teacher (top row) ── */
 
 .adm-account {
   position: relative;
@@ -402,7 +417,7 @@ body.adm-body {
   padding: 10px;
   border: 3px solid var(--ink);
   border-radius: 16px;
-  background: #eaf5ff;
+  background: #d6ebff;
   box-shadow: 4px 5px 0 0 var(--ink);
 }
 
@@ -415,16 +430,22 @@ body.adm-body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 38px;
-  height: 38px;
+  width: 56px;
+  height: 56px;
   overflow: hidden;
   border: 3px solid var(--ink);
   border-radius: 50%;
   /* The same pink and shadow as the site's account button (styles.css). */
   background: #ff9ec0;
-  box-shadow: 2px 3px 0 0 var(--ink);
+  box-shadow: 3px 4px 0 0 var(--ink);
   color: var(--ink);
+  font-size: 1.4rem;
   font-weight: 900;
+  transition: scale 0.2s cubic-bezier(0.34, 1.25, 0.64, 1);
+}
+
+.adm-account-toggle:hover .adm-account-avatar {
+  scale: 1.06;
 }
 
 .adm-account-avatar img {
@@ -433,12 +454,13 @@ body.adm-body {
   object-fit: cover;
 }
 
+/* No name under the photo (2026-12-09): it stays for screen readers only. */
 .adm-account-name {
-  max-width: 120px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  font-size: 0.85rem;
-  font-weight: 800;
-  text-overflow: ellipsis;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
@@ -559,43 +581,8 @@ body.adm-body {
   box-shadow: 1px 1px 0 0 var(--ink);
 }
 
-/* "Add homework" sits inside a card of the same aqua: a flat, deeper tint. */
-#admHwToggle,
-#admHwToggle:hover,
-#admHwToggle:focus-visible,
-#admHwToggle:active {
-  background: var(--adm-soft);
-  box-shadow: none;
-}
-
-#admHwToggle:hover,
-#admHwToggle:focus-visible {
-  background: #6fe3d5;
-}
-
-/* The personal link: top right, bigger, and its own colour so it stands out. */
-#admLinkToggle {
-  padding: 14px 24px;
-  border-radius: 18px;
-  background: var(--adm-accent);
-  font-size: 1.25rem;
-  box-shadow: 5px 6px 0 0 var(--ink);
-}
-
-#admLinkToggle .adm-fold-icon {
-  width: 36px;
-  height: 36px;
-}
-
-#admLinkToggle .adm-fold-icon svg {
-  width: 20px;
-  height: 20px;
-}
-
-#admLinkToggle:hover,
-#admLinkToggle:focus-visible {
-  background: var(--memyellow);
-}
+/* "הוספת משימה" looks just like "שליחת מבחן" next to it: the same color
+   and hard shadow (user's ask, 2026-12-09) — no rules of its own. */
 
 .adm-owner-link {
   text-decoration: none;
@@ -782,7 +769,7 @@ body.adm-body {
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
-.adm-student:hover:not(:has(.adm-info-btn:hover, .adm-student-del:hover)),
+.adm-student:hover:not(:has(.adm-info-btn:hover)),
 .adm-student:has(.adm-student-link:focus-visible) {
   transform: translate(-2px, -2px);
   box-shadow: 7px 8px 0 0 var(--ink);
@@ -844,40 +831,6 @@ body.adm-body {
 .adm-info-btn:active {
   transform: translate(1px, 2px);
   box-shadow: 1px 1px 0 0 var(--ink);
-}
-
-/* The trash on a student card: sits above the card-wide link. */
-.adm-student-del {
-  position: relative;
-  z-index: 2;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  background: var(--adm-low-soft);
-  color: var(--ink);
-  box-shadow: 2px 3px 0 0 var(--ink);
-  cursor: pointer;
-  transition: scale 0.12s ease;
-}
-
-.adm-student-del svg {
-  width: 20px;
-  height: 20px;
-}
-
-.adm-student-del:hover,
-.adm-student-del:focus-visible {
-  scale: 1.1;
-}
-
-.adm-student-del:disabled {
-  opacity: 0.5;
-  cursor: wait;
 }
 
 .adm-student-id {
@@ -1065,14 +1018,16 @@ body.adm-info-open {
 
 /* ── Student page ── */
 
-/* The personal link and "עריכת שם" open the page ("חזרה" is in the header). */
+/* The file's top row: the three buttons, the same space between them
+   ("חזרה" is in the header). */
 .adm-file-top {
   display: flex;
   flex-wrap: nowrap;
-  align-items: flex-start;
+  align-items: stretch;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
 }
+
 
 /* Side by side when there's room; on a phone the second wraps under the first. */
 .adm-file-tools > .adm-fold-toggle {
@@ -1087,8 +1042,392 @@ body.adm-info-open {
   min-width: 0;
 }
 
-#admDetailsCard {
-  margin-top: 18px;
+/* A student's file: its top buttons are plain rounded buttons — no tilt, no
+   tape (user's ask, 2026-12-09; they were taped notes). Hover grows the
+   button; the shadow stays as it is. */
+.adm-file-notes {
+  gap: 16px;
+}
+
+/* Three buttons in one row (user's ask, 2026-12-09): "משימות" on the right,
+   the personal link in the middle, the student's details on the left. Each
+   is a big colored picture with its name under it — no box around it. */
+.adm-file-top > .adm-file-notes {
+  display: grid;
+  flex: 1;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+/* Each top button is a die-cut sticker (user's ask, 2026-12-09, "like the
+   exercises"): a coloured sticker with a white frame, a soft shadow and a
+   little tilt; the picture and the name side by side. Fixed colours, so the
+   text stays black in every theme. Hover grows it. */
+.adm-file-tile {
+  --tile: #b2f2bb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 270px;
+  min-height: 82px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 14px;
+  border: 5px solid #fff;
+  border-radius: 16px;
+  background: var(--tile);
+  color: #000;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  font: inherit;
+  cursor: pointer;
+  rotate: 2deg;
+  transition: scale 0.15s ease;
+}
+
+.adm-file-tile:nth-child(2) {
+  --tile: #fcc2d7;
+  rotate: -2.5deg;
+}
+
+.adm-file-tile:nth-child(3) {
+  --tile: #ffd8a8;
+  rotate: -1.5deg;
+}
+
+.adm-file-tile:nth-child(4) {
+  --tile: #d0bfff;
+  rotate: 2.5deg;
+}
+
+.adm-file-tile:hover,
+.adm-file-tile:focus-visible {
+  scale: 1.05;
+}
+
+.adm-file-tile:active {
+  scale: 0.97;
+}
+
+.adm-file-tile:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.adm-file-tile-icon {
+  display: flex;
+  flex: none;
+}
+
+.adm-file-tile-icon svg {
+  display: block;
+  width: 52px;
+  height: 52px;
+}
+
+.adm-file-tile-label {
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: start;
+}
+
+/* A phone: still one row, smaller stickers; a long name may take two lines. */
+@media (max-width: 640px) {
+  .adm-file-notes {
+    gap: 14px;
+  }
+
+  .adm-file-tile {
+    min-height: 68px;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .adm-file-tile-icon svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .adm-file-tile-label {
+    font-size: 1.05rem;
+  }
+}
+
+/* The tasks window ("משימות", 2026-12-09): under the library and the "i"
+   dialogs, which open over it. The page doesn't scroll behind it. */
+.adm-info.adm-tasks-dlg {
+  z-index: 2050 !important;
+}
+
+body:has(#admTasksDlg:not(.hidden), #admLinkDlg:not(.hidden), #admDetailsDlg:not(.hidden), #admNotesDlg:not(.hidden)) {
+  overflow: hidden;
+}
+
+.adm-tasks-card {
+  width: min(900px, 100%);
+  height: min(860px, 100%);
+  overflow: hidden;
+  gap: 12px;
+  padding: 16px 0 0;
+}
+
+.adm-tasks-card > .adm-info-head {
+  padding: 0 18px;
+}
+
+/* The home page's background with its effects in the "משימות" window and
+   the library / "נושאי המבחן" window (the user's ask, 2026-12-09):
+   addAmbient() in admin-students.js puts the ambient layer (ambient-bg.js)
+   inside the card, under its content. */
+.adm-info-card.has-ambient {
+  background: #62ebe0;
+  isolation: isolate;
+}
+
+.adm-info-card.has-ambient > .ambient-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+}
+
+.adm-info-card.has-ambient > :not(.ambient-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Narrower side waves: the window is smaller than the page. */
+.adm-info-card.has-ambient .ambient-bg__side {
+  width: clamp(36px, 9%, 96px);
+}
+
+.adm-tasks-dlg .adm-info-title,
+.adm-link-dlg .adm-info-title,
+.adm-details-dlg .adm-info-title {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The personal link's and the tasks' windows: the title sits in the
+   middle, the "x" at the side (tasks: the user asked, 2026-12-09). */
+.adm-link-dlg .adm-info-head,
+.adm-tasks-dlg .adm-tasks-card > .adm-info-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.adm-link-dlg .adm-info-title,
+.adm-tasks-dlg .adm-tasks-card > .adm-info-head > .adm-info-title {
+  grid-column: 2;
+  text-align: center;
+}
+
+.adm-link-dlg .adm-info-close,
+.adm-tasks-dlg .adm-tasks-card > .adm-info-head > .adm-info-close {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.adm-tasks-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 6px 18px 24px;
+}
+
+.adm-tasks-body::-webkit-scrollbar {
+  display: none;
+}
+
+/* The student's details window: a little wider than an "i" dialog. */
+.adm-details-card {
+  width: min(560px, 100%);
+}
+
+/* "הערות" (2026-12-09): the title in the middle, then a big "הוספת הערה"
+   rectangle (like "הוספת תלמיד") and every note in a rectangle of its own,
+   like a student card. No "הערכה" any more. */
+.adm-notes-card {
+  width: min(560px, 100%);
+  gap: 16px;
+}
+
+.adm-notes-dlg .adm-info-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.adm-notes-dlg .adm-info-title {
+  grid-column: 2;
+  text-align: center;
+}
+
+.adm-notes-dlg .adm-info-close {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.adm-notes-part {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The same big rectangle as "הוספת תלמיד" on the list (.adm-add-row). */
+.adm-notes-add > .adm-fold-toggle {
+  width: 100%;
+  min-height: 84px;
+  margin: 0;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  font-size: 1.3rem;
+  box-shadow: 5px 6px 0 0 var(--ink);
+}
+
+.adm-notes-add .adm-fold-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.adm-notes-add .adm-fold-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.adm-notes-add:has(> .adm-fold-toggle.hidden) {
+  display: none;
+}
+
+.adm-notes-card .adm-note-new {
+  padding: 16px;
+}
+
+.adm-notes-card textarea {
+  width: 100%;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--adm-field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.adm-notes-card textarea:focus-visible {
+  outline: 3px solid var(--adm-accent);
+  outline-offset: 1px;
+}
+
+.adm-notes-card .adm-form-foot {
+  margin-top: 0;
+}
+
+/* A smaller shadow on the window's buttons (the user's ask, 2026-12-09). */
+.adm-notes-card .btn-candy {
+  border-width: 3px !important;
+  box-shadow: 2px 3px 0 0 var(--ink);
+}
+
+.adm-notes-card .btn-candy:active {
+  transform: translate(1px, 2px);
+  box-shadow: 1px 1px 0 0 var(--ink);
+}
+
+.adm-notes-card .adm-notes {
+  gap: 14px;
+  margin: 0;
+}
+
+.adm-notes-card .adm-notes:empty {
+  display: none;
+}
+
+/* A long press opens the "מחיקה" menu over the note (bindCardMenu). */
+.adm-notes-card .adm-note {
+  position: relative;
+  padding: 14px 16px;
+  border: var(--adm-border);
+  border-radius: 20px;
+  background: var(--adm-card);
+  box-shadow: 5px 6px 0 0 var(--ink);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.adm-notes-card .adm-note.is-menu {
+  min-height: 104px;
+}
+
+.adm-notes-card .adm-note .adm-card-menu {
+  border-radius: 17px;
+}
+
+.adm-notes-card .adm-note-text {
+  font-size: 1.1rem;
+  color: #000;
+}
+
+/* The personal link opens right at its icon, not in the middle (the user
+   asked, 2026-12-09); the JS sets top / left. No dark cover: a tap outside
+   still closes it. */
+.adm-link-dlg.is-anchored {
+  display: block;
+}
+
+.adm-link-dlg.is-anchored .adm-info-backdrop {
+  background: transparent;
+}
+
+.adm-link-dlg.is-anchored .adm-info-card {
+  position: fixed;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  animation: adm-link-pop 0.16s ease-out;
+}
+
+@keyframes adm-link-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-link-dlg.is-anchored .adm-info-card {
+    animation: none;
+  }
+}
+
+/* The personal link window: the two buttons share the width. */
+.adm-link-dlg .adm-link-row {
+  margin-top: 0;
+}
+
+.adm-link-dlg .adm-link-actions {
+  flex: 1;
+}
+
+.adm-link-dlg .adm-link-actions .btn {
+  flex: 1 1 0;
+  justify-content: center;
+}
+
+/* "הקישור הועתק" and the other notes show over the windows. */
+.adm-body .toast {
+  z-index: 2300 !important;
 }
 
 /* "כניסה לחשבון" under the name, apart from it by a dashed line. */
@@ -1146,10 +1485,6 @@ body.adm-info-open {
 
 /* The file's top (links + summary) stands apart from the tasks and the
    exercises below it. */
-.adm-tiles.adm-file-summary {
-  margin: 0;
-}
-
 .adm-solved-head.adm-file-section {
   margin-top: 44px;
 }
@@ -1245,6 +1580,19 @@ body.adm-info-open {
 
 .adm-solved-fold[open] > .adm-solved-sum .adm-fold-icon svg {
   transform: rotate(45deg);
+}
+
+/* "מפת ההתקדמות": the student's road (progress-road.css), right on the
+   page — no rectangle around it (user's ask, 2026-12-09); space between it
+   and the buttons above it. */
+.adm-road-fold {
+  margin-top: 32px;
+}
+
+.adm-road-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .adm-solved--rows {
@@ -1450,14 +1798,13 @@ body.adm-info-open {
 
 /* Homework */
 
-/* The library is the big tile in the middle; date and note open only
-   when asked for ("תאריך" / "הערה"). */
+/* A plain "הוספה" button opens the library; no dashed lines (the user's
+   ask, 2026-12-09). */
 .adm-hw-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 14px;
-  border: 2px dashed var(--ink);
   border-radius: 14px;
   background: var(--adm-soft);
 }
@@ -1466,24 +1813,86 @@ body.adm-info-open {
   margin-top: 0;
 }
 
+/* The title in the middle, the close button at the side (2026-12-09). */
 .adm-hw-form-head {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: center;
+  min-height: 40px;
+  padding-inline: 52px;
 }
 
-/* The slides' marker, light since it sits on aqua. */
+.adm-hw-form-head .adm-info-close {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* The forms' close button is red (the user asked, 2026-12-09). */
+.adm-hw-form-head .adm-info-close,
+.adm-hw-form-head .adm-info-close:hover,
+.adm-hw-form-head .adm-info-close:focus-visible {
+  background: #e5484d;
+  color: #fff;
+  box-shadow: 2px 3px 0 0 var(--ink);
+  transition: scale 0.12s ease;
+}
+
+.adm-hw-form-head .adm-info-close:hover,
+.adm-hw-form-head .adm-info-close:focus-visible {
+  scale: 1.08;
+}
+
+/* Plain black, no marker (the user asked, 2026-12-09). */
 .adm-hw-form-title {
-  padding: 0 0.2em;
-  border-radius: 6px;
-  background: #eaf5ff;
   font-size: 1.1rem;
   font-weight: 900;
   color: #000;
+  text-align: center;
 }
 
-/* "בחירה מהספרייה": opens the library window. */
+/* "הוספה": a plain button that opens the library. */
+.adm-hw-pick-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--adm-card);
+  box-shadow: 2px 3px 0 0 var(--ink);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: scale 0.12s ease;
+}
+
+.adm-hw-pick-btn:hover,
+.adm-hw-pick-btn:focus-visible {
+  scale: 1.02;
+}
+
+.adm-hw-pick-btn:focus-visible {
+  outline: 3px solid var(--adm-accent);
+  outline-offset: 2px;
+}
+
+.adm-hw-pick-btn:active {
+  scale: 0.98;
+}
+
+.adm-hw-pick-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* "בחירת נושאים" (the test form): opens the library window. */
 .adm-lib-open {
   display: flex;
   flex-direction: column;
@@ -1493,7 +1902,7 @@ body.adm-info-open {
   width: 100%;
   min-height: 150px;
   padding: 16px;
-  border: 3px dashed var(--ink);
+  border: 3px solid var(--ink);
   border-radius: 16px;
   background: var(--adm-field);
   box-shadow: 3px 4px 0 0 var(--ink);
@@ -1646,7 +2055,7 @@ body.adm-info-open {
 }
 
 /* The library window: as big as the screen allows, its list scrolling
-   between the title and the "סיום" bar. */
+   under the title, with "סיום" floating at the bottom. */
 .adm-lib-card {
   width: min(980px, 100%);
   height: min(900px, 100%);
@@ -1655,13 +2064,45 @@ body.adm-info-open {
   padding: 16px 0 0;
 }
 
+/* The title in the middle, with fixed slots for "back" and "close" so it
+   stays centered when "back" is hidden (the user asked, 2026-12-09). */
 .adm-lib-card > .adm-info-head {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
   padding: 0 18px;
 }
 
+.adm-lib-card > .adm-info-head > .adm-info-close {
+  align-self: center;
+}
+
+.adm-lib-card > .adm-info-head > .adm-lib-back {
+  grid-column: 1;
+  grid-row: 1;
+}
+
 .adm-lib .adm-info-title {
-  flex: 1;
+  grid-column: 2;
+  grid-row: 1;
   min-width: 0;
+  text-align: center;
+}
+
+.adm-lib-card > .adm-info-head > [data-lib-close] {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* The close button is red. */
+.adm-lib-card > .adm-info-head > [data-lib-close],
+.adm-lib-card > .adm-info-head > [data-lib-close]:hover,
+.adm-lib-card > .adm-info-head > [data-lib-close]:focus-visible {
+  background: var(--adm-low);
+  color: var(--white);
+}
+
+.adm-lib-card > .adm-info-head > [data-lib-close]:hover {
+  background: #b82e2e;
 }
 
 /* ICONS.chevron points left; "back" in RTL points right. */
@@ -1681,19 +2122,37 @@ body.adm-info-open {
   display: none;
 }
 
-.adm-lib-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 18px max(12px, env(safe-area-inset-bottom, 0px));
-  border-top: var(--adm-border);
-  background: var(--adm-card);
+/* No bar at the bottom (the user asked, 2026-12-09): just "סיום",
+   floating in the middle over the list. The list gets room under its
+   last row so the button never hides it. */
+.adm-lib-card > .adm-lib-foot,
+.adm-lib-card.has-ambient > .adm-lib-foot {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
+.adm-lib-foot > .btn {
+  pointer-events: auto;
+  min-width: 150px;
+  font-size: 1.15rem;
+}
+
+.adm-lib-card > .adm-lib-body {
+  padding-bottom: 96px;
+}
+
+/* The count is for screen readers only. */
 .adm-lib-count {
-  font-size: 1.05rem;
-  font-weight: 900;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .adm-lib-group + .adm-lib-group {
@@ -1704,9 +2163,10 @@ body.adm-info-open {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 8px 12px;
   margin-bottom: 12px;
+  text-align: center;
 }
 
 .adm-lib-heading {
@@ -1720,6 +2180,11 @@ body.adm-info-open {
   color: var(--ink);
 }
 
+/* The library window's headings sit in the middle. */
+.adm-lib-group-head .adm-lib-heading {
+  justify-content: center;
+}
+
 /* Bold with the lesson slides' teal marker (.lp-key). */
 .adm-lib-key {
   padding: 0 0.18em;
@@ -1729,21 +2194,9 @@ body.adm-info-open {
   font-weight: 900;
 }
 
-.adm-lib-all {
-  padding: 5px 12px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--adm-field);
-  box-shadow: 2px 3px 0 0 var(--ink);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.adm-lib-all:hover,
-.adm-lib-all:focus-visible {
+/* In the library window ("שלב 2", "תרגילים"…) the marker is yellow
+   (the user's ask, 2026-12-09). */
+.adm-lib-group-head .adm-lib-key {
   background: var(--memyellow);
 }
 
@@ -1921,6 +2374,66 @@ body.adm-info-open {
   color: var(--body);
 }
 
+/* "תצוגה מקדימה" (peek-window.js, 2026-12-09): an eye sticker with no
+   words at the card's far side (user's ask, 2026-12-09) - a die-cut
+   sticker like the file's top buttons: coloured, white frame, soft
+   shadow, a little tilt. Its own button over the card, which leaves it room. */
+.adm-lib-cell {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.adm-lib-cell.has-peek > .adm-lib-item {
+  padding-inline-end: 60px;
+}
+
+.adm-lib-peek {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 12px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  box-sizing: border-box;
+  margin: -19px 0 0;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 10px;
+  background: #a9dcff;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 3px 6px rgba(0, 0, 0, 0.28);
+  color: #000;
+  font: inherit;
+  cursor: pointer;
+  rotate: -6deg;
+  transition: scale 0.15s ease, transform 0.12s ease;
+}
+
+.adm-lib-peek svg {
+  width: 21px;
+  height: 21px;
+}
+
+.adm-lib-peek:hover {
+  scale: 1.1;
+}
+
+.adm-lib-peek:active {
+  scale: 0.95;
+}
+
+.adm-lib-peek:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* It moves with its card when the card lifts. */
+.adm-lib-cell:has(> .adm-lib-item:hover) > .adm-lib-peek,
+.adm-lib-cell:has(> .adm-lib-item:focus-visible) > .adm-lib-peek {
+  transform: translate(-2px, -2px);
+}
+
 @media (max-width: 480px) {
   .adm-lib-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1949,6 +2462,27 @@ body.adm-info-open {
   height: 18px;
 }
 
+/* Gray and not clickable until a task is chosen (the user asked,
+   2026-12-09). */
+.adm-hw-form .adm-hw-add:disabled,
+.adm-hw-form .adm-hw-add:disabled:hover,
+.adm-hw-form .adm-hw-add:disabled:active {
+  background: #d3d8dd !important;
+  color: #5f6873 !important;
+  opacity: 1;
+  transform: none;
+  box-shadow: var(--shadow-candy);
+  cursor: not-allowed;
+}
+
+/* The task form's two buttons: not across the whole form, in the middle
+   (the user asked, 2026-12-09). */
+.adm-hw-form .adm-hw-pick-btn,
+.adm-hw-form .adm-hw-add {
+  align-self: center;
+  width: min(240px, 100%);
+}
+
 .adm-hw-summary {
   margin: 16px 0 4px;
   font-weight: 900;
@@ -1970,6 +2504,16 @@ body.adm-info-open {
   box-shadow: 5px 6px 0 0 var(--ink);
 }
 
+/* A test card has no "i" button: the whole card opens its details. */
+.adm-task.adm-test {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.adm-task.adm-test:hover {
+  transform: scale(1.02);
+}
+
 .adm-task.is-done {
   background: var(--adm-soft);
 }
@@ -1989,8 +2533,11 @@ body.adm-info-open {
   color: var(--adm-low);
 }
 
+/* The status pill sits on the card's left side, the buttons on the right
+   (the user asked, 2026-12-09). */
 .adm-task-foot {
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -2003,10 +2550,128 @@ body.adm-info-open {
   margin-top: 0;
 }
 
-.adm-hw-actions {
+/* The status: a tag on the card's top-left corner, a little out of it
+   (the user asked, 2026-12-09); "ממתין" and the other open ones gray. */
+.adm-task {
+  position: relative;
+}
+
+.adm-task-foot .adm-pill {
+  position: absolute;
+  top: -13px;
+  left: -10px;
+  z-index: 1;
+  box-shadow: 2px 3px 0 0 var(--ink);
+}
+
+.adm-task-foot .adm-pill--none {
+  background: #c3cbd0;
+  color: #000;
+}
+
+.adm-task-foot .adm-pill--none .adm-pill-dot {
+  display: none;
+}
+
+/* No trash on a task / test card: a long press opens "מחיקה" over it
+   (bindCardMenu in admin-students.js, 2026-12-09). No text selection or
+   phone pop-up on the press. */
+.adm-task {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The topic: one very short line over the name. */
+.adm-task-topic {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.adm-card-menu {
+  position: absolute;
+  inset: 0;
+  /* Under the status tag (z-index 1), which stays whole on top. */
+  z-index: 0;
   display: flex;
-  flex-shrink: 0;
-  gap: 2px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 15px;
+  background: #e0fbf8;
+  cursor: default;
+  animation: adm-card-menu-in 0.14s ease-out;
+}
+
+@keyframes adm-card-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.adm-card-menu-q {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #000;
+  text-align: center;
+}
+
+.adm-card-menu-btns {
+  display: flex;
+  gap: 10px;
+}
+
+.adm-card-menu-del,
+.adm-card-menu-no {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 3px 4px 0 0 var(--ink);
+  transition: scale 0.12s ease;
+}
+
+.adm-card-menu-del {
+  background: var(--adm-low);
+  color: #fff;
+}
+
+.adm-card-menu-no {
+  background: #d6ebff;
+  color: #000;
+}
+
+.adm-card-menu-del:hover,
+.adm-card-menu-no:hover {
+  scale: 1.05;
+}
+
+.adm-card-menu-del svg {
+  width: 18px;
+  height: 18px;
+}
+
+.adm-card-menu-del:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* With the menu open the card doesn't grow on hover. */
+.adm-task.adm-test.is-menu,
+.adm-task.adm-test.is-menu:hover {
+  transform: none;
+  cursor: default;
 }
 
 .adm-ex-list {
@@ -2581,7 +3246,7 @@ body.adm-info-open {
   }
 
   .adm-top-title {
-    font-size: 1.15rem;
+    font-size: 1.5rem;
     white-space: nowrap;
   }
 
@@ -2593,13 +3258,8 @@ body.adm-info-open {
   }
 
   .adm-account-avatar {
-    width: 32px;
-    height: 32px;
-  }
-
-  .adm-account-name {
-    max-width: 90px;
-    font-size: 0.78rem;
+    width: 46px;
+    height: 46px;
   }
 
   .adm-claim-row {
@@ -2653,20 +3313,6 @@ body.adm-info-open {
 }
 
 /* ── Tests ("שליחת מבחן" on the student's file) ── */
-
-.adm-test-sum,
-.adm-test-about {
-  grid-column: 1 / -1;
-  margin: 10px 0 0;
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: var(--ink);
-}
-
-.adm-test-sum {
-  font-size: 1.05rem;
-  font-weight: 900;
-}
 
 /* A topic picked for a test: framed, with "נבחר" in the corner. */
 .adm-lib-tile.is-picked {
@@ -2743,6 +3389,50 @@ body.adm-info-open {
   margin-top: 16px;
 }
 
+/* Tasks and tests in one area (user's ask, 2026-12-08): the two buttons
+   side by side, the open forms under them, then one grid for the tasks,
+   the tests and the placement test (their lists flow into it). */
+.adm-task-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.adm-task-tools > .adm-fold-toggle {
+  margin: 0;
+}
+
+#admHwForm,
+#admTestForm {
+  margin-bottom: 18px;
+}
+
+.adm-task-area {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 24px 18px;
+  padding-top: 10px;
+}
+
+.adm-task-area > div,
+.adm-task-area .adm-tasks {
+  display: contents;
+}
+
+.adm-task-area .adm-hw-summary {
+  grid-column: 1 / -1;
+  margin: 0;
+  text-align: center;
+}
+
+/* The file's "תרגילים" and "מתקדם" (FILE_EXTRAS in admin-students.js). */
+.adm-file-extras[hidden] {
+  display: none !important;
+}
+
 /* ── The class at a glance (#class) ── */
 
 a.adm-fold-toggle {
@@ -2763,13 +3453,9 @@ a.adm-fold-toggle {
   box-shadow: 2px 3px 0 0 var(--ink);
 }
 
-/* The placement test: its rectangle on the file, and in the class report
-   a row per stage with its students, the ones who haven't taken it and the
-   button that sends it to them. */
-#admPlacement {
-  margin-top: 18px;
-}
-
+/* The placement test in the class report: a row per stage with its
+   students, the ones who haven't taken it and the button that sends it to
+   them. */
 .adm-class-place {
   grid-template-columns: 1fr;
   gap: 12px;
@@ -3375,59 +4061,4 @@ a.adm-fold-toggle {
   .adm-act-tile-label {
     font-size: 0.9rem;
   }
-}
-
-/* "שיעורי בית אוטומטיים" in the class report: the hardest topics, each
-   with the exercises that go into the practice, and one button. */
-.adm-auto-list {
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.adm-auto-row {
-  align-items: stretch;
-  gap: 10px;
-  cursor: default;
-}
-
-/* not a button: it stays put */
-.adm-auto-row:hover,
-.adm-auto-row:active {
-  transform: none;
-  box-shadow: 5px 6px 0 0 var(--ink);
-}
-
-.adm-auto-row > .adm-pill {
-  align-self: flex-start;
-}
-
-.adm-auto-topic {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-/* the exercises that go in: two lines at most */
-.adm-auto-ex {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--ink);
-  opacity: 0.75;
-}
-
-.adm-auto-sum {
-  margin: 14px 0 0;
-  font-weight: 800;
-}
-
-.adm-auto-send {
-  margin-top: 12px;
 }

@@ -27,9 +27,13 @@ window.ENGLISH_SHORT_LESSONS = [
     id: "letters-1",
     topic: "letters",
     name: "אותיות וצלילים",
-    part: "ה־ABC ו־A עד G",
-    summary: "מכירים את ה־ABC – 26 אותיות, אות גדולה ואות קטנה – ולומדים את A עד G: השם, הצליל ומילה שמתחילה בה.",
-    vocab: [["A", "אֵי"], ["B", "בִּי"], ["C", "סִי"], ["D", "דִי"], ["ball", "כדור"], ["dog", "כלב"], ["apple", "תפוח"], ["cat", "חתול"], ["egg", "ביצה"], ["fish", "דג"], ["moon", "ירח"], ["bed", "מיטה"]],
+    // One lesson for the whole ABC (2026-12-08, the user's ask): it was three
+    // — A–G, H–T, U–Z and the vowels. One letter on each slide: its name, its
+    // sound and a word that starts with it; a short review after each group.
+    summary: "מכירים את ה־ABC – 26 אותיות, אות גדולה ואות קטנה – ולומדים כל אות: השם, הצליל ומילה שמתחילה בה. בסוף – חמש התנועות וקוראים מילים קצרות.",
+    vocab: [["A", "אֵי"], ["B", "בִּי"], ["C", "סִי"], ["D", "דִי"], ["ball", "כדור"], ["dog", "כלב"], ["apple", "תפוח"], ["cat", "חתול"], ["egg", "ביצה"], ["fish", "דג"], ["moon", "ירח"], ["bed", "מיטה"],
+      ["hat", "כובע"], ["in", "בתוך"], ["juice", "מיץ"], ["key", "מפתח"], ["lion", "אריה"], ["octopus", "תמנון"], ["pen", "עט"], ["quiz", "חידון"], ["rabbit", "ארנב"], ["sun", "שמש"], ["ten", "עשר"],
+      ["umbrella", "מטרייה"], ["vet", "וטרינר"], ["water", "מים"], ["box", "קופסה"], ["yellow", "צהוב"], ["zoo", "גן חיות"], ["six", "שש"]],
     slides: [
       {
         title: "**ה־ABC**",
@@ -184,30 +188,9 @@ window.ENGLISH_SHORT_LESSONS = [
         ],
       },
       {
-        title: "**לסיכום**",
+        title: "**חזרה** A–G",
         table: [["A a", "אֶ"], ["B b", "בּ"], ["C c", "ק"], ["D d", "ד"], ["E e", "אֶ"], ["F f", "פ"], ["G g", "ג"]],
       },
-    ],
-    quiz: [
-      ["___og", "כלב – dog", ["d", "b", "p"], 0, "dog מתחיל בצליל ד"],
-      ["G → ___", "האות הקטנה של G", ["g", "q", "j"], 0, "G גדולה ו־g קטנה"],
-      ["___all", "כדור – ball", ["b", "d", "p"], 0, "ball מתחיל בצליל בּ"],
-      ["___oat", "עז – goat", ["g", "c", "d"], 0, "goat מתחיל בצליל ג"],
-      ["___ish", "דג – fish", ["b", "f", "e"], 1, "fish מתחיל בצליל פ"],
-      ["___gg", "ביצה – egg", ["a", "o", "e"], 2, "egg מתחיל בצליל אֶ של e"],
-    ],
-    discuss: ["איזו מילה באנגלית אתם כבר מכירים? באיזו אות היא מתחילה?", "איזו מילה בעברית מתחילה בצליל פ? ובצליל ד?"],
-  },
-  // One letter on each slide: its name, its sound and a word that starts
-  // with it.
-  {
-    id: "letters-h-n",
-    topic: "letters",
-    name: "אותיות וצלילים",
-    part: "H עד T",
-    summary: "לומדים את האותיות H עד T – השם של כל אות, הצליל שלה ומילה שמתחילה בה.",
-    vocab: [["hat", "כובע"], ["in", "בתוך"], ["juice", "מיץ"], ["key", "מפתח"], ["lion", "אריה"], ["moon", "ירח"], ["octopus", "תמנון"], ["pen", "עט"], ["quiz", "חידון"], ["rabbit", "ארנב"], ["sun", "שמש"], ["ten", "עשר"]],
-    slides: [
       {
         title: "**H h**",
         lines: ["השם שלה: אֵייץ׳", "הצליל שלה: ה"],
@@ -286,6 +269,10 @@ window.ENGLISH_SHORT_LESSONS = [
         ],
       },
       {
+        title: "**חזרה** H–N",
+        table: [["H h", "ה"], ["I i", "אִ"], ["J j", "ג׳"], ["K k", "ק"], ["L l", "ל"], ["M m", "מ"], ["N n", "נ"]],
+      },
+      {
         title: "**O o**",
         lines: ["השם שלה: אוֹ", "הצליל שלה: אוֹ"],
         examples: [["**o**ctopus", "תמנון"]],
@@ -353,28 +340,9 @@ window.ENGLISH_SHORT_LESSONS = [
         ],
       },
       {
-        title: "**לסיכום**",
+        title: "**חזרה** O–T",
         table: [["O o", "אוֹ"], ["P p", "פּ"], ["Q q", "קְו"], ["R r", "ר"], ["S s", "ס"], ["T t", "ט"]],
       },
-    ],
-    quiz: [
-      ["___at", "כובע – hat", ["h", "k", "n"], 0, "hat מתחיל בצליל ה"],
-      ["___ey", "מפתח – key", ["l", "k", "j"], 1, "key מתחיל בצליל ק של k"],
-      ["___ose", "אף – nose", ["m", "l", "n"], 2, "nose מתחיל בצליל נ"],
-      ["___en", "עט – pen", ["p", "b", "q"], 0, "pen מתחיל בצליל פּ"],
-      ["___abbit", "ארנב – rabbit", ["l", "r", "t"], 1, "rabbit מתחיל בצליל ר"],
-      ["___en", "עשר – ten", ["d", "s", "t"], 2, "ten מתחיל בצליל ט"],
-    ],
-    discuss: ["אמרו את השם של האות m – ואחר כך את הצליל שלה", "מה ההבדל בין השם של האות לבין הצליל שלה?"],
-  },
-  {
-    id: "letters-u-z",
-    topic: "letters",
-    name: "אותיות וצלילים",
-    part: "U עד Z ותנועות",
-    summary: "לומדים את האותיות U עד Z, את חמש התנועות, וקוראים מילים קצרות.",
-    vocab: [["umbrella", "מטרייה"], ["vet", "וטרינר"], ["water", "מים"], ["box", "קופסה"], ["yellow", "צהוב"], ["zoo", "גן חיות"], ["cat", "חתול"], ["bed", "מיטה"], ["six", "שש"], ["dog", "כלב"], ["sun", "שמש"], ["hat", "כובע"]],
-    slides: [
       {
         title: "**U u**",
         lines: ["השם שלה: יוּ", "הצליל שלה: אַ"],
@@ -443,7 +411,7 @@ window.ENGLISH_SHORT_LESSONS = [
         ],
       },
       {
-        title: "**חזרה** קצרה",
+        title: "**חזרה** U–Z",
         table: [["U u", "אַ"], ["V v", "ו"], ["W w", "וו"], ["X x", "קְס"], ["Y y", "י"], ["Z z", "ז"]],
       },
       {
@@ -534,14 +502,18 @@ window.ENGLISH_SHORT_LESSONS = [
       },
     ],
     quiz: [
-      ["___et", "וטרינר – vet", ["v", "w", "f"], 0, "vet מתחיל בצליל ו של v"],
+      ["___og", "כלב – dog", ["d", "b", "p"], 0, "dog מתחיל בצליל ד"],
+      ["G → ___", "האות הקטנה של G", ["g", "q", "j"], 0, "G גדולה ו־g קטנה"],
+      ["___ish", "דג – fish", ["b", "f", "e"], 1, "fish מתחיל בצליל פ"],
+      ["___ey", "מפתח – key", ["l", "k", "j"], 1, "key מתחיל בצליל ק של k"],
+      ["___ose", "אף – nose", ["m", "l", "n"], 2, "nose מתחיל בצליל נ"],
+      ["___abbit", "ארנב – rabbit", ["l", "r", "t"], 1, "rabbit מתחיל בצליל ר"],
       ["___ellow", "צהוב – yellow", ["j", "y", "u"], 1, "yellow מתחיל בצליל י"],
       ["bo___", "קופסה – box", ["s", "z", "x"], 2, "x נשמעת קְס בסוף המילה"],
       ["איזו אות היא תנועה?", "", ["m", "a", "t"], 1, "a היא אחת מחמש התנועות"],
       ["s + u + n = ___", "", ["sun", "bus", "nut"], 0, "מחברים את הצלילים לפי הסדר"],
-      ["d + o + g = ___", "", ["dig", "dog", "dot"], 1, "o נשמעת אוֹ"],
     ],
-    discuss: ["איזו אות באה בדרך כלל בסוף מילה? תנו דוגמה", "כמה תנועות יש באנגלית? מי זוכר את כולן?"],
+    discuss: ["איזו מילה באנגלית אתם כבר מכירים? באיזו אות היא מתחילה?", "מה ההבדל בין השם של האות לבין הצליל שלה?"],
   },
   {
     id: "phonics-1",
@@ -7245,8 +7217,11 @@ window.ENGLISH_LESSON_MERGED = {
   "present-perfect-3": "present-perfect-1",
   "conditionals-3": "conditionals-1",
   "letters-a-g": "letters-1",
-  "letters-o-t": "letters-h-n",
-  "letters-2": "letters-u-z",
+  "letters-o-t": "letters-1",
+  "letters-2": "letters-1",
+  // The letters topic's three lessons became one (2026-12-08).
+  "letters-h-n": "letters-1",
+  "letters-u-z": "letters-1",
   "phonics-2": "phonics-1",
   "tobe-2": "tobe-1",
   "articles-2": "articles-1",

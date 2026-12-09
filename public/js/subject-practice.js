@@ -11666,6 +11666,18 @@
     )
   );
 
+  // The placement test (english-learning.js, the note beside the page title)
+  // in the subjects whose path goes by level; every area gets its id and
+  // its stages ids, which the test's result keeps.
+  const PLACEMENT_AREAS = ["math", "hebrew", "science", "geography", "history"];
+  Object.entries(AREAS).forEach(([areaId, area]) => {
+    area.id = areaId;
+    if (PLACEMENT_AREAS.includes(areaId)) area.placement = true;
+    area.path.forEach((stage, i) => {
+      stage.id ||= `${areaId}-${i + 1}`;
+    });
+  });
+
   window.SUBJECT_AREAS = AREAS;
 
   // The page's subject: /services/math, or subject.html?subject=math.

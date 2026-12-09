@@ -4,6 +4,15 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
+  // Inside the "תצוגה מקדימה" window (?peek=1, peek-window.js): its floating
+  // "בחירה" needs room under the lesson (lesson-player.css).
+  try {
+    if (new URLSearchParams(location.search).has("peek") && window.frameElement?.closest("dialog"))
+      document.documentElement.classList.add("is-peek-window");
+  } catch {
+    /* not in the window */
+  }
+
   const SUBJECT_LABELS = {
     english: "אנגלית",
     math: "חשבון",
@@ -16,6 +25,7 @@
     road: "זהירות בדרכים",
     geography: "גאוגרפיה",
     history: "היסטוריה",
+    holidays: "חגים",
   };
   const SUBJECT_LABELS_EN = {
     english: "English",
@@ -29,8 +39,9 @@
     road: "Road Safety",
     geography: "Geography",
     history: "History",
+    holidays: "Holidays",
   };
-  const ACTIVE_SUBJECTS = ["english", "math", "hebrew", "lashon", "science", "geography", "history", "lifeskills", "health", "body", "road"];
+  const ACTIVE_SUBJECTS = ["english", "math", "hebrew", "lashon", "science", "geography", "history", "lifeskills", "health", "body", "road", "holidays"];
   // Subjects with a learning area of their own (a path of topics, lessons and
   // practice exercises): English, and the school subjects (subject-practice.js).
   const SUBJECT_AREAS = {
@@ -45,6 +56,7 @@
     body: "/services/body",
     health: "/services/health",
     road: "/road-safety",
+    holidays: "/services/holidays",
   };
   const LESSON_SHARE_PATH = "/services/ready-lessons.html";
   const LP_SPEAKER_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9H4Z"/><path d="M16.2 8.8a5 5 0 0 1 0 6.4"/><path d="M18.8 6.2a9 9 0 0 1 0 11.6"/></svg>`;
@@ -112,6 +124,8 @@
   const LESSON_GAME_ICONS = {
     trivia: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5h-6L7 20v-4h-.5A2.5 2.5 0 0 1 4 13.5v-8A2.5 2.5 0 0 1 6.5 3Z"/><path d="M10 7.6a2.1 2.1 0 1 1 2.9 1.9c-.6.3-.9.8-.9 1.4v.3"/><circle cx="12" cy="13.2" r=".9" fill="currentColor" stroke="none"/></svg>`,
     practice: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9.5L19 6.5V21H6z"/><path d="M9 10.5h7M9 14h7M9 17.5h4"/></svg>`,
+    // A folded map: back to the student's map (the end slide).
+    map: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>`,
     tower: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="16.5" width="18" height="5" rx="1.3"/><rect x="5.5" y="10.5" width="13" height="5" rx="1.3"/><rect x="8" y="3.5" width="8" height="5" rx="1.3" transform="rotate(-9 12 6)"/></svg>`,
     letters: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 13 12 4l3.5 9M9.7 10h4.6"/><path d="M3 19.5h4M10 19.5h4M17 19.5h4"/></svg>`,
     compare: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="9" height="14" rx="2"/><rect x="13" y="5" width="9" height="14" rx="2"/><circle cx="6.5" cy="12" r="2.2"/><rect x="15.3" y="9.8" width="4.4" height="4.4" rx=".7"/></svg>`,
@@ -3536,6 +3550,65 @@
     return { subject: "english", topic: "reading-lesson", schoolGrades: englishTopicGrades(topic) };
   }
 
+  // The holidays (/services/holidays, holidays.js): "חגים" in the subject
+  // filter shows a card for each holiday, in the order of the year, for
+  // every grade. A card opens its holiday's unit there (addHolidayCards).
+  const ALL_GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const HOLIDAY_CARDS = [
+    { id: "rosh-hashanah", he: "ראש השנה", en: "Rosh Hashanah" },
+    { id: "yom-kippur", he: "יום כיפור", en: "Yom Kippur" },
+    { id: "sukkot", he: "סוכות ושמחת תורה", en: "Sukkot and Simchat Torah" },
+    { id: "hanukkah", he: "חנוכה", en: "Hanukkah" },
+    { id: "tu-bishvat", he: "ט״ו בשבט", en: "Tu BiShvat" },
+    { id: "purim", he: "פורים", en: "Purim" },
+    { id: "passover", he: "פסח", en: "Passover" },
+    { id: "independence-day", he: "יום העצמאות", en: "Israel Independence Day" },
+    { id: "lag-baomer", he: "ל״ג בעומר", en: "Lag BaOmer" },
+    { id: "shavuot", he: "שבועות", en: "Shavuot" },
+  ];
+  const HOLIDAY_IDS = new Set(HOLIDAY_CARDS.map((h) => h.id));
+
+  function holidayEntry(card) {
+    const id = card?.dataset.holiday;
+    if (!id) return null;
+    return { subject: "holidays", topic: id, schoolGrades: ALL_GRADES };
+  }
+
+  function holidayTitle(h) {
+    return curLang() === "en" ? h.en : h.he;
+  }
+
+  // The back of the card ("i"): what the unit has.
+  function holidaySummary(h) {
+    return curLang() === "en"
+      ? `${h.en}: the holiday's words in Hebrew, with pictures. A memory game, a quiz and a worksheet to print.`
+      : `${h.he}: מילים באנגלית עם תמונות. משחק זיכרון, חידון ודף עבודה להדפסה.`;
+  }
+
+  // Only where the subject filter offers "חגים" (the lessons library).
+  function addHolidayCards() {
+    const grid = $(".svc-lesson-grid");
+    if (!grid || !$('#filterSubjectMenu [data-subject="holidays"]') || $(".svc-lesson-card[data-holiday]", grid)) return;
+    const en = curLang() === "en";
+    HOLIDAY_CARDS.forEach((h) => {
+      const card = document.createElement("article");
+      card.className = "svc-lesson-card";
+      card.dataset.holiday = h.id;
+      card.dataset.summary = holidaySummary(h);
+      card.innerHTML = `<div class="svc-lesson-preview">
+          <button type="button" class="svc-lesson-info-toggle" aria-label="${en ? "Lesson info" : "מידע על השיעור"}" aria-expanded="false">i</button>
+          <div class="svc-lesson-title-wrap">
+            <span class="svc-lesson-name"></span>
+            <span class="svc-lesson-part"></span>
+          </div>
+          <a class="btn btn-primary btn-candy font-cartoon js-lesson-open js-reading-open" href="/services/holidays#${h.id}">${en ? "Open" : "פתיחה"}</a>
+        </div>`;
+      $(".svc-lesson-name", card).textContent = subjectLabel("holidays");
+      $(".svc-lesson-part", card).textContent = holidayTitle(h);
+      grid.append(card);
+    });
+  }
+
   function lessonInGrade(lesson, grade) {
     return grade === "all" || (lesson?.schoolGrades || []).includes(Number(grade));
   }
@@ -4149,11 +4222,13 @@
     },
   };
 
+  LESSON_TOPICS.holidays = { ag: HOLIDAY_CARDS.map((h) => ({ id: h.id, label: h.he, labelEn: h.en })) };
+
   function bindLessonFilters() {
     const filtersRoot = $("#lessonFilters");
     // The English site (for English speakers) leaves out the English lessons
     // and the Hebrew subjects: their cards and their filter buttons.
-    if (window.PLEYI_LANG === "en") {
+    if ((window.PLEYI_LANG || "he") !== "he") {
       const HIDDEN = ["english", "hebrew", "lashon"];
       $$(".svc-lesson-card[data-reading-lesson]").forEach((card) => card.remove());
       $$(".svc-lesson-card[data-lesson]").forEach((card) => {
@@ -4169,7 +4244,8 @@
     // With the reading lesson's card (english-reading-sets.js "read-easy"):
     // not a lesson of the catalog, so it has no number, and it opens the
     // English area's texts page.
-    const cards = $$(".svc-lesson-card[data-lesson], .svc-lesson-card[data-reading-lesson]");
+    addHolidayCards();
+    const cards = $$(".svc-lesson-card[data-lesson], .svc-lesson-card[data-reading-lesson], .svc-lesson-card[data-holiday]");
     const empty = $("#lessonEmptyState");
     if (!filtersRoot || !topicMenu || !cards.length) return;
 
@@ -4203,7 +4279,7 @@
     // once, so a lesson keeps its number when the filters hide others.
     const subjectCount = {};
     cards.forEach((card) => {
-      const subject = LESSON_CATALOG[card.dataset.lesson]?.subject;
+      const subject = LESSON_CATALOG[card.dataset.lesson]?.subject || holidayEntry(card)?.subject;
       const preview = $(".svc-lesson-preview", card);
       if (!subject || !preview) return;
       subjectCount[subject] = (subjectCount[subject] || 0) + 1;
@@ -4261,6 +4337,7 @@
       const seen = new Map();
       // With a grade chosen, only the topics that have a lesson in it.
       const inGrade = (topicId) =>
+        HOLIDAY_IDS.has(topicId) ||
         catalogLessons.some((lesson) => lesson.topic === topicId && lessonInGrade(lesson, state.grade));
       subjects.forEach((subject) => {
         ["ag", "dv", "zh"].forEach((group) => {
@@ -4313,7 +4390,7 @@
       if (flippedLessonCard) flipLessonCard(flippedLessonCard, false, false);
       matching = [];
       cards.forEach((card) => {
-        const lesson = LESSON_CATALOG[card.dataset.lesson] || readingLessonEntry(card);
+        const lesson = LESSON_CATALOG[card.dataset.lesson] || readingLessonEntry(card) || holidayEntry(card);
         if (!lesson) {
           card.classList.add("hidden");
           return;
@@ -4517,6 +4594,16 @@
     function relabelLessonCards() {
       const lang = curLang();
       cards.forEach((card) => {
+        const holiday = HOLIDAY_CARDS.find((h) => h.id === card.dataset.holiday);
+        if (holiday) {
+          $(".svc-lesson-name", card).textContent = subjectLabel("holidays");
+          $(".svc-lesson-part", card).textContent = holidayTitle(holiday);
+          card.dataset.summary = holidaySummary(holiday);
+          const link = $(".js-reading-open", card);
+          if (link) link.textContent = lang === "en" ? "Open" : "פתיחה";
+          $(".svc-lesson-info-toggle", card)?.setAttribute("aria-label", lang === "en" ? "Lesson info" : "מידע על השיעור");
+          return;
+        }
         const lesson = localizeLesson(LESSON_CATALOG[card.dataset.lesson]);
         if (!lesson) return;
         const nameEl = $(".svc-lesson-name", card);
@@ -4986,9 +5073,10 @@
     const modal = $("#lessonInfoModal");
     if (!modal) return;
 
-    // The reading lesson's card turns over the same way, and its "פתיחה"
-    // goes to the English area (a student's library keeps their bar there).
-    $$(".svc-lesson-card[data-reading-lesson]").forEach((card) => {
+    // The reading lesson's card (and the holidays' cards) turn over the same
+    // way, and its "פתיחה" goes to the English area (the holiday's unit); a
+    // student's library keeps their bar there.
+    $$(".svc-lesson-card[data-reading-lesson], .svc-lesson-card[data-holiday]").forEach((card) => {
       const link = $(".js-reading-open", card);
       if (link && document.documentElement.classList.contains("from-student")) {
         const url = new URL(link.href, location.href);
@@ -5049,7 +5137,7 @@
         if (!flippedLessonCard) return;
         const back = $(".svc-lesson-back", flippedLessonCard);
         const lesson = localizeLesson(LESSON_CATALOG[flippedLessonCard.dataset.lesson]);
-        if (back) fitLessonCardSummary(back, lesson?.summary || "");
+        if (back) fitLessonCardSummary(back, lesson?.summary || flippedLessonCard.dataset.summary || "");
       });
     });
 
@@ -5363,7 +5451,7 @@
   // lessons come translated), English words outside the $…$ math bits.
   function isTextLine(src) {
     if (containsHebrew(src)) return true;
-    return window.PLEYI_LANG === "en" && /[A-Za-z]{2,}/.test(String(src).replace(/\$[^$]*\$/g, ""));
+    return (window.PLEYI_LANG || "he") !== "he" && /[A-Za-z]{2,}/.test(String(src).replace(/\$[^$]*\$/g, ""));
   }
 
   // A cell, card or answer of a subject lesson: Hebrew text or plain math.
@@ -5803,13 +5891,17 @@
     // padding (never pressed against the border).
     const LP_NOWRAP = ".lp-math, .lp-steps-cell, .lp-en--nowrap, .lp-st td";
 
-    function nowrapBoxes() {
-      return [...slideEl.querySelectorAll(LP_NOWRAP)].map((el) => {
+    // (The print measures its slides in a frame of its own — so the styles
+    // are read in the element's own window.)
+    const styleOf = (el) => el.ownerDocument.defaultView.getComputedStyle(el);
+
+    function nowrapBoxes(root = slideEl) {
+      return [...root.querySelectorAll(LP_NOWRAP)].map((el) => {
         let box = el.parentElement;
-        while (box && box !== slideEl && !(parseFloat(getComputedStyle(box).borderLeftWidth) > 0)) {
+        while (box && box !== root && !(parseFloat(styleOf(box).borderLeftWidth) > 0)) {
           box = box.parentElement;
         }
-        return [el, box || slideEl];
+        return [el, box || root];
       });
     }
 
@@ -5817,7 +5909,7 @@
       return pairs.some(([el, box]) => {
         const r = el.getBoundingClientRect();
         const b = box.getBoundingClientRect();
-        const cs = getComputedStyle(box);
+        const cs = styleOf(box);
         const left = (box.clientLeft + (parseFloat(cs.paddingLeft) || 0)) * zoom;
         const right = (box.clientLeft + (parseFloat(cs.paddingRight) || 0)) * zoom;
         return r.width > 0 && (r.left < b.left + left - 1 || r.right > b.right - right + 1);
@@ -5841,24 +5933,31 @@
       else slideEl.style.removeProperty("--lp-zoom");
       const available = slideWrapEl.clientHeight / zoom;
       if (!available) return;
-      const pairs = nowrapBoxes();
-      const fits = () => slideEl.scrollHeight <= available + 1 && !spillsSideways(pairs, zoom);
+      fitSlideBox(slideEl, available, zoom);
+    }
+
+    // Shrinks one slide (`el`, a .lesson-player-slide) until it is no taller
+    // than `available` — the player's slide, and each slide of the print.
+    function fitSlideBox(el, available, zoom = 1) {
+      el.classList.remove("lp-compact");
+      const pairs = nowrapBoxes(el);
+      const fits = () => el.scrollHeight <= available + 1 && !spillsSideways(pairs, zoom);
       // The scale it fits at — or, when even LP_FIT_MIN is too big, minus
       // how far it still spills, so the layout that spills less wins.
       const shrink = () => {
-        slideEl.style.removeProperty("--lp-fit");
+        el.style.removeProperty("--lp-fit");
         let scale = 1;
         while (scale > LP_FIT_MIN + 1e-6 && !fits()) {
           scale = Math.max(LP_FIT_MIN, scale - LP_FIT_STEP);
-          slideEl.style.setProperty("--lp-fit", scale.toFixed(2));
+          el.style.setProperty("--lp-fit", scale.toFixed(2));
         }
-        return fits() ? scale : available - slideEl.scrollHeight;
+        return fits() ? scale : available - el.scrollHeight;
       };
       const scale = shrink();
-      if (scale >= LP_COMPACT_BELOW || !slideEl.querySelector(".lp-ex-list:not(.is-flow) > .lp-ex + .lp-ex")) return;
-      slideEl.classList.add("lp-compact");
+      if (scale >= LP_COMPACT_BELOW || !el.querySelector(".lp-ex-list:not(.is-flow) > .lp-ex + .lp-ex")) return;
+      el.classList.add("lp-compact");
       if (shrink() > scale) return;
-      slideEl.classList.remove("lp-compact");
+      el.classList.remove("lp-compact");
       shrink();
     }
     if (typeof ResizeObserver !== "undefined" && slideWrapEl) {
@@ -5883,6 +5982,12 @@
     // closing (the student leaves the live lesson).
     let following = false;
     let followExit = null;
+    // A lesson the student's map opened (english-learning.js, ?from=map): the
+    // map's address. Closing the player goes back there, and the end slide
+    // has a "back to the map" button.
+    let mapUrl = null;
+    // The lesson whose end already got its "כל הכבוד!!!" (once an opening).
+    let cheeredLesson = null;
 
     // "הסבר מורחב": a square button beside the other top-bar buttons, on a
     // lesson whose slides have `more` (lines of simple Hebrew, one idea
@@ -5917,6 +6022,232 @@
       } catch {}
       syncMoreBtn();
       if (steps[index]?.more?.length) renderStep();
+    });
+
+    /* ── Printing the lesson ──
+       A printer square in the top bar, only where "נראות" on the home page
+       (logo-style.js) turned it on in this browser. It prints every slide
+       as the player shows it, in a box like the player's window, two to an
+       A4 page (a slide too tall for half a page gets a whole one). A quiz
+       prints all its questions, each answer with an empty ring to mark. */
+    const PRINT_KEY = "pleyi-show-lesson-print";
+    const PRINT_ICON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>`;
+    const printBtn = document.createElement("button");
+    printBtn.type = "button";
+    printBtn.className = "lesson-player-more lesson-player-print hidden";
+    printBtn.innerHTML = PRINT_ICON;
+    moreBtn.after(printBtn);
+
+    function printShown() {
+      try {
+        return localStorage.getItem(PRINT_KEY) === "1";
+      } catch {
+        return false;
+      }
+    }
+
+    function syncPrintBtn() {
+      const label = curLang() === "en" ? "Print the lesson" : "הדפסת השיעור";
+      printBtn.setAttribute("aria-label", label);
+      printBtn.setAttribute("title", label);
+      printBtn.classList.toggle("hidden", following || !printShown());
+    }
+
+    // Each slide's box, as HTML. The quiz: all its questions at once.
+    function printQuizHtml(slide) {
+      const subject = isSubjectLesson();
+      const questions = (slide.questions || [])
+        .map((q) => {
+          const qHtml = (subject ? subjectTextHtml(q.q) : fracHtml(escHtml(q.q))).split("___").join('<span class="lp-quiz-blank"></span>');
+          const options = q.options
+            .map((o) => {
+              const shown = subject ? subjectAutoHtml(o) : { dir: containsHebrew(o) ? "rtl" : "ltr", html: fracHtml(escHtml(o)) };
+              return `<span class="lp-print-opt" dir="${shown.dir}"><span class="lp-print-ring" aria-hidden="true"></span><span>${shown.html}</span></span>`;
+            })
+            .join("");
+          return `
+            <li class="lp-print-q">
+              ${q.he ? `<p class="lp-quiz-hint" dir="rtl">${escHtml(q.he)}</p>` : ""}
+              <p class="lp-quiz-q" dir="${containsHebrew(q.q) ? "rtl" : "ltr"}">${qHtml}</p>
+              ${q.math ? `<p class="lp-quiz-math">${mathHtml(q.math)}</p>` : ""}
+              <div class="lp-print-opts">${options}</div>
+            </li>`;
+        })
+        .join("");
+      return `
+        <div class="lp-slide-inner lp-slide-inner--quiz">
+          <div class="lp-slide-text-col">
+            <div class="lp-slide-head">
+              <h2 class="lp-slide-title">${formatLessonText(slide.title || "")}</h2>
+            </div>
+            <div class="lp-slide-body-wrap">
+              <ol class="lp-print-quiz">${questions}</ol>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function printBoxesHtml() {
+      return steps
+        .map((slide, i) => {
+          const html =
+            slide.type === "quiz"
+              ? printQuizHtml(slide)
+              : slide.type === "pdf-image"
+                ? renderPdfImageSlide(slide)
+                : renderContentSlide(moreMode && slide.more?.length ? { ...slide, moreView: true } : slide);
+          return `<div class="lp-print-box"><div class="lesson-player-slide">${html.replace(
+            'class="lp-slide-inner',
+            'class="lp-slide-inner is-visible'
+          )}</div><span class="lp-print-num" dir="ltr">${i + 1}</span></div>`;
+        })
+        .join("");
+    }
+
+    function picturesLoaded(root) {
+      const imgs = [...root.querySelectorAll("img")].filter((img) => !img.complete);
+      return Promise.all(
+        imgs.map((img) => new Promise((done) => {
+          img.addEventListener("load", done, { once: true });
+          img.addEventListener("error", done, { once: true });
+        }))
+      );
+    }
+
+    // The sizes the slides print at: they are laid out in a hidden frame as
+    // big as the printed page (190 × 277 mm), so the screen's height, width
+    // and phone rules don't count — only the page's. Back comes each box's
+    // --lp-fit, whether it shrank to a compact row, and whether it needs a
+    // whole page.
+    function measurePrint(boxesHtml) {
+      return new Promise((resolve) => {
+        const frame = document.createElement("iframe");
+        frame.setAttribute("aria-hidden", "true");
+        frame.tabIndex = -1;
+        frame.style.cssText =
+          "position:fixed !important;left:-10000px !important;top:0 !important;width:190mm !important;height:277mm !important;border:0 !important;visibility:hidden !important;pointer-events:none !important;";
+        const styles = [...document.querySelectorAll('link[rel="stylesheet"], style')].map((n) => n.outerHTML).join("");
+        const htmlAttrs = [...document.documentElement.attributes].map((a) => `${a.name}="${escAttr(a.value)}"`).join(" ");
+        frame.srcdoc = `<!DOCTYPE html><html ${htmlAttrs}><head><meta charset="utf-8">${styles}</head><body class="${escAttr(
+          document.body.className
+        )} lp-print-measure"><div class="lp-print" dir="${curLang() === "en" ? "ltr" : "rtl"}">${boxesHtml}</div></body></html>`;
+        let finished = false;
+        const finish = (result) => {
+          if (finished) return;
+          finished = true;
+          frame.remove();
+          resolve(result);
+        };
+        const timer = setTimeout(() => finish(null), 10000);
+        frame.addEventListener("load", async () => {
+          try {
+            const doc = frame.contentDocument;
+            await doc.fonts?.ready;
+            await picturesLoaded(doc);
+            // A slide that only fits half a page small (or not at all) gets
+            // a whole page instead.
+            const result = [...doc.querySelectorAll(".lp-print-box")].map((box) => {
+              const el = box.querySelector(".lesson-player-slide");
+              fitSlideBox(el, box.clientHeight);
+              const fit = parseFloat(el.style.getPropertyValue("--lp-fit")) || 1;
+              const tall = fit < PRINT_TALL_BELOW || el.scrollHeight > box.clientHeight + 1;
+              if (tall) {
+                box.classList.add("lp-print-box--tall");
+                fitSlideBox(el, box.clientHeight);
+              }
+              return { fit: el.style.getPropertyValue("--lp-fit"), compact: el.classList.contains("lp-compact"), tall };
+            });
+            clearTimeout(timer);
+            finish(result);
+          } catch {
+            clearTimeout(timer);
+            finish(null);
+          }
+        });
+        document.body.appendChild(frame);
+      });
+    }
+
+    // The road lessons' moving city scenes (road-lessons.js) paint only on
+    // screen, so on paper each one is a still of its scene: drawn once in a
+    // canvas off the page, then put in the box as a picture. road-lessons.js
+    // skips a box that is already .is-live.
+    async function cityStills(root) {
+      const boxes = [...root.querySelectorAll(".lf-city[data-city]:not(.is-live)")];
+      if (!boxes.length) return;
+      // lesson-figures.js starts loading road-lessons.js with the first scene
+      for (let i = 0; i < 40 && !window.RoadLessons?.still; i++) await new Promise((r) => setTimeout(r, 100));
+      const still = window.RoadLessons?.still;
+      if (!still) return;
+      const canvas = document.createElement("canvas");
+      canvas.setAttribute("aria-hidden", "true");
+      canvas.style.cssText =
+        "position:fixed !important;left:-10000px !important;top:0 !important;width:640px !important;height:480px !important;visibility:hidden !important;";
+      document.body.appendChild(canvas);
+      try {
+        for (const box of boxes) {
+          let src = "";
+          try {
+            still(canvas, box.dataset.city);
+            src = canvas.toDataURL("image/png");
+          } catch {
+            continue;
+          }
+          const img = document.createElement("img");
+          img.className = "lf-city-canvas";
+          img.alt = "";
+          img.src = src;
+          box.prepend(img);
+          box.classList.add("is-live");
+        }
+      } finally {
+        canvas.remove();
+      }
+    }
+
+    const PRINT_TALL_BELOW = 0.7;
+    let printBusy = false;
+
+    async function printLesson() {
+      if (!lesson || printBusy) return;
+      printBusy = true;
+      printBtn.setAttribute("aria-busy", "true");
+      try {
+        const boxesHtml = printBoxesHtml();
+        const sizes = await measurePrint(boxesHtml);
+        document.querySelectorAll("body > .lp-print").forEach((el) => el.remove());
+        const holder = document.createElement("div");
+        holder.className = "lp-print";
+        holder.dir = curLang() === "en" ? "ltr" : "rtl";
+        holder.innerHTML = boxesHtml;
+        await cityStills(holder);
+        holder.querySelectorAll(".lp-print-box").forEach((box, i) => {
+          const size = sizes?.[i];
+          if (!size) return;
+          const el = box.querySelector(".lesson-player-slide");
+          if (size.fit) el.style.setProperty("--lp-fit", size.fit);
+          el.classList.toggle("lp-compact", size.compact);
+          box.classList.toggle("lp-print-box--tall", size.tall);
+        });
+        document.body.appendChild(holder);
+        await picturesLoaded(holder);
+        document.documentElement.classList.add("lp-printing");
+        const done = () => {
+          document.documentElement.classList.remove("lp-printing");
+          holder.remove();
+          window.removeEventListener("afterprint", done);
+        };
+        window.addEventListener("afterprint", done);
+        window.print();
+      } finally {
+        printBusy = false;
+        printBtn.removeAttribute("aria-busy");
+      }
+    }
+
+    printBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      printLesson();
     });
 
     /* ── "שאלו על השקופית": a question to the AI about the slide ──
@@ -6375,6 +6706,7 @@
       const btns = [
         lessonArea(lesson) ? btn("practice", LESSON_GAME_ICONS.practice, en ? "Practice" : "תרגול") : "",
         triviaFor(lesson).length >= 4 ? btn("trivia", LESSON_GAME_ICONS.trivia, en ? "Trivia" : "טריוויה") : "",
+        mapUrl ? btn("map", LESSON_GAME_ICONS.map, en ? "My map" : "למפה") : "",
       ].join("");
       if (!btns) return "";
       return `
@@ -6996,6 +7328,20 @@
       }
     }
 
+    // A linked student reached the lesson's last slide: "כל הכבוד!!! <name>"
+    // with confetti (celebrate.js, user request 2026-12-09), with anything
+    // the lesson's opening earned (a topic finished) that waited for it.
+    // Not while following a live lesson, nor in the teacher's preview.
+    function cheerLessonEnd() {
+      if (!lesson || following || cheeredLesson === lesson) return;
+      if (!window.StudentProgress?.isLinked?.() || new URLSearchParams(location.search).has("peek")) return;
+      cheeredLesson = lesson;
+      window.PleyiCelebrate?.show(
+        [{ icon: "book", lead: curLang() === "en" ? "You finished the lesson" : "סיימת את השיעור", title: lesson.nameMain || lesson.name || "" }],
+        { now: true }
+      );
+    }
+
     function animateSlide(html, direction = 0) {
       const current = $(".lp-slide-inner", slideEl);
 
@@ -7005,7 +7351,10 @@
         const inner = $(".lp-slide-inner", slideEl);
         if (!inner) return;
         fitSlideContent();
-        if (inner.classList.contains("lp-slide-inner--outro")) spawnOutroConfetti(inner);
+        if (inner.classList.contains("lp-slide-inner--outro")) {
+          spawnOutroConfetti(inner);
+          cheerLessonEnd();
+        }
         if (direction > 0) inner.classList.add("from-next");
         if (direction < 0) inner.classList.add("from-prev");
         requestAnimationFrame(() => {
@@ -7015,6 +7364,7 @@
         $$("[data-end-action]", slideEl).forEach((btn) => {
           btn.addEventListener("click", () => {
             if (btn.dataset.endAction === "practice") openLessonPractice(lesson, close);
+            else if (btn.dataset.endAction === "map") toMap();
             else launchLessonTrivia(lesson, index, close);
           });
         });
@@ -7130,9 +7480,11 @@
     function open(lessonId, startIndex = 0, opts = {}) {
       lesson = localizeLesson(LESSON_CATALOG[lessonId]);
       if (!lesson) return;
+      cheeredLesson = null;
       // Following a live lesson: the teacher opened it, so it's theirs to show.
       following = !!opts.follow;
       player.classList.toggle("is-following", following);
+      mapUrl = (!following && opts.mapUrl) || null;
       if (lesson.premium && !following && !window.PleyiPremium?.hasPremium?.()) {
         window.PleyiPremium?.ensureLessonAccess?.(lessonId, lesson.nameMain || lesson.name);
         lesson = null;
@@ -7154,6 +7506,7 @@
       index = Number.isInteger(startIndex) && startIndex > 0 && startIndex < steps.length ? startIndex : 0;
       player.dataset.lessonId = lessonId;
       syncMoreBtn();
+      syncPrintBtn();
       renderDots();
       renderStep();
       player.classList.remove("hidden");
@@ -7200,7 +7553,7 @@
         { id: "close", el: closeBtn, title: "יציאה", text: "סוגרים את המצגת" },
       ];
     }
-    resumeLessonSlides = (lessonId, slideIndex) => open(lessonId, Number(slideIndex) || 0);
+    resumeLessonSlides = (lessonId, slideIndex, opts) => open(lessonId, Number(slideIndex) || 0, opts);
 
     function close() {
       closeWordPopup();
@@ -7210,6 +7563,7 @@
       setExpanded(false);
       document.body.style.overflow = "";
       lesson = null;
+      mapUrl = null;
       if (following) {
         following = false;
         player.classList.remove("is-following");
@@ -7218,9 +7572,36 @@
     }
 
     // The student's close button / Escape / a tap outside, while following.
+    // A lesson from the student's map: back to the map.
     function closeOrExit() {
       if (following && followExit) followExit();
+      else if (mapUrl) toMap();
+      // Inside the "תצוגה מקדימה" window (?peek=1, peek-window.js), which has
+      // no bar of its own (user, 2026-12-09): the X closes the window.
+      else if (inPeekWindow()) closePeekWindow();
       else close();
+    }
+
+    function inPeekWindow() {
+      try {
+        return new URLSearchParams(location.search).has("peek") && !!window.frameElement?.closest("dialog");
+      } catch {
+        return false;
+      }
+    }
+
+    function closePeekWindow() {
+      try {
+        window.frameElement.closest("dialog").close();
+      } catch {
+        close();
+      }
+    }
+
+    function toMap() {
+      const url = mapUrl;
+      close();
+      window.location.href = url;
     }
 
     // A student's player shows what the teacher's shows (live-lesson.js).
@@ -7547,8 +7928,9 @@
   window.ReadyLessons = {
     catalog: LESSON_CATALOG,
     subjectLabels: SUBJECT_LABELS,
-    openLesson: (lessonId) => openLessonSlides?.(lessonId),
-    resumeLesson: (lessonId, slideIndex) => resumeLessonSlides?.(lessonId, slideIndex),
+    // opts.mapUrl: the lesson came from the student's map (see `mapUrl`).
+    openLesson: (lessonId, opts) => openLessonSlides?.(lessonId, 0, opts || {}),
+    resumeLesson: (lessonId, slideIndex, opts) => resumeLessonSlides?.(lessonId, slideIndex, opts || {}),
     // The live lesson (live-lesson.js): the teacher's player reports what it
     // shows, a student's player follows it. null on a page with no player.
     player: () => livePlayer,

@@ -21,3 +21,4 @@ i18n/*.log
 
 data/push-keys.json
 data/push-subs.json
+i18n/*-failed.json

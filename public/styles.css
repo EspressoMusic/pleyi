@@ -5544,6 +5544,15 @@ html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav .mobil
   transition: scale 0.15s ease;
 }
 
+/* Every services chip in its own color (never white, never the teal under it) */
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav .mobile-nav-services-panel a:nth-child(7n+1) { background: #ffe135; }
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav .mobile-nav-services-panel a:nth-child(7n+2) { background: #ff9ecb; }
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav .mobile-nav-services-panel a:nth-child(7n+3) { background: #ffb04a; }
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav .mobile-nav-services-panel a:nth-child(7n+4) { background: #c3b1ff; }
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav .mobile-nav-services-panel a:nth-child(7n+5) { background: #a8e6a1; }
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav .mobile-nav-services-panel a:nth-child(7n+6) { background: #9fdcff; }
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav .mobile-nav-services-panel a:nth-child(7n) { background: #ff8a65; }
+
 /* Login / logout: black bar pinned to the bottom */
 html:not([data-site-style="pro"]):not([data-visual="minimal"]) #mobileNav .mobile-nav-auth {
   --mn-ic: var(--mn-i-user);
@@ -5635,3 +5644,84 @@ html:not([data-site-style="pro"]):not([data-visual="minimal"]) #menuToggle.open 
     transition: none;
   }
 }
+
+/* Top bar: every button is a sticky note — square corners, a small tilt and a
+   see-through piece of tape on top; turquoise,
+   never white (user's asks, 2026-12-08). The current page stays yellow; hover
+   grows (scale) and turns yellow. The tilt is a transform: the old "straight
+   alignment" rule forces `rotate: 0 !important` on these. All the turquoise
+   notes share one shade (user's ask, 2026-12-08). */
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-links > :nth-child(4n+1) { --nav-tq: #00c2b0; --nav-r: -2.5deg; --nav-tape-r: -6deg; }
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-links > :nth-child(4n+2) { --nav-tq: #00c2b0; --nav-r: 2deg; --nav-tape-r: 4deg; }
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-links > :nth-child(4n+3) { --nav-tq: #00c2b0; --nav-r: -1.5deg; --nav-tape-r: 5deg; }
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-links > :nth-child(4n) { --nav-tq: #00c2b0; --nav-r: 2.5deg; --nav-tape-r: -4deg; }
+
+/* Room on top for the tape (the row scrolls sideways, so it would clip it). */
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-links {
+  padding-block: 16px 12px;
+}
+
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-links > a,
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-links .nav-services-btn {
+  position: relative;
+  overflow: visible;
+  border-radius: 5px;
+  transform: rotate(var(--nav-r, -2deg));
+  transition: scale 0.15s ease, background 0.15s ease;
+}
+
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-links > a:not(.active):not(:hover),
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-links .nav-services-btn:not(.active):not(:hover):not([aria-expanded="true"]) {
+  background: var(--nav-tq, #00c2b0);
+}
+
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-links > a:hover,
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-links .nav-services-btn:hover {
+  transform: rotate(var(--nav-r, -2deg));
+  scale: 1.06;
+}
+
+/* The tape: a soft gray on every note (user's ask, 2026-12-08). */
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-links > a::after,
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-links .nav-services-btn::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 44px;
+  height: 18px;
+  border: 1.5px solid rgba(0, 0, 0, 0.55);
+  background: #d9d9d9;
+  opacity: 0.8;
+  translate: -50% 0;
+  rotate: var(--nav-tape-r, -5deg);
+  pointer-events: none;
+}
+
+/* The services list under "שירותים": colored taped notes too. */
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-services-dropdown {
+  gap: 16px;
+  padding-top: 10px;
+}
+
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-services-dropdown .nav-services-link {
+  position: relative;
+  overflow: visible;
+  border-radius: 5px;
+  background: var(--nav-note, #ffe135);
+  transform: rotate(var(--nav-r, -1.5deg));
+  transition: scale 0.12s ease, background 0.12s ease;
+}
+
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-services-dropdown .nav-services-link:hover {
+  transform: rotate(var(--nav-r, -1.5deg));
+  scale: 1.05;
+}
+
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-services-dropdown .nav-services-link:nth-child(7n+1) { --nav-note: #ffe135; --nav-r: -1.5deg; --nav-tape-r: 4deg; }
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-services-dropdown .nav-services-link:nth-child(7n+2) { --nav-note: #ff9ecb; --nav-r: 1.5deg; --nav-tape-r: -5deg; }
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-services-dropdown .nav-services-link:nth-child(7n+3) { --nav-note: #ffb04a; --nav-r: -1deg; --nav-tape-r: 6deg; }
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-services-dropdown .nav-services-link:nth-child(7n+4) { --nav-note: #c3b1ff; --nav-r: 2deg; --nav-tape-r: -3deg; }
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-services-dropdown .nav-services-link:nth-child(7n+5) { --nav-note: #a8e6a1; --nav-r: -2deg; --nav-tape-r: 5deg; }
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-services-dropdown .nav-services-link:nth-child(7n+6) { --nav-note: #9fdcff; --nav-r: 1deg; --nav-tape-r: -6deg; }
+html:not([data-site-style="pro"]):not([data-visual="minimal"]) .nav-services-dropdown .nav-services-link:nth-child(7n) { --nav-note: #ff8a65; --nav-r: -1.5deg; --nav-tape-r: 3deg; }

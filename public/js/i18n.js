@@ -3,8 +3,8 @@
 const I18n = {
   // The page's language. The English site is translated by the server
   // (lib/site-i18n.js) — even the Hebrew strings below come in English —
-  // so this only sets the direction (window.PLEYI_LANG = "en" there).
-  lang: window.PLEYI_LANG === "en" ? "en" : "he",
+  // so this only sets the direction (window.PLEYI_LANG = "en" / "es" there).
+  lang: window.PLEYI_LANG || "he",
   locked: null,
 
   strings: {
@@ -423,10 +423,10 @@ const I18n = {
   },
 
   setLang() {
-    this.lang = window.PLEYI_LANG === "en" ? "en" : "he";
+    this.lang = window.PLEYI_LANG || "he";
 
     document.documentElement.lang = this.lang;
-    document.documentElement.dir = this.lang === "en" ? "ltr" : "rtl";
+    document.documentElement.dir = this.lang === "he" ? "rtl" : "ltr";
 
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");

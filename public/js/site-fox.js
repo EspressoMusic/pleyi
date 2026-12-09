@@ -5,8 +5,11 @@
      lib/site-search.js).
    - On pages with a big hero title, a bigger fox perches on the title, and
      the corner fox waits until the title scrolls out of view.
-   - Its eyes follow the mouse. Only the corner fox talks: on the first
-     visit it says that it searches, and every so often it says hello.
+   - Its eyes follow the mouse. The corner fox waits at the edge of the
+     screen with only its head in sight, leaning in from the side (tapping
+     it opens the search too), and every so often it comes out and asks if
+     help is needed (the first visit: that it searches). The mouse on it
+     brings it out and keeps it out; the keyboard (Tab) brings it out too.
    - The corner fox steps aside while a dialog, a lesson or an exercise
      screen is open (site-fox.css).
    - "שאלו את השועל": in the same list, the fox answers questions in a few
@@ -19,12 +22,16 @@
      with "נראות" on the home page and kept in this browser. */
 
 (function () {
-  const GREETING = "היי! לחצו עליי ושאלו אותי מה ללמוד";
+  const GREETING = "היי! צריכים עזרה? לחצו עליי";
   const GREETED_KEY = "pleyi-fox-greeted";
-  const BUBBLE_MS = 3600;
-  const CHAT = ["היי, למידה נעימה! אני פה לעזור!", "לא יודעים מה ללמוד? לחצו עליי ושאלו"];
-  const CHAT_FIRST_MS = 20000;
-  const CHAT_EVERY_MS = 60000;
+  // The corner fox peeking out from the side (peekNowAndThen).
+  const PEEK = ["צריכים עזרה?", "צריכים עזרה? לחצו עליי", "מחפשים משהו? אני פה לעזור"];
+  const PEEK_FIRST_MS = 8000;
+  const PEEK_EVERY_MS = 45000;
+  // Not now (a title fox, a dialog): tries again soon.
+  const PEEK_RETRY_MS = 4000;
+  const PEEK_STAY_MS = 5500;
+  const PEEK_LINGER_MS = 1500;
 
   const HEAD = "M60 40C79 40 95 51 95 67C95 81 79 94 60 94C41 94 25 81 25 67C25 51 41 40 60 40Z";
   const BODY = "M60 86C80 86 90 102 90 114C90 122 80 126 60 126C40 126 30 122 30 114C30 102 40 86 60 86Z";
@@ -200,8 +207,6 @@
     });
   }
 
-  const bubbleTimers = new WeakMap();
-
   function motionOff() {
     return (
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
@@ -218,6 +223,7 @@
     fox.querySelector(".site-fox-fig").addEventListener("animationend", (e) => {
       if (e.animationName === "site-fox-hop") fox.classList.remove("is-hop");
       if (e.animationName === "site-fox-land") fox.classList.add("is-landed");
+      if (e.animationName === "site-fox-ear-r") fox.classList.remove("is-wave");
     });
     fox.addEventListener("click", () => {
       hop(fox);
@@ -256,14 +262,6 @@
     fox.classList.add("is-flip");
     const anim = fig.animate(frames, { duration: 850, easing: "ease-in-out" });
     anim.onfinish = anim.oncancel = () => fox.classList.remove("is-flip");
-  }
-
-  function say(fox, text) {
-    const bubble = fox.querySelector(".site-fox-bubble");
-    bubble.textContent = text;
-    bubble.classList.add("is-on");
-    clearTimeout(bubbleTimers.get(fox));
-    bubbleTimers.set(fox, setTimeout(() => bubble.classList.remove("is-on"), BUBBLE_MS));
   }
 
   /* ── The search ── */
@@ -956,7 +954,6 @@
         { id: "reading", el: ".eng-ex-card--reading", title: "קטע קריאה", text: "קוראים טקסט קצר ועונים על שאלות" },
         { id: "games", el: ".eng-ex-card--game", title: "משחקים", text: "משחקים עם המילים של הנושא" },
         { id: "print", el: ".eng-ex-card--print", title: "דפי עבודה", text: "דפים על כל הנושא, להדפסה" },
-        { id: "next", el: ".eng-next-topic", title: "הנושא הבא", text: "סיימתם? ממשיכים לנושא הבא" },
         { id: "level", el: ".eng-level-card", title: "קטעים לפי רמה", text: ["בוחרים קטע לקריאה", "רמה 1 הכי קלה"] },
         { id: "cards", el: ".eng-fc-vocab-link", title: "כרטיסיות מילים", text: "לומדים מילים חדשות בכרטיסים" },
         { id: "back", el: '#engBarBack .eng-back[href^="#"]', title: "חזרה", text: "חוזרים לכל הנושאים" },
@@ -1106,7 +1103,7 @@
   const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
 
   function pageVideos() {
-    if (window.PLEYI_LANG === "en") return [];
+    if ((window.PLEYI_LANG || "he") !== "he") return [];
     return GUIDE_VIDEOS.filter((video) => video.page.test(location.pathname));
   }
 
@@ -1269,49 +1266,78 @@
     );
   }
 
-  // While a hero fox sits on the title, the corner fox is away, so the
-  // greeting waits until it comes out.
-  function greetOnce(dock) {
-    try {
-      if (localStorage.getItem(GREETED_KEY)) return;
-    } catch {
-      return;
-    }
+  // The corner fox waits at the edge of the screen, its head showing
+  // (site-fox.css). Every so often it
+  // peeks out from the side (dock.is-peek, site-fox.css), asks if help is
+  // needed, and goes back — not while the tab is in the background, the
+  // search or the guide is open, or the fox is away (a fox on the title) or
+  // under a dialog. While the mouse is on it, it stays out.
+  function peekNowAndThen(dock) {
     const fox = dock.querySelector(".site-fox");
-    const greet = (delay) =>
-      setTimeout(() => {
-        // Not while the guide is on: the greeting waits for it.
-        if (touring) return greet(1500);
+    const bubble = fox.querySelector(".site-fox-bubble");
+    let peeks = 0;
+    let hovering = false;
+    let hideTimer = 0;
+    let firstVisit = false;
+    try {
+      firstVisit = !localStorage.getItem(GREETED_KEY);
+    } catch {}
+
+    function hide() {
+      clearTimeout(hideTimer);
+      hideTimer = 0;
+      bubble.classList.remove("is-on");
+      dock.classList.remove("is-peek");
+    }
+
+    function hideIn(ms) {
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => (hovering ? hideIn(PEEK_LINGER_MS) : hide()), ms);
+    }
+
+    function peek() {
+      const searching = panel && !panel.hidden;
+      const away = dock.classList.contains("is-away");
+      if (document.hidden || searching || away || touring || !fox.getBoundingClientRect().width) return false;
+      let text = PEEK[peeks++ % PEEK.length];
+      if (firstVisit) {
+        firstVisit = false;
+        text = GREETING;
+        peeks = 0;
         try {
           localStorage.setItem(GREETED_KEY, "1");
         } catch {}
-        hop(fox);
-        say(fox, GREETING);
-      }, delay);
-    if (!dock.classList.contains("is-away")) return greet(1400);
-    const watch = new MutationObserver(() => {
-      if (dock.classList.contains("is-away")) return;
-      watch.disconnect();
-      greet(600);
+      }
+      bubble.textContent = text;
+      dock.classList.add("is-peek");
+      // The bubble once the head is out.
+      setTimeout(() => {
+        if (!dock.classList.contains("is-peek")) return;
+        bubble.classList.add("is-on");
+        wave(fox);
+      }, motionOff() ? 0 : 450);
+      hideIn(PEEK_STAY_MS);
+      return true;
+    }
+
+    fox.addEventListener("pointerenter", () => (hovering = true));
+    fox.addEventListener("pointerleave", () => {
+      hovering = false;
+      if (dock.classList.contains("is-peek")) hideIn(PEEK_LINGER_MS);
     });
-    watch.observe(dock, { attributes: true, attributeFilter: ["class"] });
+    // Tapped: the search opens, and the fox goes back behind the edge.
+    fox.addEventListener("click", hide);
+
+    const tick = () => setTimeout(tick, peek() ? PEEK_EVERY_MS : PEEK_RETRY_MS);
+    setTimeout(tick, firstVisit ? 2500 : PEEK_FIRST_MS);
   }
 
-  // Every so often, the corner fox says hello — not while the tab is in the
-  // background, the search is open, or the fox is away or under a dialog.
-  function chatNowAndThen(dock) {
-    const fox = dock.querySelector(".site-fox");
-    let chats = 0;
-    const tick = () => {
-      const searching = panel && !panel.hidden;
-      const away = dock.classList.contains("is-away");
-      if (!document.hidden && !searching && !away && !touring && fox.getBoundingClientRect().width) {
-        hop(fox);
-        say(fox, CHAT[chats++ % CHAT.length]);
-      }
-      setTimeout(tick, CHAT_EVERY_MS);
-    };
-    setTimeout(tick, CHAT_FIRST_MS);
+  // Ears flop and the tail wags, without a hop (the peeking fox leans in).
+  function wave(fox) {
+    if (motionOff()) return;
+    fox.classList.remove("is-wave");
+    void fox.offsetWidth;
+    fox.classList.add("is-wave");
   }
 
   function init() {
@@ -1326,8 +1352,7 @@
       new IntersectionObserver(([entry]) => dock.classList.toggle("is-away", entry.isIntersecting)).observe(heroFox);
     }
     followPointer(heroFox ? [heroFox, cornerFox] : [cornerFox]);
-    greetOnce(dock);
-    chatNowAndThen(dock);
+    peekNowAndThen(dock);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

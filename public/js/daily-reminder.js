@@ -13,8 +13,9 @@
    about a finished round. */
 
 (function () {
+  const ENABLED = false; // "תזכורת יומית" hidden for now (2026-12-09)
   const STORE = "pleyi-reminder";
-  const EN = window.PLEYI_LANG === "en";
+  const EN = (window.PLEYI_LANG || "he") !== "he"; // Spanish too: English notes, the home page
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
   const HOURS = [16, 17, 18, 19];
@@ -238,6 +239,9 @@ html[data-theme="dark"] .rmd-link{color:#fff}
   }
 
   function mount(el, opts = {}) {
+    // Hidden for now (2026-12-09): the card isn't drawn anywhere (student
+    // tasks, daily challenge, /download). Set ENABLED to true to bring it back.
+    if (!ENABLED) return;
     if (!el) return;
     addStyle();
     render(el, opts).catch(() => {});

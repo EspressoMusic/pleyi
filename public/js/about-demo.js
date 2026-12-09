@@ -18,41 +18,39 @@
   const root = document.querySelector("[data-site-demo]");
   if (!root) return;
   const screen = root.querySelector(".about-demo-screen");
-  const url = root.querySelector(".about-demo-url-path");
   const cursor = root.querySelector(".about-demo-cursor");
   const ripple = root.querySelector(".about-demo-click");
   const shots = new Map([...root.querySelectorAll("[data-shot]")].map((img) => [img.dataset.shot, img]));
 
   const MOVE_MS = 750;
-  const STUDENT_PATH = "/s/Kx7m2Q";
 
   // shot: the screen to show; click: where the cursor goes and clicks next;
   // wait: how long it stays (ms).
   const TOURS = {};
   TOURS.home = [
-    { shot: "library", path: "/services/ready-lessons", wait: 1600 },
+    { shot: "library", wait: 1600 },
     { click: [70.7, 39.6] },
     { shot: "library-menu", wait: 500 },
     { click: [70.7, 86.2] },
-    { shot: "subject", path: "/services/health", wait: 700 },
+    { shot: "subject", wait: 700 },
     { click: [72.7, 91] },
-    { shot: "topic", path: "/services/health#volcano", wait: 800 },
+    { shot: "topic", wait: 800 },
     { click: [13.3, 38.1] },
-    { shot: "slide1", path: "/services/ready-lessons?lesson=volcano", wait: 2000 },
+    { shot: "slide1", wait: 2000 },
     { click: [3.3, 51.6] },
     { shot: "slide2", wait: 2000 },
     { click: [3.3, 51.6] },
     { shot: "games", wait: 800 },
     { click: [62.3, 37] },
-    { shot: "game", path: "/play/vocabulary-duel", wait: 1100 },
+    { shot: "game", wait: 1100 },
     { click: [66.8, 48.8] },
     { shot: "game-right", wait: 1700 },
-    { shot: "topic", path: "/services/health#volcano", wait: 900 },
+    { shot: "topic", wait: 900 },
     { click: [9, 58.4] },
-    { shot: "exercise", path: "/services/health#volcano/facts", wait: 1000 },
+    { shot: "exercise", wait: 1000 },
     { click: [65.4, 44.7] },
     { shot: "exercise-right", wait: 1700 },
-    { shot: "student", path: STUDENT_PATH, wait: 1600 },
+    { shot: "student", wait: 1600 },
     { click: [40, 22.6] },
     { shot: "student-map", wait: 2600 },
   ];
@@ -112,7 +110,7 @@
   }
 
   // The new screen fades in over the old one, which stays whole until then.
-  function show(name, path) {
+  function show(name) {
     shots.forEach((img, key) => {
       if (key === name || !img.classList.contains("is-on")) return;
       img.classList.replace("is-on", "is-prev");
@@ -121,7 +119,6 @@
     shots.get(name).classList.remove("is-done");
     shots.get(name).classList.add("is-on");
     current = name;
-    if (path && url) url.textContent = path;
   }
 
   function placeCursor([x, y]) {
@@ -154,7 +151,7 @@
   }
 
   function apply(item) {
-    if (item.shot) show(item.shot, item.path);
+    if (item.shot) show(item.shot);
     if (item.done) shots.get(current).classList.add("is-done");
   }
 

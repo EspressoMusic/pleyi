@@ -1,0 +1,1097 @@
+/* The reading booklet's A4 pages (/services/printables,
+   js/printables-booklet.js) — a workbook for teenagers: calm, table-based,
+   one teal accent, no pictures. The sheet itself (.pr-sheet, 794x1123) and
+   the printing come from printables.css. */
+
+/* A clear capital I (Varela Round's is a bare stick, like l). */
+@font-face {
+  font-family: "Clear I";
+  src: url("/fonts/AtkinsonHyperlegible-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0049;
+}
+
+@font-face {
+  font-family: "Clear I";
+  src: url("/fonts/AtkinsonHyperlegible-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0049;
+}
+
+.bk-sheet {
+  --bk: #7fe6da;
+  --bk-dark: #00a99a;
+  --tint: #eaf5ff;
+  --line: #9aa5ad;
+}
+
+.bk-sheet p {
+  margin: 0;
+}
+
+.bk-en {
+  font-family: "Clear I", "Varela Round", "Rubik", sans-serif;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.bk-he {
+  font-family: "Rubik", sans-serif;
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+.bk-hl {
+  color: #d9302c;
+  font-weight: 700;
+}
+
+.bk-big {
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.bk-mid {
+  font-size: 21px;
+}
+
+.bk-say {
+  font-size: 22px;
+}
+
+/* --- Page head, body, foot --- */
+.bk-sheet .bk-head {
+  border-bottom: 3px solid #000;
+  margin-bottom: 12px;
+}
+
+.bk-tag {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 1px 10px;
+  border: 2px solid #000;
+  border-radius: 6px;
+  background: var(--bk);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.bk-sheet .pr-sh-title {
+  font-size: 32px;
+}
+
+.bk-sheet .pr-sh-sub {
+  font-size: 17px;
+}
+
+.bk-sheet .bk-body {
+  justify-content: space-evenly;
+  gap: 12px;
+}
+
+.bk-foot {
+  font-size: 13px;
+  color: #444;
+}
+
+/* --- Exercises and learn blocks --- */
+.bk-ex {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bk-ex-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.bk-ex-n {
+  flex: none;
+  padding: 0 6px;
+  font-size: 19px;
+  font-weight: 900;
+  background: linear-gradient(transparent 42%, var(--bk) 42%, var(--bk) 92%, transparent 92%);
+}
+
+.bk-ex-i {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.bk-box {
+  padding: 9px 16px;
+  border: 2px solid #000;
+  border-radius: 10px;
+  background: var(--tint);
+  box-shadow: 3px 3px 0 #000;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.bk-box-h {
+  margin-bottom: 2px;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.bk-box--center {
+  text-align: center;
+}
+
+.bk-box--how {
+  font-size: 17px;
+}
+
+.bk-grid {
+  display: grid;
+  gap: 10px 18px;
+}
+
+.bk-grid--top {
+  align-items: start;
+}
+
+/* --- Tables --- */
+.bk-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 2px solid #000;
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 16px;
+  box-shadow: 3px 3px 0 #000;
+}
+
+.bk-table th {
+  padding: 5px 10px;
+  background: var(--bk);
+  border-bottom: 2px solid #000;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: right;
+}
+
+.bk-table td {
+  padding: 4px 10px;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.bk-table tr:first-child td {
+  border-top: 0;
+}
+
+.bk-table tbody tr:nth-child(even) td {
+  background: #f4f9fc;
+}
+
+.bk-table--vow td {
+  padding: 7px 10px;
+}
+
+.bk-table--vow td:first-child,
+.bk-table--vow td:nth-child(2) {
+  width: 1%;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.bk-table--vow td:first-child small {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bk-table--dense td {
+  padding: 4px 10px;
+}
+
+.bk-table--q td {
+  padding: 3px 10px;
+}
+
+/* An example: word · how it sounds · meaning */
+.bk-xw {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-inline-end: 18px;
+  white-space: nowrap;
+}
+
+.bk-xw .bk-en {
+  font-size: 20px;
+}
+
+.bk-xw-say {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.bk-xw small {
+  font-size: 13px;
+  color: #333;
+}
+
+/* --- Exercise rows --- */
+.bk-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 4px 4px 5px;
+  border-bottom: 1.5px dashed var(--line);
+  font-size: 19px;
+}
+
+.bk-item--col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  text-align: center;
+}
+
+.bk-item-w {
+  flex: none;
+  min-width: 58px;
+  font-size: 23px;
+}
+
+.bk-item-w--he {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.bk-item small {
+  flex: none;
+  font-size: 15px;
+}
+
+.bk-eq {
+  flex: none;
+  font-weight: 800;
+}
+
+.bk-opts {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px 16px;
+  white-space: nowrap;
+}
+
+.bk-opt {
+  padding: 1px 6px;
+  font-size: 20px;
+}
+
+.bk-opts--he .bk-opt {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.bk-line {
+  display: block;
+  flex: 1;
+  min-width: 60px;
+  height: 30px;
+  border-bottom: 2px solid #000;
+}
+
+.bk-box-in {
+  display: block;
+  width: 44px;
+  height: 38px;
+  margin: 0 auto;
+  border: 2px solid #000;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.bk-fill2 {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bk-fill2 .bk-line {
+  height: 26px;
+}
+
+.bk-num {
+  flex: none;
+  margin-inline-end: 6px;
+  font-weight: 800;
+}
+
+.bk-gap {
+  display: inline-block;
+  height: 1.12em;
+  margin: 0 2px;
+  border: 2px solid #000;
+  border-radius: 5px;
+  background: #fff;
+  vertical-align: -0.25em;
+}
+
+.bk-row-words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 26px;
+  font-size: 22px;
+}
+
+.bk-row-words--big {
+  font-size: 26px;
+  gap: 6px 34px;
+}
+
+.bk-item .bk-row-words {
+  flex: none;
+  justify-content: flex-start;
+  gap: 4px 16px;
+}
+
+.bk-bank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  padding: 4px 14px;
+  border: 2px dashed #000;
+  border-radius: 10px;
+  font-size: 20px;
+}
+
+.bk-bank-l {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.bk-bank-ws {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+}
+
+/* Sorting into columns */
+.bk-sort {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.bk-sort-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 12px 10px;
+  border: 2px solid #000;
+  border-radius: 10px;
+  background: var(--tint);
+}
+
+.bk-sort-h {
+  text-align: center;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.bk-sort-h small {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.bk-sort-col .bk-line {
+  flex: none;
+  height: 32px;
+}
+
+/* --- Unit 1 --- */
+.bk-abc-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bk-abc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border: 2px solid #000;
+  border-radius: 9px;
+  background: var(--tint);
+}
+
+.bk-abc-l {
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.bk-abc .bk-he {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* --- Unit 3 --- */
+.bk-blend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+}
+
+.bk-blend small {
+  font-size: 15px;
+}
+
+.bk-tiles {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bk-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 42px;
+  padding: 0 6px;
+  border: 2px solid #000;
+  border-radius: 8px;
+  background: var(--tint);
+  font-size: 24px;
+}
+
+.bk-tile.bk-he {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.bk-plus {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.bk-blend-arrow {
+  font-family: Arial, sans-serif;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+/* --- Unit 5 --- */
+.bk-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 5px 2px;
+  border: 2px solid #000;
+  border-radius: 9px;
+  background: var(--tint);
+  text-align: center;
+}
+
+.bk-card-tag {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--bk-dark);
+}
+
+.bk-card-w {
+  font-size: 21px;
+}
+
+.bk-card .bk-he {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.bk-card small {
+  font-size: 12px;
+}
+
+/* --- Unit 6 --- */
+.bk-silent {
+  color: #9a9a9a;
+}
+
+.bk-pairw {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 4px;
+  border: 2px solid #000;
+  border-radius: 9px;
+  background: var(--tint);
+  font-size: 21px;
+  white-space: nowrap;
+}
+
+.bk-pairw .bk-he {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bk-arrow {
+  font-family: Arial, sans-serif;
+  font-weight: 900;
+}
+
+/* --- Unit 8 --- */
+.bk-sight {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bk-sight-c {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 66px;
+  padding: 3px 2px;
+  border: 2px solid #000;
+  border-radius: 8px;
+  background: var(--tint);
+  text-align: center;
+}
+
+.bk-sight-w {
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.bk-sight-he {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.bk-fill {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 4px 6px;
+  border-bottom: 1.5px dashed var(--line);
+}
+
+.bk-fill-he {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bk-fill-en {
+  font-size: 20px;
+  text-align: left;
+}
+
+/* --- Unit 9 --- */
+.bk-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 13px;
+  border: 2px solid #000;
+  border-radius: 10px;
+  background: var(--tint);
+  box-shadow: 3px 3px 0 #000;
+}
+
+.bk-mini-h {
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.bk-ex2 {
+  display: flex;
+  flex-direction: column;
+}
+
+.bk-ex2 .bk-en {
+  font-size: 20px;
+}
+
+.bk-ex2-he {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bk-rule {
+  padding: 3px 8px;
+  border: 1.5px solid #000;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 15px;
+  text-align: center;
+}
+
+.bk-mini-note {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* --- Unit 10 --- */
+.bk-qa {
+  display: flex;
+  align-items: baseline;
+  padding: 3px 2px 5px;
+  border-bottom: 1.5px dashed var(--line);
+  font-size: 19px;
+}
+
+.bk-qa small {
+  font-size: 15px;
+  color: #333;
+}
+
+/* --- Unit 11 --- */
+.bk-steps {
+  margin: 0;
+  padding: 0 24px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.bk-wbw {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+
+.bk-wbw-c {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 26px;
+}
+
+.bk-wbw-c small {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--bk-dark);
+}
+
+.bk-trans {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bk-trans-i {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  font-size: 20px;
+}
+
+.bk-trans-i > .bk-en {
+  text-align: left;
+}
+
+.bk-order-src {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.bk-order-src .bk-en {
+  font-size: 20px;
+}
+
+.bk-order-src small {
+  font-size: 15px;
+}
+
+.bk-words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 7px;
+}
+
+.bk-words-l {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.bk-chip {
+  padding: 1px 8px;
+  border: 1.5px solid #000;
+  border-radius: 6px;
+  background: var(--tint);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bk-chip b {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+/* --- Unit 12 --- */
+.bk-story {
+  padding: 10px 18px;
+  border: 2px solid #000;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 3px 3px 0 #000;
+  font-family: "Clear I", "Varela Round", "Rubik", sans-serif;
+  font-size: 20px;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.bk-story p + p {
+  margin-top: 4px;
+}
+
+.bk-story mark,
+.bk-demo-q mark {
+  padding: 0 2px;
+  background: #ffe66b;
+}
+
+.bk-story u {
+  text-decoration-thickness: 3px;
+  text-decoration-color: #d9302c;
+}
+
+.bk-demo-q .bk-mark-q {
+  background: var(--bk);
+}
+
+.bk-story--demo {
+  font-size: 22px;
+}
+
+.bk-demo-q {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border: 2px dashed #000;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.bk-demo-qq {
+  font-size: 22px;
+  text-align: left;
+}
+
+.bk-qs {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bk-q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.bk-q-t {
+  font-size: 18px;
+}
+
+.bk-q .bk-opt {
+  font-size: 17px;
+}
+
+.bk-tf-o {
+  display: flex;
+  gap: 18px;
+  direction: rtl;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.bk-write {
+  display: flex;
+  padding: 0 4px;
+}
+
+.bk-sheet--story .bk-body {
+  gap: 8px;
+}
+
+/* --- The answers --- */
+.bk-ans {
+  columns: 2;
+  column-gap: 24px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.bk-ans-st {
+  break-inside: avoid;
+  margin-bottom: 10px;
+  padding: 5px 10px 7px;
+  border: 1.5px solid #000;
+  border-radius: 8px;
+  background: var(--tint);
+}
+
+.bk-ans-h {
+  margin-bottom: 3px;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.bk-ans-st ul {
+  margin: 0;
+  padding: 0 14px 0 0;
+}
+
+.bk-ans .bk-en {
+  font-size: 14px;
+}
+
+.bk-a {
+  display: inline-block;
+  margin-inline-end: 12px;
+  unicode-bidi: isolate;
+}
+
+.bk-sheet--ans .bk-body {
+  justify-content: flex-start;
+}
+
+/* --- The cover --- */
+.bk-cover {
+  padding: 44px 50px 16px;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.bk-cover-top {
+  text-align: center;
+}
+
+.bk-cover-kicker {
+  display: inline-block;
+  padding: 2px 14px;
+  border: 2px solid #000;
+  border-radius: 6px;
+  background: var(--bk);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.bk-cover-title {
+  margin-top: 14px;
+  font-family: "Fredoka", "Rubik", sans-serif;
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.bk-cover-sub {
+  margin: 8px auto 0;
+  max-width: 560px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.bk-cover-letters {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.bk-cover-letters span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border: 2px solid #000;
+  border-radius: 10px;
+  background: var(--tint);
+  box-shadow: 3px 3px 0 #000;
+  font-size: 30px;
+}
+
+.bk-cover-name {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.bk-cover-name i {
+  display: inline-block;
+  width: 190px;
+  border-bottom: 2px solid #000;
+}
+
+.bk-toc {
+  padding: 12px 18px;
+  border: 2px solid #000;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 3px 3px 0 #000;
+}
+
+.bk-toc-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #000;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.bk-toc-h small {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bk-toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bk-toc li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.bk-toc-n {
+  flex: none;
+  width: 30px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #000;
+  border-radius: 6px;
+  background: var(--bk);
+  font-weight: 900;
+}
+
+.bk-toc-t {
+  flex: none;
+}
+
+.bk-toc-e {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 400;
+  color: #555;
+  text-align: right;
+}
+
+.bk-toc-p {
+  flex: none;
+  font-size: 15px;
+}
+
+.bk-check {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #000;
+  border-radius: 4px;
+  background: #fff;
+}
+
+/* --- Round 2 fixes --- */
+.bk-table--cons td:first-child,
+.bk-table--cons td:nth-child(2) {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.bk-table--cons td {
+  padding: 6px 10px;
+  font-size: 17px;
+}
+
+.bk-table--vow .bk-xw .bk-en {
+  font-size: 22px;
+}
+
+.bk-table--vow .bk-xw-say {
+  font-size: 17px;
+}
+
+.bk-table--vow .bk-xw small {
+  font-size: 14px;
+}
+
+.bk-table--dense .bk-xw .bk-en {
+  font-size: 19px;
+}
+
+.bk-table--dense .bk-xw-say {
+  font-size: 15px;
+}
+
+.bk-table--dense .bk-xw small {
+  font-size: 13px;
+}
+
+.bk-pw {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+
+.bk-rule {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 8px;
+  font-size: 17px;
+}
+
+.bk-qex {
+  margin: 2px 0;
+  font-size: 22px;
+  text-align: left;
+}
+
+.bk-qa {
+  font-size: 21px;
+}

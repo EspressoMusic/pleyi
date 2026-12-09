@@ -327,7 +327,7 @@ body:is(.page-ready-lessons, .page-eng-site) .svc-lesson-preview {
 }
 
 :is(html:not([data-site-style="pro"]) body.page-ready-lessons, body.page-eng-site) .svc-lesson-info-toggle {
-  background: #eaf5ff;
+  background: var(--white);
 }
 
 /* A big "i", easy to hit (the back's "turn back" and "עוד" match it). The

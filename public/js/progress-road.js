@@ -1,0 +1,1625 @@
+/* The progress path ("מפת ההתקדמות"): a student's learning path drawn as
+   one winding road, from the first topic down to the final goal. Every
+   stage is a land of its own (the user's ask, 2026-12-09: divided, no box
+   around the map): forest, desert, jungle, snow, sea, mountains, autumn,
+   flowers — a blob with an ink edge, a few plain drawings where there's
+   room, its name on a dark road sign. The road is the road-safety site's:
+   rough asphalt between thick ink edges, a worn white dashed line and a
+   zebra into every land. Every topic is a square on the road with its
+   name and up to 3 stars (the student's average score in it): in its
+   land's colour once done, faded gray until then; the topic they are on
+   now is teal and glows, and the site's fox drives a little car on the
+   road just before it. On a wide map the squares are bigger. The side
+   stages (reading by topic, vocabulary) aren't a must: their topics are
+   "בונוס" treasure islands — sand in a ring of water, a chest by its sign —
+   a small one after every road stage (BONUS), a treasure-map trail to it;
+   the goal doesn't count them.
+
+   A tap on a square (the user's ask, 2026-12-09; no card under the road):
+   the student goes straight into the topic's lesson — its page when it has
+   none — and a stage's stop into its test; the teacher gets a small menu by
+   the square: how far the student got, the lesson, "שליחה כמשימה" and the
+   topic's page.
+
+   The same map shows on the student's page (/s/<key>, "המפה") and in the
+   teacher's file of the student (/admin/students). The map itself comes
+   from lib/english-map.js (`map` / `subjects[].map`).
+
+   ProgressRoad.mount(host, map, {
+     who: "student" | "teacher",     // talks to the student, or about him
+     lessonUrl(topic, lesson),       // the way into a lesson of a topic
+     topicUrl(topic),                // the way into a topic
+     subjects: [{ id, title }],      // the subjects to switch between …
+     subject, onSubject(id),         // … the one shown, and a pick
+     onSend(topic, btn),             // the teacher's "שליחה כמשימה" (topics with lessons)
+     testUrl(test, stage),           // the way into a stage's summary test (its stop)
+     head: false,                    // no line on top (only the subject menu, with 2+ subjects)
+   }) → { destroy() } */
+
+(function () {
+  // Each stage's land, in turn: its ground, its done squares (a stronger
+  // shade, never yellow: the lesson tiles never are) and the drawings
+  // scattered on it, each [kind, colour] (DECO).
+  const BIOMES = [
+    { land: "#a9df8c", tile: "#6fd36a", deco: [["pine", "#3f9e4f"], ["tree", "#5cb84f"], ["pine", "#2f8a45"], ["tuft", "#7cc865"]] },
+    { land: "#f7d58f", tile: "#ffa95c", deco: [["cactus", "#3f9e4f"], ["dune", "#ebbb66"], ["rock", "#d29f5f"], ["cactus", "#2f8a45"]] },
+    { land: "#7fd492", tile: "#35d0a0", deco: [["palm", "#2a8a44"], ["leaves", "#2f9a4c"], ["flower", "#ff5f7a"], ["leaves", "#237d40"]] },
+    { land: "#d3e9f8", tile: "#a8beff", deco: [["snowpine", "#3f8fa0"], ["snowman", "#7fa9c8"], ["flake", "#9cc7e3"], ["snowpine", "#347f90"]] },
+    { land: "#86cff5", tile: "#5aa9ff", deco: [["wave", "#5bb6e3"], ["boat", "#ff7a7a"], ["fish", "#ff9a3c"], ["wave", "#4aa8d8"]] },
+    { land: "#cdbcf2", tile: "#a98bff", deco: [["mountain", "#a48ddf"], ["mountain", "#8f76d2"], ["rock", "#b7a3ea"]] },
+    { land: "#f9c08a", tile: "#ff8461", deco: [["tree", "#ff8a3c"], ["tree", "#e0602e"], ["leaf", "#e8892f"], ["tree", "#eea52a"]] },
+    { land: "#cdeb8f", tile: "#ff95c0", deco: [["flower", "#ff6fa8"], ["flower", "#9b7cff"], ["tuft", "#86c45e"], ["flower", "#ff9a3c"]] },
+  ];
+  const NOW_TILE = "#00e5cc";
+  // A topic not done yet: faded gray (the user's ask, 2026-12-09).
+  const TODO_TILE = "#e3e7e8";
+  // The side stages: treasure islands — sand in a ring of water, their done
+  // squares gold-mint, a palm or two.
+  const ISLE_ZONE = "#f6e1ad";
+  // Their water: deep at its edge, lighter toward the sand; its width.
+  const ISLE_SEA = { deep: "#3ea7df", mid: "#6fcaf2", shallow: "#b4ecf8", rim: "#2a8fcf" };
+  const seaWidth = (big) => (big ? 17 : 15);
+  const ISLE_TILE = "#8fe3c8";
+  const ISLE_DECO = [["palm", "#2a8a44"], ["rock", "#dcc08a"]];
+
+  // The bonus islands (the user's ask, 2026-12-09: not a huge lot at once):
+  // the side stages' topics, a few after every road stage (by its id) —
+  // mostly vocabulary, and the reading themes' short texts, 3 sentences and
+  // questions (their `-mini` exercise). A side topic not named here goes on
+  // islands of up to BONUS_MAX after the last stage.
+  const BONUS = {
+    "read-letters": ["vocabulary", "vocab-numbers", "vocab-colors"],
+    "first-sentence": ["vocab-animals", "vocab-family", "vocab-body"],
+    "have-and-where": ["vocab-school", "vocab-food", "vocab-kitchen", "read-animals"],
+    "what-i-do": ["vocab-clothes", "vocab-home", "vocab-places", "read-school", "read-family"],
+    "now-and-then": ["vocab-transport", "vocab-actions", "vocab-feelings", "read-food", "read-sports"],
+    "longer-sentences": ["vocab-hobbies", "vocab-jobs", "read-nature", "read-israel"],
+    "advanced-sentences": ["vocab-nature", "vocab-holidays", "read-science", "read-holidays"],
+    "read-and-understand": ["vocab-opposites", "read-stories"],
+  };
+  const BONUS_MAX = 5;
+
+  // A reading theme on a bonus island is its short texts only
+  // (english-reading-sets.js `<theme>-mini`): done once they are.
+  function shortRead(topic) {
+    return /^read-/.test(topic.id) ? `${topic.id}-mini` : null;
+  }
+
+  function sideDone(topic) {
+    const mini = shortRead(topic);
+    return mini ? (topic.done || []).some((ex) => ex.id === mini) : topic.status === "done";
+  }
+
+  // The drawings on the lands: flat shapes, no ink (the squares and the
+  // road keep the ink), a light side and a shade side, and a soft shadow on
+  // the ground under the ones that stand (style ב, the user's pick
+  // 2026-12-09). Each in a 40×40 box standing on its bottom.
+  const TRUNK = "#a0764c";
+  const STEM = "#4fae5c";
+  const dFill = (d, f, more = "") => `<path d="${d}" fill="${f}"${more}/>`;
+  const dShade = (d, o = 0.18) => `<path d="${d}" fill="#000" opacity="${o}"/>`;
+  const dLight = (d, o = 0.4) => `<path d="${d}" fill="#fff" opacity="${o}"/>`;
+  const dGround = (rx) => `<ellipse cx="20" cy="38.6" rx="${rx}" ry="2.4" fill="#000" opacity=".13"/>`;
+  const PETALS = [[20, 8], [25.7, 12.15], [23.5, 18.85], [16.5, 18.85], [14.3, 12.15]];
+  const PINE = "M20 2 29 14H25L32 24H27L35 33H5L13 24H8L15 14H11Z";
+  const MOUNT_BIG = "M1 39 15 8 30 39z";
+  const MOUNT_SMALL = "M17 39 28 18 39 39z";
+  const ROCK = "M5 39C5 32 9 28 14 28C17 23 25 23 28 27C33 28 36 33 35 39z";
+  const LEAF = "M8 31C10 17 22 9 33 10C31 22 22 31 8 31z";
+  const CROWN = "M10 25a6.5 6.5 0 0 1 0-11a10 10 0 0 1 20 0a6.5 6.5 0 0 1 0 11a5.5 5.5 0 0 1-10 1a5.5 5.5 0 0 1-10-1z";
+  const TUFT = "M14 39C13 32 10 27 5 24C11 25 16 30 17.5 39zM18 39C18 30 19 22 21 15C23.5 22 23.5 31 22.5 39zM23 39C24 31 28 26 35 24C30 28 27 33 27 39z";
+  const DECO = {
+    pine: (c) => dGround(13) + dFill("M17.5 32h5v7h-5z", TRUNK) + dShade("M20 32h2.5v7H20z", 0.2) + dFill(PINE, c) + dShade("M20 2 29 14H25L32 24H27L35 33H20Z"),
+    snowpine: (c) =>
+      DECO.pine(c) +
+      dFill("M20 2 24.6 8.2 22.4 7.3 20 9.2 17.6 7.3 15.4 8.2z", "#fff") +
+      dFill("M8 24h5l-1.6 1.6-1.6-.8zM27 24h5l-1.4 1.4-1.8-.6zM5 33h7l-2 1.6-2-1zM28 33h7l-1.8 1.2-2.4-.8z", "#fff", ' opacity=".9"'),
+    tree: (c) => dGround(11) + dFill("M18 39V25h4v14z", TRUNK) + dShade("M20 25h2v14h-2z", 0.2) + dFill(CROWN, c) + dShade("M20 4a10 10 0 0 1 10 10a6.5 6.5 0 0 1 0 11a5.5 5.5 0 0 1-10 1z") + `<circle cx="14" cy="12" r="2.6" fill="#fff" opacity=".35"/>`,
+    tuft: (c) => dGround(11) + dFill(TUFT, c) + dShade("M18 39C18 30 19 22 21 15C23.5 22 23.5 31 22.5 39z", 0.16),
+    cactus: (c) =>
+      dGround(10) +
+      dFill("M16.5 39V11a3.5 3.5 0 0 1 7 0v28zM16.5 28h-5a4.5 4.5 0 0 1-4.5-4.5V17a3 3 0 0 1 6 0v5h3.5zM23.5 24h4a3.5 3.5 0 0 0 3.5-3.5V14a3 3 0 0 0-6 0v4.5h-1.5z", c) +
+      dShade("M20 7.5a3.5 3.5 0 0 1 3.5 3.5v28H20zM10 14a3 3 0 0 1 3 3v5h-3zM28 11a3 3 0 0 1 3 3v6.5a3.5 3.5 0 0 1-3.5 3.5H28z", 0.16) +
+      `<path d="M18.3 12v24" stroke="#fff" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round"/><circle cx="20" cy="7.4" r="2" fill="#ff6fa8"/>`,
+    dune: (c) =>
+      dFill("M0 40Q11 24 22 32Q31 24 40 40z", c) +
+      dShade("M28 29.3Q34.5 31 40 40H31Q32 34 28 29.3zM14.7 29.3Q19 29.5 22 32Q20 35 20 40H17.5Q18 34 14.7 29.3z", 0.12) +
+      `<path d="M5 37.5q4-2 8 0M24 37q3-1.6 6 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>`,
+    rock: (c) => dGround(14) + dFill(ROCK, c) + dShade("M24 24.3C26 25 27.2 26 28 27C33 28 36 33 35 39H24C26 34 26 29 24 24.3z", 0.2) + dLight("M11 31q2-4 6-4q-3 2-4 5z", 0.45),
+    palm: (c) =>
+      dGround(9) +
+      dFill("M19 39Q17 27 21 15h3Q20.5 27 23 39z", TRUNK) +
+      `<path d="M18.6 33.5h4.2M18.6 28h3.6M19.4 22.5h3" stroke="#000" stroke-opacity=".2" stroke-width="1.2"/>` +
+      dFill("M22.5 15C17 10 8 11 4 17C10 14 16 14 22.5 15zM22.5 15C19 9 13 5 8 5C14 8 18 11 22.5 15z", c) +
+      dFill("M22.5 15C28 10 36 11 39 17C33 14 28 14 22.5 15zM22.5 15C25 8 31 4 36 5C30 8 26 11 22.5 15z", c) +
+      dShade("M22.5 15C28 10 36 11 39 17C33 14 28 14 22.5 15zM22.5 15C25 8 31 4 36 5C30 8 26 11 22.5 15z", 0.16) +
+      `<circle cx="21" cy="16.6" r="2.1" fill="#8a5a32"/><circle cx="24.6" cy="17" r="2.1" fill="#734a28"/>`,
+    leaves: (c) =>
+      dGround(10) +
+      dFill("M20 39C7 34 4 18 13 7c4 10 7 20 7 32z", c) +
+      dFill("M20 39c13-5 16-21 7-32-4 10-7 20-7 32z", c) +
+      dShade("M20 39c13-5 16-21 7-32-4 10-7 20-7 32z", 0.16) +
+      dFill("M20 39C16 28 17 17 20 11C23 17 24 28 20 39z", c) +
+      dLight("M20 39C16 28 17 17 20 11C23 17 24 28 20 39z", 0.2) +
+      `<path d="M19 37Q14 24 13.5 10M21 37Q26 24 26.5 10M20 37V15" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1.1" stroke-linecap="round"/>`,
+    flower: (c) =>
+      dGround(8) +
+      `<path d="M20 39V19" stroke="${STEM}" stroke-width="2.6" stroke-linecap="round"/>` +
+      dFill("M20 33C15.5 33.5 12 31 10.5 27C15 26.5 18.5 29 20 33z", STEM) +
+      dFill("M20 29C24.5 29.5 28 27 29.5 23C25 22.5 21.5 25 20 29z", "#3f9a4c") +
+      PETALS.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5.2" fill="${c}"/>` + (i === 2 || i === 3 ? `<circle cx="${x}" cy="${y}" r="5.2" fill="#000" opacity=".1"/>` : "")).join("") +
+      `<circle cx="20" cy="14" r="3.8" fill="#ffd23a"/><circle cx="21" cy="15" r="2.2" fill="#f5a623"/><circle cx="13.6" cy="10.6" r="1.4" fill="#fff" opacity=".6"/>`,
+    snowman: (c) =>
+      dGround(10) +
+      `<path d="M11.5 26 6 21.5M28.5 26l5.5-4.5" stroke="#8a5a32" stroke-width="1.6" stroke-linecap="round"/>` +
+      `<circle cx="20" cy="29.5" r="9" fill="${c}" opacity=".55"/><circle cx="18.9" cy="28.5" r="7.8" fill="#fff"/>` +
+      `<circle cx="20" cy="14.5" r="6.5" fill="${c}" opacity=".55"/><circle cx="19.2" cy="13.8" r="5.6" fill="#fff"/>` +
+      dFill("M13.6 19.6h12.8a1.5 1.5 0 0 1 0 3H13.6a1.5 1.5 0 0 1 0-3zM22.5 21h3.2v6h-3.2z", "#ff6b6b") +
+      `<circle cx="17.8" cy="12.8" r=".95" fill="#333"/><circle cx="21.6" cy="12.8" r=".95" fill="#333"/><path d="M19.8 14.6l5.4 1.1-5.4 1.2z" fill="#ff9a52"/><circle cx="20" cy="27" r="1" fill="#333"/><circle cx="20" cy="31.5" r="1" fill="#333"/>`,
+    flake: (c) =>
+      [0, 60, 120].map((a) => `<path d="M20 6v28M16.6 9.6 20 12.4l3.4-2.8M16.6 30.4 20 27.6l3.4 2.8" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="rotate(${a} 20 20)"/>`).join("") +
+      `<circle cx="20" cy="20" r="2.6" fill="#fff"/>`,
+    wave: (c) =>
+      dFill("M3 33C6 25 14 20 21 23C16 23 13 26 14 30C17 26 23 27 25 31C28 27 33 27 37 30V35H3z", c) +
+      dShade("M25 31C28 27 33 27 37 30V35H26z", 0.1) +
+      `<path d="M6 28C9 24 14 22 18 22.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/><circle cx="15.5" cy="29.5" r="1.5" fill="#fff" opacity=".8"/><circle cx="27" cy="28.5" r="1.1" fill="#fff" opacity=".7"/>`,
+    boat: (c) =>
+      `<path d="M4 38.6q4-2.2 8 0t8 0 8 0 8 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/>` +
+      `<path d="M19 4v25" stroke="#7a5a3a" stroke-width="2"/>` +
+      dFill("M21 6l11 20H21z", "#fff") + dShade("M21 6l11 20h-5z", 0.08) +
+      dFill("M17 9 8 26h9z", c) + dShade("M17 9 12.5 26H17z", 0.14) +
+      dFill("M5 29h30l-5 8.5H10z", TRUNK) + dShade("M27 29h8l-5 8.5h-4z", 0.18) + `<path d="M7 31.6h26.4" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>`,
+    fish: (c) =>
+      dFill("M7 20q10-10 22 0-12 10-22 0zM28 20l8-6v12z", c) +
+      dShade("M28 20l8-6v12zM17 15.4q3-4.2 7.4-2.4l-2.2 3z", 0.16) +
+      dLight("M9 21.2q9 5.8 18-1q-9 3-18 1z", 0.35) +
+      `<circle cx="12.5" cy="19" r="2.1" fill="#fff"/><circle cx="12.9" cy="19" r="1.1" fill="#000"/>`,
+    mountain: (c) =>
+      dGround(18) +
+      dFill(MOUNT_SMALL, c) + dShade("M28 18 39 39H31L29 30z", 0.22) + dFill("M28 18 31.4 24.5 29.6 23.4 27.8 25 26 23.4 24.6 24.5z", "#fff") +
+      dFill(MOUNT_BIG, c) + dShade("M15 8 30 39H19L16.5 29 17.5 20z", 0.2) + dFill("M15 8 20.5 19.4 18 17.8 15.3 20.2 12.5 17.8 9.85 19.4z", "#fff") + dShade("M15 8 20.5 19.4 18 17.8 16.6 19z", 0.08),
+    leaf: (c) => dFill(LEAF, c) + dShade("M9.5 29.5 33 10C31 22 22 31 8 31z", 0.16) + `<path d="M10 29 30 12" stroke="#000" stroke-opacity=".22" stroke-width="1.4" stroke-linecap="round"/>`,
+  };
+
+  // As the teacher's score pills (admin-students.js `level`).
+  const GOOD = 90;
+  const OK = 70;
+
+  const WORDS = {
+    student: {
+      left: (n) => (n === 1 ? "עוד נושא אחד" : `עוד ${n} נושאים`),
+      done: "הגעת ליעד! כל הכבוד!",
+      testNone: "עוד לא נבחנת",
+      testFirst: "כדאי לסיים קודם את כל הנושאים בשלב.",
+    },
+    teacher: {
+      left: (n) => (n === 1 ? "עוד נושא אחד" : `עוד ${n} נושאים`),
+      done: "סיים את כל הדרך!",
+      testNone: "עוד לא נבחן",
+      testFirst: "עוד לא סיים את כל הנושאים בשלב.",
+    },
+  };
+
+  // The lesson a tap on a topic opens: its first one the student hasn't
+  // seen, or else its first.
+  function lessonOf(topic) {
+    const list = (topic.lessons || []).filter((lesson) => lesson.id);
+    return list.find((lesson) => !lesson.seen) || list[0] || null;
+  }
+
+  // The stars of a topic, as at the end of an exercise: 3 at 90% and up, 2
+  // from 70%, 1 from 40%.
+  function starsFor(score) {
+    if (score == null) return 0;
+    return score >= GOOD ? 3 : score >= OK ? 2 : score >= 40 ? 1 : 0;
+  }
+
+  const STAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>`;
+
+  function starsHtml(n, cls = "pr-stars") {
+    return `<span class="${cls}" aria-hidden="true">${[1, 2, 3].map((k) => `<i class="pr-star${k <= n ? " is-on" : ""}">${STAR}</i>`).join("")}</span>`;
+  }
+
+  const CHECK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const CHEVRON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+  const CLOSE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+  // The final goal (the user's ask, 2026-12-09): a big shining trophy —
+  // golden, a star on it, light rays turning behind it and sparkles
+  // twinkling around — leaning 8° (the user's ask, 2026-12-09), the site's
+  // fox in its cap standing behind it: drawn before the cup, its feet on
+  // the plinth's ground, peeking out on the right of the base (head, ears,
+  // a bit of body, a foot and the tail show). No arms. The fox leans with
+  // the cup. `id` keeps the gold's gradient apart from another map's.
+  const SPARK = "M0-11 2.6-2.6 11 0 2.6 2.6 0 11-2.6 2.6-11 0-2.6-2.6Z";
+  function goalArt(id) {
+    const rays = Array.from({ length: 12 }, (_, k) => {
+      const a = (k * Math.PI) / 6;
+      const p = (r, d) => `${(100 + r * Math.cos(a + d)).toFixed(1)} ${(74 + r * Math.sin(a + d)).toFixed(1)}`;
+      return `M100 74L${p(92, -0.13)}L${p(92, 0.13)}Z`;
+    }).join("");
+    const sparks = [
+      [30, 34, 1],
+      [170, 26, 0.8],
+      [184, 78, 1.1],
+      [22, 108, 0.75],
+      [140, 10, 0.6],
+    ]
+      .map(([x, y, s], k) => `<path class="pr-spark" style="animation-delay:${(k * 0.37).toFixed(2)}s" transform="translate(${x} ${y}) scale(${s})" d="${SPARK}"/>`)
+      .join("");
+    return `<svg class="pr-goal-art" viewBox="0 0 200 176" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="${id}-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff6b0"/>
+          <stop offset=".45" stop-color="#ffd21f"/>
+          <stop offset="1" stop-color="#f29a00"/>
+        </linearGradient>
+        <radialGradient id="${id}-glow">
+          <stop offset="0" stop-color="#fff9c4"/>
+          <stop offset="1" stop-color="#fff9c4" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="100" cy="74" r="80" fill="url(#${id}-glow)"/>
+      <path class="pr-rays" d="${rays}"/>
+      <g transform="rotate(-8 100 74)">
+      <g transform="translate(36 -67.5)">
+        <g class="pr-goal-holder">
+          <path class="f-body" d="M106 219C122 224 140 214 138 192C130 203 119 207 109 209Z"/>
+          <path class="f-tip" d="M138 192C136 201 132 205 127 207C129 200 133 195 138 192Z"/>
+          <ellipse class="f-body" cx="100" cy="216" rx="13" ry="12"/>
+          <ellipse class="f-cream" cx="100" cy="219" rx="7" ry="7.5"/>
+          <ellipse class="f-body" cx="93" cy="229" rx="6.5" ry="4.5"/>
+          <ellipse class="f-body" cx="107" cy="229" rx="6.5" ry="4.5"/>
+        </g>
+        <g class="pr-goal-fox" transform="translate(100 194) scale(.44) translate(-60 -67)">
+          <path class="f-body" d="${FOX_EAR}"/>
+          <path class="f-body" transform="matrix(-1 0 0 1 120 0)" d="${FOX_EAR}"/>
+          <path class="f-body" d="${FOX_HEAD}"/>
+          <path class="f-cream" d="M60 72C70 72 77 78 80 85C74 91 67 94 60 94C53 94 46 91 40 85C43 78 50 72 60 72Z"/>
+          <path class="f-line" d="${FOX_HEAD}"/>
+          <circle class="f-dot" cx="45" cy="62.5" r="5.6"/>
+          <circle class="f-dot" cx="71" cy="62.5" r="5.6"/>
+          <path class="f-dot" d="M54 77Q60 74 66 77Q63.5 83 60 83.5Q56.5 83 54 77Z"/>
+          <path class="f-cap" d="M44 41V34Q60 29 76 34V41Q60 47 44 41Z"/>
+          <path class="f-cap" d="M60 21L89 30.5L60 40L31 30.5Z"/>
+        </g>
+      </g>
+      <g class="pr-cup" fill="url(#${id}-gold)">
+        <path d="M64 40C40 40 38 74 68 80M136 40C160 40 162 74 132 80" fill="none" stroke-width="8"/>
+        <path d="M60 26H140V62A40 40 0 0 1 60 62Z"/>
+        <rect x="55" y="18" width="90" height="13" rx="6"/>
+        <path d="M91 101 93 118H107L109 101Z"/>
+        <rect x="83" y="116" width="34" height="9" rx="4"/>
+        <path d="M70 150 78 124H122L130 150Z"/>
+        <rect class="pr-cup-plinth" x="58" y="148" width="84" height="18" rx="5"/>
+        <path class="pr-cup-star" d="M100 44 105.3 54.7 117.1 56.4 108.6 64.7 110.6 76.4 100 70.9 89.4 76.4 91.4 64.7 82.9 56.4 94.7 54.7Z"/>
+        <path class="pr-cup-shine" d="M72 34Q68 60 82 86"/>
+        <path class="pr-cup-shine" d="M66 22H84"/>
+      </g>
+      </g>
+      ${sparks}
+    </svg>`;
+  }
+
+  // The site's fox (as site-fox.js draws it) driving a little car on the
+  // road just before the topic the student is on (the user's ask,
+  // 2026-12-09). The car faces left; on a row going right it turns.
+  // The car as the road-safety site's map draws its cars (the user's ask,
+  // 2026-12-09; scripts/road-city/entry.ts paintSideCar): a box seen from
+  // the side and a little from above — its side, front and top in three
+  // shades of its color, an ink edge round it all — but open on top: the
+  // fox sits in it behind the windscreen, its chin behind the door.
+  const FOX_HEAD = "M60 40C79 40 95 51 95 67C95 81 79 94 60 94C41 94 25 81 25 67C25 51 41 40 60 40Z";
+  const FOX_EAR = "M50 44C42 30 22 13 9 5C6 22 13 45 30 61Z";
+  const CAR_WHEEL = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="5.4" ry="5.2" fill="#2f2a2a" stroke-width="1.3"/><ellipse cx="${x}" cy="${y}" rx="2.4" ry="2.3" fill="#c9d0d6" stroke="none"/>`;
+  const CAR = `<svg class="pr-car-svg" viewBox="-41 -51 73 52" aria-hidden="true" focusable="false">
+      <path d="M18.7 -11.5H-38.9L-27.8 1.2H29.8Z" fill="#000" fill-opacity=".22" stroke="none"/>
+      ${CAR_WHEEL(7.7, -15.3)}${CAR_WHEEL(-25.4, -15.3)}
+      <path d="M25.9 -4H-25.9L-35 -14.4V-24.4H16.8L25.9 -14Z" fill="#2b1d0e" stroke-width="3.2"/>
+      <path d="M-35 -14.4-25.9 -4V-14L-35 -24.4Z" fill="#00ceb8"/>
+      <path d="M16.8 -24.4H-35L-25.9 -14H25.9Z" fill="#1fe8d2"/>
+      <path d="M12.1 -23.2H-13.8L-6.8 -15.2H19.2Z" fill="#3b302b" stroke-width="1.2"/>
+      <path d="M10.2 -22.9 16.7 -15.4 18.2 -22.4 11.6 -29.9Z" fill="#5a4a40" stroke-width="1.2"/>
+      <g class="f-head" transform="translate(6.3 -22.7) scale(.4) translate(-60 -67)">
+        <path class="f-body" d="${FOX_EAR}"/>
+        <path class="f-body" transform="matrix(-1 0 0 1 120 0)" d="${FOX_EAR}"/>
+        <path class="f-body" d="${FOX_HEAD}"/>
+        <path class="f-cream" d="M60 72C70 72 77 78 80 85C74 91 67 94 60 94C53 94 46 91 40 85C43 78 50 72 60 72Z"/>
+        <path class="f-line" d="${FOX_HEAD}"/>
+        <circle class="f-dot" cx="45" cy="62.5" r="5.6"/>
+        <circle class="f-dot" cx="71" cy="62.5" r="5.6"/>
+        <path class="f-dot" d="M54 77Q60 74 66 77Q63.5 83 60 83.5Q56.5 83 54 77Z"/>
+        <path class="f-cap" d="M44 41V34Q60 29 76 34V41Q60 47 44 41Z"/>
+        <path class="f-cap" d="M60 21L89 30.5L60 40L31 30.5Z"/>
+      </g>
+      <path d="M25.9 -4H-25.9V-14H25.9Z" fill="#00b39f"/>
+      <path d="M2.2 -5.5V-13" fill="none" stroke-width="1"/>
+      <path d="M7.9 -11H4.7V-12H7.9Z" fill="#00897a" stroke-width=".8"/>
+      <path d="M-14.5 -23.2-7.5 -15.2-4.2 -22.7-11.3 -30.7Z" fill="#a9dcf2" fill-opacity=".75" stroke-width="1.2"/>
+      <path d="M-12.8 -23.5-9.8 -26.8" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.4"/>
+      <path d="M-35 -13.4-25.9 -3V-6L-35 -16.4Z" fill="#5b5d66" stroke-width="1"/>
+      <path d="M-34.4 -18.6-32.6 -16.6V-19.8L-34.4 -21.8Z" fill="#fff6c8" stroke-width=".8"/>
+      <path d="M-28.3 -11.7-26.5 -9.7V-12.9L-28.3 -14.9Z" fill="#fff6c8" stroke-width=".8"/>
+      <path d="M25.9 -9H23.4V-12.2H25.9Z" fill="#e8483b" stroke-width=".8"/>
+      ${CAR_WHEEL(16.3, -5.5)}${CAR_WHEEL(-16.8, -5.5)}
+    </svg>`;
+  // Its size (the viewBox's), and its near wheels' bottom in parts of its height.
+  const CAR_RATIO = 52 / 73;
+  const CAR_BOTTOM = 51 / 52;
+
+  // A small seeded random, so the lands' drawings stay put on every draw.
+  function seeded(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // "השוואה: bigger, the biggest" → its Hebrew name and its English words.
+  function titleParts(title) {
+    const match = /^(.+?)(?::\s+|\s+[–-]\s+|(?<=\?)\s+)([A-Za-z].*)$/.exec(title || "");
+    return match ? [match[1], match[2]] : [title || "", ""];
+  }
+
+  function fmtDay(iso) {
+    return new Date(iso).toLocaleDateString("he-IL", { day: "numeric", month: "long", timeZone: "Asia/Jerusalem" });
+  }
+
+  // The student's average in some solved exercises, in %, or null.
+  function average(done) {
+    const list = (done || []).filter((ex) => ex.total);
+    if (!list.length) return null;
+    return Math.round((list.reduce((sum, ex) => sum + ex.score / ex.total, 0) / list.length) * 100);
+  }
+
+  function lastPractice(map) {
+    return map.stages.flatMap((stage) => stage.topics).reduce((last, topic) => (topic.lastAt > last ? topic.lastAt : last), "");
+  }
+
+  // The stage the placement test said to start in, while the student hasn't
+  // practiced since; -1 otherwise.
+  function placedStage(map) {
+    const placed = map.placement;
+    if (!placed?.stageId) return -1;
+    const last = lastPractice(map);
+    if (last && last > placed.at) return -1;
+    return map.stages.findIndex((stage) => stage.id === placed.stageId);
+  }
+
+  // Where the student is now: the topic they practiced last while it isn't
+  // done, or else the first one after it on the road that isn't (then from
+  // the road's start, then the side topics). Just after a placement test, the
+  // first open topic of its stage. None once every topic is done.
+  function nextTopic(map) {
+    const road = map.stages.filter((stage) => !stage.side).flatMap((stage) => stage.topics);
+    const side = map.stages.filter((stage) => stage.side).flatMap((stage) => stage.topics);
+    const open = (topic) => topic.status !== "done";
+    const sideOpen = (topic) => !sideDone(topic);
+    const placed = placedStage(map);
+    if (placed >= 0) {
+      const from = road.indexOf(map.stages[placed].topics[0]);
+      const after = from >= 0 ? road.slice(from).find(open) : null;
+      if (after) return after;
+    }
+    const here = road.find((topic) => topic.id === map.here);
+    if (here && open(here)) return here;
+    const hereSide = side.find((topic) => topic.id === map.here);
+    if (hereSide && sideOpen(hereSide)) return hereSide;
+    return road.slice(road.indexOf(here) + 1).find(open) || road.find(open) || side.find(sideOpen) || null;
+  }
+
+  // The map's stages as the road draws them: every topic with its number on
+  // the whole path, its score and its colour ("kind"); every stage done, the
+  // one the student is in ("cur") or still ahead.
+  function model(map) {
+    const now = nextTopic(map);
+    const road = [];
+    const side = [];
+    const all = [];
+    const checks = [];
+    let onRoad = 0;
+    map.stages.forEach((stage) => {
+      if (!stage.topics.length) return;
+      const biome = BIOMES[road.length % BIOMES.length];
+      const group = stage.side
+        ? { stage, num: 0, topics: [], zone: ISLE_ZONE, tile: ISLE_TILE }
+        : { stage, num: road.length + 1, topics: [], biome, zone: biome.land, tile: biome.tile };
+      stage.topics.forEach((topic) => {
+        // A reading theme on a bonus island: its short texts only.
+        const mini = stage.side ? shortRead(topic) : null;
+        const got = mini ? (topic.done || []).find((ex) => ex.id === mini) : null;
+        const score = mini ? (got?.total ? Math.round((got.score / got.total) * 100) : null) : average(topic.done);
+        const isNow = topic === now;
+        const kind = isNow ? "now" : score != null ? (score >= GOOD ? "good" : score >= OK ? "ok" : "low") : topic.did ? "seen" : "none";
+        const done = stage.side ? sideDone(topic) : topic.status === "done";
+        // Its number: along the road, 1 to the last; an island counts its own from 1.
+        const num = stage.side ? group.topics.length + 1 : ++onRoad;
+        const dot = { topic, i: all.length, num, score, kind, now: isNow, done, stars: starsFor(score), group, mini };
+        // In its land's colour once done; faded gray until then.
+        dot.color = isNow ? NOW_TILE : done ? group.tile : TODO_TILE;
+        group.topics.push(dot);
+        all.push(dot);
+      });
+      group.kind = stage.topics.every((topic) => topic.status === "done")
+        ? "done"
+        : group.topics.some((t) => t.now || t.topic.did)
+          ? "cur"
+          : "later";
+      // The stop at the stage's end: its summary test on all of its topics
+      // ("all", english-tests.js), done once. Coloured once taken; light
+      // when every topic is done and it waits; gray before then.
+      const test = !stage.side && (stage.tests || []).find((x) => x.kind === "all");
+      if (test) {
+        const got = test.done;
+        const score = got?.total ? Math.round((got.score / got.total) * 100) : null;
+        const check = { ci: checks.length, group, test, done: !!got, score, stars: starsFor(score), ready: group.kind === "done" };
+        check.kind = score == null ? "none" : score >= GOOD ? "good" : score >= OK ? "ok" : "low";
+        check.color = check.done ? group.tile : check.ready ? "#eaf5ff" : TODO_TILE;
+        group.check = check;
+        checks.push(check);
+      }
+      (stage.side ? side : road).push(group);
+    });
+    return { road, side: bonusIslands(road, side), all, checks, now };
+  }
+
+  // The side stages' topics as small bonus islands, each after the road
+  // stage BONUS names it for (index `at`), its squares counted from 1.
+  function bonusIslands(road, side) {
+    const dots = side.flatMap((g) => g.topics);
+    const byId = new Map(dots.map((t) => [t.topic.id, t]));
+    const used = new Set();
+    const isles = [];
+    road.forEach((r, at) => {
+      const list = (BONUS[r.stage.id] || []).map((id) => byId.get(id)).filter((t) => t && !used.has(t));
+      list.forEach((t) => used.add(t));
+      if (list.length) isles.push({ at, list });
+    });
+    const rest = dots.filter((t) => !used.has(t));
+    for (let k = 0; k < rest.length; k += BONUS_MAX) isles.push({ at: road.length - 1, list: rest.slice(k, k + BONUS_MAX) });
+    return isles.map(({ at, list }) => {
+      const reads = list.filter((t) => t.mini).length;
+      const title = !reads ? "אוצר מילים" : reads === list.length ? "קטעים קצרים" : "מילים וקטעים קצרים";
+      const group = { stage: { id: `bonus-${at}`, title }, num: 0, topics: list, zone: ISLE_ZONE, tile: ISLE_TILE, at };
+      list.forEach((t, k) => {
+        t.num = k + 1;
+        t.group = group;
+      });
+      return group;
+    });
+  }
+
+  /* ── Around the road ── */
+
+  // The subject: a wooden sign at the top of the map, by the road's start
+  // (the user's ask, 2026-12-09) — a menu of the others when there are more.
+  function subjectHtml(opts) {
+    const subjects = opts.subjects || [];
+    const shown = subjects.find((subject) => subject.id === opts.subject);
+    if (subjects.length > 1) {
+      return `<span class="pr-subj-wrap">
+          <button type="button" class="pr-subj" aria-haspopup="true" aria-expanded="false" aria-label="מקצוע: ${esc(shown?.title || "")}, החלפה">${esc(shown?.title || "")}${CHEVRON}</button>
+          <ul class="pr-subj-menu" hidden>
+            ${subjects
+              .map(
+                (subject) =>
+                  `<li><button type="button" class="pr-subj-pick" data-subject="${esc(subject.id)}" aria-pressed="${subject.id === opts.subject}">${esc(subject.title)}</button></li>`
+              )
+              .join("")}
+          </ul>
+        </span>`;
+    }
+    return shown ? `<span class="pr-subj-wrap"><span class="pr-subj is-static">${esc(shown.title)}</span></span>` : "";
+  }
+
+  // The sign at the road's start: the subject's board, and under it, on the
+  // same legs, a smaller plank with the map's look (the user's ask,
+  // 2026-12-09: part of the map, not a button over it).
+  function signHtml(opts, look) {
+    const board = subjectHtml(opts);
+    const legs = (cls = "") => `<span class="pr-sign-legs${cls}" aria-hidden="true"><i></i><i></i></span>`;
+    return `<div class="pr-sign">${board ? board + legs(" is-mid") : ""}${lookHtml(look)}${legs()}</div>`;
+  }
+
+  // The map's look (the user's ask, 2026-12-09): drawn (lands, drawings,
+  // asphalt, the fox's car, islands in water, the trophy) or simple (the
+  // road a plain line, a pale band per stage, no drawings). Kept on the
+  // device, the same for the student's page and the teacher's file.
+  const LOOK_KEY = "pleyi-map-look";
+  function savedLook() {
+    try {
+      return localStorage.getItem(LOOK_KEY) === "simple" ? "simple" : "drawn";
+    } catch {
+      return "drawn";
+    }
+  }
+  function saveLook(look) {
+    try {
+      localStorage.setItem(LOOK_KEY, look);
+    } catch {
+      /* private mode: this visit only */
+    }
+  }
+  function lookHtml(look) {
+    const btn = (id, text) => `<button type="button" class="pr-look-btn" data-look="${id}" aria-pressed="${look === id}">${text}</button>`;
+    return `<div class="pr-look" role="group" aria-label="סגנון המפה">${btn("drawn", "מצוירת")}${btn("simple", "פשוטה")}</div>`;
+  }
+
+  // The subject's sign on top, when there's no road to hold it. The "שלב 1
+  // מתוך 8 · ממוצע 80%" line was removed (the user's ask, 2026-12-09).
+  function headHtml(m, opts) {
+    const chip = m.road.length ? "" : subjectHtml(opts);
+    if (!chip) return "";
+    return `
+      <div class="pr-head">
+        ${chip}
+      </div>`;
+  }
+
+  function dotLabel(t) {
+    const [name, en] = titleParts(t.topic.title);
+    const state = t.now ? "כאן עכשיו" : t.done ? "הושלם" : "עוד לא הושלם";
+    return `נושא ${t.num}: ${name}${en ? ` ${en}` : ""} — ${state}, ${t.stars === 1 ? "כוכב אחד" : `${t.stars} כוכבים`} מתוך 3`;
+  }
+
+  // A topic's square: its number on a tab over its top, its name and its
+  // stars. `name` stands in for the topic's own (the side stages drop the
+  // stage's word in front).
+  function dotHtml(t, style = "", name = titleParts(t.topic.title)[0]) {
+    const state = t.now ? "is-now" : t.done ? "is-done" : "is-todo";
+    const tilt = t.i % 2 ? "-2.5deg" : "2.5deg";
+    return `<button type="button" class="pr-dot ${state}" data-i="${t.i}" style="--pr-tile:${t.color};--pr-tilt:${tilt};${style}" aria-label="${esc(dotLabel(t))}">
+        <span class="pr-dot-num" aria-hidden="true">${t.num}</span>
+        <span class="pr-dot-name" dir="auto">${esc(name)}</span>
+        ${starsHtml(t.stars)}
+      </button>`;
+  }
+
+  // A stage's stop: a board across the road, a finish strip on top,
+  // "מבחן מסכם" and its stars once taken.
+  function checkHtml(c, style) {
+    const state = c.done ? "is-done" : c.ready ? "is-ready" : "is-todo";
+    const label = `מבחן מסכם של שלב ${c.group.num}: ${c.group.stage.title} — ${
+      c.done ? `${c.score ?? 0}%, ${c.stars === 1 ? "כוכב אחד" : `${c.stars} כוכבים`} מתוך 3` : "עוד לא נעשה"
+    }`;
+    return `<button type="button" class="pr-check ${state}" data-c="${c.ci}" style="--pr-tile:${c.color};${style}" aria-label="${esc(label)}">
+        <span class="pr-check-t">מבחן מסכם</span>
+        ${c.done ? starsHtml(c.stars) : ""}
+      </button>`;
+  }
+
+  // A stage's name on a dark road sign, as the road-safety site's stage
+  // titles: "שלב N" and its name, a check once every topic in it is done.
+  function stageHtml(g, top = 0, side = 38) {
+    return `<div class="pr-stage is-${g.kind}" style="top:${top}px;right:${side}px;max-width:calc(100% - ${2 * side}px)"><span class="pr-stage-n">שלב ${g.num}</span><span class="pr-stage-t">${esc(g.stage.title)}</span>${
+      g.kind === "done" ? `<span class="pr-stage-ok">${CHECK}</span>` : ""
+    }</div>`;
+  }
+
+  // A side topic's name, without the stage's word in front; a reading theme
+  // keeps it, beside the vocabulary ("קריאה: חיות" by "בעלי חיים").
+  function sideName(t) {
+    const name = titleParts(t.topic.title)[0];
+    return t.mini ? name : name.replace(/^[^:]+:\s+/, "");
+  }
+
+  // An island's sign, as a stage's: "בונוס" in yellow and its name (its
+  // chest is beside it).
+  function isleHeadHtml(g, style = "") {
+    return `<div class="pr-isle-head" style="${style}"><span class="pr-isle-t"><span class="pr-isle-n">בונוס</span>${esc(g.stage.title)}</span></div>`;
+  }
+
+  // A treasure chest on every side island: not a must, but treasure. Drawn
+  // as the lands' drawings (DECO): no ink, a light side and a shade side, a
+  // soft shadow on the sand.
+  const CHEST = `<svg class="pr-chest-svg" viewBox="0 0 60 52" aria-hidden="true" focusable="false">
+      <ellipse cx="30" cy="48.6" rx="25" ry="2.8" fill="#000" opacity=".13"/>
+      <path d="M8 28v-6q0-10 22-10t22 10v6z" fill="#c98a4b"/>
+      <path d="M8 26h44v19a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#a8693a"/>
+      <path d="M8 26h44v3H8z" fill="#000" opacity=".2"/>
+      <path d="M12.5 21.5q1.5-6.5 13-7.6" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
+      <path d="M15 13.6h4.4V48H15zM41 13.6h4.4V48H41z" fill="#ffc93c"/>
+      <path d="M15 13.6h1.4V48H15zM41 13.6h1.4V48H41z" fill="#fff" opacity=".45"/>
+      <rect x="25" y="22" width="10" height="12.5" rx="2" fill="#ffc93c"/>
+      <path d="M26.2 23.4h3v9.6h-3z" fill="#fff" opacity=".4"/>
+      <circle cx="30" cy="27.4" r="1.9" fill="#6b4a1e"/><path d="M29.1 28.4h1.8l.5 3.4h-2.8z" fill="#6b4a1e"/>
+      <path d="M38 12.4Q47 12.8 52 22v23a3 3 0 0 1-3 3H38z" fill="#000" opacity=".16"/>
+      <path d="M45 3l1.7 4.6L51.3 9.3l-4.6 1.7L45 15.6l-1.7-4.6L38.7 9.3l4.6-1.7z" fill="#ffb800"/>
+      <path d="M45 3l1.7 4.6L51.3 9.3H45z" fill="#fff" opacity=".5"/>
+      <path d="M11.5 7l1.1 3 3 1.1-3 1.1-1.1 3-1.1-3-3-1.1 3-1.1z" fill="#ffb800"/>
+    </svg>`;
+
+  // The side stages with no road to sit by: their topics as loose squares.
+  function sideHtml(m) {
+    return m.side
+      .map(
+        (g) => `
+      <section class="pr-side" style="background:${g.zone}">
+        <h3 class="pr-side-title">בונוס: ${esc(g.stage.title)}</h3>
+        <div class="pr-side-dots">
+          ${g.topics.map((t) => dotHtml(t, "", sideName(t))).join("")}
+        </div>
+      </section>`
+      )
+      .join("");
+  }
+
+  // A name too long for two lines in its square gets a smaller font, on
+  // three.
+  function fitNames(scope) {
+    scope.querySelectorAll(".pr-dot-name").forEach((el) => {
+      el.classList.remove("is-long");
+      if (el.scrollHeight > el.clientHeight + 1) el.classList.add("is-long");
+    });
+  }
+
+  /* ── The lands ──
+     Every stage is a land of its own (the user's ask, 2026-12-09: divided,
+     no box around the map): a round-cornered blob with a gently uneven ink
+     edge and a hard shadow; the road runs from one to the next. A side
+     stage is a sand island in a ring of water. The drawings go where
+     nothing else is: `blocks` are the boxes taken ([x0, y0, x1, y1]). */
+
+  // A point on a round-cornered box's edge, `s` along it clockwise from its
+  // top's left end, with the edge's outward normal.
+  function onRoundRect(x0, y0, x1, y1, r, s) {
+    const w = x1 - x0 - 2 * r;
+    const h = y1 - y0 - 2 * r;
+    const a = (Math.PI * r) / 2;
+    const arc = (cx, cy, from, t) => {
+      const ang = from + (t / a) * (Math.PI / 2);
+      return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, Math.cos(ang), Math.sin(ang)];
+    };
+    if (s < w) return [x0 + r + s, y0, 0, -1];
+    s -= w;
+    if (s < a) return arc(x1 - r, y0 + r, -Math.PI / 2, s);
+    s -= a;
+    if (s < h) return [x1, y0 + r + s, 1, 0];
+    s -= h;
+    if (s < a) return arc(x1 - r, y1 - r, 0, s);
+    s -= a;
+    if (s < w) return [x1 - r - s, y1, 0, 1];
+    s -= w;
+    if (s < a) return arc(x0 + r, y1 - r, Math.PI / 2, s);
+    s -= a;
+    if (s < h) return [x0, y1 - r - s, -1, 0];
+    s -= h;
+    return arc(x0 + r, y0 + r, Math.PI, Math.min(s, a));
+  }
+
+  // A blob's own unevenness: where its edge goes out and in.
+  function blobShape(rnd) {
+    return { ph1: rnd() * 6.283, ph2: rnd() * 6.283, turns1: 2 + Math.floor(rnd() * 3), turns2: 6 + Math.floor(rnd() * 4) };
+  }
+
+  // A blob: a round-cornered box with its edge pushed out and in a little
+  // (by up to `wob`, as `shape` says), as one smooth closed path.
+  function blobPath(x0, y0, x1, y1, r, wob, shape) {
+    r = Math.min(r, (x1 - x0) / 2, (y1 - y0) / 2);
+    const per = 2 * (x1 - x0 + y1 - y0 - 4 * r) + 2 * Math.PI * r;
+    const n = Math.max(14, Math.round(per / 28));
+    const { ph1, ph2, turns1, turns2 } = shape;
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const [px, py, nx, ny] = onRoundRect(x0, y0, x1, y1, r, (i / n) * per);
+      const off = wob * (0.6 * Math.sin((i / n) * 6.283 * turns1 + ph1) + 0.4 * Math.sin((i / n) * 6.283 * turns2 + ph2));
+      pts.push([px + nx * off, py + ny * off]);
+    }
+    const f = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+    let d = `M${f(pts[0])}`;
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n];
+      const p1 = pts[i];
+      const p2 = pts[(i + 1) % n];
+      const p3 = pts[(i + 2) % n];
+      d += ` C${f([p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6])} ${f([p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6])} ${f(p2)}`;
+    }
+    return `${d}Z`;
+  }
+
+  // An island's water (the user's ask, 2026-12-09: like real water, and
+  // moving a little, as waves): deep blue at its edge, lighter and turquoise
+  // toward the sand (soft, blurred), surf along the beach that comes and
+  // goes, two broken wave lines washing in to the sand, glints on the deep
+  // water. An svg of its own under the lands' one, so only it repaints as it
+  // moves. `edge`: the water's edge's unevenness; `shape`: the sand's (the
+  // surf and the waves follow the beach).
+  function seaHtml(sh, edge, shape, R, WOB, big) {
+    const SEA = seaWidth(big);
+    const M = SEA + WOB + 4; // the svg's room round the sand
+    const box = { x: sh.x0 - M, y: sh.y0 - M, w: sh.x1 - sh.x0 + 2 * M, h: sh.y1 - sh.y0 + 2 * M };
+    const vb = `${box.x} ${box.y} ${box.w} ${box.h}`;
+    const id = `pr-sea${++uids}`;
+    // A line round the sand, `o` out from it.
+    const ring = (o, s = shape) => blobPath(sh.x0 - o, sh.y0 - o, sh.x1 + o, sh.y1 + o, R + o, WOB, s);
+    const outer = ring(SEA, edge);
+    // A wave starts near the water's edge and shrinks in to the beach.
+    const out = SEA - 3;
+    const inn = 4;
+    const sw = sh.x1 - sh.x0;
+    const shh = sh.y1 - sh.y0;
+    const wash = `--sx:${((sw + 2 * inn) / (sw + 2 * out)).toFixed(4)};--sy:${((shh + 2 * inn) / (shh + 2 * out)).toFixed(4)}`;
+    // Glints: little wave marks along the deep water, here and there.
+    const rnd = seeded(sh.seed + 17);
+    const go = SEA * 0.62;
+    const gx0 = sh.x0 - go;
+    const gy0 = sh.y0 - go;
+    const gx1 = sh.x1 + go;
+    const gy1 = sh.y1 + go;
+    const gr = Math.min(R + go, (gx1 - gx0) / 2, (gy1 - gy0) / 2);
+    const per = 2 * (gx1 - gx0 + gy1 - gy0 - 4 * gr) + 2 * Math.PI * gr;
+    const count = Math.max(6, Math.round(per / (big ? 80 : 64)));
+    let glints = "";
+    for (let i = 0; i < count; i++) {
+      if (rnd() < 0.2) continue;
+      const [x, y] = onRoundRect(gx0, gy0, gx1, gy1, gr, ((i + 0.2 + rnd() * 0.6) / count) * per);
+      const half = big ? 5.5 : 4.5;
+      glints += `<path class="pr-sea-glint" d="M${(x - half).toFixed(1)} ${y.toFixed(1)}q${half / 2} -2.4 ${half} 0t${half} 0" style="animation-delay:-${(rnd() * 4).toFixed(1)}s"/>`;
+    }
+    return `<svg class="pr-sea" style="left:${box.x}px;top:${box.y}px" width="${box.w}" height="${box.h}" viewBox="${vb}" aria-hidden="true">
+        <defs>
+          <clipPath id="${id}-in"><path d="${outer}"/></clipPath>
+          <filter id="${id}-soft" filterUnits="userSpaceOnUse" x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}"><feGaussianBlur stdDeviation="${big ? 4 : 3}"/></filter>
+        </defs>
+        <path d="${outer}" fill="${ISLE_SEA.deep}"/>
+        <g clip-path="url(#${id}-in)">
+          <g filter="url(#${id}-soft)">
+            <path d="${ring(SEA * 0.5)}" fill="${ISLE_SEA.mid}"/>
+            <path d="${ring(3)}" fill="${ISLE_SEA.shallow}"/>
+          </g>
+          ${glints}
+          <path class="pr-sea-wave" d="${ring(out)}" style="${wash}"/>
+          <path class="pr-sea-wave is-late" d="${ring(out)}" style="${wash}"/>
+        </g>
+        <path class="pr-sea-surf" d="${ring(3)}"/>
+        <path d="${outer}" fill="none" stroke="${ISLE_SEA.rim}" stroke-width="1.5"/>
+      </svg>`;
+  }
+
+  // shapes: [{ x0, y0, x1, y1, fill, seed, water }] — the lands and islands;
+  // areas: [{ x0, y0, x1, y1, kinds, seed }] — where drawings may go.
+  function landHtml(W, H, shapes, areas, blocks, big) {
+    const C = 6; // the grid that keeps the free room
+    const cols = Math.ceil(W / C);
+    const lines = Math.ceil(H / C);
+    const grid = new Uint8Array(cols * lines).fill(1);
+    // Every cell of a box through `fn`; false from it stops (and answers false).
+    function cells(x0, y0, x1, y1, fn) {
+      const c0 = Math.max(0, Math.floor(x0 / C));
+      const c1 = Math.min(cols - 1, Math.floor(x1 / C));
+      const r0 = Math.max(0, Math.floor(y0 / C));
+      const r1 = Math.min(lines - 1, Math.floor(y1 / C));
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (fn(r * cols + c) === false) return false;
+      return true;
+    }
+    const set = (v) => (x0, y0, x1, y1) => cells(x0, y0, x1, y1, (i) => void (grid[i] = v));
+    areas.forEach((a) => set(0)(a.x0, a.y0, a.x1, a.y1));
+    blocks.forEach((b) => set(1)(...b));
+    const isFree = (x0, y0, x1, y1) => cells(x0, y0, x1, y1, (i) => !grid[i]);
+
+    const R = big ? 46 : 32; // the lands' corners
+    const WOB = big ? 5 : 3.5;
+    const SHADOW = big ? "5 6" : "4 5";
+    let ground = "";
+    let sea = "";
+    shapes.forEach((sh) => {
+      const rnd = seeded(sh.seed);
+      // An island: its water's edge first (uneven its own way), then the sand.
+      const edge = sh.water ? blobShape(rnd) : null;
+      const shape = blobShape(rnd);
+      if (sh.water) sea += seaHtml(sh, edge, shape, R, WOB, big);
+      const d = blobPath(sh.x0, sh.y0, sh.x1, sh.y1, R, WOB, shape);
+      ground += `<path d="${d}" transform="translate(${SHADOW})"/><path d="${d}" fill="${sh.fill}" stroke="#000" stroke-width="3"/>`;
+    });
+
+    // A drawing's size (bigger at the user's ask, 2026-12-09) and the step
+    // of the search for room (as dense as before, so as many fit); where a
+    // big one doesn't fit, a smaller one tries.
+    const D = big ? 64 : 42;
+    const S = big ? 70 : 46;
+    const SMALLER = [0.8, 0.66];
+    // Every corner of a drawing's box well inside its land's round-cornered
+    // edge (past the edge's wobble and ink), so none is cut at a corner.
+    const KEEP = WOB + 5;
+    const inLand = ([x0, y0, x1, y1], px, py) => {
+      const r = Math.min(R, (x1 - x0) / 2, (y1 - y0) / 2);
+      const cx = Math.min(Math.max(px, x0 + r), x1 - r);
+      const cy = Math.min(Math.max(py, y0 + r), y1 - r);
+      return Math.hypot(px - cx, py - cy) <= r - KEEP;
+    };
+    const fits = (edge, x, y, s) => !edge || (inLand(edge, x, y) && inLand(edge, x + s, y) && inLand(edge, x, y + s) && inLand(edge, x + s, y + s));
+    let art = "";
+    areas.forEach((area) => {
+      const rnd = seeded(area.seed);
+      for (let y = area.y0; y + D * 0.5 <= area.y1; y += S) {
+        for (let x = area.x0; x + D * 0.5 <= area.x1; x += S) {
+          if (rnd() < 0.3) continue;
+          for (let tries = 0; tries <= SMALLER.length; tries++) {
+            const size = Math.round(D * (tries ? SMALLER[tries - 1] : 0.85 + rnd() * 0.3));
+            const dx = x + rnd() * Math.max(0, S - size);
+            const dy = y + rnd() * Math.max(0, S - size);
+            if (!fits(area.edge, dx, dy, size) || !isFree(dx - 3, dy - 3, dx + size + 3, dy + size + 3)) continue;
+            set(1)(dx - 3, dy - 3, dx + size + 3, dy + size + 3);
+            const [kind, color] = area.kinds[Math.floor(rnd() * area.kinds.length)];
+            art += `<g transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)}) scale(${(size / 40).toFixed(3)})">${DECO[kind](color)}</g>`;
+            break;
+          }
+        }
+      }
+    });
+    // The islands' water under the lands (an svg each, before the lands' one).
+    return `${sea}<svg class="pr-land" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${ground}${art}</svg>`;
+  }
+
+  // A colour `k` of the way to white.
+  function paler(hex, k) {
+    const n = parseInt(hex.slice(1), 16);
+    const mix = (v) => Math.round(v + (255 - v) * k);
+    return `rgb(${mix(n >> 16)} ${mix((n >> 8) & 255)} ${mix(n & 255)})`;
+  }
+
+  // The simple look's ground: a pale round-cornered band per stage, no edge;
+  // an island a pale sand box with a dashed edge (not a must). No drawings.
+  function plainLandHtml(W, H, shapes, big) {
+    const R = big ? 26 : 18;
+    const ground = shapes
+      .map((sh) => {
+        const attrs = `x="${sh.x0}" y="${sh.y0}" width="${sh.x1 - sh.x0}" height="${sh.y1 - sh.y0}" rx="${R}"`;
+        return sh.water
+          ? `<rect ${attrs} fill="${paler(sh.fill, 0.45)}" stroke="#b08a3e" stroke-width="2.5" stroke-dasharray="9 7"/>`
+          : `<rect ${attrs} fill="${paler(sh.fill, 0.55)}"/>`;
+      })
+      .join("");
+    return `<svg class="pr-land" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${ground}</svg>`;
+  }
+
+  // The road-safety site's asphalt and its worn paint (road-traffic.js
+  // `asphalt` and `street`), drawn once as tiles: patches, grit and a few
+  // cracks; the paint's wear as a mask (dark specks hide it).
+  let TEX = null;
+  function textures() {
+    if (TEX) return TEX;
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const K = 2;
+    const S = 160;
+    const tile = document.createElement("canvas");
+    tile.width = tile.height = S * K;
+    const ctx = tile.getContext("2d");
+    ctx.scale(K, K);
+    ctx.fillStyle = "#2a2c30";
+    ctx.fillRect(0, 0, S, S);
+    for (let i = 0; i < 30; i++) {
+      ctx.beginPath();
+      ctx.ellipse(rand(0, S), rand(0, S), rand(6, 22), rand(3, 9), rand(0, Math.PI), 0, Math.PI * 2);
+      ctx.fillStyle = Math.random() < 0.5 ? "rgba(255, 255, 255, 0.03)" : "rgba(0, 0, 0, 0.1)";
+      ctx.fill();
+    }
+    for (let i = 0; i < (S * S) / 5; i++) {
+      const r = rand(0.25, 0.9);
+      ctx.fillStyle = Math.random() < 0.55 ? `rgba(150, 156, 166, ${rand(0.25, 0.6).toFixed(2)})` : `rgba(0, 0, 0, ${rand(0.3, 0.6).toFixed(2)})`;
+      ctx.fillRect(rand(0, S), rand(0, S), r, r);
+    }
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.45)";
+    ctx.lineWidth = 0.6;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 4; i++) {
+      let x = rand(0, S);
+      let y = rand(4, S - 4);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let j = 0; j < 4; j++) {
+        x += rand(3, 8) * (Math.random() < 0.5 ? -1 : 1);
+        y += rand(-4, 4);
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    const WS = 48;
+    const wear = document.createElement("canvas");
+    wear.width = wear.height = WS * K;
+    const wc = wear.getContext("2d");
+    wc.scale(K, K);
+    wc.fillStyle = "#fff";
+    wc.fillRect(0, 0, WS, WS);
+    for (let i = 0; i < (WS * WS) / 7; i++) {
+      const r = rand(0.3, 1);
+      wc.fillStyle = `rgba(0, 0, 0, ${rand(0.35, 0.8).toFixed(2)})`;
+      wc.fillRect(rand(0, WS), rand(0, WS), r, r);
+    }
+    TEX = { asphalt: tile.toDataURL(), S, wear: wear.toDataURL(), WS };
+    return TEX;
+  }
+  let uids = 0;
+
+  /* ── The road ── */
+
+  function mount(host, map, opts = {}) {
+    const teacher = opts.who === "teacher";
+    const words = WORDS[teacher ? "teacher" : "student"];
+    const m = model(map);
+    // The square whose menu is open: { i } a topic, { c } a stage's stop.
+    const state = { w: 0, open: null, look: savedLook() };
+    host.innerHTML = `
+      <div class="pr${state.look === "simple" ? " is-simple" : ""}" dir="rtl">
+        ${headHtml(m, opts)}
+        ${m.road.length ? `<div class="pr-map"></div>` : sideHtml(m)}
+        <div class="pr-pop" role="dialog" hidden></div>
+      </div>`;
+    const root = host.querySelector(".pr");
+    const mapEl = root.querySelector(".pr-map");
+    const pop = root.querySelector(".pr-pop");
+
+    function draw() {
+      if (!mapEl) return;
+      const W = Math.round(mapEl.clientWidth);
+      if (!W || W === state.w) return;
+      state.w = W;
+      const big = W >= 640;
+      root.classList.toggle("is-big", big);
+      // The simple look: no drawings, no car for the fox (the "now" square's
+      // ring shows where the student is).
+      const simple = state.look === "simple";
+
+      const RW = big ? 38 : 24; // the road's width
+      const L = big ? 46 : 30; // its middle's distance from the map's sides
+      const R = big ? 46 : 30; // its turns
+      const SIDE = L + RW / 2 + 10; // the stage names, clear of the road
+      // The lands: from X0 to X1 (room on the right for their shadow), GAP
+      // between two.
+      const X0 = 2;
+      const X1 = W - 6;
+      const GAP = big ? 44 : 30;
+      // An island: away from the road by IGAP (its trail and water), its
+      // sign and squares PAD inside its edge, its chest beside the sign.
+      const IGAP = big ? 96 : 60;
+      const PAD = big ? 18 : 12;
+      const ISLE_W = W - L - IGAP - 26;
+      const CHEST_W = simple ? 0 : big ? 64 : 46;
+      const CHEST_H = Math.round((CHEST_W * 52) / 60);
+      const ISLE_AIR = big ? 34 : 28; // between an island and the lands
+      // The subject's sign and the stage names first, alone, to know how
+      // tall each one comes out.
+      const sign = signHtml(opts, state.look);
+      mapEl.innerHTML =
+        sign +
+        m.road.map((g) => stageHtml(g, 0, SIDE)).join("") +
+        m.side.map((g) => isleHeadHtml(g, `position:absolute;top:0;width:${ISLE_W - 2 * PAD - 5 - (CHEST_W ? CHEST_W + 8 : 0)}px;visibility:hidden`)).join("");
+      const signH = mapEl.querySelector(".pr-sign")?.offsetHeight || 0;
+      const nameH = [...mapEl.querySelectorAll(".pr-stage")].map((el) => el.offsetHeight);
+      const isleH = [...mapEl.querySelectorAll(".pr-isle-head")].map((el) => el.offsetHeight);
+
+      const DOT = big ? 50 : 33; // half a square
+      // The fox drives on the road in a slot of its own, just before the
+      // square the student is on.
+      const CAR_W = big ? 104 : 72;
+      const CAR_H = Math.round(CAR_W * CAR_RATIO);
+      const CAR_FEET = Math.round(RW * 0.3); // its wheels, under the road's middle line
+      const CAR_RISE = CAR_H * CAR_BOTTOM - CAR_FEET; // the fox's ears, over the road's line
+      const NOW = DOT;
+      const CW = big ? 200 : 148; // a stage's stop
+      const CH = big ? 86 : 64;
+      const xMin = L + RW / 2 + 6 + DOT;
+      const xMax = W - xMin;
+      const perRow = Math.max(2, Math.min(8, Math.floor((xMax - xMin) / (2 * DOT + (big ? 24 : 8))) + 1));
+      // An island's wheel tracks: two ruts, TW wide in all, TG between them.
+      const TW = big ? 30 : 22;
+      const TG = big ? 12 : 9;
+
+      // The tracks on an island: from its beach on the trail's side along
+      // every row of squares, round at a row's end to the next one, to the
+      // last square; and the boxes they take (no drawings on them).
+      function isleTrack(rows, start, minX, maxX) {
+        const half = TW / 2;
+        const TR = big ? 26 : 18; // the turns
+        const first = rows[0];
+        let d = `M ${start} ${first.cy}`;
+        const boxes = [[Math.min(start, first.lo), first.cy - half, Math.max(start, first.hi), first.cy + half]];
+        rows.forEach((row, i) => {
+          const next = rows[i + 1];
+          if (!next) {
+            d += ` L ${row.end} ${row.cy}`;
+            return;
+          }
+          const out = row.dir > 0 ? Math.min(Math.max(row.hi, next.hi) + DOT + 12, maxX - half) : Math.max(Math.min(row.lo, next.lo) - DOT - 12, minX + half);
+          const r = Math.min(TR, (next.cy - row.cy) / 2);
+          d += ` L ${out - row.dir * r} ${row.cy} Q ${out} ${row.cy} ${out} ${row.cy + r} L ${out} ${next.cy - r} Q ${out} ${next.cy} ${out - row.dir * r} ${next.cy}`;
+          boxes.push([out - half, row.cy, out + half, next.cy], [Math.min(out, next.lo), next.cy - half, Math.max(out, next.hi), next.cy + half]);
+        });
+        return { d, boxes };
+      }
+
+      // Rows of squares, right to left, then left to right, and on.
+      const rows = [];
+      const lands = [];
+      const dots = [];
+      const isles = [];
+      const isleDots = [];
+      let foxAt = null;
+      // The subject's sign inside the first land, at its top (the user's ask, 2026-12-09).
+      const SIGN_TOP = big ? 16 : 12;
+      let y = 0;
+      let lastIsle = false;
+      m.road.forEach((g, gi) => {
+        const top = y;
+        const nameTop = gi === 0 && signH ? SIGN_TOP + signH + 6 : top + (big ? 18 : 14);
+        y = nameTop + Math.max(40, nameH[gi] + 24); // room for the number badges over the squares
+        const firstRow = rows.length;
+        const items = g.topics;
+        // The stage the student is in keeps a slot free in each row, for the fox.
+        const room = !simple && g.topics.some((t) => t.now) ? Math.max(1, perRow - 1) : perRow;
+        const count = Math.ceil(items.length / room);
+        let k = 0;
+        for (let r = 0; r < count; r++) {
+          const size = Math.floor(items.length / count) + (r < items.length % count ? 1 : 0);
+          const part = items.slice(k, k + size);
+          k += size;
+          const hasNow = !simple && part.some((t) => t.now);
+          // Along the road: the squares, and the fox just before the one now.
+          const slots = hasNow ? part.flatMap((t) => (t.now ? ["fox", t] : [t])) : part;
+          const radius = hasNow ? NOW : DOT;
+          // The fox is taller than a square: room for its ears over the row.
+          const cy = y + radius + 4 + (hasNow ? Math.max(0, Math.round(CAR_RISE - radius - 12)) : 0);
+          const dir = rows.length % 2 === 0 ? -1 : 1;
+          const step = slots.length > 1 ? Math.min((xMax - xMin) / (slots.length - 1), 2 * DOT + 32) : 0;
+          const x0 = (W - step * (slots.length - 1)) / 2;
+          const xs = slots.map((_, i) => x0 + i * step);
+          if (dir < 0) xs.reverse();
+          slots.forEach((t, i) => {
+            if (t === "fox") foxAt = { x: xs[i], cy, dir };
+            else dots.push({ t, x: xs[i], cy, row: rows.length });
+          });
+          rows.push({ cy, dir });
+          y = cy + radius + 22;
+        }
+        // The stage's stop, a row of its own in the middle of the road.
+        if (g.check) {
+          const cy = y + CH / 2 + 2;
+          dots.push({ c: g.check, x: W / 2, cy, row: rows.length });
+          rows.push({ cy, dir: rows.length % 2 === 0 ? -1 : 1 });
+          y = cy + CH / 2 + 20;
+        }
+        const land = { g, top, bottom: y - 6, nameTop, firstRow, seed: gi * 131 + 7 };
+        lands.push(land);
+        y = land.bottom;
+        lastIsle = false;
+        // The side stages after this one: treasure islands beside the road
+        // where it goes down to the next land, a trail from the road to each.
+        m.side.forEach((s, si) => {
+          if (s.at !== gi) return;
+          lastIsle = true;
+          const last = rows[rows.length - 1];
+          const roadLeft = last.dir < 0; // the road goes down on the left
+          const x1 = roadLeft ? L + IGAP : 20;
+          const isleTop = y + ISLE_AIR;
+          // Its squares in rows, right to left, as many as fit; the row with
+          // the topic the student is on keeps a slot for the fox.
+          const S = 2 * DOT;
+          const GX = big ? 22 : 12;
+          const inner = ISLE_W - 2 * PAD;
+          const per = Math.max(1, Math.floor((inner + GX) / (S + GX)));
+          const hasNowHere = !simple && s.topics.some((t) => t.now);
+          const room = hasNowHere ? Math.max(1, per - 1) : per;
+          const count = Math.ceil(s.topics.length / room);
+          const cx = x1 + ISLE_W / 2;
+          let iy = isleTop + PAD + Math.max(isleH[si], CHEST_H) + 20; // room for the number badges
+          let k = 0;
+          // The rows wind as the road's (the user's ask, 2026-12-09: wheel
+          // tracks in the sand through the squares): the first from the
+          // trail's side, the next back.
+          const trackRows = [];
+          for (let r = 0; r < count; r++) {
+            const size = Math.floor(s.topics.length / count) + (r < s.topics.length % count ? 1 : 0);
+            const part = s.topics.slice(k, k + size);
+            k += size;
+            const hasNow = !simple && part.some((t) => t.now);
+            const slots = hasNow ? part.flatMap((t) => (t.now ? ["fox", t] : [t])) : part;
+            const cy = iy + DOT + (hasNow ? Math.max(0, Math.round(CAR_RISE - DOT - 12)) : 0);
+            // Spread out a little where there's room, so the tracks show.
+            const step = slots.length > 1 ? Math.max(S + GX, Math.min((inner - S) / (slots.length - 1), S + (big ? 44 : 26))) : 0;
+            const dir = (r % 2 === 0) === roadLeft ? 1 : -1;
+            const xs = slots.map((_, i) => cx - (step * (slots.length - 1)) / 2 + i * step);
+            if (dir < 0) xs.reverse();
+            slots.forEach((t, i) => {
+              if (t === "fox") foxAt = { x: xs[i], cy, dir };
+              else isleDots.push({ t, x: xs[i], cy });
+            });
+            trackRows.push({ cy, dir, lo: Math.min(...xs), hi: Math.max(...xs), end: xs[xs.length - 1] });
+            iy = cy + DOT + 26;
+          }
+          const isleBottom = iy - 26 + PAD + 4;
+          // The trail: from the road's line to the island's water, at the
+          // height of the tracks' first row (they go on from its beach).
+          const ty = Math.round(trackRows[0].cy);
+          const tx0 = roadLeft ? L : W - L;
+          const sea = simple ? 0 : seaWidth(big);
+          const tx1 = roadLeft ? x1 - sea : x1 + ISLE_W + sea;
+          const track = isleTrack(trackRows, roadLeft ? x1 + 5 : x1 + ISLE_W - 5, x1 + 10, x1 + ISLE_W - 10);
+          isles.push({ g: s, left: x1, top: isleTop, height: isleBottom - isleTop, tx0, tx1, ty, track, seed: 977 + si * 53 });
+          y = isleBottom + 14;
+        });
+        y += lastIsle ? ISLE_AIR : GAP;
+      });
+      // The goal, far enough under the last row for the road's two turns:
+      // inside the last land (or under the islands after it).
+      const lastRow = rows[rows.length - 1];
+      const tail = lands[lands.length - 1];
+      const goalTop = Math.max((lastIsle ? y - ISLE_AIR + 14 : tail.bottom) + (big ? 18 : 12), lastRow.cy + 3 * R + 6);
+      const yA = goalTop - R - 4; // where the road turns in toward it
+
+      // The road, from the top corner along every row to the goal.
+      function path() {
+        const first = rows[0];
+        let d = `M ${W - L} 0 L ${W - L} ${first.cy - R} Q ${W - L} ${first.cy} ${W - L - R} ${first.cy}`;
+        for (let i = 0; i < rows.length; i++) {
+          const row = rows[i];
+          const edge = row.dir < 0 ? L : W - L;
+          const end = row.dir < 0 ? L + R : W - L - R;
+          d += ` L ${end} ${row.cy} Q ${edge} ${row.cy} ${edge} ${row.cy + R}`;
+          const next = rows[i + 1];
+          if (next) {
+            d += ` L ${edge} ${next.cy - R} Q ${edge} ${next.cy} ${end} ${next.cy}`;
+          } else {
+            const inward = row.dir < 0 ? 1 : -1;
+            d += ` L ${edge} ${yA - R} Q ${edge} ${yA} ${edge + inward * R} ${yA} L ${W / 2 - inward * R} ${yA} Q ${W / 2} ${yA} ${W / 2} ${yA + R} L ${W / 2} ${goalTop + 20}`;
+          }
+        }
+        return d;
+      }
+      const full = path();
+
+      // The road as the road-safety site's (the user's ask, 2026-12-09):
+      // rough asphalt between thick ink edges, a worn white dashed line
+      // down its middle, and a zebra where it comes into every land.
+      const tex = simple ? null : textures();
+      const id = `pr${++uids}`;
+      const roadH = goalTop + 30;
+      const dash = big ? "18 14" : "12 10";
+      const lineW = big ? 4 : 3;
+      const ZL = Math.round(RW * 0.8); // a zebra's length along the road
+      const CLEAR = big ? 10 : 7;
+      const zebras = simple ? [] : lands.slice(1).flatMap((land) => {
+        const prev = rows[land.firstRow - 1];
+        const next = rows[land.firstRow];
+        if (!prev || !next) return [];
+        const zy = land.top + (big ? 24 : 18);
+        if (zy - ZL / 2 - CLEAR < prev.cy + R || zy + ZL / 2 + CLEAR > next.cy - R) return [];
+        return [{ x: prev.dir < 0 ? L : W - L, y: zy }];
+      });
+      const n = big ? 5 : 4; // its stripes
+      const u = (RW - 6) / (2 * n - 1);
+      // The islands' wheel tracks in the sand (the user's ask, 2026-12-09):
+      // two ruts with a tyre's tread across them (in the simple look, plain).
+      const ruts = isles.map((s) => s.track.d);
+      const tracks = ruts.length
+        ? `<mask id="${id}-ruts" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${roadH}">
+            ${ruts.map((d) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${TW}"/><path d="${d}" fill="none" stroke="#000" stroke-width="${TG}"/>`).join("")}
+          </mask>
+          <g class="pr-tracks" mask="url(#${id}-ruts)">
+            ${ruts.map((d) => `<path d="${d}" class="pr-rut" stroke-width="${TW}"/>${simple ? "" : `<path d="${d}" class="pr-rut-tread" stroke-width="${TW}" stroke-dasharray="${big ? "4 5" : "3 4"}"/>`}`).join("")}
+          </g>`
+        : "";
+      let html = sign;
+      if (simple)
+        html += `
+        <svg class="pr-road" width="${W}" height="${roadH}" viewBox="0 0 ${W} ${roadH}" aria-hidden="true">
+          ${isles.map((s) => `<path d="M ${s.tx0} ${s.ty} L ${s.tx1} ${s.ty}" class="pr-trail"/>`).join("")}
+          ${tracks}
+          <path d="${full}" class="pr-road-plain" stroke-width="${Math.round(RW * 0.55)}"/>
+        </svg>`;
+      else
+        html += `
+        <svg class="pr-road" width="${W}" height="${roadH}" viewBox="0 0 ${W} ${roadH}" aria-hidden="true">
+          <defs>
+            <pattern id="${id}-asph" patternUnits="userSpaceOnUse" width="${tex.S}" height="${tex.S}"><image href="${tex.asphalt}" width="${tex.S}" height="${tex.S}"/></pattern>
+            <pattern id="${id}-wear" patternUnits="userSpaceOnUse" width="${tex.WS}" height="${tex.WS}"><image href="${tex.wear}" width="${tex.WS}" height="${tex.WS}"/></pattern>
+            <mask id="${id}-paint" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${roadH}"><rect width="${W}" height="${roadH}" fill="url(#${id}-wear)"/></mask>
+          </defs>
+          ${isles.map((s) => `<path d="M ${s.tx0} ${s.ty} L ${s.tx1} ${s.ty}" class="pr-trail"/>`).join("")}
+          ${tracks}
+          <path d="${full}" class="pr-road-edge" stroke-width="${RW + 8}"/>
+          <path d="${full}" class="pr-road-way" stroke="url(#${id}-asph)" stroke-width="${RW}"/>
+          <path d="${full}" class="pr-road-line" stroke-width="${lineW}" stroke-dasharray="${dash}" mask="url(#${id}-paint)"/>
+          ${zebras.map((z) => `<rect x="${z.x - RW / 2}" y="${z.y - ZL / 2 - CLEAR}" width="${RW}" height="${ZL + 2 * CLEAR}" fill="url(#${id}-asph)"/>`).join("")}
+          <g class="pr-zebra" mask="url(#${id}-paint)">
+            ${zebras
+              .map((z) =>
+                Array.from({ length: n }, (_, i) => `<rect x="${(z.x - RW / 2 + 3 + i * 2 * u).toFixed(1)}" y="${z.y - ZL / 2}" width="${u.toFixed(1)}" height="${ZL}"/>`).join("")
+              )
+              .join("")}
+          </g>
+        </svg>`;
+      html += lands.map((land) => stageHtml(land.g, land.nameTop, SIDE)).join("");
+      // The islands: their sign and chest (the sand and water are drawn
+      // with the lands); their squares as the road's.
+      html += isles
+        .map(
+          (s) =>
+            `<div class="pr-isle" style="left:${s.left}px;top:${s.top}px;width:${ISLE_W}px;height:${s.height}px;padding:${PAD}px"><div class="pr-isle-top">${isleHeadHtml(s.g)}${CHEST_W ? `<span class="pr-chest" style="width:${CHEST_W}px">${CHEST}</span>` : ""}</div></div>`
+        )
+        .join("");
+      isleDots.forEach(({ t, x, cy }) => {
+        html += dotHtml(t, `left:${x - DOT}px;top:${cy - DOT}px;width:${2 * DOT}px;height:${2 * DOT}px`, sideName(t));
+      });
+      dots.forEach((dot) => {
+        if (dot.c) {
+          html += checkHtml(dot.c, `left:${dot.x - CW / 2}px;top:${dot.cy - CH / 2}px;width:${CW}px;height:${CH}px`);
+          return;
+        }
+        const t = dot.t;
+        const r = t.now ? NOW : DOT;
+        html += dotHtml(t, `left:${dot.x - r}px;top:${dot.cy - r}px;width:${2 * r}px;height:${2 * r}px`);
+      });
+      if (foxAt) {
+        // On the road, its wheels just under the line; facing the square.
+        const left = foxAt.x - CAR_W / 2;
+        const top = foxAt.cy + CAR_FEET - CAR_H * CAR_BOTTOM;
+        html += `<span class="pr-car${foxAt.dir > 0 ? " is-flip" : ""}" style="left:${Math.round(left)}px;top:${Math.round(top)}px;width:${CAR_W}px">${CAR}</span>`;
+      }
+      // The islands aren't a must: the goal counts the road's topics. No
+      // count on it (the user's ask, 2026-12-09): a tap tells what's left.
+      const left = m.road.flatMap((g) => g.topics).filter((t) => t.topic.status !== "done").length;
+      html += `
+        <button type="button" class="pr-goal${left ? "" : " is-done"}" style="top:${goalTop}px" aria-label="היעד הסופי: מה נשאר" aria-haspopup="dialog">
+          ${simple ? "" : goalArt(`pr-goal${++uids}`)}
+          <span class="pr-goal-title">היעד הסופי</span>
+        </button>`;
+      mapEl.innerHTML = html;
+      const goalBottom = goalTop + mapEl.querySelector(".pr-goal").offsetHeight;
+      if (!lastIsle) tail.bottom = goalBottom + (big ? 22 : 16);
+      const H = Math.max(goalBottom, tail.bottom) + 12;
+      mapEl.style.height = `${H}px`;
+      fitNames(mapEl);
+
+      // The lands under it all, and their drawings where nothing else is:
+      // not over anything on the map, nor the road.
+      const box = mapEl.getBoundingClientRect();
+      // The "now" square's ring spreads ~15px past it: more room there.
+      const blocks = [...mapEl.querySelectorAll(".pr-dot, .pr-dot-num, .pr-check, .pr-stage, .pr-sign, .pr-goal, .pr-car, .pr-isle-top")].map((el) => {
+        const r = el.getBoundingClientRect();
+        const m = el.matches(".pr-dot.is-now") ? 18 : 6;
+        return [r.left - box.left - m, r.top - box.top - m, r.right - box.left + m, r.bottom - box.top + m];
+      });
+      isles.forEach((s) => blocks.push([Math.min(s.tx0, s.tx1), s.ty - 10, Math.max(s.tx0, s.tx1), s.ty + 10], ...s.track.boxes.map(([a, b, c, e]) => [a - 4, b - 4, c + 4, e + 4])));
+      const half = RW / 2 + 10;
+      const seg = (x0, y0, x1, y1) => blocks.push([Math.min(x0, x1) - half, Math.min(y0, y1) - half, Math.max(x0, x1) + half, Math.max(y0, y1) + half]);
+      seg(W - L, 0, W - L, rows[0].cy);
+      rows.forEach((row, i) => {
+        const edge = row.dir < 0 ? L : W - L;
+        seg(L, row.cy, W - L, row.cy);
+        const next = rows[i + 1];
+        if (next) seg(edge, row.cy, edge, next.cy);
+        else {
+          seg(edge, row.cy, edge, yA);
+          seg(edge, yA, W / 2, yA);
+          seg(W / 2, yA, W / 2, goalTop + 20);
+        }
+      });
+      const shapes = [
+        ...lands.map((land) => ({ x0: X0, y0: land.top, x1: X1, y1: land.bottom, fill: land.g.biome.land, seed: land.seed })),
+        ...isles.map((s) => ({ x0: s.left, y0: s.top, x1: s.left + ISLE_W, y1: s.top + s.height, fill: ISLE_ZONE, seed: s.seed, water: true })),
+      ];
+      const IN = big ? 18 : 14; // the drawings, this far inside an edge
+      const areas = [
+        ...lands.map((land) => ({ x0: X0 + IN, y0: land.top + IN, x1: X1 - IN, y1: land.bottom - IN, kinds: land.g.biome.deco, seed: land.seed, edge: [X0, land.top, X1, land.bottom] })),
+        ...isles.map((s) => ({ x0: s.left + IN, y0: s.top + IN, x1: s.left + ISLE_W - IN, y1: s.top + s.height - IN, kinds: ISLE_DECO, seed: s.seed, edge: [s.left, s.top, s.left + ISLE_W, s.top + s.height] })),
+      ];
+      mapEl.insertAdjacentHTML("afterbegin", simple ? plainLandHtml(W, H, shapes, big) : landHtml(W, H, shapes, areas, blocks, big));
+      markPicked();
+      if (state.open) placePop(false);
+    }
+
+    /* A tap on a square: the student goes straight in; the teacher gets a
+       small menu by it. */
+
+    // Where the student's tap goes: the topic's page (its lesson and
+    // exercises, the lesson NOT opened over it: user request, 2026-12-09),
+    // or the stage's test. Nothing there → the menu instead.
+    function hrefOf(open) {
+      if (open.c != null) {
+        const c = m.checks[open.c];
+        return (c && opts.testUrl?.(c.test, c.group.stage)) || "";
+      }
+      const t = m.all[open.i];
+      const topic = t?.topic;
+      if (!topic) return "";
+      if (t.mini) return miniUrl(t);
+      const lesson = lessonOf(topic);
+      return opts.topicUrl?.(topic) || (lesson && opts.lessonUrl?.(topic, lesson)) || "";
+    }
+
+    function popHtml(title, sub, lines, actions) {
+      return `
+        <div class="pr-pop-head">
+          <h3 class="pr-pop-name">${esc(title)}${sub}</h3>
+          <button type="button" class="pr-pop-x" aria-label="סגירה">${CLOSE}</button>
+        </div>
+        ${lines
+          .filter(Boolean)
+          .map((line) => `<p class="pr-pop-facts">${line}</p>`)
+          .join("")}
+        ${actions.filter(Boolean).join("")}`;
+    }
+
+    // A reading theme's short texts: its page's "#<topic>" and the exercise.
+    function miniUrl(t) {
+      const page = opts.topicUrl?.(t.topic);
+      return page ? `${page}/${encodeURIComponent(t.mini)}` : "";
+    }
+
+    // A topic's menu: how far the student got, its lesson, sending it as a
+    // task and its page. The teacher's links open in a new tab (the file
+    // stays), except those that come back to the file's map (?from=map,
+    // 2026-12-09): they open in place.
+    function topicPopHtml(t) {
+      const topic = t.topic;
+      const [name, en] = titleParts(topic.title);
+      const tab = (href) => (teacher && !/[?&]from=map/.test(href) ? ` target="_blank" rel="noopener"` : "");
+      if (t.mini) {
+        const href = miniUrl(t);
+        const fact = t.done ? `3 משפטים ושאלות · ציון ${t.score ?? 0}%` : "3 משפטים ושאלות";
+        return popHtml(name, "", [esc(fact)], [href ? `<a class="pr-act is-lesson" href="${esc(href)}"${tab(href)}>פתיחת התרגיל</a>` : ""]);
+      }
+      const seen = topic.lessons.filter((lesson) => lesson.seen).length;
+      const facts = [
+        topic.lessons.length ? `שיעורים ${seen}/${topic.lessons.length}` : "",
+        topic.exercises ? `תרגילים ${topic.done.length}/${topic.exercises}` : "",
+        t.score != null ? `ממוצע ${t.score}%` : "",
+      ].filter(Boolean);
+      const lesson = lessonOf(topic);
+      const lessonHref = lesson ? opts.lessonUrl?.(topic, lesson) : "";
+      const topicHref = opts.topicUrl?.(topic);
+      return popHtml(name, en ? `<span class="pr-pop-sub" dir="ltr" lang="en">${esc(en)}</span>` : "", [esc(facts.join(" · "))], [
+        lessonHref ? `<a class="pr-act is-lesson" href="${esc(lessonHref)}"${tab(lessonHref)}>פתיחת השיעור</a>` : "",
+        opts.onSend && topic.lessons.length ? `<button type="button" class="pr-act pr-send">שליחה כמשימה</button>` : "",
+        topicHref ? `<a class="pr-act is-topic" href="${esc(topicHref)}"${tab(topicHref)}>לצפייה בנושא</a>` : "",
+      ]);
+    }
+
+    // A stage's stop: its summary test, the grade once taken, and the way
+    // into it where there is one.
+    function checkPopHtml(c) {
+      const g = c.group;
+      const got = c.test.done;
+      const facts = c.done
+        ? [
+            [c.score != null ? `ציון ${c.score}%` : "", got.total ? `<span dir="ltr">${got.score}/${got.total}</span> נכונות` : ""].filter(Boolean).join(" · "),
+            got.at ? esc(fmtDay(got.at)) : "",
+          ]
+        : [esc(words.testNone), c.ready ? "" : esc(words.testFirst)];
+      const href = opts.testUrl?.(c.test, g.stage);
+      return popHtml("מבחן מסכם", `<span class="pr-pop-sub">שלב ${g.num}: ${esc(g.stage.title)}</span>`, facts, [
+        href ? `<a class="pr-act is-lesson" href="${esc(href)}">${c.done ? "לראות את התוצאה" : "להתחיל את המבחן"}</a>` : "",
+      ]);
+    }
+
+    // The goal's menu: what's left on the road — the topics, the stages'
+    // tests, the next topic, and the stages still open (the user's ask,
+    // 2026-12-09).
+    function goalPopHtml() {
+      const open = m.road
+        .map((g) => ({ g, left: g.topics.filter((t) => !t.done).length, test: !!(g.check && !g.check.done) }))
+        .filter((s) => s.left || s.test);
+      const head = (title) => `
+        <div class="pr-pop-head">
+          <h3 class="pr-pop-name">${esc(title)}</h3>
+          <button type="button" class="pr-pop-x" aria-label="סגירה">${CLOSE}</button>
+        </div>`;
+      if (!open.length) return `${head("היעד הסופי")}<p class="pr-pop-facts">${esc(words.done)}</p>`;
+      const topics = open.reduce((n, s) => n + s.left, 0);
+      const tests = open.filter((s) => s.test).length;
+      const testsText = tests === 1 ? "מבחן מסכם אחד" : `${tests} מבחנים מסכמים`;
+      const total = [topics ? words.left(topics) : "", tests ? (topics ? `ו־${testsText}` : `עוד ${testsText}`) : ""].filter(Boolean).join(" ");
+      const nowDot = m.all.find((t) => t.topic === m.now);
+      const next = nowDot?.group.num ? titleParts(m.now.title)[0] : "";
+      const SHOW = 4;
+      const rows = open
+        .slice(0, SHOW)
+        .map(({ g, left, test }) => {
+          const what = [left ? (left === 1 ? "נושא אחד" : `${left} נושאים`) : "", test ? "מבחן מסכם" : ""].filter(Boolean).join(" + ");
+          return `<li><b>שלב ${g.num}: ${esc(g.stage.title)}</b><span>${esc(what)}</span></li>`;
+        })
+        .join("");
+      const more = open.length - SHOW;
+      return `
+        ${head("מה נשאר עד היעד")}
+        <p class="pr-pop-facts"><b>${esc(total)}</b></p>
+        ${next ? `<p class="pr-pop-facts">הנושא הבא: <b>${esc(next)}</b></p>` : ""}
+        <ul class="pr-goal-list">${rows}</ul>
+        ${more > 0 ? `<p class="pr-pop-facts">${more === 1 ? "ועוד שלב אחד" : `ועוד ${more} שלבים`}</p>` : ""}`;
+    }
+
+    function targetOf(open) {
+      if (!open) return null;
+      if (open.goal) return root.querySelector(".pr-goal");
+      return root.querySelector(open.c != null ? `.pr-check[data-c="${open.c}"]` : `.pr-dot[data-i="${open.i}"]`);
+    }
+
+    // The square whose menu is open gets a black outline (the "now" one has
+    // its ring).
+    function markPicked() {
+      root.querySelectorAll(".pr-dot.is-sel, .pr-check.is-sel").forEach((btn) => btn.classList.remove("is-sel"));
+      const btn = targetOf(state.open);
+      if (btn && !state.open.goal && !btn.classList.contains("is-now")) btn.classList.add("is-sel");
+    }
+
+    // Under its square (over it when there's no room under), the notch at
+    // the square's middle; scrolled into view on a tap.
+    function placePop(scroll) {
+      const btn = targetOf(state.open);
+      if (!btn) {
+        closePop();
+        return;
+      }
+      const box = root.getBoundingClientRect();
+      const sq = btn.getBoundingClientRect();
+      const w = pop.offsetWidth;
+      const h = pop.offsetHeight;
+      const cx = sq.left + sq.width / 2 - box.left;
+      const left = Math.max(4, Math.min(box.width - w - 4, cx - w / 2));
+      const below = sq.bottom - box.top + 14;
+      const above = sq.top - box.top - 14 - h;
+      const up = below + h > box.height && above >= 0;
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(up ? above : below)}px`;
+      pop.style.setProperty("--pr-notch", `${Math.round(Math.max(24, Math.min(w - 24, cx - left)))}px`);
+      pop.classList.toggle("is-up", up);
+      if (scroll) {
+        const at = pop.getBoundingClientRect();
+        if (at.bottom > innerHeight || at.top < 0) pop.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function openPop(open) {
+      if (open.goal) {
+        state.open = open;
+        pop.innerHTML = goalPopHtml();
+        pop.setAttribute("aria-label", "מה נשאר עד היעד");
+        pop.hidden = false;
+        markPicked();
+        placePop(true);
+        return;
+      }
+      const c = open.c != null ? m.checks[open.c] : null;
+      const t = open.c != null ? null : m.all[open.i];
+      if (!c && !t) return;
+      state.open = open;
+      pop.innerHTML = c ? checkPopHtml(c) : topicPopHtml(t);
+      pop.setAttribute("aria-label", c ? `מבחן מסכם, שלב ${c.group.num}` : titleParts(t.topic.title)[0]);
+      pop.hidden = false;
+      markPicked();
+      placePop(true);
+    }
+
+    function closePop(refocus) {
+      if (!state.open) return;
+      const btn = targetOf(state.open);
+      state.open = null;
+      pop.hidden = true;
+      markPicked();
+      if (refocus) btn?.focus();
+    }
+
+    // The subject's sign: a small menu of the others (looked up each time —
+    // the sign is drawn again with the map).
+    const subjMenu = () => root.querySelector(".pr-subj-menu");
+    const subjBtn = () => root.querySelector("button.pr-subj");
+    function setMenu(open) {
+      const menu = subjMenu();
+      if (!menu) return;
+      menu.hidden = !open;
+      subjBtn()?.setAttribute("aria-expanded", String(open));
+    }
+
+    root.addEventListener("click", (e) => {
+      const lookBtn = e.target.closest(".pr-look-btn");
+      if (lookBtn) {
+        const look = lookBtn.dataset.look === "simple" ? "simple" : "drawn";
+        setMenu(false);
+        closePop();
+        if (look === state.look) return;
+        state.look = look;
+        saveLook(look);
+        root.classList.toggle("is-simple", look === "simple");
+        root.querySelectorAll(".pr-look-btn").forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.look === look)));
+        state.w = 0;
+        draw();
+        return;
+      }
+      if (e.target.closest(".pr-goal")) {
+        setMenu(false);
+        if (state.open?.goal) closePop();
+        else openPop({ goal: true });
+        return;
+      }
+      const square = e.target.closest(".pr-dot, .pr-check");
+      if (square) {
+        setMenu(false);
+        const open = square.matches(".pr-check") ? { c: Number(square.dataset.c) } : { i: Number(square.dataset.i) };
+        const href = teacher ? "" : hrefOf(open);
+        if (href) {
+          location.href = href;
+          return;
+        }
+        if (targetOf(state.open) === square) closePop();
+        else openPop(open);
+        return;
+      }
+      if (e.target.closest(".pr-pop-x")) {
+        closePop(true);
+        return;
+      }
+      const send = e.target.closest(".pr-send");
+      if (send) {
+        const t = state.open && m.all[state.open.i];
+        if (t) opts.onSend(t.topic, send);
+        return;
+      }
+      if (e.target.closest(".pr-pop")) return;
+      const subject = e.target.closest(".pr-subj-pick");
+      if (subject) {
+        setMenu(false);
+        if (subject.dataset.subject !== opts.subject) opts.onSubject?.(subject.dataset.subject);
+        return;
+      }
+      if (e.target.closest("button.pr-subj")) {
+        closePop();
+        setMenu(subjMenu().hidden);
+        return;
+      }
+      setMenu(false);
+      closePop();
+    });
+    root.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (state.open) {
+        closePop(true);
+        return;
+      }
+      const menu = subjMenu();
+      if (!menu || menu.hidden) return;
+      setMenu(false);
+      subjBtn()?.focus();
+    });
+    // A tap anywhere else on the page closes the menus.
+    function onOutside(e) {
+      if (!root.isConnected) {
+        document.removeEventListener("click", onOutside);
+        return;
+      }
+      if (root.contains(e.target)) return;
+      setMenu(false);
+      closePop();
+    }
+    document.addEventListener("click", onOutside);
+
+    fitNames(root);
+    document.fonts?.ready.then(() => fitNames(root));
+    let resize = null;
+    if (mapEl) {
+      resize = new ResizeObserver(draw);
+      resize.observe(mapEl);
+      draw();
+    }
+
+    return {
+      destroy() {
+        resize?.disconnect();
+        document.removeEventListener("click", onOutside);
+        host.innerHTML = "";
+      },
+    };
+  }
+
+  window.ProgressRoad = { mount, nextTopic, titleParts };
+})();

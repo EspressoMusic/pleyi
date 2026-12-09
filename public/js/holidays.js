@@ -18,7 +18,7 @@
   const root = document.getElementById("holApp");
   if (!root) return;
 
-  const EN = window.PLEYI_LANG === "en";
+  const EN = (window.PLEYI_LANG || "he") !== "he"; // Spanish too: the English side
   const L = (he, en) => (EN ? en : he);
   const DATA = window.HOLIDAY_WORDS || {};
 
@@ -466,6 +466,13 @@
   // Saved to a linked student's file like any game (points, the teacher's
   // page), and it counts as practice for the daily reminder.
   function recordGame(h, kind, correct, stars) {
+    // 3 stars: "כל הכבוד!!! <name>" with confetti (celebrate.js).
+    if (stars === 3) {
+      window.PleyiCelebrate?.show(
+        [{ icon: "trophy", lead: L("3 כוכבים במשחק", "3 stars in the game"), title: `${h.title} · ${kind === "quiz" ? L("חידון", "Quiz") : L("משחק זיכרון", "Memory game")}` }],
+        { now: true }
+      );
+    }
     window.StudentProgress?.record({
       kind: "game",
       gameId: `holiday-${h.id}-${kind}`,

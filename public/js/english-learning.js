@@ -36,8 +36,6 @@
       huntWords: "המילים של השיעור",
       huntAll: "מצאתם את כולן!",
       huntAllMisses: (n) => `מצאתם את כולן, אבל לחצתם ${n} פעמים על מילה אחרת`,
-      setLetters: "אותיות",
-      setAll: "כל האותיות",
       setLesson: (n) => `תרגול לשיעור ${n}`,
       setLessonKicker: "תרגול לשיעור",
       setTopicAll: "תרגול על כל הנושא",
@@ -102,6 +100,11 @@
       keepGoing: "התחלה טובה — תרגלו שוב ותשתפרו.",
       cheerPerfect: "מושלם",
       cheerGreat: "כל הכבוד",
+      // The "כל הכבוד!!!" card (celebrate.js): what the student did.
+      cheerGrade: (g) => `קיבלת ${g} בתרגיל`,
+      cheerTest: (g) => `קיבלת ${g} במבחן`,
+      cheerDaily: (n) => (n > 1 ? `השלמת את האתגר היומי — ${n} ימים ברצף` : "השלמת את האתגר היומי"),
+      cheerGame: "3 כוכבים במשחק",
       again: "סבב חדש",
       retryMistakes: "לתרגל את הטעויות",
       fixedCount: (f, w, s, t) => `תיקנת ${f} מתוך ${w} טעויות · עכשיו ${s} מתוך ${t} נכונות`,
@@ -128,6 +131,7 @@
       paperSheet: (name) => `דף להורדה ולהדפסה: ${name}`,
       level: (n) => `רמה ${n}`,
       levelName: (n) => ["", "קל", "בינוני", "מתקדם", "מאתגר"][n] || "",
+      doneOf: (done, total) => `${done} מתוך ${total}`,
       readingMeta: (w, q) => `${w} מילים · ${q} שאלות`,
       readingTitle: "קטע קריאה",
       vocabHub: "אוצר מילים לפי נושאים",
@@ -177,11 +181,8 @@
       heQuestionsOff: "הצגת השאלות בעברית",
       dictNone: "עוד אין לנו תרגום למילה הזו.",
       dictFrom: (base) => `צורה של ${base}`,
+      dictRoot: (root) => `מהמילה ${root}`,
       dictMarkNote: "כדי לסמן מילים, כבו את „תרגום מילים”.",
-      wordsBtn: "מצב פירוש מילים",
-      wordsBtnOff: "לחיצה על מילה באנגלית: שומעים אותה ורואים מה היא אומרת",
-      wordsBtnOn: "חזרה לתרגיל",
-      wordsHint: "כדי לענות, לוחצים שוב על „מצב פירוש מילים”.",
       wordLetter: (name) => `האות ${name}`,
       glossary: "מילים חשובות:",
       partMark: (s, t) => `סימון: ${s} מתוך ${t}`,
@@ -275,6 +276,14 @@
       testAskRetake: "בקשת מבחן חוזר",
       testAsked: "ביקשת מבחן חוזר. המורה יחליט אם לפתוח אותו.",
       testDeclined: "המורה לא פתח מבחן חוזר הפעם. אפשר לבקש שוב.",
+      topicTestTitle: "מבחן על כל הנושא",
+      topicTestRules: ["עונים על כל שאלה ועוברים לבאה.", "התשובות נבדקות רק בסוף.", "בסוף תקבלו ציון. אפשר לעשות שוב."],
+      topicTestRulesLinked: ["עונים על כל שאלה ועוברים לבאה.", "התשובות נבדקות רק בסוף.", "בסוף תקבלו ציון, והמורה יראה אותו."],
+      topicTestSub: (n) => `${n} שאלות · בדיקה רק בסוף`,
+      paperTopic: "נושא:",
+      paperName: "שם:",
+      paperGrade: "ציון:",
+      topicTestAgain: "עוד מבחן",
       stageTestOn: "על כל השלב:",
       stageTestRules: ["עונים על כל שאלה ועוברים לבאה.", "התשובות נבדקות רק בסוף.", "את המבחן הזה עושים פעם אחת בלבד."],
       stageTestClock: (m) => `יש ${m} דקות. כשהזמן נגמר, המבחן נשלח.`,
@@ -283,6 +292,7 @@
       testTimeUp: "הזמן נגמר!",
       testClock: "הזמן שנשאר",
       backToMap: "למפה שלי",
+      backToStudentMap: "למפת התלמיד",
       placeTitle: "מבחן מיון",
       placeLead: ["מבחן קצר שמוצא מאיפה להתחיל.", "השאלות מתחילות קלות ונהיות קשות יותר.", "לא יודעים? לוחצים על \"לא יודע\". זה בסדר גמור.", "המבחן נגמר כשהשאלות נהיות קשות מדי."],
       placeLast: (n, title) => `בפעם הקודמת: שלב ${n} – ${title}`,
@@ -474,8 +484,6 @@
       huntWords: "the lesson's words",
       huntAll: "You found them all!",
       huntAllMisses: (n) => `You found them all, but clicked another word ${n} times`,
-      setLetters: "Letters",
-      setAll: "All the letters",
       setLesson: (n) => `Practice for lesson ${n}`,
       setLessonKicker: "Practice for lesson",
       setTopicAll: "Practice on the whole topic",
@@ -540,6 +548,10 @@
       keepGoing: "Good start — practice again to improve.",
       cheerPerfect: "Perfect",
       cheerGreat: "Well done",
+      cheerGrade: (g) => `You scored ${g}`,
+      cheerTest: (g) => `You scored ${g} on the test`,
+      cheerDaily: (n) => (n > 1 ? `You did the daily challenge — ${n} days in a row` : "You did the daily challenge"),
+      cheerGame: "3 stars in the game",
       again: "New round",
       retryMistakes: "Practice my mistakes",
       fixedCount: (f, w, s, t) => `You fixed ${f} of ${w} mistakes · now ${s} of ${t} correct`,
@@ -566,6 +578,7 @@
       paperSheet: (name) => `Sheet to download and print: ${name}`,
       level: (n) => `Level ${n}`,
       levelName: (n) => ["", "Easy", "Medium", "Advanced", "Challenging"][n] || "",
+      doneOf: (done, total) => `${done} of ${total}`,
       readingMeta: (w, q) => `${w} words · ${q} questions`,
       readingTitle: "Reading",
       vocabHub: "Vocabulary by topic",
@@ -615,11 +628,8 @@
       heQuestionsOff: "Show the questions in Hebrew",
       dictNone: "No translation for this word yet.",
       dictFrom: (base) => `A form of ${base}`,
+      dictRoot: (root) => `From the word ${root}`,
       dictMarkNote: "To mark words, turn off \"Translate words\".",
-      wordsBtn: "Word meanings mode",
-      wordsBtnOff: "Click an English word: hear it and see what it means",
-      wordsBtnOn: "Back to the exercise",
-      wordsHint: "To answer, click \"Word meanings mode\" again.",
       wordLetter: (name) => `The letter ${name}`,
       glossary: "Key words:",
       partMark: (s, t) => `Marking: ${s} of ${t}`,
@@ -713,6 +723,14 @@
       testAskRetake: "Ask for a retake",
       testAsked: "You asked for a retake. Your teacher will decide.",
       testDeclined: "Your teacher didn't open a retake this time. You can ask again.",
+      topicTestTitle: "Test on the whole topic",
+      topicTestRules: ["Answer each question and move on to the next.", "The answers are checked only at the end.", "You get a grade at the end. You can take it again."],
+      topicTestRulesLinked: ["Answer each question and move on to the next.", "The answers are checked only at the end.", "You get a grade at the end, and your teacher sees it."],
+      topicTestSub: (n) => `${n} questions · checked only at the end`,
+      paperTopic: "Topic:",
+      paperName: "Name:",
+      paperGrade: "Grade:",
+      topicTestAgain: "Another test",
       stageTestOn: "On the whole stage:",
       stageTestRules: ["Answer each question and move on to the next.", "The answers are checked only at the end.", "You can take this test only once."],
       stageTestClock: (m) => `You have ${m} minutes. When the time is up, the test is handed in.`,
@@ -721,6 +739,7 @@
       testTimeUp: "Time is up!",
       testClock: "Time left",
       backToMap: "Back to my map",
+      backToStudentMap: "Back to the student's map",
       placeTitle: "Placement test",
       placeLead: ["A short test that finds where to start.", "The questions start easy and get harder.", "Don't know? Tap \"I don't know\". That's fine.", "The test ends when the questions get too hard."],
       placeLast: (n, title) => `Last time: stage ${n} – ${title}`,
@@ -1124,7 +1143,32 @@
     }
   }
 
+  // The teacher's look from the diary (?peek=1): the scores stay unsaved.
+  const PEEK = new URLSearchParams(location.search).has("peek");
+  // ...inside the "תצוגה מקדימה" window (peek-window.js), which has no bar
+  // of its own (user, 2026-12-09): the exercise's red X closes the window, in
+  // place of the settings, and its back arrow is gone (is-peek-window).
+  const PEEK_WINDOW =
+    PEEK &&
+    (() => {
+      try {
+        return !!window.frameElement?.closest("dialog");
+      } catch {
+        return false;
+      }
+    })();
+  if (PEEK_WINDOW) document.documentElement.classList.add("is-peek-window");
+
+  function closePeekWindow() {
+    try {
+      window.frameElement.closest("dialog").close();
+    } catch {
+      /* not in the window after all */
+    }
+  }
+
   function saveBest(key, score, total) {
+    if (PEEK) return;
     const all = readBest();
     const prev = all[key];
     if (prev && prev.score / prev.total >= score / total) return;
@@ -1361,8 +1405,9 @@
     // arrow on top (user request, 2026-11-23).
     if (new URLSearchParams(location.search).get("from") === "student") return;
     const bar = $("#engBarBack");
-    const home = window.StudentProgress?.fromLink() ? window.StudentProgress.homeUrl() : null;
-    const label = t(home ? "backToHomework" : "backToSite");
+    const map = mapHome();
+    const home = map || (window.StudentProgress?.fromLink() ? window.StudentProgress.homeUrl() : null);
+    const label = map ? mapLabel() : t(home ? "backToHomework" : "backToSite");
     if (bar) bar.innerHTML = `<a class="eng-back" href="${esc(home || "/")}" aria-label="${esc(label)}" title="${esc(label)}">${ICONS.back}</a>`;
   }
 
@@ -1505,7 +1550,11 @@
     return i >= 0 ? list[i + 1] || null : null;
   }
 
+  // "הנושא הבא" bar at the end of a topic page: removed at the user's request (2026-12-09).
+  const NEXT_TOPIC_ENABLED = false;
+
   function nextTopicHtml(topic) {
+    if (!NEXT_TOPIC_ENABLED) return "";
     const next = nextPathTopic(topic);
     if (!next) return "";
     return `
@@ -1745,7 +1794,8 @@
       const graded = PATH.filter((stage) => stage.level == null);
       const level = (stage) =>
         stage.level ?? (graded.length > 1 ? Math.round((graded.indexOf(stage) * 7) / (graded.length - 1)) : 0);
-      // The stage the placement test said to start in (English only).
+      // The stage the placement test said to start in (a subject's is kept
+      // on this device only).
       if (!SUBJECT) loadPlacementFromFile();
       const placed = placementAvailable() ? placementResult()?.stage : null;
       const stages = path.map(({ stage, stageNum, topics }) => `
@@ -2026,10 +2076,11 @@
   // like the "תרגול לשיעור" notes (2026-12-03, user's ask). The title on
   // top, the icon big, and a pencil at the bottom (or the status, once
   // started). The whole note is its link (.eng-card-link's cover).
-  function noteCardHtml({ cls, attrs, title, icon, status = "", sub = "", extra = "" }) {
+  function noteCardHtml({ cls, attrs, title, icon, status = "", sub = "", extra = "", top = "" }) {
     return `
       <div class="eng-ex-card eng-ex-note ${cls}">
         <a class="eng-ex-note-link eng-card-link" ${attrs}>
+          ${top}
           <span class="eng-ex-title">${title}</span>
           ${icon}
           ${sub}
@@ -2049,8 +2100,19 @@
     });
   }
 
+  // The topic page's games are hidden for now; "נראות" on the home page
+  // (logo-style.js) turns them on in this browser.
+  function gamesShown() {
+    try {
+      return localStorage.getItem("pleyi-show-games") === "1";
+    } catch {
+      return false;
+    }
+  }
+
   // One game: its own note. More: one "games" note that opens the picker.
   function gameCardsHtml(list) {
+    if (!gamesShown()) return "";
     if (list.length < 2) return list.map(gameCardHtml).join("");
     return noteCardHtml({
       cls: "eng-ex-card--game eng-ex-card--games-all",
@@ -2060,8 +2122,13 @@
     });
   }
 
+  // The lesson the student's map opened here (?from=map), if any: closing it
+  // goes back to the map, also after its trivia brought it back.
+  let mapLesson = null;
+
   // Opens a topic's slide lesson (from its card or its "i" dialog).
-  function openTopicLesson(topic, id = topicLessonIds(topic)[0]) {
+  // opts.mapUrl: the lesson came from the student's map (ready-lessons.js).
+  function openTopicLesson(topic, id = topicLessonIds(topic)[0], opts = {}) {
     const raw = window.ReadyLessons?.catalog?.[id];
     window.StudentProgress?.record({
       kind: "lesson",
@@ -2070,7 +2137,7 @@
       itemId: id,
       itemTitle: raw?.namePart || raw?.name || id,
     });
-    if (window.ReadyLessons?.openLesson) window.ReadyLessons.openLesson(id);
+    if (window.ReadyLessons?.openLesson) window.ReadyLessons.openLesson(id, opts);
     else window.location.href = `/services/ready-lessons?lesson=${encodeURIComponent(id)}`;
   }
 
@@ -2088,9 +2155,9 @@
     });
   }
 
-  // A topic's practice in sets (the letters topic): one per lesson's letters,
-  // then "all the letters" for the exercises on every letter. Empty for a
-  // topic without sets.
+  // A topic's practice in sets: #<topic>/set-<id>. Empty for a topic of one
+  // lesson — every topic now (the letters' A–G / H–T / U–Z sets became one
+  // practice page, 2026-12-08).
   const SET_PREFIX = "set-";
   const SET_ALL = "all";
 
@@ -2099,18 +2166,6 @@
   // topic" for the ones that mix its lessons. The lesson's own "practice"
   // button (its last slide) opens its set: #<topic>/set-<lesson id>.
   function practiceSets(topic, practice) {
-    if (topic.sets?.length) {
-      const sets = topic.sets.map((set) => ({
-        id: set.id,
-        lesson: set.lesson,
-        title: `${t("setLetters")} ${loc(set, "title")}`,
-        kicker: t("setLetters"),
-        range: set.id.toUpperCase().replace("-", "–"),
-        list: practice.filter((ex) => ex.set === set.id),
-      }));
-      sets.push({ id: SET_ALL, title: t("setAll"), kicker: t("setAll"), range: "A–Z", list: practice.filter((ex) => !ex.set) });
-      return sets.filter((set) => set.list.length);
-    }
     const lessons = topicLessonIds(topic);
     if (lessons.length < 2 || !practice.some((ex) => ex.lesson)) return [];
     const sets = lessons.map((id, i) => ({
@@ -2128,7 +2183,6 @@
 
   // The set an exercise sits in, by the set's id.
   function setOfExercise(topic, exercise) {
-    if (topic.sets?.length) return exercise.set || SET_ALL;
     if (topicLessonIds(topic).length < 2 || !(topic.exercises || []).some((ex) => ex.lesson)) return "";
     return topicLessonIds(topic).includes(exercise.lesson) ? exercise.lesson : SET_ALL;
   }
@@ -2197,18 +2251,49 @@
         extra: paperBtnHtml(topic, ex),
       });
     };
+    // The topic's practice by level (2026-12-09, the user's pick of the
+    // sticker designs): a label sticker per level with "x of y" done, then
+    // the level's exercises as die-cut stickers — white frame, a little
+    // tilt, a soft shadow; the type's icon and the title. Done: the level's
+    // colour and a gold star. Not done yet: faded gray (a bar under it once
+    // started). The whole sticker opens the exercise.
+    const stickerCard = (ex) => {
+      const status = exerciseStatus(topic, ex, best, started);
+      return `
+        <div class="eng-stk is-${status || "todo"}">
+          <a class="eng-stk-link eng-card-link" href="#${esc(topic.id)}/${esc(ex.id)}">
+            <span class="eng-stk-icon">${ICONS[ex.type] || ({ "word-hunt": ICONS.reading, "mini-read": ICONS.reading, drill: ICONS.letters })[ex.type] || ICONS.pencil}</span>
+            <span class="eng-stk-title">${mixedText(loc(ex, ex.cardTitle ? "cardTitle" : "title"))}</span>
+            ${status ? `<span class="eng-stk-sr">${esc(t(status === "done" ? "statusDone" : "statusProgress"))}</span>` : ""}
+          </a>
+          ${status === "done" ? `<span class="eng-stk-star" aria-hidden="true">${ICONS.star}</span>` : ""}
+          ${paperBtnHtml(topic, ex)}
+        </div>`;
+    };
+    const levelShelves = (list) =>
+      [...new Set(list.map(exerciseLevel))]
+        .sort((a, b) => a - b)
+        .map((level) => {
+          const items = list.filter((ex) => exerciseLevel(ex) === level);
+          return `
+            <div class="eng-stk-level eng-stk-level--${level}">
+              <div class="eng-stk-head">
+                <h3 class="eng-stk-label">${esc(`${t("level", level)} · ${t("levelName", level)}`)}</h3>
+              </div>
+              <div class="eng-stk-grid">${items.map(stickerCard).join("")}</div>
+            </div>`;
+        })
+        .join("");
     // Practice exercises in level order (english-more.js), easiest first.
     const practice = (topic.exercises || [])
       .filter((ex) => ex.type !== "reading" && (ex.type !== "speak" || canListen()))
       .sort((a, b) => exerciseLevel(a) - exerciseLevel(b));
     const grid = (list, more = "") => `<div class="eng-ex-grid eng-ex-notes">${list.map(exerciseCard).join("")}${more}</div>`;
     const step = (body) => `<section class="eng-step">${body}</section>`;
-    // The letters topic's practice sets (A–G, H–T, U–Z, and "all the
-    // letters"): one card each here, its exercises on its own page
-    // (#letters/set-a-g). A set's cards show their short title.
+    // A topic's practice sets: one card each here, its exercises on its own
+    // page (#<topic>/set-<id>). No topic has them now: one practice page.
     const sets = practiceSets(topic, practice);
-    // A lesson's own practice (#<topic>/set-<lesson id>): its set, or the
-    // letters set that teaches its letters.
+    // A lesson's own practice (#<topic>/set-<lesson id>): its set.
     const openSet = setId && sets.find((set) => set.id === setId || set.lesson === setId);
     if (openSet) {
       view.innerHTML = `
@@ -2244,10 +2329,13 @@
     const units = readingUnits(topic);
 
     // A vocabulary topic on the path goes back to the path, not the hub.
-    const backHref = topicGroup(topic) === "vocab" && !PATH.length ? `#${VOCAB_ROUTE}` : "#";
+    // Opened from the student's map or tasks: back there.
+    const toMap = studentHome();
+    const backHref = toMap || (topicGroup(topic) === "vocab" && !PATH.length ? `#${VOCAB_ROUTE}` : "#");
+    const backLabel = toMap ? studentHomeLabel() : t("back");
     const head = `
       <div class="eng-topic-head">
-        <a class="eng-back" href="${backHref}" aria-label="${esc(t("back"))}" title="${esc(t("back"))}">${ICONS.back}</a>
+        <a class="eng-back" href="${esc(backHref)}" aria-label="${esc(backLabel)}" title="${esc(backLabel)}">${ICONS.back}</a>
         <h2 class="font-cartoon eng-topic-heading">${esc(loc(topic, "title"))}</h2>
         ${lang() === "he" && topic.titleEn ? `<p class="eng-topic-heading-en" dir="ltr">${esc(topic.titleEn)}</p>` : ""}
       </div>`;
@@ -2289,15 +2377,16 @@
       ${lessonCard || decks ? step(`${lessonCard}${decks ? `<div class="eng-item-list">${decks}</div>` : ""}`) : ""}
       ${step(
         `<div id="engPractice" class="eng-practice-anchor"></div><div id="engReviewSlot">${reviewStripHtml(topic)}</div>${
-          // The exercise notes with the games' note last among them; a topic
-          // of practice sets (the letters) has its set notes, then the games.
+          // The exercises as stickers by level, then the games' note; a topic
+          // of practice sets has its set notes, then the games.
           setNotes
             ? `${setNotes}${gameCards ? `<div class="eng-practice-games">${grid([], gameCards)}</div>` : ""}`
             : practice.length || gameCards
-              ? grid(practice, gameCards)
+              ? `${levelShelves(practice)}${gameCards ? `<div class="eng-practice-games">${grid([], gameCards)}</div>` : ""}`
               : `<p class="eng-empty">${esc(t("noExercises"))}</p>`
         }`
       )}
+      ${topicTestStepHtml(topic)}
       ${
         TOPIC_READINGS_ENABLED && units.length
           ? step(
@@ -2463,6 +2552,7 @@
   }
 
   function markStarted(topic, ex) {
+    if (PEEK) return;
     const all = readStarted();
     const id = `${topic.id}/${ex.id}`;
     if (all[id]) return;
@@ -2624,9 +2714,9 @@
     if (runner.newRequest) return;
     const { topic } = runner;
     const ex = findExercise(topic, runner.exercise.id) || runner.exercise;
-    // A letters set (`set`) is all its letters already: nothing new to ask for.
+    // A letters drill (`drill`) is the whole ABC already: nothing new to ask for.
     // The three-sentence texts have no AI-made items: the round starts again.
-    if (ex.derived || ex.set || SUBJECT || ex.type === "mini-read") {
+    if (ex.derived || ex.drill || SUBJECT || ex.type === "mini-read") {
       startExercise(topic, ex);
       return;
     }
@@ -2696,7 +2786,7 @@
     if (path === location.pathname && window.ReadyLessons?.resumeLesson) {
       // The lesson was opened here: back to its topic page, with the lesson on top.
       location.hash = hash;
-      window.ReadyLessons.resumeLesson(ret.lessonId, ret.slideIndex);
+      window.ReadyLessons.resumeLesson(ret.lessonId, ret.slideIndex, { mapUrl: mapLesson === ret.lessonId ? mapHome() : null });
       return;
     }
     try {
@@ -2794,6 +2884,7 @@
       copyLink: () => copyLink(`${topic.id}/game-${game.id}`),
       record: (activity) => {
         const run = activeGame;
+        if (activity.stars === 3) cheer({ icon: "trophy", lead: t("cheerGame"), title: loc(game, "title") || game.title });
         window.StudentProgress?.record({ ...activity, topicId: topic.id, topicTitle: topic.title }).then((result) => {
           if (result && run && run === activeGame) showEarned(result);
         });
@@ -2811,6 +2902,8 @@
   }
 
   function toolsHtml() {
+    if (PEEK_WINDOW)
+      return `<button type="button" class="eng-peek-close" id="engPeekClose" aria-label="${esc(t("close"))}" title="${esc(t("close"))}">${ICONS.cross}</button>`;
     const isReading = runner.exercise?.type === "reading";
     const isExam = runner.exercise?.type === "exam";
     const showTranslate = runner.phase === "question" && hasTranslation(runner.exercise);
@@ -2922,6 +3015,7 @@
     const box = $("#engRunnerTools");
     if (!box) return;
     box.innerHTML = toolsHtml();
+    $("#engPeekClose")?.addEventListener("click", closePeekWindow);
     bindSettings();
     $("#engSoundToggle")?.addEventListener("click", () => {
       prefs.sound = !prefs.sound;
@@ -3053,15 +3147,13 @@
     const { topic, exercise } = runner;
     const isReading = exercise.type === "reading";
     wordTap.reset();
-    // The "words" button sits at the end of the progress row (in the title
-    // row when there is no bar), the dots staying in the middle.
-    const words = wordTap.available() ? wordTap.buttonHtml() : "";
-    if (progress && words) progress = `<div class="eng-progress-row">${progress}${words}</div>`;
     view.classList.toggle("is-reading", isReading || exercise.type === "exam");
     setSoft(true);
     const back = runner.review ? runner.review.back : runner.back || `#${topic.id}`;
     const backLabel = inTest()
       ? testBackLabel(runner.review.test)
+      : back === studentHome()
+        ? studentHomeLabel()
       : back === `#${CHAT_ROUTE}`
         ? t("chatBack")
         : back === "#" || back === `#${DAILY_ROUTE}`
@@ -3076,7 +3168,6 @@
             ${runnerSubtitleHtml()}
             ${reviewFromHtml()}
             ${testClockHtml()}
-            ${words && !progress ? words : ""}
           </div>
           <div class="eng-runner-tools" id="engRunnerTools"></div>
         </div>
@@ -3086,13 +3177,14 @@
     // The instructions sit on the page above the card, not inside it — over
     // the progress bar when there is one.
     const instructions = $(".eng-runner-card > .eng-instructions", view);
-    const bar = $(".eng-runner-head > .eng-progress, .eng-runner-head > .eng-progress-row", view);
+    const bar = $(".eng-runner-head > .eng-progress", view);
     if (bar && instructions) bar.before(instructions);
     else if (instructions) view.insertBefore(instructions, instructions.parentElement);
     // A test checks nothing on the way, so its button only confirms.
     if (inTest() && $("#engCheck", view)) $("#engCheck", view).textContent = t("testConfirm");
     mountPlaceSkip(view);
-    $("#engWordsBtn", view)?.addEventListener("click", () => wordTap.toggle());
+    // The question's words open on a click (no button, user 2026-12-08).
+    if (wordTap.available()) wordTap.start();
     renderTools();
     $$(".eng-speak, .eng-word-tap", view).forEach((btn) => {
       btn.addEventListener("click", (e) => {
@@ -3765,12 +3857,11 @@
           const el = e.target.closest?.(".eng-wh-w, .eng-wh-t") || nearestWord(words, e.clientX, e.clientY, TAP_REACH);
           if (!el) return;
           // While hunting, a tap on any other word is a miss, so tapping
-          // every word doesn't win (2026-12-03, user). "מצב פירוש מילים"
-          // only shows what a word means — the lesson's words too.
-          if (el.matches(".eng-wh-t") && !wordTap.on) {
+          // every word doesn't win (2026-12-03, user).
+          if (el.matches(".eng-wh-t")) {
             wordTap.close();
             this.found(q, el);
-          } else if (find && !runner.answered && !wordTap.on) this.miss(el);
+          } else if (find && !runner.answered) this.miss(el);
           else if (el === wordTap.el && $("#engWordPop")) speak(el.textContent);
           else wordTap.open(el);
         });
@@ -5409,8 +5500,8 @@
     const tok = runner.read.tokens[i];
     const phrase = phraseAt(i);
     if (phrase) return phrase;
-    const found = lookup(tok.text);
-    if (found) return { idx: [i], text: tok.text, lines: [found] };
+    const found = lookup(tok.text) || (/\s/.test(tok.text) ? null : wordMeaning(tok.text));
+    if (found?.he) return { idx: [i], text: tok.text, lines: [found] };
     // A marked group of words ("is eating") with no entry of its own: the
     // meaning of each word.
     if (/\s/.test(tok.text)) {
@@ -5420,14 +5511,20 @@
     return { idx: [i], text: tok.text, lines: [] };
   }
 
+  // Under a meaning: the word it is a form of (played → play), or the word a
+  // made-up form was built from (tooths → tooth).
+  function dictNoteHtml(m) {
+    if (m.base) return `<span class="eng-dict-base">${esc(t("dictFrom", m.base))}</span>`;
+    if (m.root) return `<span class="eng-dict-base">${esc(t("dictRoot", m.root))}</span>`;
+    return "";
+  }
+
   function dictBubbleHtml(m) {
     const lines = m.lines.length
       ? m.lines
           .map(
             (l) =>
-              `<p class="eng-dict-he" dir="rtl" lang="he">${l.word ? `<b dir="ltr" lang="en">${esc(l.word)}</b> ` : ""}${esc(l.he || "—")}${
-                l.base ? `<span class="eng-dict-base">${esc(t("dictFrom", l.base))}</span>` : ""
-              }</p>`
+              `<p class="eng-dict-he" dir="rtl" lang="he">${l.word ? `<b dir="ltr" lang="en">${esc(l.word)}</b> ` : ""}${esc(l.he || "—")}${dictNoteHtml(l)}</p>`
           )
           .join("")
       : `<p class="eng-dict-none" dir="auto">${esc(t("dictNone"))}</p>`;
@@ -5500,13 +5597,13 @@
     },
   };
 
-  /* ── "Words" on a question screen: every English word on it — in the
-     question, the instructions and the answers — opens in a bubble when
-     clicked, said aloud with its Hebrew meaning. While
-     it is on, a click on a word (or on an answer that has words) only shows
-     the word; another click on the button goes back to answering. Not in a
-     test or the placement test, nor where the word itself is the question
-     (translate, pick the picture, listen, dictation). ── */
+  /* ── Words on a question screen: every English word of the question and
+     the instructions opens in a bubble when clicked, said aloud with its
+     Hebrew meaning. Always on, with no button and no line under the words
+     (user, 2026-12-08); the answers are never split, so a click on one
+     still answers. Not in a test or the placement test, nor where the word
+     itself is the question (translate, pick the picture, listen,
+     dictation). ── */
 
   const WORDS_OFF_TYPES = ["reading", "exam", "translate", "pick-picture", "listen", "dictation"];
   const WORD_RE = /[A-Za-z]+(?:['’-][A-Za-z]+)*/g;
@@ -5563,21 +5660,50 @@
       const name = LETTER_NAMES[word.toUpperCase()];
       return { he: name ? t("wordLetter", name) : "" };
     }
+    const key = dictKey(word);
+    const made = rootOf(key);
+    if (made) return made;
     const found = lookup(word);
     if (found) return found;
     const own = vocabMeaning(word);
     if (own) return { he: own };
+    // A form of a picture word (tooth → שן): teeth's "שיניים" is the dictionary's.
+    for (const base of baseForms(key)) {
+      const baseHe = vocabMeaning(base);
+      if (baseHe) return { he: baseHe, base };
+    }
     // ice-cream → each part's meaning.
     if (word.includes("-")) {
       const parts = word.split("-").map((part) => lookup(part)?.he || vocabMeaning(part));
       if (parts.every(Boolean)) return { he: parts.join(" ") };
     }
+    // A letter team or an ending on its own ("sh", "ing", the "st" of 1st).
+    if (Object.hasOwn(WORD_PARTS, key)) return { he: WORD_PARTS[key] };
     return { he: "" };
   }
 
-  function wrapWords(root) {
+  /* A made-up form in a question's wrong answers ("tooths", "fiveth",
+     "makking", "dishappy") is in no dictionary: the meaning of the word it
+     was built from, marked "from the word …" (not "a form of", since it
+     isn't one). english-dict.js lists them (ENGLISH_WORD_ROOTS): taking a
+     prefix or an ending off by rule would also turn real words into wrong
+     ones (report → port, unless → less). */
+  const WORD_PARTS = window.ENGLISH_WORD_PARTS || {};
+  const WORD_ROOTS = window.ENGLISH_WORD_ROOTS || {};
+
+  function rootOf(key) {
+    const root = Object.hasOwn(WORD_ROOTS, key) && WORD_ROOTS[key];
+    const he = root && (lookup(root)?.he || vocabMeaning(root));
+    return he ? { he, root } : null;
+  }
+
+  const isBlankEl = (n) => n?.nodeType === 1 && n.matches(".eng-blank, .eng-input-wrap, .eng-tr-blank");
+
+  // `skip`: more elements to leave whole (the answers, on a question screen).
+  function wrapWords(root, skip = "") {
+    const never = skip ? `${WORD_SKIP}, ${skip}` : WORD_SKIP;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: (node) => (/[A-Za-z]/.test(node.data) && !node.parentElement?.closest(WORD_SKIP) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+      acceptNode: (node) => (/[A-Za-z]/.test(node.data) && !node.parentElement?.closest(never) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
     });
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -5586,6 +5712,9 @@
       const frag = document.createDocumentFragment();
       let last = 0;
       for (const m of text.matchAll(WORD_RE)) {
+        // A piece of a word beside its blank ("___og") is not a word.
+        const end = m.index + m[0].length;
+        if (text[m.index - 1] === "_" || text[end] === "_" || (!m.index && isBlankEl(node.previousSibling)) || (end === text.length && isBlankEl(node.nextSibling))) continue;
         if (m.index > last) frag.append(text.slice(last, m.index));
         const span = document.createElement("span");
         span.className = "eng-wt";
@@ -5611,67 +5740,39 @@
       const ex = runner.exercise;
       return !!ex && !SUBJECT && runner.phase === "question" && !inTest() && !runner.review?.placement && !WORDS_OFF_TYPES.includes(ex.type);
     },
-    buttonHtml() {
-      return `<button type="button" class="eng-words-btn" id="engWordsBtn" aria-pressed="false" title="${esc(t("wordsBtnOff"))}"><span>${esc(t("wordsBtn"))}</span></button>`;
-    },
-    // The question card (the question, then its answers), then the
-    // instructions over it.
+    // The question card, then the instructions over it.
     roots() {
       const view = views.exercise();
       if (!view) return [];
       const card = $(".eng-runner-card", view);
       return [card, ...$$(".eng-instructions", view).filter((el) => !card?.contains(el))].filter(Boolean);
     },
-    toggle() {
-      if (this.on) this.stop();
-      else this.start();
-    },
+    // A new question screen: its words open from now on — all but the
+    // answers' (and every other button's), which still answer.
     start() {
       const roots = this.roots();
       if (!roots.length) return;
-      roots.forEach(wrapWords);
+      roots.forEach((root) => wrapWords(root, WORD_ANSWER_SKIP));
       this.on = true;
-      views.exercise().classList.add("is-words");
-      this.mark();
-    },
-    stop() {
-      this.close();
-      this.roots().forEach(unwrapWords);
-      views.exercise()?.classList.remove("is-words");
-      this.on = false;
-      this.mark();
     },
     // The screen is drawn again: the words went with the old one.
     reset() {
       this.close();
       this.on = false;
-      views.exercise()?.classList.remove("is-words");
     },
-    mark() {
-      const btn = $("#engWordsBtn");
-      if (!btn) return;
-      btn.setAttribute("aria-pressed", String(this.on));
-      btn.title = t(this.on ? "wordsBtnOn" : "wordsBtnOff");
-    },
-    // The words on the screen now, in reading order.
-    list() {
-      return this.roots().flatMap((root) => $$(".eng-wt", root).filter((el) => el.getClientRects().length));
-    },
-    // The word a tap opens: the word itself, the nearest word of a tapped
-    // answer, or a word close by on the card. Another button's tap (check,
-    // a speaker) and a key press on an answer stay theirs.
+    // The word a tap opens: the word itself, or a word close by in the same
+    // line of text. Buttons, answers and the typing box stay theirs.
     hit(e) {
       const target = e.target;
       if (!target?.closest) return null;
       const word = target.closest(".eng-wt");
       if (word) return word;
       if (e.type === "click" && !e.detail) return null;
-      if (target.closest(".eng-wh-text")) return null;
-      const answer = answerOf(target);
-      if (answer) return nearestWord($$(".eng-wt", answer), e.clientX, e.clientY);
-      if (target.closest("button, a, input, textarea, select, label, [role='button']")) return null;
+      if (target.closest(`.eng-wh-text, .eng-input-wrap, ${WORD_ANSWER_SKIP}`)) return null;
       if (!this.roots().some((root) => root.contains(target))) return null;
-      return nearestWord(this.list(), e.clientX, e.clientY, TAP_REACH);
+      const line = target.closest("p, li, .eng-instructions");
+      const words = line ? $$(".eng-wt", line).filter((el) => el.getClientRects().length) : [];
+      return words.length ? nearestWord(words, e.clientX, e.clientY, TAP_REACH) : null;
     },
     // `quiet`: shown without saying it (a mouse passing over a word).
     open(el, quiet = false) {
@@ -5691,9 +5792,7 @@
           ${speakBtn(say, "eng-word-pop-say")}
           <span class="eng-word-pop-en" lang="en">${esc(word)}</span>
           <span class="eng-word-pop-sep" aria-hidden="true"></span>
-          <span class="eng-word-pop-he${m.he ? "" : " is-none"}" dir="rtl" lang="he">${esc(m.he || t("dictNone"))}${
-            m.base ? `<span class="eng-dict-base">${esc(t("dictFrom", m.base))}</span>` : ""
-          }</span>
+          <span class="eng-word-pop-he${m.he ? "" : " is-none"}" dir="rtl" lang="he">${esc(m.he || t("dictNone"))}${dictNoteHtml(m)}</span>
         </div>`;
       document.body.appendChild(pop);
       $(".eng-speak", pop)?.addEventListener("click", () => speak(say));
@@ -5719,24 +5818,11 @@
       this.el?.classList.remove("is-on");
       this.el = null;
     },
-    // The student tried to answer: a note at the bottom, and the button
-    // pulses so they see where it is.
-    nudge() {
-      showToast(t("wordsHint"));
-      const btn = $("#engWordsBtn");
-      if (!btn) return;
-      btn.classList.remove("is-nudge");
-      void btn.offsetWidth;
-      btn.classList.add("is-nudge");
-    },
   };
 
-  // An answer on the question card (not a speaker or the word said aloud).
-  const WORD_ANSWER = ".eng-runner-card button, .eng-runner-card label, .eng-runner-card [role='button'], .eng-runner-card .js-answer";
-  function answerOf(el) {
-    const control = el.closest(WORD_ANSWER);
-    return control && !control.matches(".eng-speak, .eng-word-tap") && (control.matches(".js-answer") || $(".eng-wt", control)) ? control : null;
-  }
+  // Never split into words on a question screen: the answers and every
+  // other button, link or box — a click there does its own job.
+  const WORD_ANSWER_SKIP = "button, a, label, input, textarea, select, [role='button'], .js-answer";
 
   /* Questions stage */
 
@@ -6363,10 +6449,29 @@
     return Array.from(text);
   }
 
+  // The "כל הכבוד!!! <name>" card with a lot of confetti (celebrate.js,
+  // user request 2026-12-09); the plain confetti where it isn't loaded.
+  function cheer(item) {
+    if (window.PleyiCelebrate) window.PleyiCelebrate.show([item], { now: true });
+    else launchConfetti();
+  }
+
+  // What the round was, for the card: a reading's or an exam's own title.
+  function cheerTitle() {
+    const ex = runner.exercise;
+    if (!runner.review && ex && (ex.type === "reading" || ex.type === "exam")) return loc(ex, "title") || runnerTitle();
+    return runnerTitle();
+  }
+
   // `slot`: the results block the name goes on top of.
   function celebrate(grade, slot) {
     if (grade < 90) return;
-    launchConfetti();
+    const test = !!runner.review?.test;
+    cheer({
+      icon: grade === 100 ? "trophy" : "star",
+      lead: t(test ? "cheerTest" : "cheerGrade", grade),
+      title: cheerTitle(),
+    });
     window.StudentProgress?.profile().then((student) => {
       const name = String(student?.name || "").trim().split(/\s+/)[0];
       if (!name || !slot?.isConnected || $(".eng-cheer", slot)) return;
@@ -6387,7 +6492,46 @@
     });
   }
 
+  // The student's map (student-portal.js) opens a lesson, an exercise or a
+  // topic here with ?from=map: leaving or finishing it goes back to the map
+  // (user request, 2026-12-09). Null for any other visit.
+  // The map in the teacher's file of a student (admin-students.js) adds
+  // &file=<student id>: back to that file, at the map (user request, 2026-12-09).
+  function mapHome() {
+    const params = new URLSearchParams(location.search);
+    if (params.get("from") !== "map") return null;
+    const file = params.get("file");
+    if (file) return `/admin/students#${encodeURIComponent(file)}/map`;
+    const home = window.StudentProgress?.homeUrl();
+    return home ? `${home}#map` : null;
+  }
+
+  // "למפה שלי" for the student, "למפת התלמיד" for the teacher.
+  function mapLabel() {
+    return t(new URLSearchParams(location.search).get("file") ? "backToStudentMap" : "backToMap");
+  }
+
+  // A task in the student's personal area (student-portal.js) opens its
+  // exercise here with ?from=tasks: leaving or finishing it goes back to the
+  // tasks there, not to the topic's page (user request, 2026-12-09).
+  function tasksHome() {
+    if (new URLSearchParams(location.search).get("from") !== "tasks") return null;
+    return window.StudentProgress?.homeUrl() || null;
+  }
+
+  // Where an exercise's arrow and a topic page's arrow lead back to for a
+  // student who came from their map or their tasks, and its label.
+  function studentHome() {
+    return mapHome() || tasksHome();
+  }
+
+  function studentHomeLabel() {
+    return mapHome() ? mapLabel() : t("backToHomework");
+  }
+
   function homeworkButtonHtml() {
+    const map = mapHome();
+    if (map) return `<a class="btn btn-candy font-cartoon eng-btn-secondary" href="${esc(map)}">${esc(mapLabel())}</a>`;
     const home = window.StudentProgress?.homeUrl();
     return home ? `<a class="btn btn-candy font-cartoon eng-btn-secondary" href="${esc(home)}">${esc(t("backToHomework"))}</a>` : "";
   }
@@ -6434,7 +6578,7 @@
     // A mistakes-only retry is a partial round: only the round it fixed counts.
     if (!isRetry || fixed) saveBest(`${topic.id}/${exercise.id}`, shown.score, shown.total);
     // Exercises built in the browser (english-more.js) have no AI-made items.
-    if (!runner.prepared && !exercise.derived && !exercise.set && exercise.type !== "mini-read") {
+    if (!runner.prepared && !exercise.derived && !exercise.drill && exercise.type !== "mini-read") {
       runner.prepared = true;
       preparePractice(topic, exercise);
     }
@@ -6933,12 +7077,14 @@
   function testHomeOf(test) {
     // The placement test goes back to the path on this page.
     if (test?.placement) return "#";
+    if (test?.topicTest) return `#${test.topicTest.id}`;
     const home = testHome();
     return test?.stage && home !== "#" ? `${home}#map` : home;
   }
 
   function testBackLabel(test) {
     if (test?.placement) return t("back");
+    if (test?.topicTest) return t("backToTopic");
     return t(test?.stage ? "backToMap" : "backToHomework");
   }
 
@@ -6997,11 +7143,17 @@
         ? Math.min(test.kind.size, window.ENGLISH_STAGE_POOL(test.stage, test.kind).length)
         : (test.topics || []).reduce((n, tp) => n + Math.min(test.perTopic || 5, window.ENGLISH_TESTS?.[tp.id]?.length || 0), 0));
     const retake = (test.attempts || []).length > 0;
-    const rules = test.stage ? [...t("stageTestRules"), ...(test.kind.minutes ? [t("stageTestClock", test.kind.minutes)] : [])] : t("testRules");
+    const rules = test.stage
+      ? [...t("stageTestRules"), ...(test.kind.minutes ? [t("stageTestClock", test.kind.minutes)] : [])]
+      : test.topicTest
+        ? t(window.StudentProgress?.key() ? "topicTestRulesLinked" : "topicTestRules")
+        : t("testRules");
+    // The topic test is an exam paper: "name / grade" blanks for an icon.
+    const paper = !!test.topicTest;
     view.innerHTML = `
       ${testHeadHtml(test)}
-      <div class="eng-runner-card eng-review-empty eng-test-intro">
-        <span class="eng-review-empty-icon">${ICONS.exam}</span>
+      <div class="eng-runner-card eng-review-empty eng-test-intro${paper ? " eng-paper" : ""}">
+        ${paper ? paperHeadHtml([t("paperName")], [t("paperGrade")]) : `<span class="eng-review-empty-icon">${ICONS.exam}</span>`}
         ${retake ? `<span class="eng-test-badge">${esc(t("testRetakeBadge"))}</span>` : ""}
         ${testTopicsHtml(test)}
         <p class="eng-test-count">${esc(t("testCount", count))}</p>
@@ -7152,8 +7304,11 @@
       </div>`,
       `<div class="eng-earned" id="engEarned" aria-live="polite">${earnedHtml(runner.earned)}</div>`
     );
+    // The topic test's grade is circled in red on its exam paper.
+    if (review.test.topicTest) $(".eng-runner-card")?.classList.add("eng-paper");
     celebrate(grade, $(".eng-results"));
-    sendTest();
+    if (review.test.topicTest) finishTopicTest(grade);
+    else sendTest();
   }
 
   function sendTest() {
@@ -7280,6 +7435,135 @@
     bindRetake(test);
   }
 
+  /* ── The topic test (#<topic>/topic-test): the last part of every topic's
+     page (2026-12-07, user's ask) — a test on all of the topic, every
+     question of its bank (english-tests.js) in a new order. It runs like a
+     teacher's test (nothing checked on the way, the grade at the end), but
+     anyone can take it, as often as they like. A linked student's grade goes
+     to the file as an exercise of type "topic-test"; the last grade stays on
+     this device, for the topic's note. ── */
+
+  const TOPIC_TEST = "topic-test";
+  const TOPIC_TEST_MIN = 4;
+  const TOPIC_TEST_GRADES_KEY = "pleyi-topic-test-grades";
+
+  function topicTestOf(topic) {
+    const bank = !SUBJECT && topic && window.ENGLISH_TESTS?.[topic.id];
+    if (!bank || bank.length < TOPIC_TEST_MIN) return null;
+    return {
+      id: `${TOPIC_TEST}-${topic.id}`,
+      topicTest: topic,
+      title: t("topicTestTitle"),
+      topics: [{ id: topic.id, title: topic.title }],
+      perTopic: bank.length,
+      allowed: 1,
+      attempts: [],
+    };
+  }
+
+  function topicTestGrades() {
+    try {
+      return JSON.parse(localStorage.getItem(TOPIC_TEST_GRADES_KEY)) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveTopicTestGrade(topicId, grade) {
+    try {
+      localStorage.setItem(TOPIC_TEST_GRADES_KEY, JSON.stringify({ ...topicTestGrades(), [topicId]: grade }));
+    } catch {
+      /* ignore */
+    }
+  }
+
+  /* The topic test looks like an exam paper (2026-12-07, the user's pick of
+     3 designs): lined paper with a red margin, "name / grade" blanks on top,
+     and the grade circled in red, the way a teacher marks it. */
+
+  // The paper's top line: two labels, each with a blank or what fills it.
+  function paperHeadHtml(right, left) {
+    const part = ([label, value]) => `<span>${esc(label)} ${value || `<i class="eng-paper-blank"></i>`}</span>`;
+    return `<span class="eng-paper-head">${part(right)}${part(left)}</span>`;
+  }
+
+  // One note under the practice that opens the test: a paper with the
+  // topic, how many questions, and the last grade once taken.
+  function topicTestStepHtml(topic) {
+    const test = topicTestOf(topic);
+    if (!test) return "";
+    const last = topicTestGrades()[topic.id];
+    const card = noteCardHtml({
+      cls: "eng-ex-card--topic-test",
+      attrs: `href="#${esc(topic.id)}/${TOPIC_TEST}"`,
+      top: paperHeadHtml(
+        [t("paperTopic"), `<b>${esc(loc(topic, "title"))}</b>`],
+        [t("paperGrade"), last == null ? "" : `<span class="eng-paper-grade font-cartoon">${esc(last)}</span>`]
+      ),
+      title: esc(t("topicTestTitle")),
+      icon: "",
+      sub: `<span class="eng-ex-best">${esc(t("topicTestSub", test.perTopic))}</span>`,
+    });
+    return `<section class="eng-step eng-topic-test-step"><div class="eng-ex-grid eng-ex-notes">${card}</div></section>`;
+  }
+
+  function openTopicTest(topic) {
+    ++testToken;
+    runner.review = null;
+    const test = topicTestOf(topic);
+    if (!test) {
+      renderReviewMessage(t("testMissing"), "", `#${topic.id}`, t("testTitle"), t("backToTopic"));
+      return;
+    }
+    const saved = readTestProgress(test);
+    // Finished on this device but the grade never showed: show it now.
+    if (saved && saved.index >= saved.keys.length) {
+      startTest(test, saved);
+      return;
+    }
+    renderTestIntro(test, saved);
+  }
+
+  // The grade is in: keep it, send it to a linked student's file, and offer
+  // another round or the way back to the topic.
+  function finishTopicTest(grade) {
+    const { review } = runner;
+    const test = review.test;
+    const topic = test.topicTest;
+    writeTestProgress(test, null);
+    saveTopicTestGrade(topic.id, grade);
+    const levels = review.items.map((it) => exerciseLevel(it.exercise));
+    const linked = !!window.StudentProgress?.key();
+    const status = $("#engTestStatus");
+    if (status && linked) status.textContent = t("testSaving");
+    window.StudentProgress?.record({
+      kind: "exercise",
+      topicId: topic.id,
+      topicTitle: topic.title,
+      exerciseId: TOPIC_TEST,
+      // The teacher's page is in Hebrew, and its tests list names the topic.
+      exerciseTitle: `${STR.he.topicTestTitle}: ${topic.title}`,
+      type: TOPIC_TEST,
+      level: Math.round(levels.reduce((a, b) => a + b, 0) / Math.max(1, levels.length)) || 1,
+      score: runner.score,
+      total: runner.total,
+      durationSec: Math.round((Date.now() - runner.startedAt) / 1000),
+      mistakes: runner.mistakeLog,
+    })?.then((res) => {
+      if (runner.review !== review || runner.phase !== "results") return;
+      if (res) {
+        runner.earned = res;
+        showEarned(res);
+      }
+      const now = $("#engTestStatus");
+      if (now && linked) now.textContent = res ? t("testSaved") : "";
+    });
+    $("#engTestActions").innerHTML = `
+      <button type="button" class="btn btn-primary btn-candy font-cartoon" id="engTopicTestAgain">${esc(t("topicTestAgain"))}</button>
+      <a class="btn btn-candy font-cartoon eng-btn-secondary" href="#${esc(topic.id)}">${esc(t("backToTopic"))}</a>`;
+    $("#engTopicTestAgain").addEventListener("click", () => startTest(topicTestOf(topic)));
+  }
+
   /* ── The placement test (#placement): finds the stage of the learning
      path (ENGLISH_PATH) to start in. It climbs the road's stages from the
      first, with questions of each stage's test bank (english-tests.js): a
@@ -7296,7 +7580,10 @@
      stage with "מתחילים כאן". ── */
 
   const PLACEMENT_ROUTE = "placement";
-  const PLACEMENT_KEY = "pleyi-placement";
+  // A subject keeps its own result (subject-practice.js sets the area's id).
+  const PLACEMENT_KEY = SUBJECT ? `pleyi-placement-${SUBJECT.id || "subject"}` : "pleyi-placement";
+  // A subject's test asks its practice questions of these kinds.
+  const PLACE_SUBJECT_TYPES = ["choice", "truefalse", "write"];
   const PLACE_PASS = 2;
   const PLACE_SLOTS = [["choice"], ["order", "write"], ["choice"]];
   // The stage the topics page scrolls to once it is drawn.
@@ -7311,15 +7598,44 @@
     return PATH.filter((stage) => !stage.side && !stage.topics.includes("vocabulary"));
   }
 
+  // A topic's questions for the test, as { key, type, item }: English asks
+  // its test bank (english-tests.js), a subject (one whose area has
+  // `placement`, subject-practice.js) its practice questions of the kinds
+  // above, each question once.
+  function placeBank(topicId) {
+    const topic = findTopic(topicId);
+    if (!topic) return [];
+    if (!SUBJECT) {
+      return (window.ENGLISH_TESTS?.[topicId] || []).map((q, i) => {
+        const key = `${topicId}:${i}`;
+        return { key, type: q.type, item: () => testItem(key) };
+      });
+    }
+    const seen = new Set();
+    return (topic.exercises || [])
+      .filter((ex) => PLACE_SUBJECT_TYPES.includes(ex.type))
+      .flatMap((ex) =>
+        (ex.questions || []).map((q, i) => {
+          const id = q.key || JSON.stringify([q.text, q.math, q.answer, q.correct]);
+          if (seen.has(id)) return null;
+          seen.add(id);
+          const key = `${topicId}:${ex.id}:${i}`;
+          return { key, type: ex.type, item: () => ({ id: key, topic, source: ex, exercise: ex, q, item: q }) };
+        })
+      )
+      .filter(Boolean);
+  }
+
   // The stages the test asks about: all of the road's but the last.
   function placementStages() {
     return roadStages()
       .slice(0, -1)
-      .filter((stage) => stage.topics.some((id) => findTopic(id) && window.ENGLISH_TESTS?.[id]?.length));
+      .filter((stage) => stage.topics.some((id) => placeBank(id).length));
   }
 
   function placementAvailable() {
-    return !SUBJECT && !!window.ENGLISH_TESTS && placementStages().length > 0;
+    const ready = SUBJECT ? !!SUBJECT.placement : !!window.ENGLISH_TESTS;
+    return ready && placementStages().length > 0;
   }
 
   function readPlacement() {
@@ -7423,21 +7739,18 @@
   function placementItem(place) {
     const stage = place.stages[place.stage];
     if (!stage) return null;
-    const keys = (fit) =>
-      stage.topics
-        .filter((id) => findTopic(id))
-        .flatMap((id) => (window.ENGLISH_TESTS?.[id] || []).map((q, i) => (fit(q) ? `${id}:${i}` : "")))
-        .filter((key) => key && !place.asked.has(key));
+    const bank = stage.topics.flatMap((id) => placeBank(id)).filter((entry) => !place.asked.has(entry.key));
     const types = PLACE_SLOTS[place.slot] || ["choice"];
-    let pool = keys((q) => types.includes(q.type));
-    if (!pool.length) pool = keys((q) => q.type === "choice");
-    if (!pool.length) pool = keys(() => true);
-    const fresh = pool.filter((key) => !place.stageTopics.has(key.split(":")[0]));
-    const key = shuffle(fresh.length ? fresh : pool)[0];
-    if (!key) return null;
-    place.asked.add(key);
-    place.stageTopics.add(key.split(":")[0]);
-    return testItem(key);
+    let pool = bank.filter((entry) => types.includes(entry.type));
+    if (!pool.length) pool = bank.filter((entry) => entry.type === "choice");
+    if (!pool.length) pool = bank;
+    const topicOf = (entry) => entry.key.split(":")[0];
+    const fresh = pool.filter((entry) => !place.stageTopics.has(topicOf(entry)));
+    const entry = shuffle(fresh.length ? fresh : pool)[0];
+    if (!entry) return null;
+    place.asked.add(entry.key);
+    place.stageTopics.add(topicOf(entry));
+    return entry.item();
   }
 
   // After every answer: a stage is passed with two right, missed with two
@@ -7555,7 +7868,8 @@
     }
     const all = place.passed >= place.stages.length;
     const lead = all ? t("placeAll") : place.passed ? t("placeKnown", place.passed) : t("placeFromStart");
-    const home = window.StudentProgress?.homeUrl();
+    // The student's map is English's road.
+    const home = !SUBJECT && window.StudentProgress?.homeUrl();
     renderRunnerShell(`
       <div class="eng-results eng-place-results">
         <div class="eng-grade">
@@ -7580,10 +7894,11 @@
   }
 
   // A linked student's result goes to the file once; a failed send can be
-  // sent again.
+  // sent again. The file keeps English's only (lib/student-progress.js): a
+  // subject's stays on this device.
   function sendPlacement() {
     const { review } = runner;
-    if (!window.StudentProgress?.isLinked()) return;
+    if (SUBJECT || !window.StudentProgress?.isLinked()) return;
     const place = review.placement;
     const send = (runner.placeSend ||= { state: "idle" });
     if (send.state === "idle" || send.state === "failed") {
@@ -7786,7 +8101,7 @@
       </div>`,
       `<div class="eng-earned" id="engEarned" aria-live="polite">${earnedHtml(runner.earned)}</div>`
     );
-    if (!again) launchConfetti();
+    if (!again) cheer({ icon: "flame", lead: t("cheerDaily", view.streak) });
     $("#engDailyMore").addEventListener("click", () => startDaily({ keys: daily.keys, before: view }));
   }
 
@@ -9835,7 +10150,7 @@
       return;
     }
     // A teacher's task sends #placement/placement.
-    if (topicId === PLACEMENT_ROUTE && !SUBJECT) {
+    if (topicId === PLACEMENT_ROUTE && (!SUBJECT || placementAvailable())) {
       if (gameLessonReturn) forgetLessonReturn();
       showView("exercise");
       openPlacement();
@@ -9919,6 +10234,14 @@
       requestAnimationFrame(() => $("#engPractice")?.scrollIntoView({ block: "start" }));
       return;
     }
+    // The test on all of the topic, from the last note on its page.
+    if (topic && exerciseId === TOPIC_TEST) {
+      if (gameLessonReturn) forgetLessonReturn();
+      showView("exercise");
+      openTopicTest(topic);
+      window.scrollTo({ top: 0 });
+      return;
+    }
     const exercise = findExercise(topic, exerciseId);
     const game = !exercise && findGame(topic, exerciseId);
     // A lesson task's link (#<topic>/lesson-<id>): the topic's page with the
@@ -9934,7 +10257,9 @@
       renderTopic(topic);
       dockBack();
       window.scrollTo({ top: 0 });
-      openTopicLesson(topic, lessonId);
+      // The lesson the student's map opened: closing it goes back to the map.
+      if (!again && mapHome()) mapLesson = lessonId;
+      openTopicLesson(topic, lessonId, { mapUrl: mapLesson === lessonId ? mapHome() : null });
       return;
     }
     // Leaving a game that came from a lesson drops the way back to it.
@@ -9942,7 +10267,8 @@
 
     if (topic && exercise) {
       showView("exercise");
-      runner.back = exerciseBack(topic, exercise);
+      // The exercise the student's map or tasks opened: its arrow goes back there.
+      runner.back = (!again && studentHome()) || exerciseBack(topic, exercise);
       startExercise(topic, exercise);
     } else if (topic && game) {
       showView("exercise");
@@ -10027,37 +10353,24 @@
       wordTap.reset();
       route();
     });
-    // "Words" is on: a click on a word opens it, and a click on an answer
-    // that has words isn't an answer now. A click on such an answer away
-    // from its words, or on the open word of an answer again, is a try to
-    // answer: a note says how. Buttons with no English words (check, next,
-    // the speakers) still work.
+    // A click on a word of the question opens it (again: says it again).
+    // The answers and the other buttons have no words, so they still work.
     document.addEventListener(
       "click",
       (e) => {
         if (!wordTap.on || !e.target.closest) return;
         const word = wordTap.hit(e);
-        if (word) {
-          e.preventDefault();
-          e.stopPropagation();
-          if (word !== wordTap.el) wordTap.open(word);
-          else {
-            speak(isLoneLetter(word.textContent) ? word.textContent.toUpperCase() : word.textContent);
-            if (answerOf(word)) wordTap.nudge();
-          }
-          return;
-        }
-        if (answerOf(e.target)) {
-          e.preventDefault();
-          e.stopPropagation();
-          wordTap.nudge();
-        }
+        if (!word) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (word !== wordTap.el) wordTap.open(word);
+        else speak(isLoneLetter(word.textContent) ? word.textContent.toUpperCase() : word.textContent);
       },
       true
     );
-    // A tap away from the words closes the bubble; "Words" stays on.
+    // A tap away from the words closes the bubble.
     document.addEventListener("pointerdown", (e) => {
-      if (!$("#engWordPop") || e.target.closest?.("#engWordPop, .eng-wt, #engWordsBtn, [data-words-area]")) return;
+      if (!$("#engWordPop") || e.target.closest?.("#engWordPop, .eng-wt, [data-words-area]")) return;
       if (!(wordTap.on && wordTap.hit(e))) wordTap.close();
     });
     window.addEventListener("resize", () => wordTap.place());
@@ -10068,7 +10381,7 @@
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && $("#engDictPop")) dict.close();
-      if (e.key === "Escape" && wordTap.on) wordTap.stop();
+      if (e.key === "Escape" && $("#engWordPop")) wordTap.close();
     });
     // Re-render on language switch. An exercise in progress keeps its place
     // instead of restarting; screens holding the student's own input (typed

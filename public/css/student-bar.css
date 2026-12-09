@@ -1,140 +1,159 @@
-/* The bar of squares glued to the bottom of a student's own page
-   (student-bar.js): the flame, the map, the student's own area (a round
-   button raised out of the bar, in the middle), the prizes and the
-   books. Each square has its name under it. Loaded by the student's page
-   and by the library pages that show the bar (?from=student). */
+/* The bar glued to the bottom of a student's own page (student-bar.js):
+   the leaderboard, the student's own area (in the middle, the same size as the
+   others) and the map — the flame and the prizes with ALL_TABS. Since
+   2026-12-09 (the user's ask "בסגנון מדבקות") each one is a die-cut
+   sticker, like the student file's top buttons: a coloured sticker with a
+   white frame, a soft shadow and a little tilt, the picture with its name
+   under it inside. Fixed colours, so the text stays black in every theme.
+   Loaded by the student's page and by the library pages that show the bar
+   (?from=student). */
 
 .stu-side-tiles {
+  --bar-b: 5px;
   position: fixed;
   z-index: 130;
   inset-inline: 0;
   bottom: 0;
   display: flex;
-  justify-content: space-around;
-  gap: 4px;
+  align-items: stretch;
+  justify-content: center;
+  gap: 14px;
   margin: 0;
-  padding: 7px max(8px, calc((100% - 520px) / 2)) calc(6px + env(safe-area-inset-bottom, 0px));
+  padding: 8px max(10px, calc((100% - 520px) / 2)) calc(8px + env(safe-area-inset-bottom, 0px));
   border: 0;
-  border-top: 3px solid var(--ink);
+  border-top: var(--bar-b) solid var(--ink);
   border-radius: 0;
   background: var(--memyellow);
   box-shadow: 0 -4px 0 rgba(0, 0, 0, 0.12);
 }
 
+/* A sticker: its colour (--stk) by the square inside it; orange for the
+   flame (and the old library). */
 .stu-top-item {
+  --stk: #ffd8a8;
+  position: relative;
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 3px;
   min-width: 0;
-  max-width: 110px;
-  padding: 0;
-  border: 0;
-  background: none;
+  max-width: 140px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px 6px 7px;
+  border: 5px solid #fff;
+  border-radius: 16px;
+  background: var(--stk);
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
   font: inherit;
   color: #000;
   text-decoration: none;
   cursor: pointer;
+  rotate: 2deg;
+  transition: scale 0.15s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
+.stu-top-item:nth-child(2) {
+  rotate: -2deg;
+}
+
+.stu-top-item:nth-child(3) {
+  rotate: -2.5deg;
+}
+
+.stu-top-item:nth-child(4) {
+  rotate: 1.5deg;
+}
+
+.stu-top-item:nth-child(5) {
+  rotate: -1.5deg;
+}
+
+/* The leaderboard: violet, so the golden cup shows on it. */
+.stu-top-item:has(.stu-board-tile) {
+  --stk: #d0bfff;
+}
+
+.stu-top-item:has(.stu-map-tile) {
+  --stk: #a5d8ff;
+}
+
+.stu-top-item:has(.stu-prizes-tile) {
+  --stk: #fcc2d7;
+}
+
+.stu-top-item:has(.stu-class-tile) {
+  --stk: #b2f2bb;
+}
+
 .stu-top-label {
-  font-size: 0.85rem;
+  font-size: 1.02rem;
   font-weight: 900;
-  line-height: 1.1;
+  line-height: 1.15;
   text-align: center;
   white-space: nowrap;
 }
 
-/* The square of what's open now: pressed in. */
-.stu-top-item.is-on .stu-daily-tile {
-  transform: translate(2px, 2px);
-  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.12), 1px 1px 0 0 rgba(0, 0, 0, 0.85);
-}
-
-.stu-top-item.is-on .stu-top-label {
-  text-decoration: underline 3px;
-  text-underline-offset: 4px;
-}
-
-.stu-daily-tile.stu-map-tile {
-  background: linear-gradient(165deg, #e2f4ff, #8fd0ff);
-}
-
-.stu-daily-tile.stu-prizes-tile {
-  background: linear-gradient(165deg, #ffdbe5, #ff9fbb);
-}
-
-.stu-daily-tile.stu-library-tile {
-  background: linear-gradient(165deg, #fff7a8, #ffd23f);
-}
-
+/* The picture: no frame of its own, the sticker is the frame. */
 .stu-daily-tile {
   position: relative;
   display: grid;
   place-items: center;
-  width: min(46px, 100%);
+  width: 38px;
   aspect-ratio: 1;
   padding: 0;
-  border: 2.5px solid var(--ink);
-  border-radius: 14px;
-  background: linear-gradient(165deg, #ffd08a, #ff9440);
-  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.12), 3px 3px 0 0 rgba(0, 0, 0, 0.85);
-  color: var(--ink);
-  cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-/* A shine on the top of each square. */
-.stu-daily-tile::before {
-  content: "";
-  position: absolute;
-  top: 3px;
-  inset-inline: 5px;
-  height: 36%;
-  border-radius: 10px 10px 40% 40%;
-  background: linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
-  pointer-events: none;
+  border: 0;
+  background: none;
+  color: var(--ink, #000);
 }
 
 .stu-daily-tile > svg {
-  position: relative;
-  width: 70%;
-  height: 70%;
-  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-@media (hover: hover) {
-  .stu-top-item:not(.is-on):hover .stu-daily-tile {
-    transform: translateY(-2px) rotate(-4deg);
-  }
+/* The sticker of what's open now: straight, an ink ring, its name
+   underlined. */
+.stu-top-item.is-on {
+  rotate: 0deg;
+  box-shadow: 0 0 0 3px var(--ink, #000), 2px 4px 8px rgba(0, 0, 0, 0.28);
+}
 
-  .stu-top-item:hover .stu-daily-tile > svg {
-    transform: scale(1.1);
+.stu-top-item.is-on .stu-top-label {
+  text-decoration: underline 3px;
+  text-underline-offset: 3px;
+}
+
+/* Hover grows the sticker (no shadow change); a tap presses it. */
+@media (hover: hover) {
+  .stu-top-item:hover {
+    scale: 1.06;
   }
+}
+
+.stu-top-item:active {
+  scale: 0.96;
 }
 
 .stu-top-item:focus-visible {
-  outline: none;
-}
-
-.stu-top-item:focus-visible .stu-daily-tile {
   outline: 3px dashed var(--ink);
   outline-offset: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stu-daily-tile,
-  .stu-daily-tile > svg {
+  .stu-top-item {
     transition: none;
   }
 }
 
 .stu-daily-tile-check {
   position: absolute;
-  top: -7px;
-  left: -7px;
+  top: -10px;
+  left: -12px;
   display: grid;
   place-items: center;
   width: 20px;
@@ -150,72 +169,35 @@
   height: 12px;
 }
 
-/* The class's square. */
-.stu-daily-tile.stu-class-tile {
-  background: linear-gradient(165deg, #d9f7e6, #86e0ae);
-}
-
-/* The middle: the student's own area — a round button raised above the
-   bar, in a bump of the bar's yellow. It takes no more room in the bar than
-   a square (the margin), so the labels stay in one line. The bump's
-   numbers follow the bar's 3px border + 7px padding on top. */
-.stu-home-item {
-  --hs: 62px;
-  position: relative;
-}
-
-.stu-home-item::before {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  left: 50%;
-  top: calc(30px - var(--hs));
-  width: calc(var(--hs) + 16px);
-  height: calc(var(--hs) + 16px);
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  background: var(--memyellow);
-  box-shadow: 0 -4px 0 rgba(0, 0, 0, 0.12);
-  transform: translateX(-50%);
-  clip-path: inset(-6px -6px 53px -6px);
-  pointer-events: none;
-}
-
-.stu-daily-tile.stu-home-tile {
-  z-index: 1;
-  top: -8px;
-  flex-shrink: 0;
-  width: var(--hs);
-  margin-top: calc(46px - var(--hs));
-  border-width: 3px;
-  border-radius: 50%;
-  background: linear-gradient(165deg, #c8f7f0, #3cc9b9);
-}
-
-.stu-home-tile::before {
-  top: 4px;
-  inset-inline: 12px;
-  border-radius: 50% 50% 40% 40%;
+/* The middle: the student's own area — a teal sticker, the same size as
+   the others and level with them (the user's ask, 2026-12-09: no bigger,
+   raised middle one). */
+.stu-top-item.stu-home-item {
+  --stk: #96f2d7;
 }
 
 .stu-home-tile > .stu-top-dot {
-  top: 0;
-  inset-inline-end: 0;
+  top: -4px;
+  inset-inline-end: -6px;
 }
 
-/* A narrow phone: smaller names, so the five stay apart. */
+/* A narrow phone: smaller names, so the stickers stay apart. */
 @media (max-width: 360px) {
   .stu-side-tiles {
-    gap: 0;
-    padding-inline: 2px;
+    gap: 8px;
+    padding-inline: 6px;
   }
 
-  .stu-home-item {
-    --hs: 54px;
+  .stu-top-item {
+    padding-inline: 3px;
+  }
+
+  .stu-daily-tile {
+    width: 34px;
   }
 
   .stu-top-label {
-    font-size: 0.68rem;
+    font-size: 0.88rem;
   }
 }
 
@@ -244,7 +226,7 @@ body > .stu-side-tiles {
 }
 
 html.has-stu-bar body {
-  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
 }
 
 html.has-stu-bar.eng-runner-open body {
