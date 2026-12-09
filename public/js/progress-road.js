@@ -445,9 +445,13 @@
         const done = stage.side ? sideDone(topic) : topic.status === "done";
         // Its number: along the road, 1 to the last; an island counts its own from 1.
         const num = stage.side ? group.topics.length + 1 : ++onRoad;
-        const dot = { topic, i: all.length, num, score, kind, now: isNow, done, stars: starsFor(score), group, mini };
-        // In its land's colour once done; faded gray until then.
-        dot.color = isNow ? NOW_TILE : done ? group.tile : TODO_TILE;
+        // Coloured once the student finished its lesson (every one seen) or
+        // has a score in it, not only once all of it is done (the user's ask,
+        // 2026-12-09); faded gray until then.
+        const learned = !mini && (topic.lessons || []).length > 0 && topic.lessons.every((lesson) => lesson.seen);
+        const lit = done || learned || score != null;
+        const dot = { topic, i: all.length, num, score, kind, now: isNow, done, lit, stars: starsFor(score), group, mini };
+        dot.color = isNow ? NOW_TILE : lit ? group.tile : TODO_TILE;
         group.topics.push(dot);
         all.push(dot);
       });
@@ -569,7 +573,7 @@
 
   function dotLabel(t) {
     const [name, en] = titleParts(t.topic.title);
-    const state = t.now ? "כאן עכשיו" : t.done ? "הושלם" : "עוד לא הושלם";
+    const state = t.now ? "כאן עכשיו" : t.done ? "הושלם" : t.lit ? "בדרך" : "עוד לא הושלם";
     return `נושא ${t.num}: ${name}${en ? ` ${en}` : ""} — ${state}, ${t.stars === 1 ? "כוכב אחד" : `${t.stars} כוכבים`} מתוך 3`;
   }
 
@@ -577,7 +581,7 @@
   // stars. `name` stands in for the topic's own (the side stages drop the
   // stage's word in front).
   function dotHtml(t, style = "", name = titleParts(t.topic.title)[0]) {
-    const state = t.now ? "is-now" : t.done ? "is-done" : "is-todo";
+    const state = t.now ? "is-now" : t.lit ? "is-done" : "is-todo";
     const tilt = t.i % 2 ? "-2.5deg" : "2.5deg";
     return `<button type="button" class="pr-dot ${state}" data-i="${t.i}" style="--pr-tile:${t.color};--pr-tilt:${tilt};${style}" aria-label="${esc(dotLabel(t))}">
         <span class="pr-dot-num" aria-hidden="true">${t.num}</span>
