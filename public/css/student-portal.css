@@ -292,21 +292,60 @@ body.stu-body {
   white-space: nowrap;
 }
 
-/* A gold star stuck on the done sticker's corner, with its own white edge. */
+/* Gold stars stuck on the done sticker's corner, each with its own white
+   edge: one to three by the grade (2026-12-11), fanned out, the middle one
+   bigger and higher. */
 .stu-ex-star {
   position: absolute;
   top: -16px;
   inset-inline-end: -14px;
   z-index: 2;
-  width: 34px;
-  height: 34px;
+  display: flex;
+  align-items: flex-start;
   filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.3));
   pointer-events: none;
 }
 
 .stu-ex-star svg {
-  width: 100%;
-  height: 100%;
+  display: block;
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+.stu-ex-star--2 svg,
+.stu-ex-star--3 svg {
+  width: 29px;
+  height: 29px;
+}
+
+.stu-ex-star--2 svg + svg,
+.stu-ex-star--3 svg + svg {
+  margin-inline-start: -5px;
+}
+
+.stu-ex-star--2 svg:first-child {
+  rotate: -12deg;
+}
+
+.stu-ex-star--2 svg:last-child {
+  rotate: 12deg;
+}
+
+.stu-ex-star--3 svg:first-child {
+  rotate: -16deg;
+  translate: 0 7px;
+}
+
+.stu-ex-star--3 svg:last-child {
+  rotate: 16deg;
+  translate: 0 7px;
+}
+
+.stu-ex-star--3 svg:nth-child(2) {
+  width: 36px;
+  height: 36px;
+  translate: 0 -3px;
 }
 
 .stu-ex-star path {
@@ -2489,8 +2528,8 @@ button.stu-finish-cup:focus-visible {
 }
 
 /* ── "טבלת השיאים" (#board): the class leaderboard (leaderboard.js /
-   leaderboard.css) in a soft blue box; its rows, tabs and box tinted,
-   never white, each with the hard shadow. ── */
+   leaderboard.css). No box round it (the user's ask, 2026-12-11): the
+   students' stickers sit right on the page, under the tabs. ── */
 
 .stu-board {
   display: flex;
@@ -2498,11 +2537,11 @@ button.stu-finish-cup:focus-visible {
   gap: 14px;
   max-width: 520px;
   margin: 8px auto 0;
-  padding: 14px 14px 16px;
-  border: 2.5px solid var(--ink);
-  border-radius: 18px;
-  background: #d6ebff;
-  box-shadow: 4px 5px 0 0 var(--ink);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
   color: var(--ink);
 }
 
@@ -2511,25 +2550,302 @@ button.stu-finish-cup:focus-visible {
   box-shadow: 3px 4px 0 0 var(--ink);
 }
 
+/* The gap between the stickers is wider than their shadows, so a board
+   cut to whole rows shows no edge of the next one (fitWholeRows). */
 .stu-board .lb-list {
-  gap: 10px;
-}
-
-.stu-board .lb-row {
-  background: #e0fbf8;
-  box-shadow: 3px 4px 0 0 var(--ink);
-}
-
-.stu-board .lb-row.is-me {
-  background: var(--memyellow);
+  gap: 18px;
 }
 
 .stu-board .lb-board {
-  padding: 0 4px 4px 0;
+  padding: 4px 10px 10px;
 }
 
 .stu-board .lb-rules {
   text-align: start;
+}
+
+/* ── "המדבקות שלי" under the leaderboard (2026-12-10): a sticker for every
+   "כל הכבוד!!!" — die-cut like the tasks (.stu-ex-card): a white frame, a
+   little tilt, a soft shadow, the kind's colour. Fixed colours, so the
+   text stays black in every theme. ── */
+
+/* No box round it either (2026-12-11): the stickers sit on the page. */
+.stu-cheers {
+  max-width: 520px;
+  margin: 22px auto 0;
+  padding: 0;
+  color: var(--ink);
+}
+
+.stu-cheers-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: clamp(1.25rem, 5.4vw, 1.5rem);
+  font-weight: 900;
+  color: #000;
+}
+
+/* The title itself a die-cut sticker, like the ones below it: a white
+   frame, a little tilt, a soft shadow; no count (the user's ask,
+   2026-12-11). */
+.stu-cheers-sticker {
+  display: inline-block;
+  padding: 4px 18px 6px;
+  border: 4px solid #fff;
+  border-radius: 14px;
+  background: #ffd23f;
+  color: #000;
+  line-height: 1.2;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  rotate: -2deg;
+}
+
+/* Every row of stickers one height, so the scroll goes row by row. */
+.stu-cheer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 16px 12px;
+  margin: 0;
+  padding: 6px 10px 14px;
+  list-style: none;
+}
+
+.stu-cheer {
+  --stk: #ffec99;
+  display: block;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  padding: 0;
+  border: 5px solid #fff;
+  border-radius: 18px;
+  background: var(--stk);
+  color: #000;
+  text-align: center;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  rotate: 2deg;
+  transition: scale 0.15s ease;
+  animation: stu-cheer-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) calc(var(--i, 0) * 45ms) both;
+}
+
+.stu-cheer:nth-child(4n + 2) {
+  rotate: -2.5deg;
+}
+
+.stu-cheer:nth-child(4n + 3) {
+  rotate: -1.5deg;
+}
+
+.stu-cheer:nth-child(4n) {
+  rotate: 2.5deg;
+}
+
+.stu-cheer:hover {
+  scale: 1.05;
+}
+
+/* The sticker is only its picture (2026-12-11, cheer-art.js); a tap
+   opens what it was for. */
+.stu-cheer-btn {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 7%;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+}
+
+.stu-cheer-btn:focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 3px;
+}
+
+.stu-cheer-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Its window: the sticker big, then what it was for, where and when. */
+.stu-cheer-big {
+  display: grid;
+  place-items: center;
+  width: 136px;
+  aspect-ratio: 1;
+  padding: 12px;
+  box-sizing: border-box;
+  border: 6px solid #fff;
+  border-radius: 24px;
+  background: var(--stk);
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  rotate: -3deg;
+}
+
+.stu-cheer-why {
+  margin: 8px 0 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.stu-cheer-where {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.stu-cheer-when {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--body);
+}
+
+.stu-cheer-icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+}
+
+.stu-cheers-more {
+  display: block;
+  margin: 16px auto 0;
+  padding: 8px 20px;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  background: #e0fbf8;
+  color: #000;
+  font: inherit;
+  font-weight: 900;
+  box-shadow: 3px 4px 0 0 var(--ink);
+  cursor: pointer;
+  transition: scale 0.15s ease;
+}
+
+.stu-cheers-more:hover {
+  scale: 1.05;
+}
+
+.stu-cheers-more[hidden] {
+  display: none;
+}
+
+/* None yet: one faded gray sticker that says how to get them. */
+.stu-cheers-empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 330px;
+  margin: 14px auto 4px;
+  padding: 12px 14px;
+  border: 5px solid #fff;
+  border-radius: 18px;
+  background: #e3e7e8;
+  color: #3d4548;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  rotate: -1.5deg;
+}
+
+.stu-cheers-empty p {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+@keyframes stu-cheer-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stu-cheer {
+    animation: none;
+  }
+}
+
+/* Half the screen each (2026-12-11): the board, its rows scrolling inside
+   under the week / all-time tabs, and the stickers, scrolling inside too —
+   one above the other, side by side on a wide screen. The height is set by
+   fitBoardSplit() (student-portal.js); never a scrollbar. Each scroll area
+   is cut to whole rows (fitWholeRows) and snaps row by row, so a sticker
+   is never cut at the edge (the user's ask, 2026-12-11). */
+
+.stu-board-split {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 520px;
+  height: calc(100dvh - 220px);
+  margin: 8px auto 0;
+}
+
+.stu-board-split > .stu-board,
+.stu-board-split > .stu-cheers {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.stu-board-split .stu-board-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.stu-board-split .lb-board,
+.stu-board-split .stu-cheers-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+.stu-board-split .lb-row,
+.stu-board-split .stu-cheer {
+  scroll-snap-align: start;
+}
+
+/* Stop at every student. Not on the stickers: the two in a row lean
+   differently, so a stop at each would stop twice on one row. */
+.stu-board-split .lb-row {
+  scroll-snap-stop: always;
+}
+
+.stu-board-split .lb-board::-webkit-scrollbar,
+.stu-board-split .stu-cheers-body::-webkit-scrollbar {
+  display: none;
+}
+
+.stu-board-split .stu-cheers-title {
+  flex: none;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 900px) {
+  .stu-board-split {
+    flex-direction: row;
+    max-width: var(--container-wide);
+  }
 }
 
 /* A tile per stage, each in its own color: the number in a dashed circle
@@ -3066,14 +3382,141 @@ button.stu-finish-cup:focus-visible {
   }
 }
 
-/* ── Tests: a box of their own above the homework. ── */
-.stu-test .stu-hw-title {
-  font-size: 1.08rem;
+/* ── The title over the tests and the homework: no marker (the user's
+   ask, 2026-12-11), but not plain either — the site's title look: the
+   rounded Fredoka letters, yellow, in a thick ink outline, a little tilted
+   (the user's ask, 2026-12-11). ── */
+.stu-tasks-title {
+  font-family: var(--title-font, "Fredoka"), var(--font-sans);
+  font-size: clamp(1.9rem, 7.5vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-align: center;
+  paint-order: stroke fill;
+  -webkit-text-stroke: min(0.28em, 12px) var(--ink);
+  -webkit-text-fill-color: var(--memyellow);
+  color: var(--memyellow);
+  rotate: -1.5deg;
 }
 
-.stu-test .stu-hw-badge svg {
-  width: 17px;
-  height: 17px;
+/* ── Tests: special stickers above the homework (2026-12-11) — the same
+   white die-cut frame as the exercise stickers, in a warm gold. Still: no
+   shine, no sparkles, no moving light (the user's ask, 2026-12-11). ── */
+.stu-tests-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 26px 20px;
+  margin: 0 0 18px;
+  padding: 16px 6px 6px;
+  list-style: none;
+}
+
+.stu-test-stk {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 1 340px;
+  min-height: 88px;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border: 5px solid #fff;
+  border-radius: 18px;
+  background: #ffdf7e;
+  color: #000;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 5px 10px rgba(0, 0, 0, 0.3);
+  rotate: -2deg;
+  transition: scale 0.15s ease;
+}
+
+.stu-test-stk:nth-child(2n) {
+  rotate: 1.5deg;
+}
+
+.stu-test-stk:hover,
+.stu-test-stk:has(.stu-test-name:focus-visible) {
+  scale: 1.05;
+}
+
+.stu-test-stk:has(.stu-test-name:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.stu-test-stk.is-late {
+  box-shadow: 0 0 0 2.5px var(--stu-late), 2px 5px 10px rgba(0, 0, 0, 0.3);
+}
+
+.stu-test-icon {
+  flex: none;
+  display: flex;
+}
+
+.stu-test-icon svg {
+  width: 50px;
+  height: 50px;
+}
+
+.stu-test-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* The name's link stretches over the whole sticker. */
+.stu-test-name {
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.2;
+  color: inherit;
+  text-decoration: none;
+  text-wrap: balance;
+}
+
+a.stu-test-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 13px;
+}
+
+.stu-test-name:focus-visible {
+  outline: none;
+}
+
+.stu-test-action {
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .stu-test-stk {
+    flex-basis: 380px;
+    min-height: 96px;
+  }
+
+  .stu-test-name {
+    font-size: 1.4rem;
+  }
+
+  .stu-test-icon svg {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stu-test-stk {
+    transition: none;
+  }
 }
 
 /* Small chips under the name: the date ("late") or the grade, and the
@@ -3118,10 +3561,6 @@ button.stu-finish-cup:focus-visible {
 .stu-test-chip.is-grade b {
   font-size: 1rem;
   color: var(--stu-done);
-}
-
-.stu-test-chip.stu-test-note {
-  background: #dff7f5;
 }
 
 .stu-test .stu-btn svg {

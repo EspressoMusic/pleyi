@@ -534,6 +534,12 @@ body:has(.modal-overlay:not(.hidden), .lesson-player:not(.hidden), [aria-modal="
   background: color-mix(in srgb, var(--memteal, #00e5cc) 45%, #fff);
 }
 
+/* Search window title: plain text, no marker. */
+.site-search .site-search-key {
+  padding: 0;
+  background: none;
+}
+
 .site-search-close {
   flex-shrink: 0;
   position: relative;

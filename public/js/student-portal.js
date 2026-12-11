@@ -110,6 +110,21 @@
     return DUE_DATES && !hw.doneAt && !!hw.dueDate && hw.dueDate < todayKey();
   }
 
+  // A task the teacher sent for 24 hours / two days (`expiresAt`): the
+  // server leaves it out once its time passed; this hides it on a page that
+  // stayed open.
+  function hwExpired(hw) {
+    return !!hw.expiresAt && Date.parse(hw.expiresAt) <= Date.now();
+  }
+
+  // "נעלם בעוד 5 שעות", on an open task with a time limit.
+  function expireLeftText(hw) {
+    const ms = Date.parse(hw.expiresAt) - Date.now();
+    if (hw.doneAt || !(ms > 0)) return "";
+    const h = Math.ceil(ms / 3600e3);
+    return ms < 3600e3 ? "נעלם בעוד פחות משעה" : h === 2 ? "נעלם בעוד שעתיים" : `נעלם בעוד ${h} שעות`;
+  }
+
   // The level an exercise type stands for, the same as english-more.js: the
   // number on the card's notebook.
   const TYPE_LEVEL = { choice: 1, match: 1, picture: 1, "pick-picture": 1, translate: 1, listen: 2, truefalse: 2, order: 2, letters: 2, "find-error": 2, "sentence-choice": 2, speak: 2, write: 3, dictation: 3 };
@@ -120,6 +135,20 @@
 
   // The gold star stuck on a done sticker, as on the topic page.
   const DONE_STAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8L12 2.8Z"/></svg>`;
+
+  // A done task gets one to three stars by its grade (the user's ask,
+  // 2026-12-11), as on the progress map: 3 from 90%, 2 from 70%, else 1.
+  // A lesson has no grade: seen is all of it, so 3.
+  function doneStars(hw) {
+    if (!(hw.total > 0)) return hw.type === "lesson" ? 3 : 1;
+    const pct = (hw.score / hw.total) * 100;
+    return pct >= 90 ? 3 : pct >= 70 ? 2 : 1;
+  }
+
+  function doneStarsHtml(hw) {
+    const n = doneStars(hw);
+    return `<span class="stu-ex-star stu-ex-star--${n}" aria-hidden="true">${DONE_STAR.repeat(n)}</span>`;
+  }
 
   // A task is a die-cut sticker, as the exercises on the topic page
   // (english-learning.js stickerCard; the user's ask, 2026-12-09): the
@@ -134,17 +163,21 @@
     const set = hw.type === "set";
     const locked = isLocked(hw);
     const done = !!hw.doneAt;
+    const left = hw.expiresAt ? expireLeftText(hw) : "";
     const tag = locked
       ? `<span class="stu-ex-tag is-locked">${ICONS.lock}<span>${esc(opensLabel(hw.opensOn))}</span></span>`
       : late
         ? `<span class="stu-ex-tag is-late">${ICONS.clock}<span>באיחור</span></span>`
-        : "";
+        : left
+          ? `<span class="stu-ex-tag is-late">${ICONS.clock}<span>${esc(left)}</span></span>`
+          : "";
     const level = lesson ? "lesson" : set ? 1 : TYPE_LEVEL[hw.type] || 1;
     const icon = lesson ? TASK_ICONS.lesson : set ? TASK_ICONS.set : exerciseIcon(level);
     const total = set ? (hw.items || []).length : 0;
     const did = set ? (hw.parts || []).length : 0;
     const progress = set && !done && !locked && did ? `<span class="stu-ex-sub">${did} מתוך ${total} תרגילים</span>` : "";
-    const doneSr = done ? `<span class="stu-ex-sr">${lesson ? " (צפית)" : " (בוצע)"}</span>` : "";
+    const stars = done ? doneStars(hw) : 0;
+    const doneSr = done ? `<span class="stu-ex-sr">${lesson ? " (צפית)" : ` (בוצע, ${stars === 1 ? "כוכב אחד" : `${stars} כוכבים`})`}</span>` : "";
     const title = locked
       ? `<span class="stu-ex-title">${esc(hw.exerciseTitle)}</span>`
       : `<a class="stu-ex-title" href="${esc(exerciseUrl(hw))}">${esc(hw.exerciseTitle)}${doneSr}</a>`;
@@ -156,7 +189,7 @@
           ${title}
           ${progress}
         </span>
-        ${done ? `<span class="stu-ex-star" aria-hidden="true">${DONE_STAR}</span>` : ""}
+        ${done ? doneStarsHtml(hw) : ""}
       </li>`;
   }
 
@@ -486,9 +519,51 @@
     return DUE_DATES && testIsOpen(test) && !test.attempts?.length && !!test.dueDate && test.dueDate < todayKey();
   }
 
-  // A test card says little: its name, one small chip (the date, or the
-  // grade once handed in) and the teacher's word in a bubble. The topics
-  // show inside the test.
+  // The test's picture, drawn as the progress map's drawings (progress-
+  // road.js CHEST; the user's ask, 2026-12-11): flat colours, no ink, a
+  // light edge and a shade side, a soft shadow under it. A clipboard with a
+  // test on it — open: empty boxes and a pencil; handed in: every box ticked.
+  function testArt(done) {
+    const rows = [18.5, 27.5, 36.5]
+      .map(
+        (y) => `<rect x="36" y="${y}" width="6.5" height="6.5" rx="1.4" fill="#fff" stroke="#8a96a1" stroke-width="1.6"/>
+      <path d="M18 ${y + 3.2}h14" stroke="#c9d0d6" stroke-width="2.6" stroke-linecap="round"/>${
+        done ? `<path d="m37.4 ${y + 3.4} 1.9 1.9 3.9-4.1" fill="none" stroke="#2fb344" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>` : ""
+      }`
+      )
+      .join("");
+    const pencil = done
+      ? ""
+      : `<g transform="translate(46 39) rotate(30)">
+        <rect x="-3.2" y="-22" width="6.4" height="5.5" rx="1.6" fill="#ff8fab"/>
+        <rect x="-3.2" y="-17.5" width="6.4" height="3" fill="#c9d0d6"/>
+        <rect x="-3.2" y="-14.5" width="6.4" height="16.5" fill="#ffb800"/>
+        <rect x="-3.2" y="-22" width="2.2" height="24" fill="#fff" opacity=".45"/>
+        <rect x="1" y="-22" width="2.2" height="24" fill="#000" opacity=".15"/>
+        <path d="M-3.2 2 0 9.4 3.2 2z" fill="#f4d3ad"/>
+        <path d="M-1.2 6.6 0 9.4 1.2 6.6z" fill="#3d3d3d"/>
+      </g>`;
+    return `<svg viewBox="0 0 60 60" aria-hidden="true" focusable="false">
+      <ellipse cx="30" cy="56.6" rx="22" ry="2.6" fill="#000" opacity=".13"/>
+      <rect x="9" y="8" width="42" height="47" rx="5" fill="#c98a4b"/>
+      <rect x="14" y="14" width="32" height="36" rx="2.5" fill="#fffdf5"/>
+      ${rows}
+      <path d="M11.8 13v37" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
+      <path d="M30 8h16a5 5 0 0 1 5 5v37a5 5 0 0 1-5 5H30z" fill="#000" opacity=".14"/>
+      <rect x="21" y="3.5" width="18" height="10" rx="3" fill="#ffc93c"/>
+      <path d="M23.5 6h5" stroke="#fff" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M30 3.5h6a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-6z" fill="#000" opacity=".16"/>
+      <circle cx="30" cy="8.5" r="1.9" fill="#6b4a1e"/>
+      ${pencil}
+    </svg>`;
+  }
+
+  // A test is a special sticker (the user's ask, 2026-12-11): warm gold, so
+  // it stands out from the exercise stickers — no shine, no sparkles and no
+  // moving light at all (the user's ask, 2026-12-11). It says little: its name
+  // and one small chip (the date, or the grade once handed in) — no
+  // teacher's note on it (the user's ask, 2026-12-11). Open, the whole
+  // sticker leads into the test; the topics show inside it.
   function testCard(test) {
     const attempts = test.attempts || [];
     const last = attempts[attempts.length - 1];
@@ -505,48 +580,37 @@
         : DUE_DATES && test.dueDate
           ? `<span class="stu-test-chip">${ICONS.calendar}עד ${esc(new Date(y, m - 1, d).toLocaleDateString("he-IL", { day: "numeric", month: "long" }))}</span>`
           : "";
-    const note = open && test.note ? `<span class="stu-test-chip stu-test-note">${ICONS.bubble}${esc(test.note)}</span>` : "";
+    const title = open
+      ? `<a class="stu-test-name" href="${esc(testUrl(test))}">${esc(test.title)}<span class="stu-ex-sr"> (${last ? "מבחן חוזר" : "התחלת המבחן"})</span></a>`
+      : `<span class="stu-test-name">${esc(test.title)}</span>`;
     const action = open
-      ? `<a class="btn btn-primary btn-candy stu-btn" href="${esc(testUrl(test))}">${last ? "מבחן חוזר" : "התחלה"}${ICONS.go}</a>`
+      ? ""
       : test.retakeAt
         ? `<span class="stu-test-asked">ביקשת מבחן חוזר</span>`
         : `<button type="button" class="btn btn-candy stu-btn stu-btn--again" data-retake="${esc(test.id)}">בקשת מבחן חוזר</button>`;
     return `
-      <li class="stu-hw stu-test${open ? "" : " is-done"}${late ? " is-late" : ""}">
-        <span class="stu-hw-badge" aria-hidden="true">${open ? ICONS.test : ICONS.check}</span>
-        <div class="stu-hw-body">
-          <span class="stu-hw-title">${esc(test.title)}</span>
-          ${chip || note ? `<span class="stu-test-meta">${chip}${note}</span>` : ""}
-        </div>
-        <div class="stu-hw-action">${action}</div>
+      <li class="stu-test-stk${open ? "" : " is-done"}${late ? " is-late" : ""}">
+        <span class="stu-test-icon" aria-hidden="true">${testArt(!open)}</span>
+        <span class="stu-test-text">
+          ${title}
+          ${chip ? `<span class="stu-test-meta">${chip}</span>` : ""}
+        </span>
+        ${action ? `<span class="stu-test-action">${action}</span>` : ""}
       </li>`;
   }
 
-  function testsHtml(student) {
-    const list = sortedTests(student.tests || []);
-    if (!list.length) return "";
-    return boxHtml("", list.filter(testIsOpen).length, `<ol class="stu-hw-list">${list.map(testCard).join("")}</ol>`);
+  // On this computer only (never the live site): a test among the tasks
+  // when the teacher sent none, to see how a test looks (the user's ask,
+  // 2026-12-11). Remove once a real test is there to look at.
+  function demoTest(student) {
+    if ((student.tests || []).length) return;
+    student.tests = [
+      { id: "demo", title: "מבחן: am, is, are", topics: [], dueDate: "", note: "", assignedAt: new Date().toISOString(), allowed: 1, attempts: [], retakeAt: null },
+    ];
   }
 
-  /* ── The tasks tab: the homework, and the tests when the teacher sent
-     any — each straight on the page, no box: a title with how many are
-     left, then a row for each. ── */
-
-  function boxHtml(title, left, details, extra = "") {
-    // No title (the tests and the homework, 2026-12-09): just the rows,
-    // straight on the page.
-    if (!title) return `<section class="stu-box stu-box--plain${extra ? ` ${extra}` : ""}">${details}</section>`;
-    // No "how many left" pill — only a "done" mark once nothing is left.
-    const count = left ? "" : `<span class="stu-box-count is-done">${ICONS.check}הכול בוצע</span>`;
-    return `
-      <section class="stu-box${extra ? ` ${extra}` : ""}">
-        <div class="stu-box-head">
-          <h2 class="stu-box-title"><span class="stu-key">${esc(title)}</span></h2>
-          ${count}
-        </div>
-        ${details}
-      </section>`;
-  }
+  /* ── The tasks tab: under one title, the tests when the teacher sent
+     any, then the homework (tasksHtml). ── */
 
   function bindTasks() {
     app.querySelectorAll("[data-retake]").forEach((btn) =>
@@ -613,13 +677,21 @@
   }
 
   function tasksHtml(student) {
-    const list = sorted(student.homework || []);
-    const left = list.filter((hw) => !hw.doneAt).length;
-    const locked = lockedTasks(student.homework || []);
-    // The homework sits under the tests, when the teacher sent any; with no
-    // homework, one line.
-    const homework = list.length
-      ? boxHtml("", left, `<ul class="stu-ex-grid">${list.map(homeworkCard).join("")}</ul>`, "stu-box--ex")
+    const all = (student.homework || []).filter((hw) => !hwExpired(hw));
+    const list = sorted(all);
+    const tests = sortedTests(student.tests || []);
+    const locked = lockedTasks(all);
+    // One title over everything the teacher left (the user's ask,
+    // 2026-12-11): the tests first, as rows, then the homework stickers.
+    // With nothing at all, one line and no title.
+    const homework = list.length || tests.length
+      ? `<section class="stu-box stu-box--ex stu-box--tasks">
+          <div class="stu-box-head">
+            <h2 class="stu-box-title stu-tasks-title">מטלות שהמורה השאיר</h2>
+          </div>
+          ${tests.length ? `<ul class="stu-tests-list">${tests.map(testCard).join("")}</ul>` : ""}
+          ${list.length ? `<ul class="stu-ex-grid">${list.map(homeworkCard).join("")}</ul>` : ""}
+        </section>`
       : `<section class="stu-box stu-box--plain stu-box--empty">
           <p class="stu-box-none">${locked.length ? "אין משימות פתוחות היום" : "המורה לא השאיר משימות בינתיים"}</p>
         </section>`;
@@ -635,7 +707,6 @@
     return `
       ${liveHtml()}
       ${newClassHtml(student)}
-      ${testsHtml(student)}
       ${homework}
       ${soon}
       ${newPrizeHtml(student)}
@@ -1382,23 +1453,252 @@
      all-time tabs and the rows; StudentProgress.leaderboard() loads them). ── */
 
   function boardHtml() {
+    // TEMP (localhost only, 2026-12-11): a button to see the "כל הכבוד!!!" card.
+    const cheerTry = BOARD_DEMO
+      ? `<button type="button" class="stu-cheers-more" id="stuCheerTry" style="margin:0 auto 16px;background:#ffd23f">הדגמה: כל הכבוד</button>`
+      : "";
+    // Half the screen each (user request, 2026-12-11): the board on top (on
+    // a wide screen, beside), its rows scrolling inside; the stickers below.
     return `
-      <section class="stu-board" aria-label="טבלת השיאים">
-        <div class="stu-board-list" id="stuBoard"><p class="lb-empty">טוען את הטבלה…</p></div>
-        ${window.Leaderboard?.rulesHtml() || ""}
-      </section>`;
+      ${cheerTry}
+      <div class="stu-board-split" id="stuBoardSplit">
+        <section class="stu-board" aria-label="טבלת השיאים">
+          <div class="stu-board-list" id="stuBoard"><p class="lb-empty">טוען את הטבלה…</p></div>
+        </section>
+        <section class="stu-cheers" aria-labelledby="stuCheersTitle">
+          <h2 class="stu-cheers-title" id="stuCheersTitle"><span class="stu-cheers-sticker">המדבקות שלי</span></h2>
+          <div class="stu-cheers-body" id="stuCheers"></div>
+          <dialog class="stu-dlg" id="stuCheerDlg" aria-labelledby="stuCheerDlgTitle"></dialog>
+        </section>
+      </div>`;
+  }
+
+  // The two halves fill the screen between their top and the bar of squares.
+  function fitBoardSplit() {
+    const split = document.getElementById("stuBoardSplit");
+    if (!split) return;
+    const bar = document.querySelector(".stu-side-tiles");
+    const top = split.getBoundingClientRect().top + window.scrollY;
+    const room = window.innerHeight - top - (bar ? bar.getBoundingClientRect().height : 100) - 20;
+    split.style.height = `${Math.max(room, 440)}px`;
+    fitBoardRows();
+  }
+
+  // Whole rows only (user's ask, 2026-12-11): a scroll area is cut to the
+  // number of rows that fit in it, and its scroll snaps row by row (CSS), so
+  // no sticker is ever cut at its edge. Rows are one height (leaderboard.css,
+  // the stickers' grid), measured by layout, so the tilt doesn't count.
+  function fitWholeRows(scroller, selector) {
+    if (!scroller) return;
+    scroller.style.flex = "";
+    scroller.style.height = "";
+    scroller.style.scrollPaddingTop = "";
+    const items = [...scroller.querySelectorAll(selector)];
+    const room = scroller.clientHeight;
+    if (!items.length || scroller.scrollHeight <= room) return;
+    const tops = [...new Set(items.map((el) => el.offsetTop))].sort((a, b) => a - b);
+    const rowH = Math.max(...items.filter((el) => el.offsetTop === tops[0]).map((el) => el.offsetHeight));
+    const pitch = tops.length > 1 ? tops[1] - tops[0] : rowH;
+    const last = items[items.length - 1];
+    const padTop = tops[0];
+    const padBottom = Math.max(0, scroller.scrollHeight - last.offsetTop - last.offsetHeight);
+    const rows = Math.max(1, Math.floor((room - padTop - padBottom - rowH) / pitch) + 1);
+    scroller.style.flex = "none";
+    scroller.style.height = `${padTop + (rows - 1) * pitch + rowH + padBottom}px`;
+    scroller.style.scrollPaddingTop = `${padTop}px`;
+    scroller.dataset.rowPitch = pitch;
+    rowByRowWheel(scroller);
+  }
+
+  // A mouse wheel jumps past rows even with scroll-snap-stop, so a wheel
+  // turn here moves exactly one row (a trackpad: a row every 280 ms).
+  // Touch scrolling is the browser's own, snapping row by row (CSS).
+  function rowByRowWheel(scroller) {
+    if (scroller.dataset.wheelRows) return;
+    scroller.dataset.wheelRows = "1";
+    let last = 0;
+    scroller.addEventListener(
+      "wheel",
+      (e) => {
+        const pitch = Number(scroller.dataset.rowPitch);
+        if (!pitch || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+        e.preventDefault();
+        const now = Date.now();
+        if (now - last < 280) return;
+        last = now;
+        scroller.scrollBy({ top: Math.sign(e.deltaY) * pitch, behavior: "smooth" });
+      },
+      { passive: false }
+    );
+  }
+
+  function fitBoardRows() {
+    fitWholeRows(document.querySelector("#stuBoard .lb-board"), ".lb-row");
+    fitWholeRows(document.getElementById("stuCheers"), ".stu-cheer");
+  }
+
+  window.addEventListener("resize", fitBoardSplit);
+
+  // The student's own row in the middle of the board's scroll.
+  function showMyRow(box) {
+    const scroller = box.querySelector(".lb-board");
+    const me = scroller?.querySelector(".lb-row.is-me");
+    if (!me) return;
+    const offset = me.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+    scroller.scrollTop = Math.max(0, offset - (scroller.clientHeight - me.offsetHeight) / 2);
   }
 
   // A newer render (a hash change, a live update) drops an older load.
   let boardRun = 0;
 
+  /* ── TEMP demo (localhost only, never the live site, 2026-12-11): a full
+     class board and a sheet of stickers, to see how they look. Remove with
+     the button above once real ones are there. ── */
+  const BOARD_DEMO = ["localhost", "127.0.0.1"].includes(location.hostname);
+
+  const DEMO_CLASS = [
+    ["דוד לוי", 340, 2150],
+    ["יונתן כהן", 295, 1980],
+    ["איתן מזרחי", 210, 1720],
+    ["משה פרץ", 185, 1410],
+    ["עידו ביטון", 150, 1260],
+    ["יהודה אברהם", 120, 990],
+    ["בנימין דהן", 95, 870],
+    ["שמואל אזולאי", 60, 540],
+    ["אליה פרידמן", 35, 310],
+  ];
+
+  const DEMO_CHEERS = [
+    { icon: "star", lead: "ציון 100", title: "צבעים · רמה 1" },
+    { icon: "book", lead: "סיימת את השיעור", title: "מספרים 1–10" },
+    { icon: "trophy", lead: "3 כוכבים במשחק", title: "חנוכה · חידון" },
+    { icon: "flag", lead: "סיימת את הנושא", title: "חיות" },
+    { icon: "medal", lead: "קיבלת תעודה חדשה", title: "שלב 1 במפה" },
+    { icon: "flame", lead: "האתגר היומי", title: "5 ימים ברצף" },
+    { icon: "star", lead: "ציון 95", title: "משפחה · רמה 2" },
+    { icon: "book", lead: "סיימת את השיעור", title: "אותיות A–Z" },
+    { icon: "trophy", lead: "3 כוכבים במשחק", title: "זיכרון מילים" },
+    { icon: "star", lead: "ציון 90", title: "מבחן בגדים" },
+  ];
+
+  function demoBoard(data) {
+    const me = data?.rows?.find((row) => row.isMe) || { name: "תלמיד לדוגמה", isMe: true };
+    const stats = (i) => ({ finished: 60 - i * 5, rounds: 24 - i * 2, practiceSec: (300 - i * 25) * 60, games: 12 - i });
+    const rows = DEMO_CLASS.map(([name, week, total], i) => ({ name, week, total, isMe: false, stats: stats(i) }));
+    rows.splice(2, 0, { ...me, week: 250, total: 1850, stats: me.stats || stats(2) });
+    const day = 86400000;
+    const cheers = DEMO_CHEERS.map((cheer, i) => ({ ...cheer, at: new Date(Date.now() - i * day).toISOString() }));
+    return { ...(data || {}), rows, cheers: data?.cheers?.length ? data.cheers : cheers };
+  }
+
+  let demoCheerTurn = 0;
+
+  function bindCheerTry() {
+    document.getElementById("stuCheerTry")?.addEventListener("click", () => {
+      const progress = window.StudentProgress;
+      const record = progress?.recordCheers;
+      // A try: not kept as a sticker in the file.
+      if (progress) progress.recordCheers = () => {};
+      try {
+        window.PleyiCelebrate?.show([DEMO_CHEERS[demoCheerTurn++ % DEMO_CHEERS.length]], { now: true });
+      } finally {
+        if (progress) progress.recordCheers = record;
+      }
+    });
+  }
+
   async function bindBoard() {
     const run = ++boardRun;
     const box = document.getElementById("stuBoard");
-    const data = await window.StudentProgress?.leaderboard();
+    if (BOARD_DEMO) bindCheerTry();
+    let data = await window.StudentProgress?.leaderboard();
     if (run !== boardRun || !box?.isConnected) return;
-    if (data && window.Leaderboard) window.Leaderboard.bind(box, data.rows);
+    if (BOARD_DEMO) data = demoBoard(data);
+    fitBoardSplit();
+    // Every draw (a tab switch too): whole rows, the student's own row in
+    // the middle.
+    const onDraw = () => {
+      fitWholeRows(box.querySelector(".lb-board"), ".lb-row");
+      showMyRow(box);
+    };
+    if (data && window.Leaderboard) window.Leaderboard.bind(box, data.rows, { onDraw });
     else box.innerHTML = `<p class="lb-empty">לא הצלחנו לטעון את הטבלה. בדקו את החיבור ונסו שוב.</p>`;
+    bindCheers(data?.cheers || null);
+    fitWholeRows(document.getElementById("stuCheers"), ".stu-cheer");
+  }
+
+  /* ── "המדבקות שלי" under the leaderboard (user request, 2026-12-10): a
+     sticker for every "כל הכבוד!!!" the student got (celebrate.js → the
+     file's `cheers`, newest first). A sticker is only its picture, every
+     one different (the user's ask, 2026-12-11; cheer-art.js); a tap opens
+     a small window with what it was for, where and when. ── */
+
+  // All of them at once: they scroll inside their half of the screen. Only
+  // the first ones pop in one after another.
+  const CHEERS_POP = 24;
+
+  function cheerDate(iso) {
+    const date = new Date(iso);
+    return isNaN(date) ? "" : date.toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jerusalem" });
+  }
+
+  // The n-th sticker counted from the student's first, so it keeps its
+  // picture when new ones come (the list is newest first).
+  function cheerHtml(cheer, i, total) {
+    const n = total - 1 - i;
+    const lead = cheer.lead || cheer.title;
+    const sub = cheer.lead ? cheer.title : "";
+    return `
+      <li class="stu-cheer" style="--i:${Math.min(i, CHEERS_POP)};--stk:${window.CheerArt?.color(n) || "#ffec99"}">
+        <button type="button" class="stu-cheer-btn" data-cheer="${i}" aria-label="${esc(sub ? `${lead} — ${sub}` : lead)}">${window.CheerArt?.svg(n, "stu-cheer-art") || ""}</button>
+      </li>`;
+  }
+
+  // The window a tap opens: the sticker big, what it was for, where, when.
+  function cheerInfoHtml(cheer, n) {
+    const lead = cheer.lead || cheer.title;
+    const sub = cheer.lead ? cheer.title : "";
+    const date = cheerDate(cheer.at);
+    return `
+      <div class="stu-dlg-body stu-sticker-info stu-cheer-info">
+        <div class="stu-dlg-head">
+          <button type="button" class="stu-dlg-close" data-close aria-label="סגירה">${ICONS.close}</button>
+        </div>
+        <span class="stu-cheer-big" style="--stk:${window.CheerArt?.color(n) || "#ffec99"}">${window.CheerArt?.svg(n, "stu-cheer-art") || ""}</span>
+        <p class="stu-cheer-why">קיבלת אותה על</p>
+        <h2 class="stu-dlg-title" id="stuCheerDlgTitle"><span class="stu-key"><bdi dir="auto">${esc(lead)}</bdi></span></h2>
+        ${sub ? `<p class="stu-cheer-where"><bdi dir="auto">${esc(sub)}</bdi></p>` : ""}
+        ${date ? `<p class="stu-cheer-when">${esc(date)}</p>` : ""}
+      </div>`;
+  }
+
+  function bindCheers(cheers) {
+    const box = document.getElementById("stuCheers");
+    if (!box) return;
+    if (!cheers) {
+      box.closest(".stu-cheers")?.remove();
+      return;
+    }
+    if (!cheers.length) {
+      box.innerHTML = `
+        <div class="stu-cheers-empty">
+          <svg class="stu-cheer-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STICKER_ART.star}</svg>
+          <p>עוד אין מדבקות.</p>
+        </div>`;
+      return;
+    }
+    box.innerHTML = `<ul class="stu-cheer-grid" id="stuCheerGrid">${cheers.map((cheer, i) => cheerHtml(cheer, i, cheers.length)).join("")}</ul>`;
+    const dialog = document.getElementById("stuCheerDlg");
+    if (!dialog) return;
+    box.querySelector("#stuCheerGrid").addEventListener("click", (e) => {
+      const i = Number(e.target.closest("[data-cheer]")?.dataset.cheer);
+      if (!cheers[i]) return;
+      dialog.innerHTML = cheerInfoHtml(cheers[i], cheers.length - 1 - i);
+      dialog.showModal();
+    });
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog || e.target.closest("[data-close]")) dialog.close();
+    });
   }
 
   /* ── "My prizes": the certificates, then the stickers. A sticker the
@@ -1747,7 +2047,10 @@
       }
       const data = await res.json();
       if (!data.ok) throw new Error(data.error);
-      if (CERT_DEMO) demoCertificates(data.student);
+      if (CERT_DEMO) {
+        demoCertificates(data.student);
+        demoTest(data.student);
+      }
       render(data.student);
       watchLive(data.student);
     } catch {

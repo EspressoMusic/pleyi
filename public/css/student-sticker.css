@@ -1,0 +1,124 @@
+/* A student as a sticker wherever the teacher sees one (user's ask,
+   2026-12-10): the look of the students' cards on /my-room (.room-stu in
+   my-room.css) — a coloured die-cut sticker with a white frame, a soft
+   shadow and a little tilt, the first letter in a soft round. The colour
+   is the student's place in the list (data-tone 1–6, the same order as the
+   cards' nth-child colours), so a student keeps one colour on every page.
+   Loaded on /my-room and /admin/students. */
+
+[data-tone="1"] { --stu-bg: #ffc4d6; --stu-tilt: -1.2deg; }
+[data-tone="2"] { --stu-bg: #a9dcff; --stu-tilt: 1deg; }
+[data-tone="3"] { --stu-bg: #a6ee9e; --stu-tilt: -0.8deg; }
+[data-tone="4"] { --stu-bg: #ffb070; --stu-tilt: 1.2deg; }
+[data-tone="5"] { --stu-bg: #dccbff; --stu-tilt: -1deg; }
+[data-tone="6"] { --stu-bg: #ffa69e; --stu-tilt: 0.8deg; }
+
+/* ── A name: a small sticker (reports, lists of names, the bell) ── */
+
+.stu-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 3px 12px 3px 4px;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1.3;
+  color: #000;
+  text-decoration: none;
+  vertical-align: middle;
+  background: var(--stu-bg, #ffc4d6);
+  border: 3px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 1px 3px 6px rgba(0, 0, 0, 0.24);
+  rotate: var(--stu-tilt, -1deg);
+  transition: scale 0.15s ease;
+}
+
+.stu-sticker-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-size: 0.95rem;
+  font-weight: 900;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+}
+
+.stu-sticker-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+a.stu-sticker:hover,
+a.stu-sticker:focus-visible {
+  scale: 1.06;
+}
+
+a.stu-sticker:focus-visible {
+  outline: 3px solid var(--ink, #000);
+  outline-offset: 2px;
+}
+
+/* A row of names. */
+.stu-stickers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 8px;
+}
+
+/* The report's name chips (admin-students.js) hold the sticker itself:
+   no frame of their own around it. */
+.adm-report-chip:has(> .stu-sticker) {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+/* ── The bigger student cards on /admin/students: the list and the
+   activity cards ── */
+
+.adm-student[data-tone],
+.adm-act-card[data-tone] {
+  color: #000;
+  background: var(--stu-bg);
+  border: 5px solid #fff;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  rotate: var(--stu-tilt);
+  transition: scale 0.15s ease;
+}
+
+.adm-student[data-tone]:hover:not(:has(.adm-info-btn:hover)),
+.adm-student[data-tone]:has(.adm-student-link:focus-visible),
+.adm-act-card[data-tone]:hover,
+.adm-act-card[data-tone]:focus-visible {
+  transform: none;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  scale: 1.04;
+}
+
+.adm-student[data-tone] .adm-avatar,
+.adm-act-card[data-tone] .adm-avatar {
+  background: rgba(255, 255, 255, 0.6);
+  border: 0;
+}
+
+/* The bell on /my-room: the sticker on the update's first line, which
+   otherwise cuts long text with "…" (and would cut the sticker too). */
+.room-note-line:has(> .stu-sticker) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 3px 3px 4px;
+  overflow: visible;
+  white-space: normal;
+}

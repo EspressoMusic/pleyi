@@ -26,7 +26,6 @@ window.Leaderboard = (() => {
       points: (n) => `${n.toLocaleString("he-IL")} נק׳`,
       pointsFull: (n) => (n === 1 ? "נקודה אחת" : `${n.toLocaleString("he-IL")} נקודות`),
       rank: (n) => `מקום ${n}`,
-      me: "אני",
       empty: "עוד אין נקודות. כל תשובה נכונה מקדמת אתכם בטבלה!",
       weekEmpty: "השבוע עוד אין נקודות — מי יהיה הראשון?",
       rulesTitle: "איך צוברים נקודות?",
@@ -67,7 +66,6 @@ window.Leaderboard = (() => {
       points: (n) => `${n.toLocaleString("en-US")} pts`,
       pointsFull: (n) => (n === 1 ? "1 point" : `${n.toLocaleString("en-US")} points`),
       rank: (n) => `Rank ${n}`,
-      me: "Me",
       empty: "No points yet. Every right answer moves you up!",
       weekEmpty: "No points this week yet — who will be first?",
       rulesTitle: "How do I earn points?",
@@ -139,9 +137,11 @@ window.Leaderboard = (() => {
     }
   }
 
-  // Highest first; equal points share a rank (1, 1, 3).
+  // Highest first; equal points share a rank (1, 1, 3). `tone`: the
+  // sticker's colour, by the row's place in the list the server sends (the
+  // all-time order), so a student keeps one colour on both tabs.
   function ranked(rows, period) {
-    const sorted = [...rows].sort((a, b) => b[period] - a[period] || String(a.name).localeCompare(String(b.name), "he"));
+    const sorted = rows.map((row, i) => ({ ...row, tone: (i % 6) + 1 })).sort((a, b) => b[period] - a[period] || String(a.name).localeCompare(String(b.name), "he"));
     return sorted.map((row) => ({ ...row, points: row[period], rank: 1 + sorted.filter((r) => r[period] > row[period]).length }));
   }
 
@@ -172,12 +172,14 @@ window.Leaderboard = (() => {
     const medal = row.points > 0 && row.rank <= 3 ? ` is-rank-${row.rank}` : "";
     const leader = row.points > 0 && row.rank === 1;
     const name = leader ? `<span class="lb-name-rainbow">${rainbowHtml(row.name)}</span>` : esc(row.name);
-    // No arrow / details under the name (removed 2026-12-09).
+    // No arrow / details under the name (removed 2026-12-09), and no "אני"
+    // pill by the student's own name (removed 2026-12-11): the yellow row
+    // says it.
     return `
-      <li class="lb-row${row.isMe ? " is-me" : ""}${medal}">
+      <li class="lb-row${row.isMe ? " is-me" : ""}${medal}" data-tone="${row.tone || 1}">
         ${leader ? confettiHtml() : ""}
         <span class="lb-rank" aria-label="${esc(t("rank", row.rank))}">${row.rank}</span>
-        <span class="lb-name">${name}${row.isMe ? ` <span class="lb-me">${esc(t("me"))}</span>` : ""}</span>
+        <span class="lb-name">${name}</span>
         <span class="lb-points" aria-label="${esc(t("pointsFull", row.points))}">${esc(t("points", row.points))}</span>
       </li>`;
   }
@@ -220,7 +222,8 @@ window.Leaderboard = (() => {
       </details>`;
   }
 
-  // The board with its week / all-time tabs, inside `box`.
+  // The board with its week / all-time tabs, inside `box`. `opts.onDraw`
+  // runs after every draw (the first one and each tab switch).
   function bind(box, rows, opts = {}) {
     let period = opts.period || savedPeriod();
     const draw = () => {
@@ -233,7 +236,9 @@ window.Leaderboard = (() => {
           draw();
           box.querySelector(`.lb-tab[data-period="${period}"]`)?.focus({ preventScroll: true });
         })
-      );    };
+      );
+      opts.onDraw?.(box);
+    };
     draw();
   }
 
@@ -286,7 +291,6 @@ window.Leaderboard = (() => {
         </div>
         ${top}
         <div class="lb-body" id="lbDialogBody">${body}</div>
-        ${rulesHtml()}
       </div>`;
   }
 

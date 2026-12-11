@@ -220,16 +220,17 @@
     return `<span class="${cls}" aria-hidden="true">${[1, 2, 3].map((k) => `<i class="pr-star${k <= n ? " is-on" : ""}">${STAR}</i>`).join("")}</span>`;
   }
 
-  const CHECK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const CHEVRON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
-  const CLOSE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+  const CHECK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="#000" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;  const CLOSE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
   // The final goal (the user's ask, 2026-12-09): a big shining trophy —
   // golden, a star on it, light rays turning behind it and sparkles
   // twinkling around — leaning 8° (the user's ask, 2026-12-09), the site's
   // fox in its cap standing behind it: drawn before the cup, its feet on
   // the plinth's ground, peeking out on the right of the base (head, ears,
   // a bit of body, a foot and the tail show). No arms. The fox leans with
-  // the cup. `id` keeps the gold's gradient apart from another map's.
+  // the cup. `id` keeps the glow's gradient apart from another map's.
+  // Drawn as the lands' drawings (DECO, the user's ask 2026-12-11): no ink,
+  // flat gold, a dark shade side on the right, light touches on the left
+  // and a soft shadow on the ground — the fox too.
   const SPARK = "M0-11 2.6-2.6 11 0 2.6 2.6 0 11-2.6 2.6-11 0-2.6-2.6Z";
   function goalArt(id) {
     const rays = Array.from({ length: 12 }, (_, k) => {
@@ -248,11 +249,6 @@
       .join("");
     return `<svg class="pr-goal-art" viewBox="0 0 200 176" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="${id}-gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#fff6b0"/>
-          <stop offset=".45" stop-color="#ffd21f"/>
-          <stop offset="1" stop-color="#f29a00"/>
-        </linearGradient>
         <radialGradient id="${id}-glow">
           <stop offset="0" stop-color="#fff9c4"/>
           <stop offset="1" stop-color="#fff9c4" stop-opacity="0"/>
@@ -261,39 +257,59 @@
       <circle cx="100" cy="74" r="80" fill="url(#${id}-glow)"/>
       <path class="pr-rays" d="${rays}"/>
       <g transform="rotate(-8 100 74)">
+      <ellipse cx="106" cy="166.5" rx="56" ry="5.5" fill="#000" opacity=".13"/>
       <g transform="translate(36 -67.5)">
         <g class="pr-goal-holder">
           <path class="f-body" d="M106 219C122 224 140 214 138 192C130 203 119 207 109 209Z"/>
+          <path class="f-shade" d="M106 219C122 224 140 214 138 192C136 210 122 219 106 219Z"/>
           <path class="f-tip" d="M138 192C136 201 132 205 127 207C129 200 133 195 138 192Z"/>
           <ellipse class="f-body" cx="100" cy="216" rx="13" ry="12"/>
+          <path class="f-shade" d="M100 204a13 12 0 0 1 0 24Z"/>
           <ellipse class="f-cream" cx="100" cy="219" rx="7" ry="7.5"/>
-          <ellipse class="f-body" cx="93" cy="229" rx="6.5" ry="4.5"/>
-          <ellipse class="f-body" cx="107" cy="229" rx="6.5" ry="4.5"/>
+          <ellipse class="f-foot" cx="93" cy="229" rx="6.5" ry="4.5"/>
+          <ellipse class="f-foot" cx="107" cy="229" rx="6.5" ry="4.5"/>
         </g>
         <g class="pr-goal-fox" transform="translate(100 194) scale(.44) translate(-60 -67)">
           <path class="f-body" d="${FOX_EAR}"/>
           <path class="f-body" transform="matrix(-1 0 0 1 120 0)" d="${FOX_EAR}"/>
+          <path class="f-shade" transform="matrix(-1 0 0 1 120 0)" d="${FOX_EAR}"/>
+          <path class="f-ear" d="M44 46C38 36 27 25 18 19C17 31 21 43 31 53Z"/>
+          <path class="f-ear" transform="matrix(-1 0 0 1 120 0)" d="M44 46C38 36 27 25 18 19C17 31 21 43 31 53Z"/>
           <path class="f-body" d="${FOX_HEAD}"/>
+          <path class="f-shade" d="M60 40C79 40 95 51 95 67C95 81 79 94 60 94Z"/>
           <path class="f-cream" d="M60 72C70 72 77 78 80 85C74 91 67 94 60 94C53 94 46 91 40 85C43 78 50 72 60 72Z"/>
-          <path class="f-line" d="${FOX_HEAD}"/>
           <circle class="f-dot" cx="45" cy="62.5" r="5.6"/>
           <circle class="f-dot" cx="71" cy="62.5" r="5.6"/>
+          <circle class="f-glint" cx="43.2" cy="60.6" r="1.8"/>
+          <circle class="f-glint" cx="69.2" cy="60.6" r="1.8"/>
           <path class="f-dot" d="M54 77Q60 74 66 77Q63.5 83 60 83.5Q56.5 83 54 77Z"/>
-          <path class="f-cap" d="M44 41V34Q60 29 76 34V41Q60 47 44 41Z"/>
+          <path class="f-band" d="M44 41V34Q60 29 76 34V41Q60 47 44 41Z"/>
           <path class="f-cap" d="M60 21L89 30.5L60 40L31 30.5Z"/>
+          <path class="f-shade" d="M60 21L89 30.5L60 40Z"/>
         </g>
       </g>
-      <g class="pr-cup" fill="url(#${id}-gold)">
-        <path d="M64 40C40 40 38 74 68 80M136 40C160 40 162 74 132 80" fill="none" stroke-width="8"/>
-        <path d="M60 26H140V62A40 40 0 0 1 60 62Z"/>
-        <rect x="55" y="18" width="90" height="13" rx="6"/>
-        <path d="M91 101 93 118H107L109 101Z"/>
-        <rect x="83" y="116" width="34" height="9" rx="4"/>
-        <path d="M70 150 78 124H122L130 150Z"/>
+      <g class="pr-cup">
+        <path class="pr-cup-handle" d="M64 40C40 40 38 74 68 80M136 40C160 40 162 74 132 80"/>
+        <path class="pr-cup-handle is-shade" d="M136 40C160 40 162 74 132 80"/>
+        <path class="pr-cup-gold" d="M60 26H140V62A40 40 0 0 1 60 62Z"/>
+        <path class="pr-cup-shade" d="M100 26H140V62A40 40 0 0 1 100 102Z"/>
+        <path class="pr-cup-shade is-soft" d="M60 31H140V36H60Z"/>
+        <rect class="pr-cup-rim" x="55" y="18" width="90" height="13" rx="6"/>
+        <path class="pr-cup-shade" d="M100 18H139A6 6 0 0 1 145 24V25A6 6 0 0 1 139 31H100Z"/>
+        <path class="pr-cup-neck" d="M91 101 93 118H107L109 101Z"/>
+        <path class="pr-cup-shade" d="M100 101H109L107 118H100Z"/>
+        <rect class="pr-cup-rim" x="83" y="116" width="34" height="9" rx="4"/>
+        <path class="pr-cup-shade" d="M100 116H113A4 4 0 0 1 117 120V121A4 4 0 0 1 113 125H100Z"/>
+        <path class="pr-cup-gold" d="M70 150 78 124H122L130 150Z"/>
+        <path class="pr-cup-shade" d="M100 124H122L130 150H100Z"/>
         <rect class="pr-cup-plinth" x="58" y="148" width="84" height="18" rx="5"/>
+        <path class="pr-cup-shade is-deep" d="M100 148H137A5 5 0 0 1 142 153V161A5 5 0 0 1 137 166H100Z"/>
         <path class="pr-cup-star" d="M100 44 105.3 54.7 117.1 56.4 108.6 64.7 110.6 76.4 100 70.9 89.4 76.4 91.4 64.7 82.9 56.4 94.7 54.7Z"/>
+        <path class="pr-cup-shade is-soft" d="M100 44 105.3 54.7 117.1 56.4 108.6 64.7 110.6 76.4 100 70.9Z"/>
         <path class="pr-cup-shine" d="M72 34Q68 60 82 86"/>
         <path class="pr-cup-shine" d="M66 22H84"/>
+        <path class="pr-cup-shine is-thin" d="M80 145 85 130"/>
+        <path class="pr-cup-shine is-thin" d="M65 154H88"/>
       </g>
       </g>
       ${sparks}
@@ -311,8 +327,16 @@
   const FOX_HEAD = "M60 40C79 40 95 51 95 67C95 81 79 94 60 94C41 94 25 81 25 67C25 51 41 40 60 40Z";
   const FOX_EAR = "M50 44C42 30 22 13 9 5C6 22 13 45 30 61Z";
   const CAR_WHEEL = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="5.4" ry="5.2" fill="#2f2a2a" stroke-width="1.3"/><ellipse cx="${x}" cy="${y}" rx="2.4" ry="2.3" fill="#c9d0d6" stroke="none"/>`;
+  // Now and then a few puffs of smoke from its exhaust, at the back (the
+  // user's ask, 2026-12-11; .pr-smoke in the CSS).
   const CAR = `<svg class="pr-car-svg" viewBox="-41 -51 73 52" aria-hidden="true" focusable="false">
+      <g class="pr-smoke">
+        <circle cx="30" cy="-6" r="3.4" style="--dx:13px;--dy:-7px"/>
+        <circle cx="30" cy="-6" r="4.2" style="--dx:18px;--dy:-14px"/>
+        <circle cx="30" cy="-6" r="3" style="--dx:9px;--dy:-17px"/>
+      </g>
       <path d="M18.7 -11.5H-38.9L-27.8 1.2H29.8Z" fill="#000" fill-opacity=".22" stroke="none"/>
+      <rect x="24" y="-7.4" width="6" height="2.6" rx="1.1" fill="#6b6f78" stroke-width=".9"/>
       ${CAR_WHEEL(7.7, -15.3)}${CAR_WHEEL(-25.4, -15.3)}
       <path d="M25.9 -4H-25.9L-35 -14.4V-24.4H16.8L25.9 -14Z" fill="#2b1d0e" stroke-width="3.2"/>
       <path d="M-35 -14.4-25.9 -4V-14L-35 -24.4Z" fill="#00ceb8"/>
@@ -513,7 +537,7 @@
     const shown = subjects.find((subject) => subject.id === opts.subject);
     if (subjects.length > 1) {
       return `<span class="pr-subj-wrap">
-          <button type="button" class="pr-subj" aria-haspopup="true" aria-expanded="false" aria-label="מקצוע: ${esc(shown?.title || "")}, החלפה">${esc(shown?.title || "")}${CHEVRON}</button>
+          <button type="button" class="pr-subj" aria-haspopup="true" aria-expanded="false" aria-label="מקצוע: ${esc(shown?.title || "")}, החלפה">${esc(shown?.title || "")}</button>
           <ul class="pr-subj-menu" hidden>
             ${subjects
               .map(
@@ -734,8 +758,8 @@
 
   // An island's water (the user's ask, 2026-12-09: like real water, and
   // moving a little, as waves): deep blue at its edge, lighter and turquoise
-  // toward the sand (soft, blurred), surf along the beach that comes and
-  // goes, two broken wave lines washing in to the sand, glints on the deep
+  // toward the sand (soft, blurred), no surf line round the beach (the
+  // user's ask, 2026-12-11), two broken wave lines washing in to the sand, glints on the deep
   // water. An svg of its own under the lands' one, so only it repaints as it
   // moves. `edge`: the water's edge's unevenness; `shape`: the sand's (the
   // surf and the waves follow the beach).
@@ -786,7 +810,6 @@
           <path class="pr-sea-wave" d="${ring(out)}" style="${wash}"/>
           <path class="pr-sea-wave is-late" d="${ring(out)}" style="${wash}"/>
         </g>
-        <path class="pr-sea-surf" d="${ring(3)}"/>
         <path d="${outer}" fill="none" stroke="${ISLE_SEA.rim}" stroke-width="1.5"/>
       </svg>`;
   }
@@ -1016,31 +1039,121 @@
       const xMin = L + RW / 2 + 6 + DOT;
       const xMax = W - xMin;
       const perRow = Math.max(2, Math.min(8, Math.floor((xMax - xMin) / (2 * DOT + (big ? 24 : 8))) + 1));
-      // An island's wheel tracks: two ruts, TW wide in all, TG between them.
+      // An island's wheel tracks: two ruts, TW wide in all, TG between them;
+      // WAVE: how far their line bends off the straight one.
       const TW = big ? 30 : 22;
       const TG = big ? 12 : 9;
+      const WAVE = big ? 6 : 4.5;
 
       // The tracks on an island: from its beach on the trail's side along
       // every row of squares, round at a row's end to the next one, to the
-      // last square; and the boxes they take (no drawings on them).
-      function isleTrack(rows, start, minX, maxX) {
+      // last square; and the boxes they take (no drawings on them). Not
+      // ruler-straight (the user's ask, 2026-12-11): their line bends gently,
+      // as a car's on sand; two ruts along it with a tyre's slanted tread
+      // in them, and the sand they pushed up, lighter, along their outsides.
+      function isleTrack(rows, start, minX, maxX, seed) {
         const half = TW / 2;
         const TR = big ? 26 : 18; // the turns
         const first = rows[0];
-        let d = `M ${start} ${first.cy}`;
-        const boxes = [[Math.min(start, first.lo), first.cy - half, Math.max(start, first.hi), first.cy + half]];
+        // The straight line, as points ~2px apart.
+        const pts = [[start, first.cy]];
+        const put = (x, y) => {
+          const [px, py] = pts[pts.length - 1];
+          if (Math.hypot(x - px, y - py) > 0.01) pts.push([x, y]);
+        };
+        const line = (x, y) => {
+          const [x0, y0] = pts[pts.length - 1];
+          const n = Math.max(1, Math.ceil(Math.hypot(x - x0, y - y0) / 2));
+          for (let i = 1; i <= n; i++) put(x0 + ((x - x0) * i) / n, y0 + ((y - y0) * i) / n);
+        };
+        const turn = (cx, cy, x, y) => {
+          const [x0, y0] = pts[pts.length - 1];
+          for (let i = 1; i <= 14; i++) {
+            const t = i / 14;
+            const u = 1 - t;
+            put(u * u * x0 + 2 * u * t * cx + t * t * x, u * u * y0 + 2 * u * t * cy + t * t * y);
+          }
+        };
+        const room = half + WAVE;
+        const boxes = [[Math.min(start, first.lo), first.cy - room, Math.max(start, first.hi), first.cy + room]];
         rows.forEach((row, i) => {
           const next = rows[i + 1];
           if (!next) {
-            d += ` L ${row.end} ${row.cy}`;
+            line(row.end, row.cy);
             return;
           }
-          const out = row.dir > 0 ? Math.min(Math.max(row.hi, next.hi) + DOT + 12, maxX - half) : Math.max(Math.min(row.lo, next.lo) - DOT - 12, minX + half);
+          const out = row.dir > 0 ? Math.min(Math.max(row.hi, next.hi) + DOT + 12, maxX - room) : Math.max(Math.min(row.lo, next.lo) - DOT - 12, minX + room);
           const r = Math.min(TR, (next.cy - row.cy) / 2);
-          d += ` L ${out - row.dir * r} ${row.cy} Q ${out} ${row.cy} ${out} ${row.cy + r} L ${out} ${next.cy - r} Q ${out} ${next.cy} ${out - row.dir * r} ${next.cy}`;
-          boxes.push([out - half, row.cy, out + half, next.cy], [Math.min(out, next.lo), next.cy - half, Math.max(out, next.hi), next.cy + half]);
+          line(out - row.dir * r, row.cy);
+          turn(out, row.cy, out, row.cy + r);
+          line(out, next.cy - r);
+          turn(out, next.cy, out - row.dir * r, next.cy);
+          boxes.push([out - room, row.cy, out + room, next.cy], [Math.min(out, next.lo), next.cy - room, Math.max(out, next.hi), next.cy + room]);
         });
-        return { d, boxes };
+        // Every STEP px along it, a little off the line: two slow waves.
+        const cum = [0];
+        for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+        const total = cum[cum.length - 1] || 1;
+        const STEP = 3;
+        const count = Math.max(2, Math.round(total / STEP));
+        const rnd = seeded(seed);
+        const l1 = (big ? 150 : 115) * (0.85 + rnd() * 0.3);
+        const l2 = l1 * 0.38;
+        const p1 = rnd() * 6.283;
+        const p2 = rnd() * 6.283;
+        const base = [];
+        for (let k = 0, j = 1; k <= count; k++) {
+          const s = (k / count) * total;
+          while (j < pts.length - 1 && cum[j] < s) j++;
+          const f = cum[j] > cum[j - 1] ? (s - cum[j - 1]) / (cum[j] - cum[j - 1]) : 0;
+          const [ax, ay] = pts[j - 1];
+          const [bx, by] = pts[j];
+          base.push({ s, x: ax + (bx - ax) * f, y: ay + (by - ay) * f });
+        }
+        // A point's normal (left of the way it goes) on a list of points.
+        const normal = (list, k) => {
+          const a = list[Math.max(0, k - 1)];
+          const b = list[Math.min(list.length - 1, k + 1)];
+          const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+          return [-(b.y - a.y) / len, (b.x - a.x) / len, (b.x - a.x) / len, (b.y - a.y) / len];
+        };
+        // From its very start on the beach the bend comes in softly.
+        const mid = base.map((p, k) => {
+          const [nx, ny] = normal(base, k);
+          const w = WAVE * Math.min(1, p.s / 40) * (0.65 * Math.sin((6.283 * p.s) / l1 + p1) + 0.35 * Math.sin((6.283 * p.s) / l2 + p2));
+          return { s: p.s, x: p.x + nx * w, y: p.y + ny * w };
+        });
+        const RUT = (TW - TG) / 2; // a rut's width
+        const off = (TG + RUT) / 2; // a rut's middle, off the line
+        const fmt = (list) => `M ${list.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" L ")}`;
+        const ruts = [];
+        const berms = [];
+        let tread = "";
+        const TS = big ? 7 : 6; // the tread's marks, apart
+        const h = RUT / 2 - 0.4;
+        [1, -1].forEach((side, si) => {
+          // each rut sways a hair on its own, as a tyre does
+          const q = rnd() * 6.283;
+          const rut = [];
+          const berm = [];
+          mid.forEach((p, k) => {
+            const [nx, ny, tx, ty] = normal(mid, k);
+            const o = side * (off + 0.6 * Math.sin(p.s / 23 + q));
+            rut.push({ x: p.x + nx * o, y: p.y + ny * o, nx: nx * side, ny: ny * side, tx, ty });
+            const b = side * (off + RUT / 2 + 1.4);
+            berm.push({ x: p.x + nx * b, y: p.y + ny * b });
+          });
+          ruts.push(fmt(rut));
+          berms.push(fmt(berm));
+          // the tread: slanted marks across the rut, the two ruts' mirrored (a ">" pattern)
+          const every = Math.max(1, Math.round(TS / STEP));
+          for (let k = si; k < rut.length; k += every) {
+            const p = rut[k];
+            const lean = h * 0.9;
+            tread += `M ${(p.x - p.nx * h).toFixed(1)} ${(p.y - p.ny * h).toFixed(1)} L ${(p.x + p.nx * h - p.tx * lean).toFixed(1)} ${(p.y + p.ny * h - p.ty * lean).toFixed(1)} `;
+          }
+        });
+        return { ruts, berm: berms.join(" "), tread, RUT, boxes };
       }
 
       // Rows of squares, right to left, then left to right, and on.
@@ -1148,7 +1261,7 @@
           const tx0 = roadLeft ? L : W - L;
           const sea = simple ? 0 : seaWidth(big);
           const tx1 = roadLeft ? x1 - sea : x1 + ISLE_W + sea;
-          const track = isleTrack(trackRows, roadLeft ? x1 + 5 : x1 + ISLE_W - 5, x1 + 10, x1 + ISLE_W - 10);
+          const track = isleTrack(trackRows, roadLeft ? x1 + 5 : x1 + ISLE_W - 5, x1 + 10, x1 + ISLE_W - 10, 977 + si * 53);
           isles.push({ g: s, left: x1, top: isleTop, height: isleBottom - isleTop, tx0, tx1, ty, track, seed: 977 + si * 53 });
           y = isleBottom + 14;
         });
@@ -1203,16 +1316,14 @@
       const n = big ? 5 : 4; // its stripes
       const u = (RW - 6) / (2 * n - 1);
       // The islands' wheel tracks in the sand (the user's ask, 2026-12-09):
-      // two ruts with a tyre's tread across them (in the simple look, plain).
-      const ruts = isles.map((s) => s.track.d);
-      const tracks = ruts.length
-        ? `<mask id="${id}-ruts" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${roadH}">
-            ${ruts.map((d) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${TW}"/><path d="${d}" fill="none" stroke="#000" stroke-width="${TG}"/>`).join("")}
-          </mask>
-          <g class="pr-tracks" mask="url(#${id}-ruts)">
-            ${ruts.map((d) => `<path d="${d}" class="pr-rut" stroke-width="${TW}"/>${simple ? "" : `<path d="${d}" class="pr-rut-tread" stroke-width="${TW}" stroke-dasharray="${big ? "4 5" : "3 4"}"/>`}`).join("")}
-          </g>`
-        : "";
+      // two ruts with a tyre's tread in them (in the simple look, plain).
+      const tracks = isles
+        .map(({ track: k }) => `<g class="pr-tracks">
+            ${simple ? "" : `<path d="${k.berm}" class="pr-rut-berm" stroke-width="${big ? 2.6 : 2}"/>`}
+            ${k.ruts.map((d) => `<path d="${d}" class="pr-rut" stroke-width="${k.RUT}"/>`).join("")}
+            ${simple ? "" : `<path d="${k.tread}" class="pr-rut-tread" stroke-width="${big ? 1.8 : 1.4}"/>`}
+          </g>`)
+        .join("");
       let html = sign;
       if (simple)
         html += `
@@ -1268,7 +1379,8 @@
         // On the road, its wheels just under the line; facing the square.
         const left = foxAt.x - CAR_W / 2;
         const top = foxAt.cy + CAR_FEET - CAR_H * CAR_BOTTOM;
-        html += `<span class="pr-car${foxAt.dir > 0 ? " is-flip" : ""}" style="left:${Math.round(left)}px;top:${Math.round(top)}px;width:${CAR_W}px">${CAR}</span>`;
+        // A tap: the fox says something (carSay).
+        html += `<button type="button" class="pr-car${foxAt.dir > 0 ? " is-flip" : ""}" style="left:${Math.round(left)}px;top:${Math.round(top)}px;width:${CAR_W}px" aria-label="השועל במכונית">${CAR}</button>`;
       }
       // The islands aren't a must: the goal counts the road's topics. No
       // count on it (the user's ask, 2026-12-09): a tap tells what's left.
@@ -1516,6 +1628,37 @@
 
     // The subject's sign: a small menu of the others (looked up each time —
     // the sign is drawn again with the map).
+    // The fox in the car, tapped (the user's ask, 2026-12-11): a speech
+    // bubble over it, another line each tap, and a little honk shake.
+    let sayCount = 0;
+    let sayTimer = 0;
+    function carSay(car) {
+      const name = m.now ? titleParts(m.now.title)[0] : "";
+      const lines = ["ביפ ביפ! יוצאים לדרך", name ? `הבא בתור: ${name}` : "", "לחצו על הריבוע שלידי", "כל שיעור מקרב אותי ליעד", "יאללה, ממשיכים!", "אני מחכה לכם כאן"].filter(Boolean);
+      root.querySelectorAll(".pr-car-say").forEach((el) => el.remove());
+      const say = document.createElement("span");
+      say.className = "pr-car-say";
+      say.setAttribute("role", "status");
+      say.textContent = lines[sayCount++ % lines.length];
+      car.append(say);
+      // Kept inside the map: moved in where it would cross its edge (its
+      // width without the pop-in's scale).
+      const box = (mapEl || root).getBoundingClientRect();
+      const r = say.getBoundingClientRect();
+      const mid = (r.left + r.right) / 2;
+      const half = say.offsetWidth / 2;
+      const dx = Math.max(0, box.left + 6 - (mid - half)) - Math.max(0, mid + half - (box.right - 6));
+      say.style.setProperty("--dx", `${Math.round(dx)}px`);
+      car.classList.remove("is-honk");
+      void car.offsetWidth;
+      car.classList.add("is-honk");
+      clearTimeout(sayTimer);
+      sayTimer = setTimeout(() => {
+        say.classList.add("is-out");
+        setTimeout(() => say.remove(), 300);
+      }, 2800);
+    }
+
     const subjMenu = () => root.querySelector(".pr-subj-menu");
     const subjBtn = () => root.querySelector("button.pr-subj");
     function setMenu(open) {
@@ -1538,6 +1681,13 @@
         root.querySelectorAll(".pr-look-btn").forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.look === look)));
         state.w = 0;
         draw();
+        return;
+      }
+      const car = e.target.closest(".pr-car");
+      if (car) {
+        setMenu(false);
+        closePop();
+        carSay(car);
         return;
       }
       if (e.target.closest(".pr-goal")) {
@@ -1625,5 +1775,6 @@
     };
   }
 
-  window.ProgressRoad = { mount, nextTopic, titleParts };
+  // DECO: the lands' drawings, also on the student's stickers (cheer-art.js).
+  window.ProgressRoad = { mount, nextTopic, titleParts, DECO };
 })();

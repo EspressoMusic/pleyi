@@ -131,6 +131,31 @@
       <path d="M15 25h29M15 34h29M15 43h18" fill="none"/>
       <circle cx="32" cy="9" r="6" fill="#ff6b6b"/>
     </svg>`,
+    // The class report's top stickers (2026-12-10): an alarm clock for
+    // "הדוח השבועי", a calendar for "דוחות", a phone for the install.
+    week: `<svg viewBox="0 0 64 64" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M17 55l-5 5M47 55l5 5" fill="none"/>
+      <circle cx="14" cy="13" r="8" fill="#ff6b6b"/>
+      <circle cx="50" cy="13" r="8" fill="#ff6b6b"/>
+      <circle cx="32" cy="35" r="23" fill="#fff1a8"/>
+      <path d="M32 21v14l9 6" fill="none"/>
+    </svg>`,
+    reports: `<svg viewBox="0 0 64 64" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="5" y="11" width="54" height="48" rx="7" fill="#d6ebff"/>
+      <path d="M5 26V18a7 7 0 0 1 7-7h40a7 7 0 0 1 7 7v8Z" fill="#ff6b6b"/>
+      <path d="M20 5v12M44 5v12" fill="none"/>
+      <rect x="14" y="34" width="9" height="8" rx="2" fill="#51cf66"/>
+      <rect x="28" y="34" width="9" height="8" rx="2" fill="#ffd43b"/>
+      <rect x="42" y="34" width="9" height="8" rx="2" fill="#51cf66"/>
+      <rect x="14" y="46" width="9" height="8" rx="2" fill="#ffd43b"/>
+      <rect x="28" y="46" width="9" height="8" rx="2" fill="#51cf66"/>
+    </svg>`,
+    install: `<svg viewBox="0 0 64 64" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="16" y="4" width="32" height="56" rx="7" fill="#4da3ff"/>
+      <rect x="21" y="11" width="22" height="38" rx="3" fill="#d6ebff"/>
+      <path d="M32 18v20M24 31l8 8 8-8" fill="none"/>
+      <circle cx="32" cy="54" r="2" fill="currentColor"/>
+    </svg>`,
   };
 
   // The signed-in teacher ({ name, email, photoURL }), null when signed out.
@@ -278,6 +303,23 @@
     return `<span class="adm-avatar adm-avatar--initial ${size}" aria-hidden="true">${esc(String(s.name || "?").trim().charAt(0) || "?")}</span>`;
   }
 
+  // A student's sticker colour (css/student-sticker.css, user's ask
+  // 2026-12-10): the place in the list, as the cards on /my-room; a student
+  // not in it gets one from the id.
+  function toneOf(s) {
+    const i = students.findIndex((x) => x.id === s?.id);
+    if (i >= 0) return (i % 6) + 1;
+    let h = 0;
+    for (const ch of String(s?.id || s?.name || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return (h % 6) + 1;
+  }
+
+  // A student's name as a small sticker that opens the file.
+  function studentStickerHtml(s, extraClass = "") {
+    const initial = String(s?.name || "?").trim().charAt(0) || "?";
+    return `<a class="stu-sticker ${extraClass}" data-tone="${toneOf(s)}" href="#${encodeURIComponent(s?.id || "")}"><span class="stu-sticker-avatar" aria-hidden="true">${esc(initial)}</span><span class="stu-sticker-name"><bdi>${esc(s?.name || "")}</bdi></span></a>`;
+  }
+
   function portalUrl(s) {
     return `${location.origin}/s/${encodeURIComponent(s.key)}`;
   }
@@ -313,6 +355,20 @@
     return { avg };
   }
 
+  // A task sent for 24 hours / two days (`expiresAt`, lib/student-progress.js):
+  // gone from the student's page once its time passed.
+  function hwExpired(hw) {
+    return !!hw.expiresAt && Date.parse(hw.expiresAt) <= Date.now();
+  }
+
+  // "נעלם בעוד 5 שעות" on an open task with a time limit.
+  function expireLeftText(hw) {
+    const ms = Date.parse(hw.expiresAt) - Date.now();
+    if (!(ms > 0)) return "";
+    const h = Math.ceil(ms / 3600e3);
+    return ms < 3600e3 ? "נעלם בעוד פחות משעה" : h === 2 ? "נעלם בעוד שעתיים" : `נעלם בעוד ${h} שעות`;
+  }
+
   function homeworkStatus(hw) {
     if (hw.doneAt && hw.type === "lesson") return { done: true, html: pill("good", "צפה בשיעור") };
     // The placement test's right answers are no grade: it asks until the student doesn't know.
@@ -321,6 +377,7 @@
       const p = pct(hw.score, hw.total);
       return { done: true, html: pill(level(p).cls, `בוצע · <span dir="ltr">${hw.score}/${hw.total}</span>`) };
     }
+    if (hwExpired(hw)) return { expired: true, html: pill("low", "נעלם · לא בוצע") };
     if (DUE_DATES && hw.dueDate && hw.dueDate < todayKey()) return { late: true, html: pill("low", "באיחור") };
     // From the diary: locked for the student until the lesson's day.
     if (hw.opensOn && hw.opensOn > todayKey()) return { html: pill("none", `נפתח: ${esc(fmtDue(hw.opensOn))}`) };
@@ -329,11 +386,13 @@
     return { html: pill("none", "ממתין") };
   }
 
-  // Open work first (soonest due date first, undated last), then what's done, newest first.
+  // Open work first (soonest due date first, undated last), then what's done,
+  // newest first, then what disappeared undone.
   function sortedHomework(list) {
-    const open = list.filter((hw) => !hw.doneAt).sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || a.assignedAt.localeCompare(b.assignedAt));
+    const open = list.filter((hw) => !hw.doneAt && !hwExpired(hw)).sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || a.assignedAt.localeCompare(b.assignedAt));
     const done = list.filter((hw) => hw.doneAt).sort((a, b) => b.doneAt.localeCompare(a.doneAt));
-    return [...open, ...done];
+    const gone = list.filter((hw) => !hw.doneAt && hwExpired(hw)).sort((a, b) => b.expiresAt.localeCompare(a.expiresAt));
+    return [...open, ...done, ...gone];
   }
 
   function fmtNum(n) {
@@ -673,7 +732,7 @@
     const { avg } = summarize(s);
     const lv = avg == null ? null : level(avg);
     return `
-      <div class="adm-student">
+      <div class="adm-student" data-tone="${toneOf(s)}">
         ${avatarHtml(s)}
         <a class="adm-student-link" href="#${encodeURIComponent(s.id)}">
           <span class="adm-student-name">${esc(s.name)}</span>
@@ -1055,8 +1114,8 @@
       </div>
       <div class="adm-link-row">
         <div class="adm-link-actions">
-          <button type="button" class="btn btn-primary btn-candy btn-sm adm-icon-label" id="admCopyLink">${ICONS.copy}<span>העתקה</span></button>
-          <button type="button" class="btn btn-primary btn-candy btn-sm adm-icon-label" id="admShareLink">${ICONS.share}<span>שיתוף</span></button>
+          <button type="button" class="adm-link-sticker" id="admCopyLink">${ICONS.copy}<span>העתקה</span></button>
+          <button type="button" class="adm-link-sticker" id="admShareLink">${ICONS.share}<span>שיתוף</span></button>
         </div>
       </div>`;
   }
@@ -1707,8 +1766,34 @@
         </label>`
             : ""
         }
+        ${expireChoiceHtml()}
         <button type="submit" class="btn btn-primary btn-candy adm-hw-add" disabled>${ICONS.plus}<span>הוספה למשימות</span></button>
       </form>`;
+  }
+
+  // How long the task stays on the student's page (the user's ask,
+  // 2026-12-10): for good, 24 hours or two days (lib/student-progress.js
+  // EXPIRE_HOURS).
+  const EXPIRE_CHOICES = [
+    [0, "לא נעלם"],
+    [24, "24 שעות"],
+    [48, "יומיים"],
+  ];
+
+  function expireChoiceHtml() {
+    return `
+      <fieldset class="adm-hw-expire">
+        <legend class="adm-hw-expire-title">${ICONS.clock}<span>נעלם אחרי</span></legend>
+        <div class="adm-hw-expire-opts">
+          ${EXPIRE_CHOICES.map(
+            ([hours, label]) => `
+            <label class="adm-hw-expire-opt">
+              <input type="radio" name="admHwExpire" value="${hours}"${hours ? "" : " checked"} />
+              <span>${label}</span>
+            </label>`
+          ).join("")}
+        </div>
+      </fieldset>`;
   }
 
   // A rectangle per task, like the solved exercises below it.
@@ -1726,11 +1811,13 @@
             // ("תרגול: <topic>" / the lesson named as its topic, 2026-12-09).
             const topic = String(hw.topicTitle || "").trim();
             const showTopic = topic && !String(hw.exerciseTitle || "").includes(topic);
+            const left = !hw.doneAt && hw.expiresAt ? expireLeftText(hw) : "";
             return `
-              <li class="adm-solved-card adm-task${status.done ? " is-done" : ""}${status.late ? " is-late" : ""}" data-card-id="${esc(hw.id)}">
+              <li class="adm-solved-card adm-task${status.done ? " is-done" : ""}${status.late ? " is-late" : ""}${status.expired ? " is-expired" : ""}" data-card-id="${esc(hw.id)}">
                 ${showTopic ? `<span class="adm-solved-topic adm-task-topic">${esc(topic)}</span>` : ""}
                 <span class="adm-solved-title">${esc(hw.exerciseTitle)}</span>
                 ${DUE_DATES && hw.dueDate ? `<span class="adm-task-due">עד: ${esc(fmtDue(hw.dueDate))}</span>` : ""}
+                ${left ? `<span class="adm-task-due adm-task-expire">${ICONS.clock || ""}${esc(left)}</span>` : ""}
                 ${hw.note ? `<span class="adm-task-note">הערה: ${esc(hw.note)}</span>` : ""}
                 <span class="adm-task-foot">${status.html}</span>
               </li>`;
@@ -2558,13 +2645,16 @@
       withBusy(e.submitter, async () => {
         const res = await api(`/api/admin/students/${id}/homework`, {
           method: "POST",
-          body: { items, dueDate: $("#admHwDue")?.value || "", note: "" },
+          body: { items, dueDate: $("#admHwDue")?.value || "", note: "", expireHours: Number($("input[name='admHwExpire']:checked")?.value) || 0 },
         });
         current.homework = res.homework;
         syncListEntry();
         redrawHomework();
         picked = new Map();
         renderPicked();
+        // The next task starts with "לא נעלם" again.
+        const forGood = $("input[name='admHwExpire'][value='0']");
+        if (forGood) forGood.checked = true;
         if (!res.added) showToast("המשימות האלה כבר ברשימה ועוד לא בוצעו");
         else showToast(res.skipped ? `נוספו ${res.added} משימות (${res.skipped} כבר היו ברשימה)` : res.added === 1 ? "המשימה נוספה" : `נוספו ${res.added} משימות`);
       }).then(renderPicked); // withBusy turns the button back on: gray again if nothing's left
@@ -2760,7 +2850,7 @@
   }
 
   function studentLinkHtml(s) {
-    return `<a class="adm-report-name" href="#${encodeURIComponent(s.id)}">${esc(s.name)}</a>`;
+    return studentStickerHtml(s);
   }
 
   function reportStuckHtml(r) {
@@ -2897,9 +2987,12 @@
   const CLASS_TOPIC_MISTAKES = 5;
   // The same line as lib/student-progress.js REPORT_LOW.
   const CLASS_LOW = 70;
+  // "נושאים", "טעויות נפוצות" and "מבחן מיון" are off this page (user's ask,
+  // 2026-12-10): they're in /my-room's "דוח הכיתה" window. true = back here.
+  const CLASS_SECTIONS = false;
 
   let classData = null;
-  // The last ACTIVITY_DAYS days (the days report), for "פעילות התלמידים".
+  // The picked range's days (the days report), for "פעילות התלמידים".
   let classActivity = null;
 
   // `scrollTo`: an element id to scroll to once it's drawn (#activity).
@@ -2908,11 +3001,10 @@
     const view = $("#admDetailView");
     view.innerHTML = `<p class="adm-loading">טוען את הכיתה…</p>`;
     try {
-      const today = todayKey();
       const [cls, list, days] = await Promise.all([
         api("/api/admin/students/class"),
         api("/api/admin/students"),
-        api(`/api/admin/students/days?from=${addDays(today, 1 - ACTIVITY_DAYS)}&to=${today}`),
+        api(activityDaysUrl(activityRange())),
       ]);
       classData = cls.class;
       students = list.students || [];
@@ -2942,20 +3034,22 @@
         <p class="adm-muted adm-report-none">עוד אין תלמידים ברשימה. הוסיפו תלמידים, והעמוד יתמלא כשיתרגלו.</p>`;
       return;
     }
+    // The top buttons are die-cut stickers, as in a student's file (user's
+    // ask, 2026-12-10).
     view.innerHTML = `
       <div class="adm-file-top">
-        <div class="adm-file-tools">
-          <a class="adm-fold-toggle" href="#report">
-            <span class="adm-fold-icon">${ICONS.clock}</span>
-            <span>הדוח השבועי</span>
+        <div class="adm-file-tools adm-file-notes">
+          <a class="adm-file-tile" href="#report">
+            <span class="adm-file-tile-icon">${TILE_ICONS.week}</span>
+            <span class="adm-file-tile-label">הדוח השבועי</span>
           </a>
           ${reportsLinkHtml()}
         </div>
       </div>
       <div class="adm-install" data-pwa-install>
-        <button type="button" class="adm-fold-toggle" data-pwa-install-btn aria-expanded="false">
-          <span class="adm-fold-icon">${ICONS.phone}</span>
-          <span>התקנה כאפליקציה</span>
+        <button type="button" class="adm-file-tile adm-install-tile" data-pwa-install-btn aria-expanded="false">
+          <span class="adm-file-tile-icon">${TILE_ICONS.install}</span>
+          <span class="adm-file-tile-label">התקנה כאפליקציה</span>
         </button>
         <div class="adm-card adm-install-help" data-pwa-help hidden></div>
       </div>
@@ -2967,8 +3061,25 @@
         ${tile("נושאים", fmtNum(c.topics.length), "שתורגלו")}
       </div>
 
-      ${classActivity ? activitySectionHtml(classActivity) : ""}
+      <div id="admActWrap">${classActivity ? activitySectionHtml(classActivity) : ""}</div>
+      ${CLASS_SECTIONS ? classSectionsHtml(c) : ""}`;
 
+    $("#admClassTopics")?.addEventListener("click", (e) => {
+      const card = e.target.closest("[data-class-topic]");
+      if (!card) return;
+      infoDialog.open(classTopicDialogHtml(card.dataset.classTopic), card);
+      $("#admWeakSend")?.addEventListener("click", (ev) => sendWeakPractice(ev.currentTarget, ev.currentTarget.dataset.topic));
+    });
+    $("#admClassPlace")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("#admClassPlaceSend");
+      if (btn) sendPlacementToClass(btn);
+    });
+    bindActivity(view);
+  }
+
+  // The topics, the common mistakes and the placement test (CLASS_SECTIONS).
+  function classSectionsHtml(c) {
+    return `
       <h2 class="adm-h1 adm-solved-head adm-file-section">נושאים</h2>
       ${
         c.topics.length
@@ -2989,18 +3100,6 @@
 
       <h2 class="adm-h1 adm-solved-head adm-file-section">מבחן מיון</h2>
       <div id="admClassPlace">${classPlacementHtml()}</div>`;
-
-    $("#admClassTopics")?.addEventListener("click", (e) => {
-      const card = e.target.closest("[data-class-topic]");
-      if (!card) return;
-      infoDialog.open(classTopicDialogHtml(card.dataset.classTopic), card);
-      $("#admWeakSend")?.addEventListener("click", (ev) => sendWeakPractice(ev.currentTarget, ev.currentTarget.dataset.topic));
-    });
-    $("#admClassPlace").addEventListener("click", (e) => {
-      const btn = e.target.closest("#admClassPlaceSend");
-      if (btn) sendPlacementToClass(btn);
-    });
-    bindActivity(view);
   }
 
   /* The placement test in the class report: the students by the stage it
@@ -3211,40 +3310,53 @@
   }
 
   function reportsLinkHtml() {
-    return `<a class="adm-fold-toggle" href="#${lastReportMode()}"><span class="adm-fold-icon">${ICONS.calendar}</span><span>דוחות</span></a>`;
+    return `<a class="adm-file-tile" href="#${lastReportMode()}"><span class="adm-file-tile-icon">${TILE_ICONS.reports}</span><span class="adm-file-tile-label">דוחות</span></a>`;
   }
 
 
   /* ── Who is active (a part of the class report; #activity scrolls to it):
      every student in one of three groups by the days they practiced in the
-     last ACTIVITY_DAYS days (any lesson, exercise or game, from the days
-     report), with a square per day. ── */
+     range the teacher picked (a week / two weeks / a month; any lesson,
+     exercise or game, from the days report), with a square per day. ── */
 
-  const ACTIVITY_DAYS = 14;
-  const ACTIVE_MIN_DAYS = 4;
+  // The ranges to pick from (user's ask, 2026-12-10; the "i" went then).
+  // `min`: the days a student practices in it to count as active (about
+  // two a week), and some practice in the last week too.
+  const ACTIVITY_RANGES = [
+    { days: 7, label: "שבוע", min: 2 },
+    { days: 14, label: "שבועיים", min: 4 },
+    { days: 30, label: "חודש", min: 8 },
+  ];
+  const ACTIVITY_RANGE_KEY = "pleyi-adm-act-range";
   const ACTIVITY_GROUPS = [
     { key: "on", title: "פעילים", cls: "good" },
     { key: "some", title: "פעילים פחות", cls: "ok" },
     { key: "off", title: "לא פעילים", cls: "low" },
   ];
-  const ACTIVITY_INFO = [
-    `<b>פעילים</b>: תרגלו לפחות ${ACTIVE_MIN_DAYS} ימים בשבועיים האחרונים.`,
-    "וגם תרגלו בשבוע האחרון.",
-    "<b>פעילים פחות</b>: תרגלו, אבל פחות מזה.",
-    "<b>לא פעילים</b>: לא תרגלו בכלל בשבועיים האחרונים.",
-    "כל ריבוע הוא יום. ריבוע ירוק = התלמיד תרגל באותו יום.",
-    "היום הוא הריבוע השמאלי.",
-    "נחשב כל שיעור, תרגיל או משחק.",
-  ];
+
+  // The range picked last (two weeks the first time).
+  function activityRange() {
+    let days = 14;
+    try {
+      days = Number(localStorage.getItem(ACTIVITY_RANGE_KEY)) || 14;
+    } catch {}
+    return ACTIVITY_RANGES.find((r) => r.days === days) || ACTIVITY_RANGES[1];
+  }
+
+  function activityDaysUrl(range) {
+    const today = todayKey();
+    return `/api/admin/students/days?from=${addDays(today, 1 - range.days)}&to=${today}`;
+  }
 
   // Each student's group, active days and the range's days (oldest first).
   function activityRows(report) {
     const byId = new Map(report.students.map((r) => [r.id, r]));
     const weekFrom = addDays(report.to, -6);
+    const { min } = activityRange();
     return students.map((s) => {
       const days = new Set((byId.get(s.id)?.days || []).filter((d) => d.entries.length).map((d) => d.day));
       const thisWeek = [...days].some((d) => d >= weekFrom);
-      const group = days.size >= ACTIVE_MIN_DAYS && thisWeek ? "on" : days.size ? "some" : "off";
+      const group = days.size >= min && thisWeek ? "on" : days.size ? "some" : "off";
       return { s, days, group };
     });
   }
@@ -3258,11 +3370,11 @@
     const { s, days, group } = row;
     const strip = group === "off"
       ? ""
-      : `<span class="adm-act-days" role="img" aria-label="תרגל ב-${days.size} מתוך ${range.length} הימים האחרונים">${range
+      : `<span class="adm-act-days" style="--act-cols:${range.length > 15 ? Math.ceil(range.length / 2) : range.length}" role="img" aria-label="תרגל ב-${days.size} מתוך ${range.length} הימים האחרונים">${range
           .map((d) => `<span class="adm-act-day${days.has(d) ? " is-on" : ""}"></span>`)
           .join("")}</span>`;
     return `
-      <a class="adm-act-card" href="#${encodeURIComponent(s.id)}">
+      <a class="adm-act-card" data-tone="${toneOf(s)}" href="#${encodeURIComponent(s.id)}">
         <span class="adm-act-top">
           ${avatarHtml(s)}
           <span class="adm-act-id">
@@ -3286,12 +3398,17 @@
       list.sort((a, b) => b.days.size - a.days.size || seen(b).localeCompare(seen(a)) || a.s.name.localeCompare(b.s.name, "he"))
     );
 
+    const picked = activityRange();
     return `
       <div class="adm-page-head adm-act-head adm-act-head--class" id="admActSection">
         <h2 class="adm-h1">פעילות התלמידים</h2>
-        <button type="button" class="adm-info-btn" id="admActInfo" aria-haspopup="dialog" aria-label="איך מחלקים לקבוצות" title="איך מחלקים לקבוצות">${ICONS.info}</button>
       </div>
-      <p class="adm-muted adm-act-lead">השבועיים האחרונים</p>
+      <div class="adm-act-range" role="group" aria-label="טווח זמן">
+        ${ACTIVITY_RANGES.map(
+          (r) =>
+            `<button type="button" class="adm-act-range-btn${r.days === picked.days ? " is-on" : ""}" data-act-range="${r.days}" aria-pressed="${r.days === picked.days}">${r.label}</button>`
+        ).join("")}
+      </div>
       ${
         rows.length
           ? `
@@ -3325,23 +3442,37 @@
   }
 
   function bindActivity(view) {
-    $("#admActInfo")?.addEventListener("click", (e) =>
-      infoDialog.open(
-        `
-        <div class="adm-info-backdrop" data-info-close></div>
-        <div class="adm-info-card">
-          <div class="adm-info-head">
-            <h2 class="adm-info-title" id="admInfoTitle">פעילות התלמידים</h2>
-            <button type="button" class="adm-info-close" data-info-close aria-label="סגירה">${ICONS.cross}</button>
-          </div>
-          ${ACTIVITY_INFO.map((line) => `<p class="adm-row-info">${line}</p>`).join("")}
-        </div>`,
-        e.currentTarget
-      )
-    );
     $$("[data-act-jump]", view).forEach((btn) =>
       btn.addEventListener("click", () => $(`#admAct-${btn.dataset.actJump}`)?.scrollIntoView({ behavior: "smooth", block: "start" }))
     );
+    $$("[data-act-range]", view).forEach((btn) => btn.addEventListener("click", () => pickActivityRange(Number(btn.dataset.actRange))));
+  }
+
+  // Another range: load its days and draw only "פעילות התלמידים" again.
+  let actRangeSeq = 0;
+  async function pickActivityRange(days) {
+    const range = ACTIVITY_RANGES.find((r) => r.days === days);
+    if (!range || range.days === activityRange().days) return;
+    try {
+      localStorage.setItem(ACTIVITY_RANGE_KEY, String(range.days));
+    } catch {}
+    const wrap = $("#admActWrap");
+    if (!wrap) return;
+    $$("[data-act-range]", wrap).forEach((b) => {
+      const on = Number(b.dataset.actRange) === range.days;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const seq = ++actRangeSeq;
+    try {
+      const res = await api(activityDaysUrl(range));
+      if (seq !== actRangeSeq || !wrap.isConnected) return;
+      classActivity = res.report;
+      wrap.innerHTML = activitySectionHtml(classActivity);
+      bindActivity(wrap);
+    } catch (e) {
+      if (seq === actRangeSeq) showToast(e.message);
+    }
   }
 
   function parseDay(day) {
@@ -3705,7 +3836,7 @@
     return `
       <article class="adm-card adm-days-student">
         <div class="adm-days-head">
-          <a class="adm-report-name adm-days-name" href="#${encodeURIComponent(s.id)}">${esc(s.name)}</a>
+          ${studentStickerHtml(s, "adm-days-name")}
           ${lv ? pill(lv.cls, `ממוצע ${sum.average}% · ${lv.label}`) : ""}
         </div>
         <ul class="adm-rep-lines">${studentLines(s, sum).map((line) => `<li>${line}</li>`).join("")}</ul>

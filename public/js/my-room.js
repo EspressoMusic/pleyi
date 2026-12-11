@@ -349,11 +349,11 @@
       (s.classIds || []).forEach((id) => {
         const c = classById.get(id);
         const at = s.classJoinedAt?.[id];
-        if (c && at) list.push({ at: ms(at), icon: "student", who: s.name, verb: "הצטרף לכיתה", title: c.name, href });
+        if (c && at) list.push({ at: ms(at), icon: "student", who: s.name, stu: s, verb: "הצטרף לכיתה", title: c.name, href });
       });
       Object.entries(s.classDone || {}).forEach(([id, at]) => {
         const post = postById.get(id);
-        if (post) list.push({ at: ms(at), icon: "done", who: s.name, verb: `סיים ${POST_KINDS[post.kind] || "משימה"}`, title: postLabel(post), href });
+        if (post) list.push({ at: ms(at), icon: "done", who: s.name, stu: s, verb: `סיים ${POST_KINDS[post.kind] || "משימה"}`, title: postLabel(post), href });
       });
       // An exercise sent to one of the student's classes, solved.
       (s.classIds || []).forEach((id) => {
@@ -361,26 +361,46 @@
           const done = p.kind === "exercise" && taskDone(s, p);
           if (!done) return;
           const verb = p.task.type === "lesson" ? "צפה בשיעור מהכיתה" : "פתר תרגיל מהכיתה";
-          list.push({ at: ms(done.doneAt), icon: "done", who: s.name, verb, title: p.task.exerciseTitle, score: done.total ? `${done.score}/${done.total}` : "", href });
+          list.push({ at: ms(done.doneAt), icon: "done", who: s.name, stu: s, verb, title: p.task.exerciseTitle, score: done.total ? `${done.score}/${done.total}` : "", href });
         });
       });
       (s.homework || []).forEach((hw) => {
         if (!hw.doneAt) return;
         const score = hw.total ? `${hw.score}/${hw.total}` : "";
-        list.push({ at: ms(hw.doneAt), icon: "done", who: s.name, verb: "סיים משימה", title: hw.exerciseTitle, score, href });
+        list.push({ at: ms(hw.doneAt), icon: "done", who: s.name, stu: s, verb: "סיים משימה", title: hw.exerciseTitle, score, href });
       });
       (s.help || []).forEach((h) => {
-        list.push({ at: ms(h.at), icon: "help", who: s.name, verb: "ביקש עזרה", title: h.text ? `"${h.text}"` : "", href, help: true });
+        list.push({ at: ms(h.at), icon: "help", who: s.name, stu: s, verb: "ביקש עזרה", title: h.text ? `"${h.text}"` : "", href, help: true });
       });
       // A test handed in, and a request for a retake still waiting.
       (s.tests || []).forEach((test) => {
         (test.attempts || []).forEach((a) => {
-          list.push({ at: ms(a.at), icon: "done", who: s.name, verb: "הגיש מבחן", title: test.title, score: a.total ? `${a.score}/${a.total}` : "", href });
+          list.push({ at: ms(a.at), icon: "done", who: s.name, stu: s, verb: "הגיש מבחן", title: test.title, score: a.total ? `${a.score}/${a.total}` : "", href });
         });
-        if (test.retakeAt) list.push({ at: ms(test.retakeAt), icon: "help", who: s.name, verb: "ביקש מבחן חוזר", title: test.title, href, help: true });
+        if (test.retakeAt) list.push({ at: ms(test.retakeAt), icon: "help", who: s.name, stu: s, verb: "ביקש מבחן חוזר", title: test.title, href, help: true });
       });
     });
     return list.filter((e) => e.at).sort((a, b) => b.at - a.at).slice(0, 40);
+  }
+
+  /* A student as a small sticker wherever the teacher sees one (user's
+     ask, 2026-12-10; css/student-sticker.css): the colour is the student's
+     place in the list, as the cards; a link to the file unless it sits
+     inside another link (`tag: "span"`). */
+  function studentTone(s) {
+    const i = students.findIndex((x) => x.id === s?.id);
+    if (i >= 0) return (i % 6) + 1;
+    let h = 0;
+    for (const ch of String(s?.id || s?.name || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return (h % 6) + 1;
+  }
+
+  function studentStickerHtml(s, { tag = "a" } = {}) {
+    const initial = String(s?.name || "?").trim().charAt(0) || "?";
+    const inner = `<span class="stu-sticker-avatar" aria-hidden="true">${escapeHtml(initial)}</span><span class="stu-sticker-name"><bdi>${escapeHtml(s?.name || "")}</bdi></span>`;
+    return tag === "a" && s?.id
+      ? `<a class="stu-sticker" data-tone="${studentTone(s)}" href="/admin/students#${encodeURIComponent(s.id)}">${inner}</a>`
+      : `<span class="stu-sticker" data-tone="${studentTone(s)}">${inner}</span>`;
   }
 
   /* One update = its own small rectangle: who and what on top, the
@@ -390,7 +410,7 @@
       <a class="room-note${isNew ? " is-new" : ""}${e.help ? " is-help" : ""}" href="${escapeHtml(e.href)}">
         <span class="room-act-icon">${icon(e.icon)}</span>
         <span class="room-note-main">
-          <span class="room-note-line"><b><bdi>${escapeHtml(e.who)}</bdi></b> <span class="room-note-verb">${escapeHtml(e.verb)}</span></span>
+          <span class="room-note-line">${studentStickerHtml(e.stu || { name: e.who }, { tag: "span" })} <span class="room-note-verb">${escapeHtml(e.verb)}</span></span>
           ${e.title ? `<span class="room-note-line room-note-title"><bdi>${escapeHtml(e.title)}</bdi></span>` : ""}
         </span>
         <span class="room-note-side">
@@ -1805,6 +1825,8 @@
     create: createHtml,
     classes: classesHtml,
     diary: () => window.RoomDiary?.html() || "",
+    // "דוח הכיתה" (2026-12-10): public/js/my-room-report.js.
+    report: () => window.RoomReport?.html() || "",
     lashon: lashonHtml,
   };
 
@@ -1820,6 +1842,7 @@
     bindCreate(dialog);
     bindClasses(dialog);
     if (key === "diary") window.RoomDiary?.bind(dialog);
+    if (key === "report") window.RoomReport?.bind(dialog);
     if (key === "lashon") bindLashon(dialog);
     if (!dialog.open) dialog.showModal();
   }
@@ -1935,8 +1958,9 @@
     } else if (dialog?.open && dialog.dataset.box === "diary") {
       // The diary keeps its own place (the week, the day being edited).
       window.RoomDiary?.refresh();
-    } else if (dialog?.open && !["edit", "lashon"].includes(dialog.dataset.box) && dialog.dataset.dirty !== "1") {
-      // (The לשון summary doesn't change: it keeps its open stage and place.)
+    } else if (dialog?.open && !["edit", "lashon", "report"].includes(dialog.dataset.box) && dialog.dataset.dirty !== "1") {
+      // (The לשון summary doesn't change: it keeps its open stage and place;
+      // the class report loads its own data and keeps its open topics.)
       openBox(dialog.dataset.box);
     }
     renderBell();
@@ -2060,7 +2084,20 @@
     currentUser = user;
     const hello = document.getElementById("roomHello");
     const firstName = String(user.name || "").trim().split(/\s+/)[0];
-    if (hello) hello.textContent = firstName ? `שלום, ${firstName}!` : "שלום!";
+    if (hello) {
+      if (firstName) {
+        // The name sits in its own <bdi> (an English name stays whole in the
+        // Hebrew line) and the "!" gets a little space after it.
+        const name = document.createElement("bdi");
+        name.textContent = firstName;
+        const bang = document.createElement("span");
+        bang.className = "room-hello-bang";
+        bang.textContent = "!";
+        hello.replaceChildren("שלום, ", name, bang);
+      } else {
+        hello.textContent = "שלום!";
+      }
+    }
     contentSection?.classList.remove("hidden");
     document.getElementById("roomBell")?.classList.remove("hidden");
     loadData();
@@ -2169,6 +2206,7 @@
     classes: () => classes,
     myLessons: () => myLessons,
     preview: usePreviewData,
+    sticker: studentStickerHtml,
     toast: showToast,
     mayClose,
     icon,

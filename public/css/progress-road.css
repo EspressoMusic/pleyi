@@ -36,7 +36,7 @@
 }
 
 /* The subject: a wooden sign inside the map at its top, on two legs
-   standing on the first land (user's ask, 2026-12-09), a nail at each end. */
+   standing on the first land (user's ask, 2026-12-09); no nails, no arrow (12-11). */
 .pr-sign {
   position: absolute;
   top: 12px;
@@ -69,14 +69,11 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 44px 10px;
+  padding: 9px 32px 10px;
   border: 3.5px solid #000;
   border-radius: 12px;
   box-shadow: 4px 5px 0 #000;
-  background:
-    radial-gradient(circle at 19px 50%, #000 3.4px, transparent 4px),
-    radial-gradient(circle at calc(100% - 19px) 50%, #000 3.4px, transparent 4px),
-    #ffd08a;
+  background: #ffd08a;
   color: #000;
   font-family: var(--title-font, "Fredoka"), var(--font-sans, "Rubik"), sans-serif;
   font-size: 1.9rem;
@@ -125,7 +122,7 @@ button.pr-subj:hover {
 @media (max-width: 480px) {
   .pr-subj,
   .pr.is-big .pr-subj {
-    padding: 8px 38px 9px;
+    padding: 8px 26px 9px;
     font-size: 1.6rem;
   }
 
@@ -189,35 +186,15 @@ button.pr-subj:hover {
 }
 
 /* An island's water (progress-road.js seaHtml): an svg of its own under the
-   lands' one. Moving a little, as waves (the user's ask, 2026-12-09): the
-   surf slides along the beach and comes and goes, two broken wave lines
-   wash in to the sand, glints rock on the deep water. */
+   lands' one. Moving a little, as waves (the user's ask, 2026-12-09): two
+   broken wave lines wash in to the sand, glints rock on the deep water. No
+   white surf line round the beach (removed at the user's ask, 2026-12-11). */
 .pr-sea {
   position: absolute;
   z-index: 0;
   display: block;
   overflow: visible;
   pointer-events: none;
-}
-
-.pr-sea-surf {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-dasharray: 34 5 10 6;
-  opacity: 0.85;
-  animation: pr-surf 16s linear infinite, pr-lap 2.6s ease-in-out infinite alternate;
-}
-
-/* four whole dash patterns (55 each), so the loop doesn't jump */
-@keyframes pr-surf {
-  to { stroke-dashoffset: -220; }
-}
-
-@keyframes pr-lap {
-  from { stroke-width: 2.2; }
-  to { stroke-width: 4.6; }
 }
 
 .pr-sea-wave {
@@ -295,14 +272,14 @@ button.pr-subj:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 8px;
-  padding: 4px 12px 5px;
+  gap: 2px 10px;
+  padding: 8px 18px 9px;
   border: 3px solid #000;
-  border-radius: 12px;
-  box-shadow: 3px 3px 0 #000;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #000;
   background: #2a2c30;
   color: #fff;
-  font-size: 0.95rem;
+  font-size: 1.3rem;
   font-weight: 800;
   line-height: 1.25;
 }
@@ -318,15 +295,15 @@ button.pr-subj:hover {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   background: var(--pr-good);
 }
 
 .pr-stage-ok svg {
-  width: 14px;
-  height: 14px;
+  width: 19px;
+  height: 19px;
 }
 
 /* A topic's square, as the lesson tiles: its name and its stars, tilted a
@@ -561,11 +538,124 @@ button.pr-subj:hover {
   to { scale: 1.2; opacity: 0; }
 }
 
+/* A button: a tap and the fox says something (progress-road.js carSay). */
 .pr-car {
   position: absolute;
   z-index: 4;
   display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 0.18s ease;
+}
+
+.pr-car:hover {
+  scale: 1.07;
+}
+
+.pr-car:focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+.pr-car.is-honk .pr-car-svg {
+  animation: pr-honk 0.5s ease-in-out, pr-drive 1.3s ease-in-out 0.5s infinite;
+}
+
+@keyframes pr-honk {
+  0%, 100% { rotate: 0deg; translate: 0 0; }
+  20% { rotate: -5deg; translate: 0 -4px; }
+  45% { rotate: 4deg; translate: 0 -2px; }
+  70% { rotate: -2deg; translate: 0 0; }
+}
+
+.pr-car:has(.pr-car-say) {
+  z-index: 8;
+}
+
+/* What it says: a bubble over the fox's head, its tail pointing at it. */
+.pr-car-say {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 65%;
+  width: max-content;
+  max-width: 220px;
+  padding: 7px 13px;
+  border: 2.5px solid #000;
+  border-radius: 14px;
+  background: #fff6c8;
+  box-shadow: 3px 3px 0 #000;
+  color: #000;
+  font-family: var(--font-sans, "Rubik"), sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  direction: rtl;
+  translate: calc(-50% + var(--dx, 0px)) 0;
+  transform-origin: 50% 100%;
+  animation: pr-say-in 0.28s cubic-bezier(0.3, 1.6, 0.6, 1) both;
   pointer-events: none;
+}
+
+.pr-car.is-flip .pr-car-say {
+  left: 35%;
+}
+
+.pr-car-say::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - var(--dx, 0px));
+  width: 11px;
+  height: 11px;
+  margin: -5px 0 0 -6px;
+  border-right: 2.5px solid #000;
+  border-bottom: 2.5px solid #000;
+  background: #fff6c8;
+  rotate: 45deg;
+}
+
+.pr-car-say.is-out {
+  animation: pr-say-out 0.28s ease-in both;
+}
+
+@keyframes pr-say-in {
+  from { scale: 0.4; opacity: 0; }
+  to { scale: 1; opacity: 1; }
+}
+
+@keyframes pr-say-out {
+  to { scale: 0.6; opacity: 0; }
+}
+
+/* Now and then a few puffs of smoke from the exhaust (--dx/--dy: where each
+   drifts to, from the JS): out together, then a long quiet. */
+.pr-smoke circle {
+  fill: #f4f1ec;
+  stroke-width: 1;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pr-puff 7s ease-out infinite;
+}
+
+.pr-smoke circle:nth-child(2) { animation-delay: 0.22s; }
+.pr-smoke circle:nth-child(3) { animation-delay: 0.44s; }
+
+@keyframes pr-puff {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.3); }
+  3% { opacity: 0.95; }
+  13% { opacity: 0.7; }
+  20%, 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.5); }
 }
 
 .pr-car-svg {
@@ -659,7 +749,8 @@ button.pr-subj:hover {
 }
 
 .pr.is-big .pr-stage {
-  font-size: 1.1rem;
+  padding: 10px 22px 11px;
+  font-size: 1.55rem;
 }
 
 /* The goal at the end of the road (the user's ask, 2026-12-09): a big
@@ -719,35 +810,56 @@ button.pr-subj:hover {
   to { rotate: 360deg; }
 }
 
+/* The cup drawn as the lands' drawings (the user's ask, 2026-12-11): no
+   ink, flat gold, a dark shade on its right half, light strokes on the
+   left. */
 .pr-cup > * {
-  stroke: #000;
-  stroke-width: 5;
-  stroke-linejoin: round;
+  stroke: none;
+}
+
+.pr-cup > .pr-cup-gold { fill: #ffd21f; }
+.pr-cup > .pr-cup-rim { fill: #ffc21a; }
+.pr-cup > .pr-cup-neck { fill: #f5a623; }
+.pr-cup > .pr-cup-shade { fill: #000; opacity: 0.16; }
+.pr-cup > .pr-cup-shade.is-soft { opacity: 0.1; }
+.pr-cup > .pr-cup-shade.is-deep { opacity: 0.22; }
+
+.pr-cup > .pr-cup-handle {
+  fill: none;
+  stroke: #ffc21a;
+  stroke-width: 10;
   stroke-linecap: round;
 }
 
+.pr-cup > .pr-cup-handle.is-shade {
+  stroke: #000;
+  stroke-opacity: 0.16;
+}
+
 .pr-cup > .pr-cup-plinth {
-  fill: #3a4050;
+  fill: #a0764c;
 }
 
 .pr-cup > .pr-cup-star {
   fill: #fffbe0;
-  stroke-width: 3.5;
 }
 
 .pr-cup > .pr-cup-shine {
   fill: none;
   stroke: #fff;
   stroke-width: 6;
-  opacity: 0.75;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.pr-cup > .pr-cup-shine.is-thin {
+  stroke-width: 3.5;
+  opacity: 0.4;
 }
 
 /* the sparkles: twinkling one after another */
 .pr-spark {
   fill: #fff;
-  stroke: #000;
-  stroke-width: 2.5;
-  stroke-linejoin: round;
   transform-box: fill-box;
   transform-origin: center;
   animation: pr-twinkle 1.9s ease-in-out infinite;
@@ -760,33 +872,44 @@ button.pr-subj:hover {
 
 /* the fox standing behind the cup, peeking out: its head as in the car
    (drawn at 0.44, so thicker lines), its little body and tail; no arms */
-.pr-goal-fox { stroke: #000; stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; }
-.pr-goal-holder { stroke: #000; stroke-width: 3.6; stroke-linejoin: round; stroke-linecap: round; }
-.pr-goal-holder .f-body { fill: #f7b55e; }
-.pr-goal-holder .f-cream { fill: #fff1d9; stroke: none; }
+/* No ink on the fox either (2026-12-11): flat orange, its right side in
+   shade, light inner ears, darker feet, a glint in each eye. */
+.pr-goal-fox,
+.pr-goal-holder { stroke: none; }
+.pr-goal-holder .f-body,
+.pr-goal-fox .f-body { fill: #f7a84a; }
+.pr-goal-holder .f-cream,
+.pr-goal-fox .f-cream,
 .pr-goal-holder .f-tip { fill: #fff1d9; }
-.pr-goal-fox .f-body { fill: #f7b55e; }
-.pr-goal-fox .f-cream { fill: #fff1d9; stroke: none; }
-.pr-goal-fox .f-line { fill: none; }
-.pr-goal-fox .f-dot { fill: #000; stroke: none; }
-.pr-goal-fox .f-cap { fill: #3a4050; }
+.pr-goal-holder .f-foot { fill: #d98a35; }
+.pr-goal-holder .f-shade,
+.pr-goal-fox .f-shade { fill: #000; opacity: 0.15; }
+.pr-goal-fox .f-ear { fill: #ffe0b8; }
+.pr-goal-fox .f-dot { fill: #2b1d0e; }
+.pr-goal-fox .f-glint { fill: #fff; }
+.pr-goal-fox .f-band { fill: #2c313e; }
+.pr-goal-fox .f-cap { fill: #4a5266; }
 
 /* its name on a yellow ribbon, a checkered finish strip on top */
+/* A die-cut sticker (user's ask, 2026-12-11), like the file's top buttons:
+   a coloured sticker, a white frame, a soft shadow, a little tilt; the
+   finish-line checks printed along its top. */
 .pr-goal-title {
   position: relative;
-  margin-top: 4px;
+  margin-top: 6px;
   overflow: hidden;
-  padding: 12px 16px 5px;
+  padding: 13px 18px 6px;
   font-family: "Playpen Sans Hebrew", var(--font-sans, "Rubik"), sans-serif;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   font-weight: 800;
   line-height: 1.2;
   white-space: nowrap;
+  color: #000;
   background: #ffe135;
-  border: 3px solid #000;
-  border-radius: 12px;
-  box-shadow: 4px 5px 0 #000;
-  rotate: -1.5deg;
+  border: 5px solid #fff;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  rotate: -2deg;
 }
 
 .pr-goal-title::before {
@@ -796,7 +919,6 @@ button.pr-subj:hover {
   left: 0;
   right: 0;
   height: 7px;
-  border-bottom: 2px solid #000;
   background: repeating-conic-gradient(#000 0 25%, #fff 0 50%) 0 0 / 7px 7px;
 }
 
@@ -1005,22 +1127,24 @@ button.pr-subj:hover {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
-  font-size: 0.92rem;
+  font-size: 1.08rem;
   font-weight: 800;
   line-height: 1.25;
 }
 
-/* as a stage's sign: "בונוס" in yellow, the island's name in white */
+/* as a stage's sign: "בונוס" in yellow, the island's name in white —
+   a bit smaller than the stage signs on a phone, to stay on one line
+   beside the chest. */
 .pr-isle-t {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 8px;
-  padding: 3px 11px 4px;
+  gap: 2px 7px;
+  padding: 6px 12px 7px;
   border: 3px solid #000;
-  border-radius: 12px;
+  border-radius: 14px;
   background: #2a2c30;
-  box-shadow: 3px 3px 0 #000;
+  box-shadow: 4px 4px 0 #000;
   color: #fff;
 }
 
@@ -1032,19 +1156,24 @@ button.pr-subj:hover {
 }
 
 .pr.is-big .pr-isle-head {
-  font-size: 1.1rem;
+  font-size: 1.55rem;
+}
+
+.pr.is-big .pr-isle-t {
+  gap: 2px 10px;
+  padding: 10px 22px 11px;
 }
 
 /* the trail: a dashed line, as on a treasure map */
 .pr-road .pr-trail { stroke: #8a4b1c; stroke-width: 4; stroke-dasharray: 2 9; stroke-linecap: round; }
 
-/* An island's wheel tracks in the sand: two pressed-in ruts, a tyre's
-   tread across them. */
+/* An island's wheel tracks in the sand (bent a little, not ruler-straight):
+   two pressed-in ruts, a tyre's slanted tread in them, the sand they pushed
+   up lighter along their outsides. */
 .pr-road .pr-tracks path { stroke: #9a6224; }
-.pr-road .pr-tracks path,
-.pr-road mask path { stroke-linecap: butt; }
-.pr-road .pr-tracks .pr-rut { stroke-opacity: 0.14; }
-.pr-road .pr-tracks .pr-rut-tread { stroke-opacity: 0.6; }
+.pr-road .pr-tracks .pr-rut { stroke-opacity: 0.2; }
+.pr-road .pr-tracks .pr-rut-tread { stroke: #7d4a17; stroke-opacity: 0.38; stroke-linecap: round; }
+.pr-road .pr-tracks .pr-rut-berm { stroke: #fff6d8; stroke-opacity: 0.75; }
 .pr.is-simple .pr-road .pr-tracks .pr-rut { stroke: #b08a3e; stroke-opacity: 0.45; }
 
 /* ── The side stages with no road: loose squares ── */
@@ -1090,9 +1219,11 @@ button.pr-subj:hover {
   }
 
   .pr-car-svg,
+  .pr-car.is-honk .pr-car-svg,
+  .pr-car-say,
+  .pr-smoke circle,
   .pr-rays,
   .pr-spark,
-  .pr-sea-surf,
   .pr-sea-wave,
   .pr-sea-glint {
     animation: none;
@@ -1168,6 +1299,58 @@ button.pr-subj:hover {
 .pr-look-btn:focus-visible {
   outline: 3px solid #000;
   outline-offset: -5px;
+}
+
+/* The sign in the drawn look, drawn like the pictures on the lands (the
+   user's ask, 2026-12-11): flat wood, no ink, a light edge on top and a
+   shade edge below, the legs' far side in shade, a soft shadow on the
+   ground under them. */
+.pr:not(.is-simple) .pr-sign .pr-subj,
+.pr:not(.is-simple) .pr-sign .pr-look {
+  border: 0;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 4px 0 rgb(255 255 255 / 0.45),
+    inset 0 -6px 0 rgb(0 0 0 / 0.16);
+}
+
+.pr:not(.is-simple) .pr-sign .pr-look-btn {
+  padding: 6px 13px 8px;
+}
+
+.pr:not(.is-simple) .pr-sign .pr-look-btn + .pr-look-btn {
+  border-inline-start: 2px solid rgb(0 0 0 / 0.14);
+}
+
+.pr:not(.is-simple) .pr-sign .pr-look-btn[aria-pressed="true"] {
+  box-shadow:
+    inset 0 4px 0 rgb(255 255 255 / 0.4),
+    inset 0 -6px 0 rgb(0 0 0 / 0.16);
+}
+
+.pr:not(.is-simple) .pr-sign-legs {
+  position: relative;
+}
+
+.pr:not(.is-simple) .pr-sign-legs i {
+  width: 12px;
+  border: 0;
+  background:
+    linear-gradient(to right, transparent 50%, rgb(0 0 0 / 0.2) 50%),
+    #a0764c;
+}
+
+.pr:not(.is-simple) .pr-sign-legs:not(.is-mid)::after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  left: 50%;
+  z-index: -1;
+  width: calc(100% + 26px);
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.13);
+  translate: -50% 0;
 }
 
 .pr.is-simple .pr-road .pr-road-plain {

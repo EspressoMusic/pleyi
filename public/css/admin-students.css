@@ -1309,27 +1309,68 @@ body:has(#admTasksDlg:not(.hidden), #admLinkDlg:not(.hidden), #admDetailsDlg:not
   gap: 8px;
 }
 
-/* The same big rectangle as "הוספת תלמיד" on the list (.adm-add-row). */
-.adm-notes-add > .adm-fold-toggle {
-  width: 100%;
-  min-height: 84px;
-  margin: 0;
-  gap: 12px;
-  padding: 16px;
-  border-radius: 20px;
-  font-size: 1.3rem;
-  box-shadow: 5px 6px 0 0 var(--ink);
+/* "הוספת הערה", the form and every note are die-cut stickers (user's ask,
+   2026-12-11), like the file's top buttons: a coloured sticker, a white
+   frame, a soft shadow, a little tilt (not the form: it is typed in).
+   Fixed colours, black text. Hover grows a sticker; no hard shadow. */
+.adm-notes-add {
+  padding: 4px 6px 0;
 }
 
+.adm-notes-add > .adm-fold-toggle {
+  --tile: #ffd8a8;
+  justify-content: center;
+  width: 100%;
+  min-height: 72px;
+  box-sizing: border-box;
+  margin: 0;
+  gap: 10px;
+  padding: 10px 16px;
+  border: 5px solid #fff;
+  border-radius: 16px;
+  background: var(--tile);
+  color: #000;
+  font-size: 1.3rem;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  rotate: -1.5deg;
+  transition: scale 0.15s ease;
+}
+
+.adm-notes-add > .adm-fold-toggle:hover,
+.adm-notes-add > .adm-fold-toggle:focus-visible,
+.adm-notes-add > .adm-fold-toggle:active {
+  background: var(--tile);
+  transform: none;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+}
+
+.adm-notes-add > .adm-fold-toggle:hover,
+.adm-notes-add > .adm-fold-toggle:focus-visible {
+  scale: 1.04;
+}
+
+.adm-notes-add > .adm-fold-toggle:active {
+  scale: 0.97;
+}
+
+.adm-notes-add > .adm-fold-toggle:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Just the "+" beside the name, like the pictures on the top stickers. */
 .adm-notes-add .adm-fold-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
 }
 
 .adm-notes-add .adm-fold-icon svg {
-  width: 20px;
-  height: 20px;
+  width: 30px;
+  height: 30px;
+  stroke-width: 3;
 }
 
 .adm-notes-add:has(> .adm-fold-toggle.hidden) {
@@ -1337,7 +1378,16 @@ body:has(#admTasksDlg:not(.hidden), #admLinkDlg:not(.hidden), #admDetailsDlg:not
 }
 
 .adm-notes-card .adm-note-new {
-  padding: 16px;
+  padding: 14px 16px;
+  border: 5px solid #fff;
+  border-radius: 16px;
+  background: #b2f2bb;
+  color: #000;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+}
+
+.adm-notes-card .adm-note-new .adm-h3 {
+  color: #000;
 }
 
 .adm-notes-card textarea {
@@ -1387,15 +1437,34 @@ body:has(#admTasksDlg:not(.hidden), #admLinkDlg:not(.hidden), #admDetailsDlg:not
 
 /* A long press opens the "מחיקה" menu over the note (bindCardMenu). */
 .adm-notes-card .adm-note {
+  --tile: #fcc2d7;
   position: relative;
-  padding: 14px 16px;
-  border: var(--adm-border);
-  border-radius: 20px;
-  background: var(--adm-card);
-  box-shadow: 5px 6px 0 0 var(--ink);
+  margin: 0 6px;
+  padding: 12px 16px;
+  border: 5px solid #fff;
+  border-radius: 16px;
+  background: var(--tile);
+  color: #000;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  rotate: 1.2deg;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+}
+
+.adm-notes-card .adm-note:nth-child(4n + 2) {
+  --tile: #d0bfff;
+  rotate: -1.2deg;
+}
+
+.adm-notes-card .adm-note:nth-child(4n + 3) {
+  --tile: #b2f2bb;
+  rotate: 0.8deg;
+}
+
+.adm-notes-card .adm-note:nth-child(4n + 4) {
+  --tile: #ffd8a8;
+  rotate: -0.8deg;
 }
 
 .adm-notes-card .adm-note.is-menu {
@@ -1403,7 +1472,12 @@ body:has(#admTasksDlg:not(.hidden), #admLinkDlg:not(.hidden), #admDetailsDlg:not
 }
 
 .adm-notes-card .adm-note .adm-card-menu {
-  border-radius: 17px;
+  border-radius: 11px;
+}
+
+.adm-notes-card .adm-note-date {
+  color: #000;
+  opacity: 0.7;
 }
 
 .adm-notes-card .adm-note-text {
@@ -1454,6 +1528,64 @@ body:has(#admTasksDlg:not(.hidden), #admLinkDlg:not(.hidden), #admDetailsDlg:not
 .adm-link-dlg .adm-link-actions .btn {
   flex: 1 1 0;
   justify-content: center;
+}
+
+/* "העתקה" and "שיתוף" are die-cut stickers (user's ask, 2026-12-11), like
+   the file's top buttons: a coloured sticker, a white frame, a soft shadow,
+   a little tilt. Fixed colours, black text. Hover grows it. */
+.adm-link-dlg .adm-link-actions {
+  gap: 16px;
+  padding: 6px 4px 4px;
+}
+
+.adm-link-sticker {
+  --tile: #b2f2bb;
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 58px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 12px;
+  border: 5px solid #fff;
+  border-radius: 16px;
+  background: var(--tile);
+  color: #000;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 900;
+  cursor: pointer;
+  rotate: 2deg;
+  transition: scale 0.15s ease;
+}
+
+.adm-link-sticker + .adm-link-sticker {
+  --tile: #fcc2d7;
+  rotate: -2deg;
+}
+
+.adm-link-sticker:hover,
+.adm-link-sticker:focus-visible {
+  scale: 1.05;
+}
+
+.adm-link-sticker:active {
+  scale: 0.97;
+}
+
+.adm-link-sticker:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.adm-link-sticker svg {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
 }
 
 /* "הקישור הועתק" and the other notes show over the windows. */
@@ -2564,6 +2696,97 @@ body:has(#admTasksDlg:not(.hidden), #admLinkDlg:not(.hidden), #admDetailsDlg:not
   color: var(--adm-low);
 }
 
+/* A task sent for 24 hours / two days: how long it has left, and once it's
+   gone from the student's page undone, a paler card (2026-12-10). */
+.adm-task-expire {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--adm-low);
+}
+
+.adm-task-expire svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.adm-task.is-expired {
+  opacity: 0.7;
+}
+
+/* "נעלם אחרי": three pills, one picked. */
+.adm-hw-expire {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.adm-hw-expire-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline: auto;
+  padding: 0;
+  font-weight: 900;
+  color: #000;
+}
+
+.adm-hw-expire-title svg {
+  width: 18px;
+  height: 18px;
+}
+
+.adm-hw-expire-opts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.adm-hw-expire-opt {
+  position: relative;
+  cursor: pointer;
+}
+
+.adm-hw-expire-opt input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.adm-hw-expire-opt span {
+  display: block;
+  padding: 7px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--adm-card);
+  box-shadow: 2px 3px 0 0 var(--ink);
+  color: var(--ink);
+  font-weight: 800;
+  transition: scale 0.12s ease;
+}
+
+.adm-hw-expire-opt:hover span {
+  scale: 1.05;
+}
+
+.adm-hw-expire-opt input:checked + span {
+  background: var(--memyellow);
+}
+
+.adm-hw-expire-opt input:focus-visible + span {
+  outline: 3px solid var(--adm-accent);
+  outline-offset: 2px;
+}
+
 /* The status pill sits on the card's left side, the buttons on the right
    (the user asked, 2026-12-09). */
 .adm-task-foot {
@@ -3466,8 +3689,21 @@ body:has(#admTasksDlg:not(.hidden), #admLinkDlg:not(.hidden), #admDetailsDlg:not
 
 /* ── The class at a glance (#class) ── */
 
-a.adm-fold-toggle {
+a.adm-fold-toggle,
+a.adm-file-tile {
   text-decoration: none;
+}
+
+/* The class report's "התקנה כאפליקציה": a sticker of its own, centred
+   under the top row (2026-12-10). */
+.adm-install > .adm-install-tile {
+  --tile: #ffd8a8;
+  margin: 22px auto 18px;
+  rotate: -1.5deg;
+}
+
+.adm-install-tile + .adm-install-help {
+  margin-inline: auto;
 }
 
 .adm-class-lead {
@@ -3906,10 +4142,47 @@ a.adm-fold-toggle {
   scroll-margin-top: 90px;
 }
 
-.adm-act-lead {
-  margin: 6px 0 0;
-  text-align: center;
-  font-weight: 800;
+/* The range to look at (user's ask, 2026-12-10): three small die-cut
+   stickers under the title; the picked one in colour, the others gray. */
+.adm-act-range {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin: 14px 0 0;
+}
+
+.adm-act-range-btn {
+  min-width: 92px;
+  padding: 6px 16px;
+  border: 4px solid #fff;
+  border-radius: 14px;
+  background: #e2e6ea;
+  color: #000;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 1px 3px 6px rgba(0, 0, 0, 0.24);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 900;
+  cursor: pointer;
+  rotate: -1.5deg;
+  transition: scale 0.15s ease;
+}
+
+.adm-act-range-btn:nth-child(2) { rotate: 1.5deg; }
+.adm-act-range-btn:nth-child(3) { rotate: -1deg; }
+
+.adm-act-range-btn.is-on {
+  background: #ffe066;
+}
+
+.adm-act-range-btn:hover,
+.adm-act-range-btn:focus-visible {
+  scale: 1.06;
+}
+
+.adm-act-range-btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .adm-act-tiles {
@@ -3919,20 +4192,26 @@ a.adm-fold-toggle {
   margin: 20px 0 16px;
 }
 
+/* The three counts are die-cut stickers too (2026-12-10): a white frame,
+   a soft shadow and a little tilt. */
 .adm-act-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 14px 8px;
-  border: var(--adm-border);
+  padding: 12px 8px;
+  border: 5px solid #fff;
   border-radius: 18px;
-  box-shadow: 5px 6px 0 0 var(--ink);
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
   color: #000;
   font: inherit;
   cursor: pointer;
+  rotate: 1.5deg;
   transition: scale 0.12s ease;
 }
+
+.adm-act-tile:nth-child(2) { rotate: -2deg; }
+.adm-act-tile:nth-child(3) { rotate: 1deg; }
 
 .adm-act-tile:hover,
 .adm-act-tile:focus-visible {
@@ -3975,9 +4254,15 @@ a.adm-fold-toggle {
   scroll-margin-top: 16px;
 }
 
+/* Each group sits in the middle of the page: heading, note and cards. */
 .adm-act-group .adm-lib-heading {
+  justify-content: center;
   margin-bottom: 14px;
   font-size: 1.35rem;
+}
+
+.adm-act-group > .adm-muted {
+  text-align: center;
 }
 
 .adm-act-group-count {
@@ -3990,11 +4275,18 @@ a.adm-fold-toggle {
   text-align: center;
 }
 
+/* Cards wrap in rows that stay centered, even with one or two students. */
 .adm-act-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
-  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
   gap: 16px;
+}
+
+.adm-act-list > .adm-act-card {
+  flex: 1 1 min(320px, 100%);
+  max-width: 560px;
 }
 
 .adm-act-card {
@@ -4057,10 +4349,12 @@ a.adm-fold-toggle {
 }
 
 /* A square per day, oldest on the right (RTL) and today on the left. */
+/* A square per day of the picked range; a month takes two rows. */
 .adm-act-days {
   display: grid;
-  grid-template-columns: repeat(14, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--act-cols, 14), minmax(0, 1fr));
   gap: 4px;
+  max-width: calc(var(--act-cols, 14) * 42px);
 }
 
 .adm-act-day {
@@ -4080,9 +4374,9 @@ a.adm-fold-toggle {
   }
 
   .adm-act-tile {
-    padding: 10px 4px;
+    padding: 8px 4px;
+    border-width: 4px;
     border-radius: 14px;
-    box-shadow: 3px 4px 0 0 var(--ink);
   }
 
   .adm-act-tile-value {

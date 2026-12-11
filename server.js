@@ -690,8 +690,12 @@ app.post("/api/help", studentRoute((req) => studentProgress.askHelp(req.get("x-s
 // "בקשת מבחן חוזר" — shows on the test in the teacher's file and in the bell.
 app.post("/api/test-retake", studentRoute((req) => studentProgress.askRetake(req.get("x-student-key"), String(req.body?.testId || ""))));
 
-// The student's class leaderboard (every file of the same teacher).
+// The student's class leaderboard (every file of the same teacher), with
+// the student's own cheer stickers.
 app.get("/api/leaderboard", studentRoute((req) => studentProgress.getLeaderboard(req.get("x-student-key"))));
+
+// "כל הכבוד!!!" shown on a student's screen (celebrate.js): kept as stickers.
+app.post("/api/cheers", studentRoute((req) => studentProgress.recordCheers(req.get("x-student-key"), req.body?.items)));
 
 // The student's mistake bank ("my mistakes" on the Learn English page).
 app.get("/api/review", studentRoute((req) => studentProgress.getReview(req.get("x-student-key"))));
@@ -803,7 +807,7 @@ studentAdmin.delete("/:id/notes/:noteId", studentRoute((req) =>
 ));
 
 studentAdmin.post("/:id/homework", studentRoute((req) =>
-  studentProgress.addHomework(req.uid, req.params.id, req.body?.items, pick(req.body, ["dueDate", "note"]))
+  studentProgress.addHomework(req.uid, req.params.id, req.body?.items, pick(req.body, ["dueDate", "note", "expireHours"]))
 ));
 
 // "שליחה כמשימה" on a topic of the student's map (his file): the topic's

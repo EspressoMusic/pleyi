@@ -26,7 +26,8 @@
 
 .lb-tab[aria-selected="true"] {
   background: var(--memyellow);
-  box-shadow: inset 0 0 0 2px var(--ink);
+  /* A thick ink frame round the chosen tab (the user's ask, 2026-12-11). */
+  box-shadow: inset 0 0 0 4.5px var(--ink);
 }
 
 .lb-tab:focus-visible {
@@ -37,39 +38,55 @@
 .lb-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+
+/* Every student a die-cut sticker (the user's ask, 2026-12-11), like the
+   students on /my-room (student-sticker.css, same colours): a coloured
+   sticker with a white frame, a soft shadow and a slight tilt. The colour
+   comes from the row's place in the class list (data-tone, leaderboard.js);
+   the student's own sticker is yellow. All rows are one height, so a board
+   that scrolls row by row (student-portal.css) never cuts one. */
+
+.lb-row[data-tone="1"] { --lb-bg: #ffc4d6; --lb-tilt: -0.6deg; }
+.lb-row[data-tone="2"] { --lb-bg: #a9dcff; --lb-tilt: 0.5deg; }
+.lb-row[data-tone="3"] { --lb-bg: #a6ee9e; --lb-tilt: -0.4deg; }
+.lb-row[data-tone="4"] { --lb-bg: #ffb070; --lb-tilt: 0.6deg; }
+.lb-row[data-tone="5"] { --lb-bg: #dccbff; --lb-tilt: -0.5deg; }
+.lb-row[data-tone="6"] { --lb-bg: #ffa69e; --lb-tilt: 0.4deg; }
 
 .lb-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 12px;
-  min-height: 52px;
+  min-height: 64px;
   padding: 8px 14px;
-  border: 3px solid var(--ink);
+  border: 4px solid #fff;
   border-radius: 16px;
-  background: var(--white);
-  color: var(--ink);
+  background: var(--lb-bg, #a9dcff);
+  color: #000;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  rotate: var(--lb-tilt, 0deg);
 }
 
 .lb-row.is-me {
   background: var(--memyellow);
-  box-shadow: 3px 4px 0 0 var(--ink);
 }
 
+/* The place in a soft round, like the first letter on a student sticker;
+   the top three in gold, silver and bronze with a white ring. */
 .lb-rank {
   flex-shrink: 0;
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 2px solid var(--ink);
   border-radius: 50%;
-  background: #eef3f6;
+  background: rgba(255, 255, 255, 0.65);
   font-size: 1.05rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
@@ -78,9 +95,14 @@
 .lb-row.is-rank-1 .lb-rank {
   width: 40px;
   height: 40px;
-  border-width: 3px;
   background: #ffd23f;
   font-size: 1.2rem;
+}
+
+.lb-row.is-rank-1 .lb-rank,
+.lb-row.is-rank-2 .lb-rank,
+.lb-row.is-rank-3 .lb-rank {
+  box-shadow: 0 0 0 2.5px #fff;
 }
 
 /* The leader: confetti falls behind the row and the name is colorful. */
@@ -297,18 +319,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.lb-me {
-  display: inline-block;
-  margin-inline-start: 4px;
-  padding: 1px 9px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--white);
-  font-size: 0.82rem;
-  font-weight: 900;
-  vertical-align: 2px;
-}
-
 .lb-points {
   flex-shrink: 0;
   font-size: 1.12rem;
@@ -465,8 +475,9 @@ body.lb-open {
 
 .lb-body .lb-board {
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
-  padding: 2px 6px 6px 2px;
+  padding: 6px 8px 12px;
   scrollbar-width: thin;
 }
 
@@ -478,7 +489,7 @@ body.lb-open {
 
   .lb-row {
     gap: 10px;
-    min-height: 48px;
+    min-height: 60px;
     padding: 6px 10px;
   }
 

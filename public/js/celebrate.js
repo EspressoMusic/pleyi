@@ -132,16 +132,24 @@ window.PleyiCelebrate = (() => {
   flex-direction: column;
   gap: 10px;
   overflow-y: auto;
+  /* Never a scrollbar (an item sliding in, its shadow, would show one). */
+  scrollbar-width: none;
+  padding: 6px 10px 10px;
+  box-sizing: border-box;
 }
+.pc-cheer-list::-webkit-scrollbar { display: none; }
+/* Each line is a die-cut sticker (user's ask, 2026-12-11): a coloured
+   sticker, a white frame, a soft shadow, a little tilt. */
 .pc-cheer-item {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  border: 3px solid #000;
+  border: 5px solid #fff;
   border-radius: 16px;
-  background: #fff3b0;
-  box-shadow: 4px 4px 0 #000;
+  background: #ffe58a;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  rotate: -1.2deg;
   text-align: start;
   font-size: clamp(1.1rem, 4.6vw, 1.45rem);
   font-weight: 800;
@@ -150,7 +158,8 @@ window.PleyiCelebrate = (() => {
   animation: pc-item 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   animation-delay: var(--d, 0.9s);
 }
-.pc-cheer-item:nth-child(even) { background: #e0fbf8; }
+.pc-cheer-item:nth-child(3n + 2) { background: #b2f2bb; rotate: 1.2deg; }
+.pc-cheer-item:nth-child(3n + 3) { background: #fcc2d7; rotate: -0.8deg; }
 .pc-cheer-item b { font-weight: 900; }
 .pc-cheer-item bdi { font-weight: 900; }
 .pc-cheer-ic {
@@ -458,6 +467,9 @@ window.PleyiCelebrate = (() => {
 
   function show(items, { now = false } = {}) {
     const list = (Array.isArray(items) ? items : [items]).filter(Boolean).map(normalize).filter((item) => item.lead || item.title);
+    // Each one is a sticker under the student's leaderboard (student-
+    // progress.js; kept even when the card waits for a lesson's end).
+    if (list.length) window.StudentProgress?.recordCheers?.(list);
     if (!now && lessonOpen()) {
       waiting.push(...list);
       return;

@@ -220,10 +220,26 @@ window.StudentProgress = (() => {
       const res = await fetch("/api/leaderboard", { headers: { "X-Student-Key": current } });
       if (gone(res)) clear();
       const data = await res.json();
-      return data.ok ? { rows: data.rows || [], weekOf: data.weekOf } : null;
+      return data.ok ? { rows: data.rows || [], weekOf: data.weekOf, cheers: data.cheers || [] } : null;
     } catch {
       return null;
     }
+  }
+
+  // Every "כל הכבוד!!!" the student saw (celebrate.js) is kept in the file
+  // and becomes a sticker under the leaderboard (user request, 2026-12-10).
+  // items: [{ icon, lead, title }]. Not in the teacher's preview.
+  function recordCheers(items) {
+    const current = key();
+    if (PEEK || !current || !items?.length) return;
+    fetch("/api/cheers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Student-Key": current },
+      body: JSON.stringify({ items: items.map(({ icon, lead, title }) => ({ icon, lead, title })) }),
+      keepalive: true,
+    })
+      .then((res) => gone(res) && clear())
+      .catch(() => {});
   }
 
   /* Certificates (lib/english-map.js, one per stage, by its English title;
@@ -285,6 +301,7 @@ window.StudentProgress = (() => {
     submitTest,
     askRetake,
     leaderboard,
+    recordCheers,
     newCertificates,
     markCertificatesSeen,
     homeUrl: () => (key() ? `/s/${encodeURIComponent(key())}` : null),

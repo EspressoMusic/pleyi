@@ -1,0 +1,115 @@
+/* /my-room's stickers (user's asks, 2026-12-10): the three big stickers
+   under the greeting ("היומן שלי", "דוח הכיתה", "תלמידים" — bigger, all
+   one size) and the top bar's bell, menu button and avatar as die-cut
+   stickers too: a white frame, a soft shadow and a little tilt, like
+   .room-side-btn in my-room.css. Loaded after my-room.css. */
+
+/* ── The three stickers: one above the other in the middle, one width
+   (user's ask, 2026-12-10) ── */
+
+.room-teacher,
+.room-side {
+  gap: 18px;
+}
+
+.room-side {
+  flex-direction: column;
+  align-items: center;
+}
+
+.room-side-btn {
+  gap: 14px;
+  width: min(100%, 340px);
+  padding: 18px 30px;
+  border-radius: 18px;
+}
+
+.room-side-btn .room-tile-icon svg {
+  width: 52px;
+  height: 52px;
+}
+
+.room-side-btn .room-tile-title {
+  font-size: clamp(1.6rem, 2.6vw, 2rem);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.room-side-btn--report {
+  background: #a6ee9e;
+  rotate: -2deg;
+}
+
+@media (max-width: 700px) {
+  .room-teacher,
+  .room-side {
+    gap: 16px;
+  }
+
+  .room-side-btn {
+    width: min(100%, 290px);
+    padding: 14px 24px;
+    border-radius: 16px;
+  }
+
+  .room-side-btn .room-tile-icon svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  .room-side-btn .room-tile-title {
+    font-size: 1.5rem;
+  }
+}
+
+/* ── The top bar ── */
+
+/* The bell: a small pink sticker with the yellow bell on it; the red dot
+   of new updates sits on its corner. */
+.my-room-body .room-bell {
+  width: 54px;
+  height: 54px;
+  background: #ffc4d6;
+  border: 4px solid #fff;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  rotate: 3deg;
+  transition: scale 0.15s ease;
+}
+
+.my-room-body .room-bell:hover {
+  transform: none;
+  scale: 1.07;
+}
+
+.my-room-body .room-bell svg {
+  width: 34px;
+  height: 34px;
+}
+
+.my-room-body .room-bell-count {
+  top: -7px;
+  inset-inline-end: -7px;
+}
+
+/* The menu button: the same yellow, a white frame instead of the black
+   one and its hard shadow. */
+.my-room-body .menu-toggle {
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  rotate: -3deg;
+  transition: scale 0.15s ease;
+}
+
+.my-room-body .menu-toggle:active {
+  transform: none;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  scale: 0.95;
+}
+
+/* The avatar: a round sticker. */
+.my-room-body .nav-user-avatar {
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  rotate: 4deg;
+}

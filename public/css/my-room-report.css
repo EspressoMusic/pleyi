@@ -1,0 +1,306 @@
+/* "דוח הכיתה" on /my-room (public/js/my-room-report.js, user's ask
+   2026-12-10): the class report in the room's dialog
+   (.room-dlg[data-box="report"]). Its sticker on the page is in
+   my-room-stickers.css. */
+
+/* ── The window: the site's teal with its effects, as the diary ── */
+
+.room-dlg[data-box="report"] {
+  width: min(94vw, 620px);
+  background: #62ebe0;
+}
+
+.room-dlg[data-box="report"] .room-dlg-body {
+  position: relative;
+  isolation: isolate;
+}
+
+.room-dlg[data-box="report"] .room-dlg-body > .ambient-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.room-dlg[data-box="report"] .room-dlg-body > :not(.ambient-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+.room-dlg[data-box="report"] .ambient-bg__side {
+  width: clamp(36px, 11%, 72px);
+}
+
+/* No marker behind the titles here (user's ask, 2026-12-10): plain
+   black text. */
+.room-dlg[data-box="report"] .room-key {
+  padding: 0;
+  background: none;
+}
+
+/* The window's title in the middle: the close button's width (40px + the
+   12px gap) on the other side balances it. */
+.room-dlg[data-box="report"] .room-dlg-title {
+  flex: 1;
+  padding-inline-start: 52px;
+  text-align: center;
+}
+
+.rr {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: #000;
+}
+
+.rr-note {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.55;
+  color: #000;
+}
+
+.rr-empty {
+  text-align: center;
+}
+
+/* ── The class at a glance: four small stickers ── */
+
+.rr-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rr-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 6px 12px;
+  text-align: center;
+  background: #ffc4d6;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 3px 4px 0 0 var(--ink);
+}
+
+.rr-tile:nth-child(1) { background: #ffc4d6; rotate: -1.5deg; }
+.rr-tile:nth-child(2) { background: #a9dcff; rotate: 1deg; }
+.rr-tile:nth-child(3) { background: #ffe066; rotate: -1deg; }
+.rr-tile:nth-child(4) { background: #dccbff; rotate: 1.5deg; }
+
+.rr-tile-label {
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+
+.rr-tile-value {
+  font-size: clamp(1.35rem, 4.2vw, 1.7rem);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.rr-tile-note {
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+/* ── The sections ── */
+
+.rr-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rr-head {
+  margin: 4px 0 2px;
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 900;
+  line-height: 1.35;
+  color: #000;
+}
+
+/* A score: the percent and its word, never the colour alone. */
+.rr-pill {
+  flex: none;
+  padding: 3px 10px;
+  font-size: 0.92rem;
+  font-weight: 900;
+  white-space: nowrap;
+  color: #000;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+}
+
+.rr-pill--good { background: #a6ee9e; }
+.rr-pill--ok { background: #ffe066; }
+.rr-pill--low { background: #ffa69e; }
+
+/* A topic: a rectangle that opens who practiced it. */
+.rr-topics,
+.rr-mistakes,
+.rr-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rr-topic,
+.rr-mistake,
+.rr-stage {
+  background: #e0fbf8;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 3px 4px 0 0 var(--ink);
+}
+
+.rr-topic-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.rr-topic-head::-webkit-details-marker {
+  display: none;
+}
+
+.rr-topic-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.12rem;
+  font-weight: 900;
+  line-height: 1.35;
+}
+
+.rr-topic-arrow {
+  display: grid;
+  flex: none;
+  transition: rotate 0.2s ease;
+}
+
+.rr-topic-arrow svg {
+  width: 22px;
+  height: 22px;
+}
+
+.rr-topic[open] .rr-topic-arrow {
+  rotate: 180deg;
+}
+
+.rr-topic-head:hover .rr-topic-title {
+  text-decoration: underline;
+}
+
+.rr-topic-head:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.rr-who-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0 14px 12px;
+  list-style: none;
+}
+
+.rr-who {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 2px dotted rgba(0, 0, 0, 0.25);
+}
+
+
+/* "עוד לא תרגלו:" / "עוד לא עשו:" and their students' stickers. */
+.rr-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rr-topic .rr-group {
+  padding: 2px 14px 14px;
+}
+
+.rr-topic .rr-note {
+  font-size: 0.95rem;
+}
+
+.rr-mistake .stu-stickers {
+  margin-top: 6px;
+}
+
+/* A question the class gets wrong. */
+.rr-mistake {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+}
+
+.rr-mistake-prompt {
+  font-size: 1.1rem;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.rr-mistake-answer {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.rr-mistake-from {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+/* The placement test: a stage and its students. */
+.rr-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px 12px;
+}
+
+.rr-stage-title {
+  font-size: 1.08rem;
+  font-weight: 900;
+}
+
+
+
+/* "לדוח המלא": the page with the activity and the buttons. */
+.rr-full {
+  align-self: center;
+  margin-top: 4px;
+  padding: 10px 26px;
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: #000;
+  text-decoration: none;
+  background: var(--memyellow, #ffe066);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 4px 0 0 var(--ink);
+  transition: scale 0.15s ease;
+}
+
+.rr-full:hover,
+.rr-full:focus-visible {
+  scale: 1.05;
+}
