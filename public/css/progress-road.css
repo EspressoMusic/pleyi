@@ -376,8 +376,8 @@ button.pr-subj:hover {
 }
 
 /* A stage's stop at its end: its summary test, a board across the road
-   with a finish strip on top. Coloured once taken; light when every topic
-   of the stage is done and it waits; faded gray before then. */
+   with a finish strip on top. Open from the start: light blue until taken,
+   coloured after (.is-todo is no longer used for it). */
 .pr-check {
   position: absolute;
   z-index: 3;

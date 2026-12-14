@@ -190,7 +190,6 @@
       left: (n) => (n === 1 ? "עוד נושא אחד" : `עוד ${n} נושאים`),
       done: "הגעת ליעד! כל הכבוד!",
       testNone: "עוד לא נבחנת",
-      testFirst: "כדאי לסיים קודם את כל הנושאים בשלב.",
     },
     teacher: {
       left: (n) => (n === 1 ? "עוד נושא אחד" : `עוד ${n} נושאים`),
@@ -485,15 +484,16 @@
           ? "cur"
           : "later";
       // The stop at the stage's end: its summary test on all of its topics
-      // ("all", english-tests.js), done once. Coloured once taken; light
-      // when every topic is done and it waits; gray before then.
+      // ("all", english-tests.js), done once. Open from the start, even
+      // before the stage's topics are done (the user's ask, 2026-12-13):
+      // light blue until taken, coloured after. `ready`: every topic done.
       const test = !stage.side && (stage.tests || []).find((x) => x.kind === "all");
       if (test) {
         const got = test.done;
         const score = got?.total ? Math.round((got.score / got.total) * 100) : null;
         const check = { ci: checks.length, group, test, done: !!got, score, stars: starsFor(score), ready: group.kind === "done" };
         check.kind = score == null ? "none" : score >= GOOD ? "good" : score >= OK ? "ok" : "low";
-        check.color = check.done ? group.tile : check.ready ? "#eaf5ff" : TODO_TILE;
+        check.color = check.done ? group.tile : "#d6ebff";
         group.check = check;
         checks.push(check);
       }
@@ -617,7 +617,7 @@
   // A stage's stop: a board across the road, a finish strip on top,
   // "מבחן מסכם" and its stars once taken.
   function checkHtml(c, style) {
-    const state = c.done ? "is-done" : c.ready ? "is-ready" : "is-todo";
+    const state = c.done ? "is-done" : "is-ready";
     const label = `מבחן מסכם של שלב ${c.group.num}: ${c.group.stage.title} — ${
       c.done ? `${c.score ?? 0}%, ${c.stars === 1 ? "כוכב אחד" : `${c.stars} כוכבים`} מתוך 3` : "עוד לא נעשה"
     }`;
@@ -1512,7 +1512,7 @@
             [c.score != null ? `ציון ${c.score}%` : "", got.total ? `<span dir="ltr">${got.score}/${got.total}</span> נכונות` : ""].filter(Boolean).join(" · "),
             got.at ? esc(fmtDay(got.at)) : "",
           ]
-        : [esc(words.testNone), c.ready ? "" : esc(words.testFirst)];
+        : [esc(words.testNone), c.ready || !words.testFirst ? "" : esc(words.testFirst)];
       const href = opts.testUrl?.(c.test, g.stage);
       return popHtml("מבחן מסכם", `<span class="pr-pop-sub">שלב ${g.num}: ${esc(g.stage.title)}</span>`, facts, [
         href ? `<a class="pr-act is-lesson" href="${esc(href)}">${c.done ? "לראות את התוצאה" : "להתחיל את המבחן"}</a>` : "",
