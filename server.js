@@ -60,6 +60,12 @@ app.get(["/services/courses", "/services/courses.html"], (_req, res, next) =>
   seo.COURSES_ENABLED ? next() : res.redirect(302, "/services/ready-lessons")
 );
 
+// Speed: a page that needs one subject's lessons gets only that part of
+// subject-lessons.js (?only=road). Before site-i18n, which would send the
+// whole file; the part is translated there in English mode.
+const lessonSlices = require("./lib/lesson-slices");
+lessonSlices.mount(app);
+
 // The site in English (the "EN" button): pages and scripts come translated
 // from i18n/en.json; the English lessons and the Hebrew subjects are left out.
 require("./lib/site-i18n").mount(app);
@@ -72,12 +78,11 @@ servicePages.forEach((slug) => {
 });
 
 // The school subjects' learning areas — one page, which reads the subject
-// from its address (public/js/subject-practice.js).
+// from its address (public/js/subject-practice.js). Each page loads only its
+// own subject's lessons (lib/lesson-slices.js).
 const subjectPages = ["math", "hebrew", "lashon", "science", "geography", "history", "lifeskills", "body", "health"];
 subjectPages.forEach((slug) => {
-  app.get(`/services/${slug}`, (_req, res) => {
-    res.sendFile(path.join(__dirname, "public", "services", "subject.html"));
-  });
+  app.get(`/services/${slug}`, (req, res) => lessonSlices.subjectPage(req, res, slug));
 });
 
 // זהירות בדרכים — a mini site of its own (lessons, games and exercises),
