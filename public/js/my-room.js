@@ -1281,9 +1281,9 @@
     "/js/english-data.js?v=36",
     "/js/english-reading.js?v=13",
     "/js/english-reading-sets.js?v=4",
-    "/js/english-more.js?v=5",
+    "/js/english-more.js?v=7",
     "/js/english-chat.js?v=1",
-    "/js/english-exams.js?v=2",
+    "/js/english-exams.js?v=3",
   ];
   const loadedScripts = new Set();
   let englishLoading = null;
@@ -1360,11 +1360,17 @@
     const path = window.ENGLISH_PATH || [];
     const inPath = new Set(path.flatMap((stage) => stage.topics));
     const stages = path.map((stage, i) => ({
-      title: `שלב ${i + 1} · ${stage.title}`,
+      num: i + 1,
+      title: stage.title,
       topics: stage.topics.map((id) => topics.find((tp) => tp.id === id)).filter(Boolean),
     }));
     const rest = topics.filter((tp) => !inPath.has(tp.id));
     if (rest.length) stages.push({ title: "עוד נושאים", topics: rest });
+    // A stage's name on the progress map's dark sign (2026-12-16).
+    const head = (stage) =>
+      stage.num
+        ? `<h4 class="cc-lib-stage"><span class="stage-sign"><span class="stage-sign-n">שלב ${stage.num}</span>${escapeHtml(stage.title)}</span></h4>`
+        : `<h4 class="cc-lib-stage">${escapeHtml(stage.title)}</h4>`;
     let num = 0;
     const tile = (topic) => `
       <button type="button" class="cc-lib-tile" data-lib-topic="${escapeHtml(topic.id)}">
@@ -1376,7 +1382,7 @@
       <h3 class="room-mine-head"><span class="room-key">בחירת תרגיל לכיתה</span></h3>
       <p class="room-edit-tip">בוחרים נושא, ואז תרגיל או שיעור.</p>
       ${stages
-        .map((stage) => `<h4 class="cc-lib-stage">${escapeHtml(stage.title)}</h4><div class="cc-lib-tiles">${stage.topics.map(tile).join("")}</div>`)
+        .map((stage) => `${head(stage)}<div class="cc-lib-tiles">${stage.topics.map(tile).join("")}</div>`)
         .join("")}`;
   }
 

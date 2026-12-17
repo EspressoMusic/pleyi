@@ -59,10 +59,13 @@ body.page-road .eng-path-title {
   color: #fff;
 }
 
+/* "שלב N" in yellow, as the progress map's stage signs (2026-12-16). */
 body.page-road .eng-path-title .eng-path-stage-num {
   padding: 0;
   background: none;
-  color: #fff;
+  color: #ffe135;
+  font-family: var(--title-font, "Fredoka"), var(--font-sans, "Rubik"), sans-serif;
+  font-weight: 700;
 }
 
 /* The table of contents' "שלב 1" in the same asphalt: black, white letters. */

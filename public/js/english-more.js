@@ -1,11 +1,12 @@
-/* Learn English — more ways to practice every topic, on three levels.
+/* Learn English — more ways to practice every topic.
 
    Every exercise gets a `level` unless it sets its own: 1 easy (recognize —
-   pictures, matching, picking a word), 2 medium (work with sentences and
-   spelling — true / false, find the mistake, build a sentence or a word),
-   3 advanced (produce — type the answer, take dictation). english-learning.js
-   groups a topic's exercises by level, and a right answer on a harder level
+   pictures, matching, picking a word), 2 medium (work with sentences —
+   true / false, build a sentence). The page shows no levels (2026-12-15):
+   the level only puts the easier kinds first, and a right answer on level 2
    earns more points (lib/student-progress.js keeps the same defaults).
+   Find-the-mistake, letter tiles, typing and dictation are still built here
+   but left out of the practice (LEFT_OUT, at the end).
 
    The new exercises are built from the content each topic already has, so
    nothing is written twice:
@@ -54,6 +55,11 @@
     write: 3,
     dictation: 3,
   };
+  // Left out of every topic's practice (below): typing the word (2026-12-14),
+  // and the kinds too hard for the learners — finding the mistake and
+  // spelling with letter tiles (2026-12-15, the user's ask: no exercises
+  // that are too hard or complicated).
+  const LEFT_OUT = ["write", "dictation", "find-error", "letters"];
 
   const WORD_TYPES = ["picture", "pick-picture", "listen", "write", "match"];
   // These pictures show a girl or a woman (the same list as english-games.js),
@@ -412,6 +418,12 @@
       taken.add(ex.id);
       topic.exercises.push({ ...ex, derived: true });
     });
+    // No exercise where the student types the word — "write" and dictation
+    // (the user's call, 2026-12-14) — and none too hard (2026-12-15):
+    // LEFT_OUT, after the build above.
+    for (let i = topic.exercises.length - 1; i >= 0; i--) {
+      if (LEFT_OUT.includes(topic.exercises[i].type)) topic.exercises.splice(i, 1);
+    }
     topic.exercises.forEach((ex) => {
       if (ex.type !== "reading" && !ex.level) ex.level = TYPE_LEVEL[ex.type] || 1;
     });

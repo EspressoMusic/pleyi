@@ -1,10 +1,9 @@
 /* The bar glued to the bottom of a student's own page (student-bar.js):
    the leaderboard, the student's own area (in the middle, the same size as the
    others) and the map — the flame and the prizes with ALL_TABS. Since
-   2026-12-09 (the user's ask "בסגנון מדבקות") each one is a die-cut
-   sticker, like the student file's top buttons: a coloured sticker with a
-   white frame, a soft shadow and a little tilt, the picture with its name
-   under it inside. Fixed colours, so the text stays black in every theme.
+   2026-12-16 (the user's ask) no stickers: a thinner yellow bar with just
+   the big pictures, each with a thick black outline, and their names.
+   Fixed colours, so the text stays black in every theme.
    Loaded by the student's page and by the library pages that show the bar
    (?from=student). */
 
@@ -19,16 +18,23 @@
   justify-content: center;
   gap: 14px;
   margin: 0;
-  padding: 8px max(10px, calc((100% - 520px) / 2)) calc(8px + env(safe-area-inset-bottom, 0px));
+  padding: 3px max(10px, calc((100% - 520px) / 2)) calc(4px + env(safe-area-inset-bottom, 0px));
   border: 0;
   border-top: var(--bar-b) solid var(--ink);
   border-radius: 0;
-  background: var(--memyellow);
+  /* Grey asphalt as the map's road (progress-road.js textures(): #2a2c30)
+     with dark grit only — no white specks (the user's asks, 2026-12-16),
+     instead of the soft butter yellow. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.7 0 0 -.95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E") 0 0 / 160px 160px,
+    #2a2c30;
   box-shadow: 0 -4px 0 rgba(0, 0, 0, 0.12);
 }
 
-/* A sticker: its colour (--stk) by the square inside it; orange for the
-   flame (and the old library). */
+/* A button: no box around it since 2026-12-16 (the user's ask: "only the
+   icons, big, with the text") — the big picture with a thick black outline
+   and its name under it, straight on the yellow bar. --stk is kept for the
+   old sticker look. */
 .stu-top-item {
   --stk: #ffd8a8;
   position: relative;
@@ -37,39 +43,23 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 1px;
   min-width: 0;
   max-width: 140px;
   box-sizing: border-box;
   margin: 0;
-  padding: 6px 6px 7px;
-  border: 5px solid #fff;
-  border-radius: 16px;
-  background: var(--stk);
-  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
   font: inherit;
   color: #000;
   text-decoration: none;
   cursor: pointer;
-  rotate: 2deg;
+  rotate: 0deg;
   transition: scale 0.15s ease;
   -webkit-tap-highlight-color: transparent;
-}
-
-.stu-top-item:nth-child(2) {
-  rotate: -2deg;
-}
-
-.stu-top-item:nth-child(3) {
-  rotate: -2.5deg;
-}
-
-.stu-top-item:nth-child(4) {
-  rotate: 1.5deg;
-}
-
-.stu-top-item:nth-child(5) {
-  rotate: -1.5deg;
 }
 
 /* The leaderboard: violet, so the golden cup shows on it. */
@@ -89,20 +79,23 @@
   --stk: #b2f2bb;
 }
 
+/* The names in the road's white paint, on the grey asphalt. */
 .stu-top-label {
-  font-size: 1.02rem;
+  color: #f2f1ea;
+  font-size: 1.05rem;
   font-weight: 900;
   line-height: 1.15;
   text-align: center;
   white-space: nowrap;
 }
 
-/* The picture: no frame of its own, the sticker is the frame. */
+/* The picture: big, with a thick black line all round its shape (four
+   hard shadows, one per side). */
 .stu-daily-tile {
   position: relative;
   display: grid;
   place-items: center;
-  width: 38px;
+  width: 52px;
   aspect-ratio: 1;
   padding: 0;
   border: 0;
@@ -114,18 +107,35 @@
   display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
+  filter: drop-shadow(2.5px 0 0 #000) drop-shadow(-2.5px 0 0 #000) drop-shadow(0 2.5px 0 #000) drop-shadow(0 -2.5px 0 #000);
 }
 
-/* The sticker of what's open now: straight, an ink ring, its name
-   underlined. */
+/* The house draws its own round-cornered line: the four shadows left
+   spikes on its roof's sharp corners. */
+.stu-home-tile > svg {
+  filter: none;
+}
+
+/* The soft shadow on the ground under a picture would get the line too. */
+.stu-daily-tile > svg > ellipse:first-child {
+  display: none;
+}
+
+/* What's open now: its picture bigger and a little tilted (the user's
+   ask, 2026-12-16: instead of an underlined name). */
+.stu-daily-tile {
+  transition: scale 0.2s ease, rotate 0.2s ease;
+}
+
 .stu-top-item.is-on {
   rotate: 0deg;
-  box-shadow: 0 0 0 3px var(--ink, #000), 2px 4px 8px rgba(0, 0, 0, 0.28);
 }
 
-.stu-top-item.is-on .stu-top-label {
-  text-decoration: underline 3px;
-  text-underline-offset: 3px;
+.stu-top-item.is-on .stu-daily-tile {
+  scale: 1.22;
+  rotate: -10deg;
+  transform-origin: 50% 80%;
 }
 
 /* Hover grows the sticker (no shadow change); a tap presses it. */
@@ -140,12 +150,13 @@
 }
 
 .stu-top-item:focus-visible {
-  outline: 3px dashed var(--ink);
+  outline: 3px dashed #f2f1ea;
   outline-offset: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stu-top-item {
+  .stu-top-item,
+  .stu-daily-tile {
     transition: none;
   }
 }
@@ -193,7 +204,7 @@
   }
 
   .stu-daily-tile {
-    width: 34px;
+    width: 44px;
   }
 
   .stu-top-label {
@@ -214,7 +225,7 @@
 }
 
 body:has(.stu-side-tiles) .site-fox-dock {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
 }
 
 /* On a library page (StudentBar.mount): ambient-bg.css makes every child
@@ -226,7 +237,7 @@ body > .stu-side-tiles {
 }
 
 html.has-stu-bar body {
-  padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
 }
 
 html.has-stu-bar.eng-runner-open body {
@@ -235,7 +246,7 @@ html.has-stu-bar.eng-runner-open body {
 
 /* The page's "back to top" button sits above the bar, not on it. */
 html.has-stu-bar body .back-to-top-btn {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
 }
 
 html.eng-runner-open body > .stu-side-tiles {

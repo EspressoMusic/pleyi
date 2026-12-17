@@ -44,6 +44,7 @@
       playGame: "לשחק",
       pickGame: "בחרו משחק",
       playTogether: "משחק עם חברים",
+      duel: "דו-קרב",
       openLesson: "פתיחת השיעור",
       lessonInfo: "מידע על השיעור",
       lessonWhat: "מה לומדים בשיעור",
@@ -93,6 +94,8 @@
       translate: "תרגום",
       translateOn: "הסתרת התרגום",
       translateOff: "הצגת תרגום לעברית",
+      example: "דוגמה",
+      exampleTitle: "איך פותרים? שאלה פתורה לדוגמה",
       gradeLabel: "הציון שלך",
       score: (s, t) => `${s} מתוך ${t} תשובות נכונות`,
       perfect: "מושלם! כל התשובות נכונות!",
@@ -120,6 +123,7 @@
       newCert: "קיבלת תעודה חדשה!",
       newCertGo: "לתעודות שלי",
       backToHomework: "למשימות שלי",
+      backToMine: "לפירוט שלי",
       prevSlide: "שקופית קודמת",
       nextSlide: "שקופית הבאה",
       close: "סגירה",
@@ -131,6 +135,7 @@
       paperSheet: (name) => `דף להורדה ולהדפסה: ${name}`,
       level: (n) => `רמה ${n}`,
       levelName: (n) => ["", "קל", "בינוני", "מתקדם", "מאתגר"][n] || "",
+      // Practice exercises have two levels (2026-12-14).
       doneOf: (done, total) => `${done} מתוך ${total}`,
       readingMeta: (w, q) => `${w} מילים · ${q} שאלות`,
       readingTitle: "קטע קריאה",
@@ -315,7 +320,7 @@
       placeAgain: "לעשות שוב",
       placeHere: "מתחילים כאן",
       dailyTitle: "האתגר היומי",
-      dailyPageLead: ["5 שאלות קצרות בכל יום.", "השאלות מעורבבות מהתרגילים שפתרתם.", "עושים את האתגר כל יום, והרצף גדל."],
+      dailyPageLead: ["20 שאלות קצרות בכל יום.", "חזרה על הרבה נושאים ביחד.", "עושים את האתגר כל יום, והרצף גדל."],
       dailyLeadDone: "עשיתם את האתגר של היום!",
       dailyStart: "להתחיל",
       dailyMore: "סבב נוסף",
@@ -492,6 +497,7 @@
       playGame: "Play",
       pickGame: "Pick a game",
       playTogether: "Play with friends",
+      duel: "Duel",
       openLesson: "Open the lesson",
       lessonInfo: "About the lesson",
       lessonWhat: "What the lesson teaches",
@@ -541,6 +547,8 @@
       translate: "Translation",
       translateOn: "Hide the translation",
       translateOff: "Show the Hebrew translation",
+      example: "Example",
+      exampleTitle: "How to solve it? A solved example",
       gradeLabel: "Your grade",
       score: (s, t) => `${s} of ${t} answers correct`,
       perfect: "Perfect! Every answer is right!",
@@ -567,6 +575,7 @@
       newCert: "You got a new certificate!",
       newCertGo: "To my certificates",
       backToHomework: "Back to my tasks",
+      backToMine: "Back to my details",
       prevSlide: "Previous slide",
       nextSlide: "Next slide",
       close: "Close",
@@ -762,7 +771,7 @@
       placeAgain: "Take it again",
       placeHere: "Start here",
       dailyTitle: "Daily challenge",
-      dailyPageLead: ["5 short questions every day.", "The questions are mixed from the exercises you solved.", "Do the challenge every day and your streak grows."],
+      dailyPageLead: ["20 short questions every day.", "A review of many topics together.", "Do the challenge every day and your streak grows."],
       dailyLeadDone: "You did today's challenge!",
       dailyStart: "Start",
       dailyMore: "Another round",
@@ -1406,8 +1415,9 @@
     if (new URLSearchParams(location.search).get("from") === "student") return;
     const bar = $("#engBarBack");
     const map = mapHome();
-    const home = map || (window.StudentProgress?.fromLink() ? window.StudentProgress.homeUrl() : null);
-    const label = map ? mapLabel() : t(home ? "backToHomework" : "backToSite");
+    const mine = fromMine() ? tasksHome() : null;
+    const home = map || mine || (window.StudentProgress?.fromLink() ? window.StudentProgress.homeUrl() : null);
+    const label = map ? mapLabel() : t(mine ? "backToMine" : home ? "backToHomework" : "backToSite");
     if (bar) bar.innerHTML = `<a class="eng-back" href="${esc(home || "/")}" aria-label="${esc(label)}" title="${esc(label)}">${ICONS.back}</a>`;
   }
 
@@ -1607,8 +1617,10 @@
     view.innerHTML = `
       <div class="eng-topic-head">
         <a class="eng-back" href="#" aria-label="${esc(t("back"))}" title="${esc(t("back"))}">${ICONS.back}</a>
-        <h2 class="font-cartoon eng-topic-heading">${esc(t("vocabHub"))}</h2>
-        ${lang() === "he" ? `<p class="eng-topic-heading-en" dir="ltr">Vocabulary by topic</p>` : ""}
+        <div class="eng-title-stk">
+          <h2 class="font-cartoon eng-topic-heading">${esc(t("vocabHub"))}</h2>
+          ${lang() === "he" ? `<p class="eng-topic-heading-en" dir="ltr">Vocabulary by topic</p>` : ""}
+        </div>
       </div>
       ${SUBJECT ? "" : `<p class="eng-fc-vocab"><a class="btn btn-candy font-cartoon eng-fc-vocab-link" href="#${CARDS_ROUTE}">${ICONS.cards}<span>${esc(t("cardsVocabLink"))}</span></a></p>`}
       <div class="eng-topic-grid">${vocabTopics().map((topic, i) => topicTileHtml(topic, i + 1)).join("")}</div>`;
@@ -1631,17 +1643,21 @@
     const badge = num ? `<span class="eng-path-num" aria-hidden="true">${num}</span>` : "";
     const img = topic.cover ? `<img class="eng-topic-img" src="${esc(imgUrl(topic.cover))}" alt="" draggable="false" />` : "";
     const label = num ? `${num}. ${title}` : title;
+    // Vocabulary topics (and every tile of the vocabulary stage) have no "i"
+    // (2026-12-14, the user's ask).
+    const vocabStage = PATH.find((stage) => stage.id === "vocabulary-words");
+    const flip = topicGroup(topic) !== "vocab" && !vocabStage?.topics.includes(topic.id);
     return `
       <article class="eng-topic-card">
-        <div class="eng-topic-tile has-flip${img ? " has-img" : ""}${badge ? " has-num" : ""}">
+        <div class="eng-topic-tile${flip ? " has-flip" : ""}${img ? " has-img" : ""}${badge ? " has-num" : ""}">
           <a class="eng-topic-link" href="#${esc(topic.id)}" aria-label="${esc(label)}"></a>
           ${badge}
           ${img}
           ${topicTitleHtml(title)}
           ${sub}
-          ${topicBackHtml(topic)}
+          ${flip ? topicBackHtml(topic) : ""}
           <span class="font-cartoon eng-topic-open" aria-hidden="true">${esc(t("open"))}${ICONS.back}</span>
-          ${flipBtnHtml(title)}
+          ${flip ? flipBtnHtml(title) : ""}
         </div>
       </article>`;
   }
@@ -1868,11 +1884,12 @@
     return facts.map((fact) => `<span class="eng-help-fact">${esc(fact)}</span>`).join("");
   }
 
-  // Practice exercises have levels 1–3 (english-more.js); reading passages
-  // and exams 1–4.
+  // Reading passages and exams have levels 1–4. Practice shows no level
+  // (2026-12-15, the user's ask); its 1–2 here only puts the easier kinds
+  // first and weighs the points.
   function exerciseLevel(ex) {
     if (ex.type === "reading" || ex.type === "exam") return ex.level || 1;
-    return Math.min(3, Math.max(1, ex.level || window.ENGLISH_TYPE_LEVEL?.[ex.type] || 1));
+    return Math.min(2, Math.max(1, ex.level || window.ENGLISH_TYPE_LEVEL?.[ex.type] || 1));
   }
 
   function exerciseCountLabel(ex) {
@@ -2122,6 +2139,23 @@
     });
   }
 
+  // דו-קרב (english-duel.js): two players, each on their own
+  // phone, joined by a code (#duel/<topic> opens a room, #duel/code/<code>
+  // joins it); the one-screen split is off (2026-12-16). Shown even while the
+  // other games are hidden — the user asked for it (2026-12-15).
+  const DUEL_ROUTE = "duel";
+  const DUEL_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4.6" cy="7.6" r="2.6"/><path d="M1 19.5V18a3.6 3.6 0 0 1 7.2 0v1.5"/><circle cx="19.4" cy="7.6" r="2.6"/><path d="M15.8 19.5V18a3.6 3.6 0 0 1 7.2 0v1.5"/><path d="M13.2 3.5 10 11h4l-3.2 8"/></svg>`;
+
+  function duelCardHtml(topic) {
+    if (SUBJECT || !window.EnglishDuel?.available(topic)) return "";
+    return noteCardHtml({
+      cls: "eng-ex-card--game eng-ex-card--duel",
+      attrs: `href="#${DUEL_ROUTE}/${esc(encodeURIComponent(topic.id))}"`,
+      title: esc(t("duel")),
+      icon: `<span class="eng-ex-icon">${DUEL_ICON}</span>`,
+    });
+  }
+
   // The lesson the student's map opened here (?from=map), if any: closing it
   // goes back to the map, also after its trivia brought it back.
   let mapLesson = null;
@@ -2202,9 +2236,9 @@
     const started = readStarted();
     const lessonIds = topicLessonIds(topic);
 
-    // A sticker per lesson, taped to the page (2026-12-01, user's pick): the
-    // "i" in the corner turns it over, "שיעור N" on a teal marker, the
-    // lesson's own title big, and "open the lesson" under it.
+    // A sticker per lesson (2026-12-01, user's pick): "שיעור N" on a teal
+    // marker, the lesson's own title big, and "open the lesson" under it.
+    // No "i" (2026-12-14, the user's ask).
     const lessonCards = lessonIds
       .map((id, i) => {
         const lesson = lessonById(id);
@@ -2212,10 +2246,8 @@
         const tag = numbered && lesson?.partTitle ? t("lessonNum", i + 1) : "";
         return `
         <div class="eng-lesson-card" data-lesson-id="${esc(id)}">
-          ${flipBtnHtml(lesson?.name || t("lessonInfo"))}
           ${tag ? `<span class="eng-lesson-tag">${esc(tag)}</span>` : ""}
           <h4 class="eng-lesson-title">${numbered && lesson?.partTitle ? mixedText(lesson.partTitle) : lessonTitleHtml(topic, id)}</h4>
-          ${lessonBackHtml(topic, id)}
           <button type="button" class="btn btn-primary btn-candy font-cartoon eng-lesson-open" data-lesson-id="${esc(id)}">${ICONS.lessonStart}<span>${esc(t("openLesson"))}</span></button>
         </div>`;
       })
@@ -2245,8 +2277,8 @@
       return noteCardHtml({
         cls: `eng-ex-card--${esc(ex.type)}${reading ? ` eng-ex-card--level-${ex.level}` : ""}`,
         attrs: `href="#${esc(topic.id)}/${esc(ex.id)}"`,
-        title: reading ? `<bdi>${esc(passageTitle(ex))}</bdi>` : esc(loc(ex, ex.cardTitle ? "cardTitle" : "title")),
-        icon: `<span class="eng-ex-icon${reading ? "" : " eng-ex-icon--level"}">${reading ? ICONS.reading : exerciseIcon(exerciseLevel(ex))}</span>`,
+        title: reading ? `<bdi>${esc(passageTitle(ex))}</bdi>` : mixedText(stickerName(ex)),
+        icon: `<span class="eng-ex-icon${reading ? "" : " eng-ex-icon--level"}">${reading ? ICONS.reading : exerciseIcon("")}</span>`,
         status: statusHtml(exerciseStatus(topic, ex, best, started)),
         extra: paperBtnHtml(topic, ex),
       });
@@ -2255,35 +2287,44 @@
     // sticker designs): a label sticker per level with "x of y" done, then
     // the level's exercises as die-cut stickers — white frame, a little
     // tilt, a soft shadow; the type's icon and the title. Done: the level's
-    // colour and a gold star. Not done yet: faded gray (a bar under it once
-    // started). The whole sticker opens the exercise.
+    // colour. Not done yet: faded gray. The whole sticker opens the exercise.
+    // Under the title, room for three stars (2026-12-14, the user's ask; not
+    // on the corner): empty until done, then gold by the best grade, as on
+    // the student's page — 3 from 90%, 2 from 70%, else 1.
+    // The sticker's name: Hebrew only, no English in it (2026-12-16, the
+    // user's ask) — the exercise's `cardTitle` where its title has English.
+    // A name that still has English (a new exercise without one) loses it
+    // (exercise-stickers.js). The English site keeps its English names;
+    // math and science keep their x and pH.
+    const stickerName = (ex) => {
+      if (lang() === "en") return loc(ex, ex.cardTitleEn ? "cardTitle" : "title");
+      const name = ex.cardTitle || ex.title || "";
+      return SUBJECT || !window.ExerciseStickers ? name : window.ExerciseStickers.name(name, ex.type);
+    };
     const stickerCard = (ex) => {
       const status = exerciseStatus(topic, ex, best, started);
+      const record = best[`${topic.id}/${ex.id}`];
+      const stars = status !== "done" ? 0 : !(record?.total > 0) ? 1 : record.score / record.total >= 0.9 ? 3 : record.score / record.total >= 0.7 ? 2 : 1;
       return `
         <div class="eng-stk is-${status || "todo"}">
           <a class="eng-stk-link eng-card-link" href="#${esc(topic.id)}/${esc(ex.id)}">
-            <span class="eng-stk-icon">${ICONS[ex.type] || ({ "word-hunt": ICONS.reading, "mini-read": ICONS.reading, drill: ICONS.letters })[ex.type] || ICONS.pencil}</span>
-            <span class="eng-stk-title">${mixedText(loc(ex, ex.cardTitle ? "cardTitle" : "title"))}</span>
+            <span class="eng-stk-icon">${window.ExerciseStickers?.icon(ex.type) || ICONS[ex.type] || ({ "word-hunt": ICONS.reading, "mini-read": ICONS.reading, drill: ICONS.letters })[ex.type] || ICONS.pencil}</span>
+            <span class="eng-stk-title">${mixedText(stickerName(ex))}</span>
             ${status ? `<span class="eng-stk-sr">${esc(t(status === "done" ? "statusDone" : "statusProgress"))}</span>` : ""}
+            <span class="eng-stk-slots" aria-hidden="true">${[1, 2, 3].map((n) => `<span class="eng-stk-slot${n <= stars ? " is-on" : ""}">${ICONS.star}</span>`).join("")}</span>
           </a>
-          ${status === "done" ? `<span class="eng-stk-star" aria-hidden="true">${ICONS.star}</span>` : ""}
           ${paperBtnHtml(topic, ex)}
         </div>`;
     };
+    // No levels (2026-12-15, the user's ask): one shelf of every exercise,
+    // with no level label, done = green.
     const levelShelves = (list) =>
-      [...new Set(list.map(exerciseLevel))]
-        .sort((a, b) => a - b)
-        .map((level) => {
-          const items = list.filter((ex) => exerciseLevel(ex) === level);
-          return `
-            <div class="eng-stk-level eng-stk-level--${level}">
-              <div class="eng-stk-head">
-                <h3 class="eng-stk-label">${esc(`${t("level", level)} · ${t("levelName", level)}`)}</h3>
-              </div>
-              <div class="eng-stk-grid">${items.map(stickerCard).join("")}</div>
-            </div>`;
-        })
-        .join("");
+      list.length
+        ? `
+            <div class="eng-stk-level">
+              <div class="eng-stk-grid">${list.map(stickerCard).join("")}</div>
+            </div>`
+        : "";
     // Practice exercises in level order (english-more.js), easiest first.
     const practice = (topic.exercises || [])
       .filter((ex) => ex.type !== "reading" && (ex.type !== "speak" || canListen()))
@@ -2299,7 +2340,7 @@
       view.innerHTML = `
         <div class="eng-topic-head">
           <a class="eng-back" href="#${esc(topic.id)}" aria-label="${esc(t("backToTopic"))}" title="${esc(t("backToTopic"))}">${ICONS.back}</a>
-          <h2 class="font-cartoon eng-topic-heading eng-set-heading">${esc(openSet.title)}</h2>
+          <div class="eng-title-stk"><h2 class="font-cartoon eng-topic-heading eng-set-heading">${esc(openSet.title)}</h2></div>
           ${openSet.part ? `<p class="eng-set-part">${mixedText(openSet.part)}</p>` : ""}
         </div>
         ${step(grid(openSet.list))}`;
@@ -2325,7 +2366,7 @@
 
     const printables = printCardsHtml(topic);
     const gameList = topicGames(topic);
-    const gameCards = gameCardsHtml(gameList);
+    const gameCards = gameCardsHtml(gameList) + duelCardHtml(topic);
     const units = readingUnits(topic);
 
     // A vocabulary topic on the path goes back to the path, not the hub.
@@ -2336,8 +2377,10 @@
     const head = `
       <div class="eng-topic-head">
         <a class="eng-back" href="${esc(backHref)}" aria-label="${esc(backLabel)}" title="${esc(backLabel)}">${ICONS.back}</a>
-        <h2 class="font-cartoon eng-topic-heading">${esc(loc(topic, "title"))}</h2>
-        ${lang() === "he" && topic.titleEn ? `<p class="eng-topic-heading-en" dir="ltr">${esc(topic.titleEn)}</p>` : ""}
+        <div class="eng-title-stk">
+          <h2 class="font-cartoon eng-topic-heading">${esc(loc(topic, "title"))}</h2>
+          ${lang() === "he" && topic.titleEn ? `<p class="eng-topic-heading-en" dir="ltr">${esc(topic.titleEn)}</p>` : ""}
+        </div>
       </div>`;
 
     if (topic.id === EXAMS_TOPIC) {
@@ -2535,8 +2578,7 @@
   }
 
   /* ── An exercise's status on its card: "done" once a whole round was
-     finished and every item of the exercise has come up (a round draws only
-     part of a big exercise), "in progress" from the moment it opens. Kept in
+     finished, "in progress" from the moment it opens. Kept in
      this browser; a student's file adds the rounds they finished on other
      devices (fileFinished). ── */
 
@@ -2579,13 +2621,14 @@
   }
 
   // "done", "progress" or "". An exam left in the middle is in progress
-  // even when an earlier one was handed in.
+  // even when an earlier one was handed in. One whole round finished is
+  // done (2026-12-15, the user's bug: a big exercise stayed gray after its
+  // round, while it waited for every item of the exercise to come up).
   function exerciseStatus(topic, ex, best = readBest(), started = readStarted()) {
     const id = `${topic.id}/${ex.id}`;
     if (ex.type === "exam" && readExamSaves()[examSaveId(ex)]) return "progress";
-    const finished = !!best[id] || fileFinished.has(id);
-    if (finished && (fitsOneRound(ex) || coverage(topic, ex) >= 1)) return "done";
-    return finished || started[id] || seenKeys(topic, ex).length ? "progress" : "";
+    if (best[id] || fileFinished.has(id)) return "done";
+    return started[id] || seenKeys(topic, ex).length ? "progress" : "";
   }
 
   function statusHtml(status) {
@@ -2901,6 +2944,17 @@
     return ["choice", "truefalse", "write", "find-error", "letters", "dictation", "chat", "mini-read", "word-hunt"].includes(exercise.type) && !!exercise.questions?.some((q) => q.he);
   }
 
+  // The settings menu's "example" row opens the exercise's worked example
+  // (HELP_EXAMPLES) in the "הסבר ודוגמה" window: only where one can be built.
+  function hasExample(exercise) {
+    if (!exercise || !HELP_EXAMPLES[exercise.type]) return false;
+    try {
+      return !!HELP_EXAMPLES[exercise.type](exercise);
+    } catch {
+      return false;
+    }
+  }
+
   function toolsHtml() {
     if (PEEK_WINDOW)
       return `<button type="button" class="eng-peek-close" id="engPeekClose" aria-label="${esc(t("close"))}" title="${esc(t("close"))}">${ICONS.cross}</button>`;
@@ -2912,6 +2966,7 @@
     const showWords = isReading && runner.phase !== "results";
     const showHeQuestions =
       ((isReading && runner.phase === "question") || (isExam && runner.phase === "exam")) && runner.round.some(hebrewQuestion);
+    const showExample = runner.phase === "question" && hasExample(runner.exercise);
     // Each switch is a row in the settings menu, with an on/off knob.
     const tool = (id, on, icon, label, title) =>
       `<button type="button" class="eng-setting" id="${id}" aria-pressed="${on}" title="${esc(title)}">${icon}<span class="eng-setting-label">${esc(label)}</span><span class="eng-switch" aria-hidden="true"></span></button>`;
@@ -2919,6 +2974,7 @@
       <div class="eng-settings">
         <button type="button" class="eng-settings-btn" id="engSettingsBtn" aria-haspopup="true" aria-expanded="${settingsOpen}" aria-controls="engSettingsMenu" aria-label="${esc(t("settings"))}" title="${esc(t("settings"))}">${ICONS.settings}</button>
         <div class="eng-settings-menu${settingsOpen ? "" : " hidden"}" id="engSettingsMenu" role="group" aria-label="${esc(t("settings"))}">
+          ${showExample ? `<button type="button" class="eng-setting" id="engExampleBtn" aria-haspopup="dialog" title="${esc(t("exampleTitle"))}">${ICONS.hint}<span class="eng-setting-label">${esc(t("example"))}</span><span class="eng-setting-go" aria-hidden="true"></span></button>` : ""}
           ${showReadAloud ? tool("engReadAloud", readAloud.on, readAloud.on ? ICONS.stop : ICONS.play, t("readAloud"), t(readAloud.on ? "readAloudOn" : "readAloudOff")) : ""}
           ${showWords ? tool("engWordsToggle", prefs.words, ICONS.wordMeaning, t("wordsTool"), t(prefs.words ? "wordsToolOn" : "wordsToolOff")) : ""}
           ${showHeQuestions ? tool("engHeQuestions", prefs.heQuestions, ICONS.translate, t("heQuestions"), t(prefs.heQuestions ? "heQuestionsOn" : "heQuestionsOff")) : ""}
@@ -3044,6 +3100,10 @@
       else $("#engTranslateToggle")?.focus({ preventScroll: true });
     });
     $("#engSayToggle")?.addEventListener("click", toggleSay);
+    $("#engExampleBtn")?.addEventListener("click", () => {
+      closeSettings(false);
+      if (runner.topic && runner.exercise) help.open(runner.topic, runner.exercise, true, $("#engSettingsBtn"));
+    });
     $("#engReadAloud")?.addEventListener("click", () => {
       readAloud.toggle();
       $("#engReadAloud")?.focus({ preventScroll: true });
@@ -6514,9 +6574,18 @@
   // A task in the student's personal area (student-portal.js) opens its
   // exercise here with ?from=tasks: leaving or finishing it goes back to the
   // tasks there, not to the topic's page (user request, 2026-12-09).
+  // "כדאי לתרגל" on the student's "הפירוט שלי" (#me, student-portal.js)
+  // opens an exercise here with ?from=me: back there the same way (the
+  // user's ask, 2026-12-16).
+  function fromMine() {
+    return new URLSearchParams(location.search).get("from") === "me";
+  }
+
   function tasksHome() {
-    if (new URLSearchParams(location.search).get("from") !== "tasks") return null;
-    return window.StudentProgress?.homeUrl() || null;
+    const mine = fromMine();
+    if (!mine && new URLSearchParams(location.search).get("from") !== "tasks") return null;
+    const home = window.StudentProgress?.homeUrl() || null;
+    return home && mine ? `${home}#me` : home;
   }
 
   // Where an exercise's arrow and a topic page's arrow lead back to for a
@@ -6526,12 +6595,14 @@
   }
 
   function studentHomeLabel() {
-    return mapHome() ? mapLabel() : t("backToHomework");
+    return mapHome() ? mapLabel() : t(fromMine() ? "backToMine" : "backToHomework");
   }
 
   function homeworkButtonHtml() {
     const map = mapHome();
     if (map) return `<a class="btn btn-candy font-cartoon eng-btn-secondary" href="${esc(map)}">${esc(mapLabel())}</a>`;
+    const mine = fromMine() ? tasksHome() : null;
+    if (mine) return `<a class="btn btn-candy font-cartoon eng-btn-secondary" href="${esc(mine)}">${esc(t("backToMine"))}</a>`;
     const home = window.StudentProgress?.homeUrl();
     return home ? `<a class="btn btn-candy font-cartoon eng-btn-secondary" href="${esc(home)}">${esc(t("backToHomework"))}</a>` : "";
   }
@@ -7937,9 +8008,10 @@
     $("#engPlaceResend")?.addEventListener("click", sendPlacement);
   }
 
-  /* ── The daily challenge: five short questions a day, mixed from the
-     exercises the student already finished (their file's and this
-     browser's) — nothing else.
+  /* ── The daily challenge: twenty short questions a day that go over many
+     topics together — every topic the student already practiced (an
+     exercise finished there, in their file or in this browser), a question
+     from each in turn (the user's ask, 2026-12-16) — nothing else.
      Finishing a round on a new day keeps the streak of days in a row going:
      a linked student's in their file (lib/student-progress.js has the same
      rules), a visitor's in this browser.
@@ -7948,7 +8020,7 @@
 
   const DAILY_ROUTE = "daily";
   const DAILY_GO = "go";
-  const DAILY_SIZE = 5;
+  const DAILY_SIZE = 20;
   const DAILY_KEY = "pleyi-daily";
   const DAILY_DAYS_KEPT = 60;
   let dailyToken = 0;
@@ -8026,17 +8098,52 @@
     };
   }
 
+  // Questions that need their passage, a microphone or a chat stay out.
   function dailyFits(ex) {
-    return ex && !["reading", "exam", "speak"].includes(ex.type);
+    return ex && !["reading", "exam", "speak", "word-hunt", "mini-read", "chat"].includes(ex.type);
   }
 
-  // Only the exercises the student solved, mixed: none yet, and the round
-  // asks them to solve one first.
+  // A round that goes over many topics: every topic the student practiced
+  // gets a pool — the questions of its exercises from the same lessons as
+  // the ones solved (only what those lessons taught) — and the round takes a
+  // question from each topic in turn, so twenty topics give twenty questions.
+  function buildDaily(keys, size = DAILY_SIZE) {
+    const lessons = new Map();
+    keys.forEach((key) => {
+      const [topicId, exerciseId] = String(key).split("/");
+      const ex = findExercise(findTopic(topicId), exerciseId);
+      if (!ex) return;
+      if (!lessons.has(topicId)) lessons.set(topicId, new Set());
+      lessons.get(topicId).add(ex.lesson || "");
+    });
+    const pools = shuffle([...lessons.keys()])
+      .map((topicId) => {
+        const topic = findTopic(topicId);
+        const from = lessons.get(topicId);
+        return shuffle(
+          (topic.exercises || [])
+            .filter((ex) => dailyFits(ex) && from.has(ex.lesson || ""))
+            .flatMap((ex) => (poolOf(ex) || []).map((item) => ({ id: `${topicId}/${ex.id}/${itemKey(item)}`, topicId, exerciseId: ex.id, item })))
+        );
+      })
+      .filter((pool) => pool.length);
+    const items = [];
+    for (let i = 0; items.length < size && pools.some((pool) => pool.length); i = (i + 1) % pools.length) {
+      const entry = pools[i].shift();
+      const item = entry && reviewItem(entry);
+      if (item) items.push(item);
+    }
+    return shuffle(items);
+  }
+
+  // The exercises the student solved (any kind: a solved passage still
+  // brings in its lesson's other exercises): none yet, and the round asks
+  // them to solve one first.
   async function dailyKeys() {
     const student = await window.StudentProgress?.profile();
     return [...new Set([...(student?.finished || []), ...Object.keys(readBest())])].filter((key) => {
       const [topicId, exerciseId] = key.split("/");
-      return dailyFits(findExercise(findTopic(topicId), exerciseId));
+      return !!findExercise(findTopic(topicId), exerciseId);
     });
   }
 
@@ -8052,13 +8159,15 @@
     clearTimeout(runner.timer);
     stopExamTimer();
     runner.exam = null;
-    const round = buildMix(daily.keys, DAILY_SIZE);
+    const round = buildDaily(daily.keys);
+    // Opened from the student's own area (?from=tasks): back there.
+    const back = studentHome() || `#${DAILY_ROUTE}`;
     if (!round.length) {
       runner.review = null;
-      renderReviewMessage(t("dailyMissing"), t("dailyMissingLead"), "#", t("dailyTitle"));
+      renderReviewMessage(t("dailyMissing"), t("dailyMissingLead"), studentHome() || "#", t("dailyTitle"));
       return;
     }
-    startMixedRound({ daily: { ...daily, after: null }, items: round, out: 0, back: `#${DAILY_ROUTE}` });
+    startMixedRound({ daily: { ...daily, after: null }, items: round, out: 0, back });
   }
 
   // The 7 days as dots, today last, each with its weekday's letter.
@@ -8117,7 +8226,7 @@
     view.innerHTML = `
       <div class="eng-topic-head">
         <a class="eng-back" href="#" aria-label="${esc(t("back"))}" title="${esc(t("back"))}">${ICONS.back}</a>
-        <h2 class="font-cartoon eng-topic-heading">${esc(t("dailyTitle"))}</h2>
+        <div class="eng-title-stk"><h2 class="font-cartoon eng-topic-heading">${esc(t("dailyTitle"))}</h2></div>
       </div>
       <div class="eng-fc-intro">${t("dailyPageLead").map((line) => `<p>${esc(line)}</p>`).join("")}</div>
       <section class="eng-daily-card eng-daily-page${state.doneToday ? " is-done" : ""}">
@@ -8194,8 +8303,10 @@
     view.innerHTML = `
       <div class="eng-topic-head">
         <a class="eng-back" href="#" aria-label="${esc(t("back"))}" title="${esc(t("back"))}">${ICONS.back}</a>
-        <h2 class="font-cartoon eng-topic-heading">${esc(t("chatTitle"))}</h2>
-        ${t("chatTitleEn") ? `<p class="eng-topic-heading-en" dir="ltr">${esc(t("chatTitleEn"))}</p>` : ""}
+        <div class="eng-title-stk">
+          <h2 class="font-cartoon eng-topic-heading">${esc(t("chatTitle"))}</h2>
+          ${t("chatTitleEn") ? `<p class="eng-topic-heading-en" dir="ltr">${esc(t("chatTitleEn"))}</p>` : ""}
+        </div>
       </div>
       <div class="eng-fc-intro eng-chat-intro">
         <span class="eng-chat-intro-robo" aria-hidden="true">${ICONS.robo}</span>
@@ -8421,8 +8532,10 @@
     view.innerHTML = `
       <div class="eng-topic-head">
         <a class="eng-back" href="#" aria-label="${esc(t("back"))}" title="${esc(t("back"))}">${ICONS.back}</a>
-        <h2 class="font-cartoon eng-topic-heading">${esc(t("cardsTitle"))}</h2>
-        ${t("cardsTitleEn") ? `<p class="eng-topic-heading-en" dir="ltr">${esc(t("cardsTitleEn"))}</p>` : ""}
+        <div class="eng-title-stk">
+          <h2 class="font-cartoon eng-topic-heading">${esc(t("cardsTitle"))}</h2>
+          ${t("cardsTitleEn") ? `<p class="eng-topic-heading-en" dir="ltr">${esc(t("cardsTitleEn"))}</p>` : ""}
+        </div>
       </div>
       <div class="eng-fc-intro">${t("cardsLead").map((line) => `<p>${esc(line)}</p>`).join("")}</div>
       <section class="eng-daily-card eng-fc-today">
@@ -9441,15 +9554,8 @@
   function exerciseBackHtml(ex) {
     const level = exerciseLevel(ex);
     if (ex.type === "reading") return cardBackHtml([levelLabel(level), t("readingMeta", passageWordCount(ex), ex.questions.length)]);
-    return cardBackHtml([firstSentence(loc(ex, "instructions")), `${t("levelName", level)} · ${exerciseCountLabel(ex)}`]);
-  }
-
-  // A lesson: what it teaches, then how easy and how many slides.
-  function lessonBackHtml(topic, id) {
-    const lesson = lessonById(id);
-    if (!lesson) return "";
-    const summary = (topicLessonIds(topic).length < 2 && loc(topic, "lessonSummary")) || lesson.summary || "";
-    return cardBackHtml([firstSentence(summary), `${t("levelName", lessonLevel(topic))} · ${t("slides", lesson.slides?.length || 0)}`]);
+    // Practice has no levels (2026-12-15).
+    return cardBackHtml([firstSentence(loc(ex, "instructions")), exerciseCountLabel(ex)]);
   }
 
   // The back's lines shrink until the card is no taller than its front. A
@@ -9946,10 +10052,15 @@
           <div class="eng-help-head">
             <div class="eng-help-heading">
               <h2 class="eng-help-title" id="engHelpTitle">${esc(t("helpButton"))}</h2>
-              <p class="eng-help-facts">${factsHtml([levelLabel(level), count])}${
-                record ? ` <span class="eng-ex-best">${esc(t("best", record.score, record.total))}</span>` : ""
-              }</p>
-              ${status ? `<p class="eng-help-status">${statusHtml(status)}${covered ? `<span>${esc(t("statusCovered", covered))}</span>` : ""}</p>` : ""}
+              ${
+                // Opened from the exercise's settings ("דוגמה"): just what to do and the example.
+                inRunner
+                  ? ""
+                  : `<p class="eng-help-facts">${factsHtml(isReading ? [levelLabel(level), count] : [count])}${
+                      record ? ` <span class="eng-ex-best">${esc(t("best", record.score, record.total))}</span>` : ""
+                    }</p>
+              ${status ? `<p class="eng-help-status">${statusHtml(status)}${covered ? `<span>${esc(t("statusCovered", covered))}</span>` : ""}</p>` : ""}`
+              }
             </div>
             <button type="button" class="eng-help-close" data-help-close aria-label="${esc(t("close"))}">${ICONS.cross}</button>
           </div>
@@ -10116,6 +10227,29 @@
     stopListening();
     if (slideViewer.isOpen()) slideViewer.close();
     const [topicId, exerciseId] = decodeURIComponent(location.hash.replace(/^#/, "")).split("/");
+    // The duel covers the whole screen; closing it goes back to the topic.
+    if (topicId === DUEL_ROUTE && !SUBJECT && window.EnglishDuel) {
+      if (gameLessonReturn) forgetLessonReturn();
+      const home = findTopic(exerciseId || "");
+      // #duel/code/<code>: a friend's link into their two-phone duel room;
+      // #duel/code/<code>/go: an invite accepted (duel-invite.js), joined at
+      // once. #duel/invite/<ref>/<name>: the class board's window invites a
+      // classmate — closing goes back to the board.
+      const parts = decodeURIComponent(location.hash).split("/");
+      const join = exerciseId === "code" ? parts[2] || "" : "";
+      const invite = exerciseId === "invite" && parts[2] ? { ref: parts[2], name: parts.slice(3).join("/") } : null;
+      const board = invite && window.StudentProgress?.homeUrl?.();
+      window.EnglishDuel.open({
+        topicId: home?.id || "",
+        back: home ? `#${encodeURIComponent(home.id)}` : "#",
+        done: board ? () => location.assign(`${board}#board`) : null,
+        join,
+        auto: !!join && parts[3] === "go",
+        invite,
+      });
+      return;
+    }
+    window.EnglishDuel?.close(true);
     if (topicId === REVIEW_ROUTE) {
       if (gameLessonReturn) forgetLessonReturn();
       showView("exercise");

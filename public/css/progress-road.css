@@ -185,6 +185,60 @@ button.pr-subj:hover {
   overflow: visible;
 }
 
+/* The drawings that move a little (progress-road.js MOVES, the user's ask
+   2026-12-16: things moving, not a mess): about half of them, slow and
+   small, each at its own moment (--dl). */
+.pr-deco {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+  animation: 5.5s ease-in-out var(--dl, 0s) infinite alternate both;
+}
+
+.pr-deco svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pr-deco.is-sway { transform-origin: 50% 96%; animation-name: pr-sway; }
+.pr-deco.is-rock { transform-origin: 50% 90%; animation-name: pr-rock; animation-duration: 3.6s; }
+.pr-deco.is-swim { animation-name: pr-swim; animation-duration: 3.2s; }
+.pr-deco.is-roll { animation-name: pr-roll; animation-duration: 4.2s; }
+.pr-deco.is-float { animation-name: pr-float; animation-duration: 4.6s; }
+.pr-deco.is-spin { animation: pr-spin 16s linear var(--dl, 0s) infinite; }
+
+@keyframes pr-sway {
+  from { transform: rotate(-2.5deg); }
+  to { transform: rotate(2.5deg); }
+}
+
+@keyframes pr-rock {
+  from { transform: rotate(-3deg) translateY(0); }
+  to { transform: rotate(3deg) translateY(1.5px); }
+}
+
+@keyframes pr-swim {
+  from { transform: translate(2px, 1px) rotate(3deg); }
+  to { transform: translate(-2px, -1.5px) rotate(-3deg); }
+}
+
+@keyframes pr-roll {
+  from { transform: translateX(-2.5px); }
+  to { transform: translateX(2.5px); }
+}
+
+@keyframes pr-float {
+  from { transform: translateY(1.5px) rotate(-7deg); }
+  to { transform: translateY(-1.5px) rotate(7deg); }
+}
+
+@keyframes pr-spin {
+  to { transform: rotate(360deg); }
+}
+
 /* An island's water (progress-road.js seaHtml): an svg of its own under the
    lands' one. Moving a little, as waves (the user's ask, 2026-12-09): two
    broken wave lines wash in to the sand, glints rock on the deep water. No
@@ -263,32 +317,166 @@ button.pr-subj:hover {
 .pr-road .pr-road-line { stroke: #f2f1ea; stroke-linecap: butt; }
 .pr-zebra rect { fill: #f2f1ea; }
 
-/* A stage's name at the top of its land, on a dark road sign as the
-   road-safety site's stage titles: "שלב N" in yellow, its name in white,
-   a green check once the stage is done. */
+/* A stage's name at the top of its land, on a wooden sign as the subject's
+   (the user's ask, 2026-12-16; it was a dark road sign): a flat board on
+   two legs, no ink, a light edge on top and a shade edge below, dressed
+   for its land (progress-road.js SIGN_ART: moss, sand and a cactus,
+   bamboo and a vine, snow and icicles, driftwood with rope and a starfish,
+   a summit flag and rocks, fallen leaves, flowers). "שלב N" in the land's
+   dark colour, its name in black, a green check once the stage is done.
+   Room over the board (padding-top) for what's on its top. */
 .pr-stage {
   position: absolute;
   z-index: 2;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 12px;
+}
+
+.pr-board {
+  position: relative;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 2px 10px;
-  padding: 8px 18px 9px;
-  border: 3px solid #000;
-  border-radius: 14px;
-  box-shadow: 4px 4px 0 #000;
-  background: #2a2c30;
-  color: #fff;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 9px 20px 12px;
+  border-radius: 10px;
+  background: var(--pr-wood, #ffd08a);
+  box-shadow:
+    inset 0 4px 0 rgb(255 255 255 / 0.45),
+    inset 0 -6px 0 rgb(0 0 0 / 0.16);
+  color: #000;
   font-size: 1.3rem;
   font-weight: 800;
   line-height: 1.25;
 }
 
-.pr-stage-n {
+.pr-stage-n,
+.pr-isle-n {
   flex-shrink: 0;
-  color: #ffe135;
+  color: var(--pr-ink, #000);
   font-family: var(--title-font, "Fredoka"), var(--font-sans, "Rubik"), sans-serif;
   font-weight: 700;
+}
+
+/* The legs: as the subject sign's, shorter, in the land's wood. */
+.pr-sign-legs.is-low {
+  position: relative;
+  gap: 56px;
+}
+
+.pr:not(.is-simple) .pr-sign-legs.is-low i,
+.pr-sign-legs.is-low i {
+  width: 12px;
+  height: 17px;
+  border: 0;
+  background:
+    linear-gradient(to right, transparent 50%, rgb(0 0 0 / 0.2) 50%),
+    var(--pr-post, #a0764c);
+}
+
+/* The dress (SIGN_ART): over the board's edges, under nothing. */
+.pr-art {
+  position: absolute;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pr-art.is-cap {
+  top: -6px;
+  left: -3px;
+  width: calc(100% + 6px);
+  height: 14px;
+}
+
+.pr-stage:has(.is-cap) .pr-board {
+  padding-top: 12px;
+}
+
+.pr-art.is-tl,
+.pr-art.is-tr {
+  top: -12px;
+}
+
+.pr-art.is-tl { left: -6px; }
+.pr-art.is-tr { right: -6px; }
+
+.pr-art.is-vine { top: -9px; right: -2px; width: 48px; height: 44px; }
+.pr-art.is-star { top: -11px; left: -6px; width: 26px; height: 24px; rotate: -14deg; }
+.pr-art.is-flag { top: -20px; right: 6px; width: 22px; height: 24px; }
+.pr-art.is-leaves { top: -12px; right: -4px; width: 34px; height: 26px; }
+.pr-art.is-blooms { top: -11px; height: 22px; }
+.pr-art.is-tl.is-blooms { left: -6px; width: 34px; }
+.pr-art.is-tr.is-blooms { right: -5px; width: 22px; }
+
+.pr-art.is-under {
+  bottom: -8px;
+  left: 50%;
+  width: 50px;
+  height: 9px;
+  translate: -50% 0;
+}
+
+.pr-art.is-foot {
+  bottom: -3px;
+  left: 50%;
+  width: 140px;
+  height: 24px;
+  translate: -50% 0;
+}
+
+/* Bamboo: poles along the board, a seam between each two. */
+.pr-stage.is-jungle .pr-board {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 calc(33.333% - 2.5px), rgb(0 0 0 / 0.16) calc(33.333% - 2.5px) 33.333%),
+    var(--pr-wood);
+}
+
+.pr .pr-stage.is-jungle .pr-sign-legs.is-low i {
+  background:
+    linear-gradient(transparent 7px, rgb(0 0 0 / 0.22) 7px 9px, transparent 9px),
+    linear-gradient(to right, transparent 50%, rgb(0 0 0 / 0.16) 50%),
+    var(--pr-post);
+}
+
+/* Driftwood and the islands' sign: rope round the board's ends. */
+.pr-stage.is-sea .pr-board,
+.pr-isle-t .pr-board {
+  padding-inline: 26px;
+}
+
+.pr-stage.is-sea .pr-board::before,
+.pr-stage.is-sea .pr-board::after,
+.pr-isle-t .pr-board::before,
+.pr-isle-t .pr-board::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 9px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(155deg, #c99452 0 3px, #9a6a32 3px 5px);
+}
+
+.pr-stage.is-sea .pr-board::before,
+.pr-isle-t .pr-board::before {
+  left: 8px;
+}
+
+.pr-stage.is-sea .pr-board::after,
+.pr-isle-t .pr-board::after {
+  right: 8px;
+}
+
+.pr.is-simple .pr-art,
+.pr.is-simple .pr-stage .pr-sign-legs,
+.pr.is-simple .pr-isle-t .pr-sign-legs {
+  display: none;
 }
 
 .pr-stage-ok {
@@ -679,6 +867,44 @@ button.pr-subj:hover {
 .pr-car-svg .f-dot { fill: #000; stroke: none; }
 .pr-car-svg .f-cap { fill: #3a4050; }
 
+/* The student's own rider (rider-3d.js PleyiRider.still) in place of the
+   car: his picture stands on the box's bottom, on the road, a soft shadow
+   under his wheels. */
+.pr-car.is-rider {
+  overflow: visible;
+}
+
+.pr-rider {
+  position: absolute;
+  inset: 0;
+  display: block;
+  animation: pr-drive 1.3s ease-in-out infinite;
+}
+
+.pr-rider::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -3px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.pr-rider-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+.pr-car.is-rider.is-honk .pr-rider {
+  animation: pr-honk 0.5s ease-in-out, pr-drive 1.3s ease-in-out 0.5s infinite;
+}
+
 /* a little bounce, as if driving */
 @keyframes pr-drive {
   0%, 100% { translate: 0 0; }
@@ -748,9 +974,17 @@ button.pr-subj:hover {
   border-radius: 20px;
 }
 
-.pr.is-big .pr-stage {
-  padding: 10px 22px 11px;
+.pr.is-big .pr-stage .pr-board {
+  padding: 11px 24px 13px;
   font-size: 1.55rem;
+}
+
+.pr.is-big .pr-stage:has(.is-cap) .pr-board {
+  padding-top: 14px;
+}
+
+.pr.is-big .pr-stage.is-sea .pr-board {
+  padding-inline: 30px;
 }
 
 /* The goal at the end of the road (the user's ask, 2026-12-09): a big
@@ -892,7 +1126,7 @@ button.pr-subj:hover {
 
 /* its name on a yellow ribbon, a checkered finish strip on top */
 /* A die-cut sticker (user's ask, 2026-12-11), like the file's top buttons:
-   a coloured sticker, a white frame, a soft shadow, a little tilt; the
+   a coloured sticker, a black frame, a soft shadow, a little tilt; the
    finish-line checks printed along its top. */
 .pr-goal-title {
   position: relative;
@@ -906,9 +1140,9 @@ button.pr-subj:hover {
   white-space: nowrap;
   color: #000;
   background: #ffe135;
-  border: 5px solid #fff;
+  border: 3px solid var(--ink, #000);
   border-radius: 16px;
-  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  box-shadow: 3px 4px 0 0 var(--ink, #000);
   rotate: -2deg;
 }
 
@@ -1132,36 +1366,31 @@ button.pr-subj:hover {
   line-height: 1.25;
 }
 
-/* as a stage's sign: "בונוס" in yellow, the island's name in white —
-   a bit smaller than the stage signs on a phone, to stay on one line
-   beside the chest. */
+/* as a stage's sign, wooden on two legs (the user's ask, 2026-12-16),
+   rope round its ends and gold coins by its legs: "בונוס" in dark brown,
+   the island's name in black — a bit smaller than the stage signs on a
+   phone, to stay on one line beside the chest. */
 .pr-isle-t {
+  position: relative;
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  gap: 2px 7px;
-  padding: 6px 12px 7px;
-  border: 3px solid #000;
-  border-radius: 14px;
-  background: #2a2c30;
-  box-shadow: 4px 4px 0 #000;
-  color: #fff;
+  max-width: 100%;
 }
 
-.pr-isle-n {
-  flex-shrink: 0;
-  color: #ffe135;
-  font-family: var(--title-font, "Fredoka"), var(--font-sans, "Rubik"), sans-serif;
-  font-weight: 700;
+.pr-isle-t .pr-board {
+  gap: 2px 7px;
+  padding-block: 7px 10px;
+  font-size: inherit;
 }
 
 .pr.is-big .pr-isle-head {
   font-size: 1.55rem;
 }
 
-.pr.is-big .pr-isle-t {
+.pr.is-big .pr-isle-t .pr-board {
   gap: 2px 10px;
-  padding: 10px 22px 11px;
+  padding: 10px 30px 12px;
 }
 
 /* the trail: a dashed line, as on a treasure map */
@@ -1170,11 +1399,11 @@ button.pr-subj:hover {
 /* An island's wheel tracks in the sand (bent a little, not ruler-straight):
    two pressed-in ruts, a tyre's slanted tread in them, the sand they pushed
    up lighter along their outsides. */
-.pr-road .pr-tracks path { stroke: #9a6224; }
+.pr-road .pr-tracks path { stroke: #5f6a70; }
 .pr-road .pr-tracks .pr-rut { stroke-opacity: 0.2; }
-.pr-road .pr-tracks .pr-rut-tread { stroke: #7d4a17; stroke-opacity: 0.38; stroke-linecap: round; }
-.pr-road .pr-tracks .pr-rut-berm { stroke: #fff6d8; stroke-opacity: 0.75; }
-.pr.is-simple .pr-road .pr-tracks .pr-rut { stroke: #b08a3e; stroke-opacity: 0.45; }
+.pr-road .pr-tracks .pr-rut-tread { stroke: #3f484d; stroke-opacity: 0.38; stroke-linecap: round; }
+.pr-road .pr-tracks .pr-rut-berm { stroke: #eef1f2; stroke-opacity: 0.75; }
+.pr.is-simple .pr-road .pr-tracks .pr-rut { stroke: #97a1a6; stroke-opacity: 0.45; }
 
 /* ── The side stages with no road: loose squares ── */
 .pr-side {
@@ -1220,12 +1449,15 @@ button.pr-subj:hover {
 
   .pr-car-svg,
   .pr-car.is-honk .pr-car-svg,
+  .pr-rider,
+  .pr-car.is-rider.is-honk .pr-rider,
   .pr-car-say,
   .pr-smoke circle,
   .pr-rays,
   .pr-spark,
   .pr-sea-wave,
-  .pr-sea-glint {
+  .pr-sea-glint,
+  .pr-deco {
     animation: none;
   }
 
@@ -1239,7 +1471,15 @@ button.pr-subj:hover {
 }
 
 /* The car on a row going right: turned, to face the square. */
-.pr-car.is-flip .pr-car-svg {
+.pr-car.is-flip .pr-car-svg,
+.pr-car.is-flip .pr-rider {
+  scale: -1 1;
+}
+
+/* The number on the student's own car (avatar.js) still reads right. */
+.pr-car.is-flip .av-num {
+  transform-box: fill-box;
+  transform-origin: center;
   scale: -1 1;
 }
 

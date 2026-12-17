@@ -550,7 +550,7 @@
       tf("They were playing in the park."),
       tf("I were reading.", "I was reading."),
       tf("They were sing.", "They were singing."),
-      w("The dog was ___ in the garden.", "running", "run"),
+      c("The dog was ___ in the garden.", ["running", "run", "runs"], "running"),
       o("What were you doing at five?"),
     ],
 
@@ -564,7 +564,7 @@
       tf("I used to have long hair."),
       tf("Grandpa use to fish.", "Grandpa used to fish."),
       tf("Did he used to read?", "Did he use to read?"),
-      w("I ___ to sleep with the light on.", "used", "use / used"),
+      c("I ___ to sleep with the light on.", ["used", "use"], "used"),
       o("We used to live in Tel Aviv."),
     ],
 
@@ -595,8 +595,8 @@
       tf("Helpful means full of help.", null, "meaning"),
       tf("Rebuild means to build again.", null, "meaning"),
       tf("Useless means full of use.", "Useless means without use.", "meaning"),
-      ask(w("re + paint = ___", "repaint"), "join"),
-      ask(w("sing + er = ___", "singer"), "join"),
+      c("re + paint = ___", ["repaint", "paintre", "unpaint"], "repaint"),
+      c("sing + er = ___", ["singer", "singful", "singless"], "singer"),
     ],
 
     "present-perfect": [
@@ -624,7 +624,7 @@
       tf("If it rains, I will take an umbrella."),
       tf("If it will rain, we will stay home.", "If it rains, we will stay home."),
       tf("If I was rich, I would buy a boat.", "If I were rich, I would buy a boat."),
-      w("If Dan is hungry, he ___ eat a sandwich.", "will", "will / would"),
+      c("If Dan is hungry, he ___ eat a sandwich.", ["will", "would"], "will"),
       o("If it is cold, I will wear a coat."),
     ],
 
@@ -638,7 +638,7 @@
       tf("The book was written by a famous man."),
       tf("The car is wash every day.", "The car is washed every day."),
       tf("The cups was broken.", "The cups were broken."),
-      w("The milk ___ kept in the fridge.", "is", "is / are"),
+      c("The milk ___ kept in the fridge.", ["is", "are"], "is"),
       o("The bridge was built in 1985."),
     ],
 
@@ -667,7 +667,7 @@
       tf("The man who helped us is a doctor."),
       tf("The book who I read is good.", "The book which I read is good."),
       tf("I have a friend which plays chess.", "I have a friend who plays chess."),
-      w("This is the bike ___ I got for my birthday.", "that", "who / that", ["which"]),
+      c("This is the bike ___ I got for my birthday.", ["that", "who"], "that"),
       o("The boy who sits next to me is Dan."),
     ],
 
@@ -790,8 +790,8 @@
       fact("We wear gloves on our feet.", false),
       fact("A coat keeps us warm.", true),
       fact("We wear a hat on our head.", true),
-      w("My ___ are black. I wear them on my feet when I go out.", "shoes", "נעליים"),
-      w("I wear a ___ to school. It is blue.", "shirt", "חולצה"),
+      c("My ___ are black. I wear them on my feet when I go out.", ["shoes", "gloves", "hats"], "shoes", "נעליים"),
+      c("I wear a ___ to school. It is blue.", ["shirt", "scarf", "coat"], "shirt", "חולצה"),
       o("I wear a hat in the sun."),
     ],
 
@@ -805,8 +805,8 @@
       fact("My grandfather is older than my father.", true),
       fact("A baby is very old.", false),
       fact("My father's son is my brother.", true),
-      w("My ___ is a boy. He is ten.", "brother", "אח"),
-      w("My ___ works in a bank. He is my dad.", "father", "אבא"),
+      c("My ___ is a boy. He is ten.", ["brother", "father", "grandfather"], "brother", "אח"),
+      c("My ___ works in a bank. He is my dad.", ["father", "brother", "baby"], "father", "אבא"),
       o("This is my family."),
     ],
 
@@ -820,8 +820,8 @@
       fact("We cut paper with a ruler.", false),
       fact("We write with a pen.", true),
       fact("A book has pages.", true),
-      w("I write with a ___ and I can erase it.", "pencil", "עיפרון"),
-      w("The ___ on the wall shows the time.", "clock", "שעון"),
+      c("I write with a ___ and I can erase it.", ["pencil", "ruler", "bag"], "pencil", "עיפרון"),
+      c("The ___ on the wall shows the time.", ["clock", "notebook", "computer"], "clock", "שעון"),
       o("My ruler is in my bag."),
     ],
 
@@ -992,6 +992,13 @@
     ],
   };
 
+  // No question where the student types the word (the user's call,
+  // 2026-12-14): the write questions are left out of the bank, so no test
+  // asks them — a teacher's, a stage's, a topic's or the placement test.
+  Object.keys(window.ENGLISH_TESTS).forEach((id) => {
+    window.ENGLISH_TESTS[id] = window.ENGLISH_TESTS[id].filter((q) => q.type !== "write");
+  });
+
   /* ── Stage tests: at the end of every stage of the learning path
      (ENGLISH_PATH) the student can take tests on all of its topics — many
      kinds, each handed in once (lib/student-progress.js). The student's map
@@ -1008,7 +1015,6 @@
     { id: "all", title: "המבחן המסכם", titleEn: "The big test", lead: "שאלות מכל הסוגים על כל הנושאים", leadEn: "All kinds of questions on every topic", size: 20, min: 8 },
     { id: "choice", title: "מבחן אמריקאי", titleEn: "Multiple choice", lead: "בוחרים תשובה אחת מכמה", leadEn: "Choose one answer", types: ["choice"], size: 10, min: 10 },
     { id: "truefalse", title: "נכון או לא נכון", titleEn: "True or false", lead: "מחליטים אם המשפט נכון", leadEn: "Is the sentence right?", types: ["truefalse"], size: 10, min: 6 },
-    { id: "write", title: "מבחן השלמה", titleEn: "Fill in", lead: "כותבים את המילה החסרה", leadEn: "Type the missing word", types: ["write"], size: 8, min: 5 },
     { id: "order", title: "בונים משפטים", titleEn: "Build sentences", lead: "מסדרים את המילים במשפט", leadEn: "Put the words in order", types: ["order"], size: 8, min: 5 },
     { id: "speed", title: "מבחן מהיר", titleEn: "Speed test", lead: "12 שאלות ו־3 דקות על השעון", leadEn: "12 questions in 3 minutes", types: ["choice", "truefalse"], size: 12, min: 20, minutes: 3 },
     { id: "picture", title: "מבחן תמונות", titleEn: "Pictures", lead: "מה רואים בתמונה?", leadEn: "What is in the picture?", words: "picture", size: 10, min: 8 },

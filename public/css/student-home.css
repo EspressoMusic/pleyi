@@ -1,0 +1,1136 @@
+/* The student's personal area (#tasks), 2026-12-16 (the user's ask):
+   the profile picture next to the hello, the teacher's tasks closed in one
+   button that opens a window, the level's character and "רמה N" big in the
+   middle, and the window to pick a profile picture (profile-pics.js). */
+
+/* ── The hello with the profile picture beside the name ── */
+.stu-hello.has-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.stu-hello.has-face .line {
+  min-width: 0;
+}
+
+.stu-hello .stu-hello-face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin: 0;
+  padding: 3px;
+  box-sizing: border-box;
+  border: 3px solid var(--ink, #000);
+  border-radius: 50%;
+  background: #d6ebff;
+  box-shadow: 2px 3px 0 0 var(--ink, #000);
+  color: #000;
+  font: inherit;
+  transition: scale 0.15s ease;
+}
+
+button.stu-hello-face {
+  cursor: pointer;
+}
+
+button.stu-hello-face:hover {
+  scale: 1.08;
+}
+
+button.stu-hello-face:focus-visible {
+  outline: 3px solid var(--ink, #000);
+  outline-offset: 3px;
+}
+
+.stu-hello .stu-hello-face img,
+.stu-hello .stu-hello-face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  overflow: visible;
+}
+
+/* No picture yet: a person, inviting a tap. */
+.stu-hello .stu-hello-face.is-empty {
+  padding: 11px;
+}
+
+/* ── The two stickers on top (the user's ask, 2026-12-16): the tasks on
+   the right, the daily challenge on the left. Each is ONE tilted die-cut
+   sticker cut around the shape of the icon and the name together — no
+   square: the SVG filter (dieCutDefs in student-portal.js) draws the
+   coloured paper, the black edge and the hard shadow round the ink. ── */
+.stu-top-pair {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(14px, 4.5vw, 36px);
+  width: 100%;
+  /* At the foot of the screen, right above the bar (the user's ask,
+     2026-12-16): the page is a full-height column (end of this file). */
+  margin: auto auto 0;
+  /* The bottom room keeps the rough-cut paper off the bar. */
+  padding: 14px 10px 14px;
+  box-sizing: border-box;
+}
+
+.stu-die-cut-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.stu-top-pair > .stu-box--top-sq {
+  display: flex;
+  flex: 0 1 190px;
+  min-width: 0;
+  max-width: none;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.stu-top-sq {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 16px 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: url(#stuDieCut-yellow);
+  rotate: -3deg;
+  color: #000;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: scale 0.15s ease;
+}
+
+.stu-top-sq:hover {
+  scale: 1.07;
+}
+
+.stu-top-sq:focus-visible {
+  outline: 3px solid var(--ink, #000);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+
+.stu-top-sq-icon {
+  flex: none;
+  display: flex;
+}
+
+.stu-top-sq-icon svg {
+  width: 76px;
+  height: 76px;
+  overflow: visible;
+  filter: drop-shadow(2px 0 0 #000) drop-shadow(-2px 0 0 #000) drop-shadow(0 2px 0 #000) drop-shadow(0 -2px 0 #000);
+}
+
+/* The name: inside the same sticker, big black text. */
+.stu-top-sq-name {
+  font-size: 1.2rem;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #000;
+  text-wrap: balance;
+}
+
+/* The daily challenge: orange, green once today's round is done. */
+.stu-daily-sq {
+  filter: url(#stuDieCut-orange);
+  rotate: 3deg;
+}
+
+.stu-daily-sq.is-done {
+  filter: url(#stuDieCut-green);
+}
+
+/* A narrow phone: a little smaller, so the two fit side by side. */
+@media (max-width: 360px) {
+  .stu-top-pair {
+    gap: 12px;
+    padding: 0 6px 14px;
+  }
+
+  .stu-top-sq {
+    padding: 14px 10px;
+  }
+
+  .stu-top-sq-icon svg {
+    width: 62px;
+    height: 62px;
+  }
+
+  .stu-top-sq-name {
+    font-size: 1.1rem;
+  }
+}
+
+/* The streak, under the name. */
+.stu-top-sq-chip {
+  padding: 2px 10px;
+  border: 2px solid var(--ink, #000);
+  border-radius: 999px;
+  background: #fffbe0;
+  font-size: 0.85rem;
+  font-weight: 900;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* ── The tasks' window ── */
+.stu-tasks-dlg[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(97vw, 540px);
+  max-height: 86dvh;
+  overflow: hidden;
+  background: #d6ebff;
+}
+
+.stu-tasks-dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px 4px;
+}
+
+/* A thin edge, so a task's name stays on one line. */
+.stu-tasks-dlg .stu-tasks-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  padding-inline: 8px;
+}
+
+.stu-tasks-dlg .stu-tasks-scroll .stu-ex-card {
+  gap: 8px;
+  padding-inline: 10px;
+}
+
+.stu-tasks-dlg .stu-tasks-none {
+  margin: 10px 0 18px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.stu-tasks-soon {
+  margin: 18px 0 10px;
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.stu-tasks-scroll > .stu-ex-grid + .stu-tasks-soon,
+.stu-tasks-scroll > .stu-tasks-none + .stu-tasks-soon {
+  margin-top: 22px;
+}
+
+/* ── The level in the middle: the character big, "רמה N" in the site's
+   yellow outlined letters, and the way to the next level ── */
+section.stu-level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 420px;
+  margin: 16px auto 0;
+  padding: 0;
+  /* The bigger character may reach past the phone's sides: no sideways scroll. */
+  overflow-x: clip;
+}
+
+.stu-level.is-loading {
+  visibility: hidden;
+}
+
+.stu-level-art {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: scale 0.15s ease;
+  /* A square room, so the circle always fits it, whatever the character's
+     shape (the user's ask, 2026-12-16). */
+  width: min(80vw, clamp(130px, 31dvh, 310px));
+  aspect-ratio: 1;
+}
+
+/* A round sticker behind the character (the user's ask, 2026-12-16):
+   matte (flat grey, no gloss — the user's pick over yellow; lighter than
+   the first charcoal, the user's ask; then faded and soft, the user's
+   ask 2026-12-16), a black ring and a hard shadow; the feet stand out
+   under it. */
+.stu-level-art::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 94%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  border: 4px solid var(--ink, #000);
+  border-radius: 50%;
+  background: #c3c9cf;
+  box-shadow: 4px 5px 0 0 var(--ink, #000);
+}
+
+.stu-level-art:hover {
+  scale: 1.04;
+}
+
+.stu-level-art:focus-visible {
+  outline: 3px solid var(--ink, #000);
+  outline-offset: 4px;
+  border-radius: 18px;
+}
+
+/* The character drawn bigger than his room when his level says so
+   (--lvl-zoom, student-level.js `zoom`; the user's ask, 2026-12-16): the
+   room keeps the circle's size, he reaches past it. */
+.stu-level-art img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  scale: var(--lvl-zoom, 1);
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.16));
+}
+
+/* The 3D character (model-spin.js) right over his picture, which keeps
+   the room: a sideways drag turns him, an up/down swipe still scrolls.
+   Bigger than the room, like the picture. */
+.stu-level-art .pm-canvas {
+  position: absolute;
+  inset: calc((1 - var(--lvl-zoom, 1)) * 50%);
+  width: calc(var(--lvl-zoom, 1) * 100%);
+  height: calc(var(--lvl-zoom, 1) * 100%);
+  touch-action: pan-y;
+  cursor: grab;
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.16));
+}
+
+.stu-level-art .pm-canvas:active {
+  cursor: grabbing;
+}
+
+.stu-level-art.is-3d img {
+  visibility: hidden;
+}
+
+/* Under the character, right over the bar (the user's ask, 2026-12-16):
+   in front of the feet that reach past the circle. */
+.stu-level-num {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin-top: 4px;
+  font-family: var(--title-font, "Fredoka"), var(--font-sans);
+  font-size: clamp(2rem, 9vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--memyellow, #ffd23f);
+  -webkit-text-fill-color: var(--memyellow, #ffd23f);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.26em var(--ink, #000);
+}
+
+.stu-level-num b {
+  font-size: 1.2em;
+}
+
+/* The way to the next level: a thick tube with yellow liquid in it that
+   ripples (the user's ask, 2026-12-16): a light wave on top and a darker
+   one at the bottom drift opposite ways, and bubbles float along. */
+.stu-level-bar {
+  display: block;
+  width: min(80vw, 320px);
+  height: 34px;
+  margin-top: 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 4px solid var(--ink, #000);
+  border-radius: 999px;
+  background: #d6ebff;
+  box-shadow: 3px 4px 0 0 var(--ink, #000);
+}
+
+.stu-level-bar > span {
+  position: relative;
+  display: block;
+  height: 100%;
+  min-width: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='32' viewBox='0 0 48 32' preserveAspectRatio='none'%3E%3Cpath d='M0 10C8 4 16 4 24 10S40 16 48 10V0H0Z' fill='%23fff6c2' fill-opacity='.9'/%3E%3C/svg%3E") 0 0 / 48px 100% repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' viewBox='0 0 64 32' preserveAspectRatio='none'%3E%3Cpath d='M0 23C10 18 22 18 32 23S54 28 64 23V32H0Z' fill='%23e89b00' fill-opacity='.55'/%3E%3C/svg%3E") 0 0 / 64px 100% repeat-x,
+    linear-gradient(#ffe46b, #ffd23f 55%, #f7bd12);
+  animation: stu-liquid 2.2s linear infinite;
+}
+
+/* Bubbles. */
+.stu-level-bar > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 62%, rgba(255, 255, 255, 0.75) 0 2px, transparent 2.6px) 0 0 / 46px 100% repeat-x,
+    radial-gradient(circle at 70% 40%, rgba(255, 255, 255, 0.6) 0 1.5px, transparent 2px) 0 0 / 31px 100% repeat-x,
+    radial-gradient(circle at 45% 78%, rgba(255, 255, 255, 0.5) 0 1.2px, transparent 1.7px) 0 0 / 23px 100% repeat-x;
+  animation: stu-bubbles 3.4s linear infinite;
+}
+
+@keyframes stu-liquid {
+  to {
+    background-position: 48px 0, -64px 0, 0 0;
+  }
+}
+
+@keyframes stu-bubbles {
+  to {
+    background-position: -46px 0, -62px 0, -69px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stu-level-bar > span,
+  .stu-level-bar > span::after {
+    animation: none;
+  }
+}
+
+/* ── Every level's character (a tap on the big one) ── */
+.stu-levels-dlg[open] {
+  width: min(94vw, 520px);
+  background: #d6ebff;
+  scrollbar-width: none;
+}
+
+.stu-levels-dlg::-webkit-scrollbar {
+  display: none;
+}
+
+.stu-levels-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stu-levels-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 6px 4px 8px;
+  border: 3px solid var(--ink, #000);
+  border-radius: 16px;
+  background: #c9ccd1;
+  box-shadow: 2px 3px 0 0 var(--ink, #000);
+  text-align: center;
+}
+
+.stu-levels-item img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+
+/* Still ahead: a dark shadow of the character. */
+.stu-levels-item:not(.is-got) img {
+  filter: brightness(0) opacity(0.35);
+}
+
+.stu-levels-item.is-got {
+  background: #b2f2bb;
+}
+
+.stu-levels-item.is-now {
+  background: #ffd23f;
+  rotate: -2deg;
+}
+
+/* Few levels (4 for now): two to a row, the characters bigger. */
+.stu-levels-list.is-few {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.stu-levels-list.is-few .stu-levels-item img {
+  width: 110px;
+  height: 110px;
+}
+
+.stu-levels-item b {
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.stu-levels-item span {
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+/* ── The profile pictures' window (profile-pics.js) — appended to <body>,
+   whose children styles.css makes position: relative. ── */
+.pp-dlg[open] {
+  position: fixed !important;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(94vw, 520px);
+  max-height: 86dvh;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid var(--ink, #000);
+  border-radius: 24px;
+  background: #d6ebff;
+  box-shadow: 6px 8px 0 0 var(--ink, #000);
+  color: #000;
+}
+
+.pp-dlg::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.pp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px 2px;
+}
+
+.pp-title {
+  margin: 0;
+  font-size: clamp(1.4rem, 6vw, 1.7rem);
+  font-weight: 900;
+  line-height: 1.4;
+  color: #000;
+}
+
+.pp-key {
+  padding: 0 0.18em;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--memteal, #00ceb8) 45%, #fff);
+}
+
+.pp-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 3px solid var(--ink, #000);
+  border-radius: 50%;
+  background: var(--memyellow, #ffd23f);
+  box-shadow: 3px 4px 0 0 var(--ink, #000);
+  color: #000;
+  cursor: pointer;
+}
+
+.pp-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pp-lead {
+  margin: 0;
+  padding: 0 18px 6px;
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.pp-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 6px 16px 18px;
+}
+
+.pp-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.pp-group {
+  margin: 14px 0 8px;
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.pp-grid {
+  display: grid;
+  /* Three a row: every group is 3 + 3, no sticker left alone on a row. */
+  grid-template-columns: repeat(3, minmax(0, 118px));
+  justify-content: space-around;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+
+.pp-tile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 6px;
+  box-sizing: border-box;
+  border: 3px solid var(--ink, #000);
+  border-radius: 16px;
+  background: #e0fbf8;
+  box-shadow: 2px 3px 0 0 var(--ink, #000);
+  color: #000;
+  font: inherit;
+  cursor: pointer;
+  transition: scale 0.15s ease;
+}
+
+.pp-tile:hover {
+  scale: 1.07;
+}
+
+.pp-tile:focus-visible {
+  outline: 3px solid var(--ink, #000);
+  outline-offset: 3px;
+}
+
+.pp-tile img,
+.pp-tile > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* The picture on now. */
+.pp-tile.is-on {
+  background: #ffd23f;
+  rotate: -4deg;
+  scale: 1.06;
+}
+
+.pp-none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+.pp-none svg {
+  width: 30px;
+  height: 30px;
+}
+
+.pp-dlg.is-busy .pp-tile {
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.pp-msg {
+  margin: 0;
+  padding: 0 18px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #c62828;
+}
+
+.pp-msg:empty {
+  display: none;
+}
+
+.pp-msg:not(:empty) {
+  padding-bottom: 12px;
+}
+
+/* A short screen: the character a little smaller, so everything stays on
+   one screen above the bar. */
+@media (max-height: 700px) {
+  .stu-level-art {
+    width: min(80vw, clamp(110px, 24dvh, 220px));
+  }
+
+  .stu-level-num {
+    font-size: 2rem;
+  }
+
+  .stu-hello .stu-hello-face {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stu-top-sq,
+  .stu-level-art,
+  .pp-tile,
+  button.stu-hello-face {
+    transition: none;
+  }
+}
+
+/* ── The hello as a sticker (the user's ask, 2026-12-16): the site's plain
+   font (not hand-written — the user's ask, same day), on a yellow
+   rectangle — not cut round the words (the user's ask, same day) — black
+   frame, hard shadow, a little tilt. ── */
+#stuHello {
+  width: fit-content;
+  max-width: calc(100% - 12px);
+  margin-inline: auto;
+  padding: 8px 22px 10px;
+  box-sizing: border-box;
+  font-family: var(--font-sans, "Rubik"), sans-serif;
+  font-weight: 800;
+  color: #000;
+  text-wrap: balance;
+  background: #ffd23f;
+  border: 3px solid #000;
+  border-radius: 6px;
+  box-shadow: 3px 4px 0 #000;
+  rotate: -2deg;
+}
+
+/* ── The personal area fills the screen (the user's ask, 2026-12-16): the
+   two stickers at the foot, right above the bar, and the level's character
+   as big as the room between them and the hello allows. ── */
+.stu-main:has(.stu-top-pair) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+}
+
+.stu-main:has(.stu-top-pair) > #stuApp {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+@supports (height: 1cqh) {
+  .stu-main:has(.stu-top-pair) section.stu-level {
+    flex: 1 1 0;
+    justify-content: center;
+    width: 100%;
+    max-width: 560px;
+    min-height: 250px;
+    margin-inline: auto;
+    container-type: size;
+  }
+
+  /* All the level's height but "רמה N" and the bar under the character. */
+  .stu-main:has(.stu-top-pair) .stu-level-art {
+    width: min(92vw, clamp(140px, calc(100cqh - 112px), 540px));
+  }
+}
+
+/* ── The rider's items (student-portal.js openRider; rider-3d.js): the 3D
+   on top, six item stickers, the chosen item's shapes and colours, and a
+   save button — all on one screen, no scrolling. ── */
+.stu-rider-dlg[open] {
+  width: min(94vw, 480px);
+  max-height: 94dvh;
+  background: #d6ebff;
+  scrollbar-width: none;
+}
+
+.stu-rider-dlg::-webkit-scrollbar {
+  display: none;
+}
+
+.stu-rider-body {
+  gap: 10px;
+  /* The dialog's height less its frame: on a short phone the 3D stage
+     gives up height, so the window never scrolls. */
+  max-height: calc(94dvh - 6px);
+  padding: 12px 14px 16px;
+}
+
+.stu-rider-body > * {
+  flex-shrink: 0;
+}
+
+/* The characters on top: his own rider, and the ones the user uploaded
+   (student-level.js) — one ahead of his level is a dark shadow + lock. */
+.stu-rider-chars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.stu-rider-char {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px 4px 6px;
+  border: 3px solid var(--ink, #000);
+  border-radius: 14px;
+  background: #e0fbf8;
+  box-shadow: 2px 3px 0 0 var(--ink, #000);
+  color: #000;
+  font: inherit;
+  font-size: clamp(0.88rem, 3.8vw, 1.05rem);
+  font-weight: 900;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: scale 0.15s ease;
+}
+
+.stu-rider-char img {
+  width: 100%;
+  height: clamp(40px, 7dvh, 58px);
+  object-fit: contain;
+}
+
+/* The built characters (rider-3d.js CHARS, the user's ask, 2026-12-17):
+   all in one row, however many there are. */
+.stu-rider-chars.is-built {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.stu-rider-chars.is-built .stu-rider-char {
+  padding: 3px 2px 5px;
+  border-radius: 12px;
+  font-size: clamp(0.68rem, 3vw, 0.9rem);
+  letter-spacing: -0.01em;
+}
+
+.stu-rider-chars.is-built .stu-rider-char img {
+  height: clamp(44px, 8dvh, 66px);
+}
+
+/* A long name ("אסטרונאוט", "משקפיים") a little smaller, so it fits whole. */
+.stu-rider-char span.is-long {
+  font-size: 0.8em;
+  letter-spacing: -0.02em;
+}
+
+.stu-rider-part span.is-long {
+  font-size: 0.86em;
+  letter-spacing: -0.02em;
+}
+
+.stu-rider-char span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.stu-rider-char span svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.stu-rider-char:hover:not(:disabled) {
+  scale: 1.05;
+}
+
+.stu-rider-char.is-on {
+  background: var(--memyellow, #ffd23f);
+  rotate: -2deg;
+}
+
+.stu-rider-char.is-locked {
+  background: #c9ccd1;
+  color: #000;
+  cursor: not-allowed;
+}
+
+.stu-rider-char.is-locked img {
+  filter: brightness(0) opacity(0.35);
+}
+
+/* His items, only for his own rider. */
+.stu-rider-dress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stu-rider-dress[hidden] {
+  display: none;
+}
+
+.stu-rider-stage {
+  position: relative;
+  flex-shrink: 1;
+  min-height: 130px;
+  height: clamp(170px, 34dvh, 320px);
+  border: 3px solid var(--ink, #000);
+  border-radius: 18px;
+  background: #c3c9cf;
+  box-shadow: 3px 4px 0 0 var(--ink, #000);
+  overflow: hidden;
+}
+
+/* An uploaded character: nothing to dress, so he gets the room. */
+.stu-rider-body:has(.stu-rider-dress[hidden]) .stu-rider-stage {
+  height: clamp(220px, 50dvh, 440px);
+}
+
+.stu-rider-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.stu-rider-stage.is-3d img {
+  visibility: hidden;
+}
+
+.stu-rider-stage .pm-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.stu-rider-stage .pm-canvas:active {
+  cursor: grabbing;
+}
+
+.stu-rider-parts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+/* Two rows of three: the icon beside the whole word, big. */
+.stu-rider-part {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 6px 4px;
+  border: 3px solid var(--ink, #000);
+  border-radius: 14px;
+  background: #e0fbf8;
+  box-shadow: 2px 3px 0 0 var(--ink, #000);
+  color: #000;
+  font: inherit;
+  font-size: clamp(0.92rem, 4vw, 1.1rem);
+  font-weight: 900;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: scale 0.15s ease;
+}
+
+.stu-rider-part svg {
+  flex: none;
+  width: clamp(22px, 6.4vw, 28px);
+  height: clamp(22px, 6.4vw, 28px);
+}
+
+.stu-rider-part span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stu-rider-part:hover {
+  scale: 1.05;
+}
+
+.stu-rider-part.is-on {
+  background: var(--memyellow, #ffd23f);
+  rotate: -2deg;
+}
+
+.stu-rider-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 112px;
+}
+
+.stu-rider-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.stu-rider-label {
+  display: block;
+  margin-bottom: -2px;
+  font-size: 1rem;
+  font-weight: 900;
+  text-align: center;
+}
+
+.stu-rider-style {
+  padding: 6px 14px;
+  border: 3px solid var(--ink, #000);
+  border-radius: 999px;
+  background: #e0fbf8;
+  box-shadow: 2px 3px 0 0 var(--ink, #000);
+  color: #000;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: scale 0.15s ease;
+}
+
+.stu-rider-style:hover {
+  scale: 1.05;
+}
+
+.stu-rider-style.is-on {
+  background: #b2f2bb;
+}
+
+.stu-rider-colors {
+  gap: 9px;
+}
+
+.stu-rider-color {
+  width: clamp(30px, 8.6vw, 38px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 3px solid var(--ink, #000);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 2px 2px 0 0 var(--ink, #000);
+  cursor: pointer;
+  transition: scale 0.15s ease;
+}
+
+.stu-rider-color:hover {
+  scale: 1.1;
+}
+
+/* The chosen colour (the user's ask, 2026-12-16: the outline with its
+   offset looked odd): an even black ring round it, a thin gap of the
+   window's colour between them, and no slanted shadow. */
+.stu-rider-color.is-on,
+.stu-rider-color.is-on:hover {
+  scale: 1;
+  box-shadow:
+    0 0 0 2.5px #d6ebff,
+    0 0 0 5.5px var(--ink, #000);
+}
+
+.stu-rider-msg {
+  margin: 0;
+  font-weight: 800;
+  text-align: center;
+  color: #b3261e;
+}
+
+.stu-rider-save {
+  align-self: center;
+  min-width: 60%;
+  padding: 10px 24px;
+  border: 3px solid var(--ink, #000);
+  border-radius: 16px;
+  background: var(--memyellow, #ffd23f);
+  box-shadow: 3px 4px 0 0 var(--ink, #000);
+  color: #000;
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: scale 0.15s ease;
+}
+
+.stu-rider-save:hover {
+  scale: 1.04;
+}
+
+.stu-rider-save:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* ── The profile picture as a sticker (profile-pics.js, the user's ask,
+   2026-12-16): the sticker brings its own cut paper, black edge and hard
+   shadow, so no round frame round it — by the hello or in the window. ── */
+.stu-hello .stu-hello-face:has(> .pp-art) {
+  width: 70px;
+  height: 70px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  rotate: -6deg;
+}
+
+.pp-tile--stk {
+  padding: 2px;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.pp-tile--stk.is-on {
+  border-color: var(--ink, #000);
+  background: #ffd23f;
+  box-shadow: 2px 3px 0 0 var(--ink, #000);
+}
+
+.pp-art {
+  overflow: visible;
+}
+
+@media (max-width: 360px) {
+  .stu-hello .stu-hello-face:has(> .pp-art) {
+    width: 58px;
+    height: 58px;
+  }
+}

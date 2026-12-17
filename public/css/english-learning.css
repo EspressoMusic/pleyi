@@ -341,6 +341,35 @@ body.page-english .eng-section {
   gap: 10px;
 }
 
+/* The path's stage heading is the progress map's dark road sign
+   (.pr-stage): "שלב N" in yellow letters, its name in white (the user's
+   ask, 2026-12-16: every stage as the English map's sign). */
+.eng-group-title.eng-path-title {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 24px;
+  padding: 10px 26px 11px;
+  gap: 2px 12px;
+  border: 3px solid #000;
+  border-radius: 14px;
+  background: #2a2c30;
+  box-shadow: 4px 4px 0 #000;
+  color: #fff;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.eng-group-title.eng-path-title .eng-path-stage-num {
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #ffe135;
+  font-family: var(--title-font, "Fredoka"), var(--font-sans, "Rubik"), sans-serif;
+  font-weight: 700;
+  line-height: inherit;
+}
+
 /* Bold with the lesson slides' teal marker (.lp-key). */
 .eng-path-stage-num {
   padding: 0 0.18em;
@@ -984,6 +1013,22 @@ html.is-peek-window .eng-runner-top .eng-back {
   transition: transform 0.15s ease;
 }
 
+/* The "example" row opens a window: an arrow pointing forward instead of
+   a knob (left in Hebrew, right in English). */
+.eng-setting-go {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin-inline: 4px 8px;
+  border-right: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  transform: rotate(135deg);
+}
+
+html[dir="ltr"] .eng-setting-go {
+  transform: rotate(-45deg);
+}
+
 #engColorToggle[aria-expanded="true"] .eng-color-chevron {
   transform: translateY(2px) rotate(-135deg);
 }
@@ -1093,11 +1138,49 @@ body.clean-site .eng-runner-title.font-cartoon {
   font-size: clamp(1.6rem, 4.5vw, 2.4rem);
 }
 
+/* A page's title is a yellow die-cut sticker and its English name a small
+   blue sticker stuck on its bottom corner (option א, 2026-12-14, the user's
+   pick): a black frame, a soft shadow, a little tilt and black letters, like
+   the lesson stickers. Fixed colours, so the text stays black in every
+   theme. */
+.eng-title-stk {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: 100%;
+}
+
+body.clean-site .eng-topic-heading.font-cartoon {
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 8px 24px 14px;
+  font-family: var(--font-sans);
+  font-size: clamp(2.2rem, 6vw, 3.2rem);
+  font-weight: 900;
+  background: #ffd23f;
+  color: #000;
+  -webkit-text-fill-color: #000;
+  -webkit-text-stroke: 0;
+  border: 3px solid var(--ink, #000);
+  border-radius: 18px;
+  box-shadow: 3px 4px 0 0 var(--ink, #000);
+  rotate: -2deg;
+}
+
 .eng-topic-heading-en {
-  margin: -4px 0 0;
-  font-size: 1.2rem;
+  position: relative;
+  margin: -10px 0 0;
+  margin-inline-end: -10px;
+  padding: 2px 12px;
+  background: #a5d8ff;
+  color: #000;
+  border: 3px solid var(--ink, #000);
+  border-radius: 12px;
+  box-shadow: 2px 3px 0 0 var(--ink, #000);
+  font-size: 1.15rem;
   font-weight: 800;
-  color: var(--body);
+  line-height: 1.3;
+  rotate: 4deg;
 }
 
 /* padding: styles.css gives every <section> 80px of vertical padding. */
@@ -1150,12 +1233,16 @@ body.clean-site .eng-runner-title.font-cartoon {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  /* the text starts under the "i", so a long title never runs into it */
-  padding: 36px 18px 18px;
-  border: var(--eng-card-border);
-  border-radius: 14px;
-  background: var(--eng-card);
-  box-shadow: var(--eng-card-shadow);
+  padding: 20px 18px 18px;
+  /* A die-cut sticker, like the practice stickers under it (2026-12-14,
+     the user's ask): the lesson blue (#a5d8ff, as on the student page), a
+     black frame, a soft shadow and no tape. Fixed colours, so the text
+     stays black in every theme. */
+  border: 3px solid var(--ink, #000);
+  border-radius: 18px;
+  background: #a5d8ff;
+  color: #000;
+  box-shadow: 3px 4px 0 0 var(--ink, #000);
   text-align: center;
   rotate: -1.4deg;
 }
@@ -1165,7 +1252,6 @@ body.clean-site .eng-runner-title.font-cartoon {
 }
 
 /* the tape */
-.eng-lesson-card::before,
 .eng-set-note::before,
 .eng-ex-note::before {
   content: "";
@@ -1181,21 +1267,6 @@ body.clean-site .eng-runner-title.font-cartoon {
   pointer-events: none;
 }
 
-.eng-lesson-card > .eng-flip-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 32px;
-  height: 32px;
-  border-width: 2.5px;
-  background: var(--white);
-}
-
-.eng-lesson-card > .eng-flip-btn svg {
-  width: 16px;
-  height: 16px;
-}
-
 .eng-lesson-tag {
   padding: 1px 8px;
   border-radius: 6px;
@@ -1204,10 +1275,6 @@ body.clean-site .eng-runner-title.font-cartoon {
   font-size: 1.02rem;
   font-weight: 900;
   line-height: 1.4;
-}
-
-.eng-lesson-card.is-flipped .eng-lesson-tag {
-  display: none;
 }
 
 /* The lesson a library card led to (#lesson/<id>): it grows for a moment. */
@@ -1233,20 +1300,21 @@ body.clean-site .eng-runner-title.font-cartoon {
   font-size: 1.5rem;
   font-weight: 900;
   line-height: 1.15;
-  color: var(--ink);
+  color: #000;
   overflow-wrap: anywhere;
 }
 
 /* !important: .btn-candy / .btn-primary force a thicker 4px border and a larger
    offset shadow; slim them down to match the cards. */
+/* Only as wide as its text, centered (2026-12-14, the user's ask). */
 .eng-lesson-card .eng-lesson-open {
-  align-self: stretch;
+  align-self: center;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   margin-top: 4px;
-  padding: 10px 21px;
+  padding: 10px 34px;
   border: 3px solid var(--ink) !important;
   box-shadow: 3px 4px 0 0 var(--ink) !important;
   font-size: 1.1rem;
@@ -1347,12 +1415,6 @@ body.clean-site .eng-runner-title.font-cartoon {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: 1fr;
   gap: 14px;
-}
-
-/* A letters set's page heading ("אותיות A עד G"): the outline eats the
-   spaces between Hebrew and English words, so they get more room. */
-.eng-topic-heading.eng-set-heading {
-  word-spacing: 0.3em;
 }
 
 /* A lesson's practice page (#fractions/set-fractions-2): the lesson's part
@@ -2120,22 +2182,8 @@ body.page-english {
   overflow: hidden;
 }
 
-.is-flipped :is(.eng-status, .eng-level-meta, .eng-ex-best),
-.eng-lesson-card.is-flipped .eng-lesson-title {
+.is-flipped :is(.eng-status, .eng-level-meta, .eng-ex-best) {
   display: none;
-}
-
-.eng-lesson-card .eng-card-back {
-  align-self: stretch;
-  justify-content: center;
-  min-width: 0;
-}
-
-/* full width, so a phone's centered lesson card centers its back too */
-.eng-lesson-card .eng-card-back-text {
-  width: 100%;
-  font-size: 1.12rem;
-  text-align: inherit;
 }
 
 .eng-level-card.is-sticker .eng-card-back {
@@ -5704,7 +5752,7 @@ html.eng-runner-open .eng-runner-card:has(> .eng-read--paged:is(.is-read, .is-ma
   }
 
   .eng-lesson-card {
-    padding: 34px 14px 16px;
+    padding: 18px 14px 16px;
   }
 
   .eng-lesson-title {
@@ -10232,12 +10280,11 @@ html.eng-soft .eng-tf-btn--false:hover:not(:disabled) {
   color: var(--ink);
 }
 
-/* A topic's practice by level (2026-12-09, the user's pick "מדבקות
-   חתוכות"): a label sticker per level with "x of y" done, then the level's
-   exercises as die-cut stickers — a white frame, a little tilt, a soft
-   shadow, the type's icon and the title. Done = the level's colour and a
-   gold star; not done yet = faded gray, with a bar once started. Fixed
-   colours, so the text stays black in every theme. */
+/* A topic's practice (2026-12-09, the user's pick "מדבקות חתוכות"): the
+   exercises as die-cut stickers — a black frame, a little tilt, a soft
+   shadow, the type's icon and the title. No levels (2026-12-15, the user's
+   ask): one shelf. Done = green and gold stars; not done yet = faded gray.
+   Fixed colours, so the text stays black in every theme. */
 .eng-stk-level {
   --stk: #b2f2bb;
   display: flex;
@@ -10246,47 +10293,12 @@ html.eng-soft .eng-tf-btn--false:hover:not(:disabled) {
   margin-bottom: 30px;
 }
 
-.eng-stk-level--2 {
-  --stk: #ffd8a8;
-}
-
-.eng-stk-level--3 {
-  --stk: #fcc2d7;
-}
-
-.eng-stk-head {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
-
-.eng-stk-label {
-  margin: 0;
-  padding: 2px 14px;
-  background: var(--stk);
-  color: #000;
-  border: 4px solid #fff;
-  border-radius: 12px;
-  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 3px 6px rgba(0, 0, 0, 0.25);
-  font-size: 1.25rem;
-  font-weight: 800;
-  line-height: 1.3;
-  rotate: -2deg;
-}
-
-.eng-stk-level:nth-child(even) .eng-stk-label {
-  rotate: 2deg;
-}
-
-.eng-stk-count {
-  font-size: 1rem;
-  font-weight: 800;
-}
-
+/* Wide rectangles, not squares (2026-12-16, the user's ask): the picture
+   at the start, the name beside it, the stars under the name — one a row
+   on a phone. */
 .eng-stk-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   gap: 18px 16px;
 }
 
@@ -10297,24 +10309,24 @@ html.eng-soft .eng-tf-btn--false:hover:not(:disabled) {
   box-sizing: border-box;
   background: #e3e7e8;
   color: #3d4548;
-  border: 5px solid #fff;
+  border: 3px solid var(--ink, #000);
   border-radius: 16px;
-  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.22), 2px 4px 8px rgba(0, 0, 0, 0.28);
+  box-shadow: 3px 4px 0 0 var(--ink, #000);
   overflow: visible;
-  rotate: 2deg;
+  rotate: 1.2deg;
   transition: scale 0.15s ease;
 }
 
 .eng-stk:nth-child(4n + 2) {
-  rotate: -2.5deg;
-}
-
-.eng-stk:nth-child(4n + 3) {
   rotate: -1.5deg;
 }
 
+.eng-stk:nth-child(4n + 3) {
+  rotate: -1deg;
+}
+
 .eng-stk:nth-child(4n) {
-  rotate: 2.5deg;
+  rotate: 1.5deg;
 }
 
 .eng-stk.is-done {
@@ -10333,28 +10345,44 @@ html.eng-soft .eng-tf-btn--false:hover:not(:disabled) {
 }
 
 .eng-stk-link {
-  display: flex;
+  display: grid;
   flex: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "icon title"
+    "icon slots";
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
+  column-gap: 14px;
+  row-gap: 4px;
+  padding: 12px 16px;
   color: inherit;
+  text-align: start;
 }
 
 .eng-stk-icon {
   display: flex;
   flex: none;
+  grid-area: icon;
 }
 
 .eng-stk-icon svg {
-  width: 30px;
-  height: 30px;
+  width: 48px;
+  height: 48px;
 }
 
+/* The name: Hebrew only, big, black and clear (2026-12-16, the user's ask),
+   under a big flat picture like the student bar's (exercise-stickers.js). */
 .eng-stk-title {
-  font-size: 1.05rem;
-  font-weight: 800;
+  grid-area: title;
+  color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  font-size: 1.3rem;
+  font-weight: 900;
   line-height: 1.2;
+  text-wrap: balance;
 }
 
 .eng-stk-sr {
@@ -10366,28 +10394,58 @@ html.eng-soft .eng-tf-btn--false:hover:not(:disabled) {
   white-space: nowrap;
 }
 
-/* A gold star stuck on the done sticker's corner, with its own white edge. */
-.eng-stk-star {
-  position: absolute;
-  top: -16px;
-  inset-inline-end: -14px;
-  z-index: 2;
-  width: 34px;
-  height: 34px;
-  filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.3));
+/* Room for three stars on their own row at the sticker's foot (2026-12-14,
+   the user's ask — not stuck on the corner): empty places until done, then
+   gold by the grade, each with its own white edge, the middle one bigger. */
+.eng-stk-slots {
+  grid-area: slots;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 2px;
   pointer-events: none;
 }
 
-.eng-stk-star svg {
-  width: 100%;
-  height: 100%;
+.eng-stk-slot {
+  display: flex;
 }
 
-.eng-stk-star path {
-  fill: #ffd43b;
+.eng-stk-slot svg {
+  width: 22px;
+  height: 22px;
+}
+
+.eng-stk-slot:first-child {
+  rotate: -12deg;
+}
+
+.eng-stk-slot:last-child {
+  rotate: 12deg;
+}
+
+.eng-stk-slot:nth-child(2) svg {
+  width: 26px;
+  height: 26px;
+}
+
+.eng-stk-slot path {
+  fill: rgba(0, 0, 0, 0.13);
   stroke: #fff;
   stroke-width: 2.4;
   stroke-linejoin: round;
+}
+
+.eng-stk-slot.is-on {
+  filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.3));
+}
+
+.eng-stk-slot.is-on path {
+  fill: #ffd43b;
+}
+
+/* The old corner star, in case an old cached script still draws it. */
+.eng-stk-star {
+  display: none;
 }
 
 /* The black "started" bar was removed (2026-12-09, the user's ask); hidden
@@ -10403,7 +10461,7 @@ html.eng-soft .eng-tf-btn--false:hover:not(:disabled) {
 /* A computer: bigger stickers and text, about four a row. */
 @media (min-width: 900px) {
   .eng-stk-grid {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     gap: 22px 20px;
   }
 
@@ -10412,16 +10470,26 @@ html.eng-soft .eng-tf-btn--false:hover:not(:disabled) {
   }
 
   .eng-stk-link {
-    gap: 10px;
-    padding: 10px 14px;
+    column-gap: 18px;
+    padding: 14px 20px;
   }
 
   .eng-stk-icon svg {
-    width: 36px;
-    height: 36px;
+    width: 58px;
+    height: 58px;
   }
 
   .eng-stk-title {
-    font-size: 1.2rem;
+    font-size: 1.5rem;
+  }
+
+  .eng-stk-slot svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .eng-stk-slot:nth-child(2) svg {
+    width: 30px;
+    height: 30px;
   }
 }

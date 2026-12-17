@@ -60,7 +60,7 @@
     return `
       <section class="par-card par-card--daily">
         <h2 class="par-title"><span class="stu-key">האתגר היומי</span></h2>
-        <p class="par-line">5 שאלות קצרות באנגלית בכל יום.</p>
+        <p class="par-line">20 שאלות קצרות באנגלית בכל יום, על הרבה נושאים.</p>
         <p class="par-line">${daily.streak ? `רצף עכשיו: <b>${esc(count(daily.streak, "יום אחד", "ימים"))}</b>` : "אין רצף כרגע."}</p>
         ${daily.best > 1 ? `<p class="par-line">השיא: ${esc(count(daily.best, "יום אחד", "ימים"))}</p>` : ""}
         <ol class="stu-daily-week par-daily-week" aria-label="7 הימים האחרונים">${days}</ol>

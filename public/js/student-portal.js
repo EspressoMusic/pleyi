@@ -125,15 +125,36 @@
     return ms < 3600e3 ? "נעלם בעוד פחות משעה" : h === 2 ? "נעלם בעוד שעתיים" : `נעלם בעוד ${h} שעות`;
   }
 
-  // The level an exercise type stands for, the same as english-more.js: the
-  // number on the card's notebook.
-  const TYPE_LEVEL = { choice: 1, match: 1, picture: 1, "pick-picture": 1, translate: 1, listen: 2, truefalse: 2, order: 2, letters: 2, "find-error": 2, "sentence-choice": 2, speak: 2, write: 3, dictation: 3 };
+  // The exercise type's own icon, as on the topic page's stickers
+  // (english-learning.js ICONS) — no number on it (the user's ask,
+  // 2026-12-15). Any other type: the pencil (TASK_ICONS.exercise).
+  const svgIcon = (body, width = 2.2) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  const PICTURE_ICON = svgIcon('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/>');
+  const READING_ICON = svgIcon('<path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5V5.5Z"/><path d="M12 6v13.5"/><path d="M5 9h3.5M5 12h3.5M15.5 9H19M15.5 12H19"/>');
+  const LETTERS_ICON = svgIcon('<rect x="2" y="6" width="9" height="12" rx="2"/><rect x="13" y="6" width="9" height="12" rx="2"/><path d="m4.5 15 2-6 2 6M5.2 13h2.6M15.5 9h2.2a1.5 1.5 0 0 1 0 3h-2.2V9Zm0 3h2.6a1.5 1.5 0 0 1 0 3h-2.6v-3Z"/>');
+  const TYPE_ICONS = {
+    choice: svgIcon('<rect x="3" y="4" width="18" height="5" rx="2"/><rect x="3" y="13" width="18" height="5" rx="2"/><path d="m14 6.5 1.5 1.5 3-3"/>'),
+    truefalse: svgIcon('<path d="m3 12 3 3 5-6"/><path d="m14 9 6 6M20 9l-6 6"/>', 2.4),
+    write: svgIcon('<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>'),
+    order: svgIcon('<rect x="2" y="8" width="6" height="8" rx="1.5"/><rect x="9" y="8" width="6" height="8" rx="1.5"/><rect x="16" y="8" width="6" height="8" rx="1.5"/>'),
+    picture: PICTURE_ICON,
+    "pick-picture": PICTURE_ICON,
+    listen: svgIcon('<path d="M4 9v6h4l5 5V4L8 9H4Z"/><path d="M16.2 8.8a5 5 0 0 1 0 6.4"/><path d="M18.8 6.2a9 9 0 0 1 0 11.6"/>', 2.3),
+    match: svgIcon('<circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6 16.5 18M7.5 18 16.5 6"/>'),
+    translate: svgIcon('<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>'),
+    "find-error": svgIcon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 8.5l5 4M13 8.5l-5 4"/>'),
+    "sentence-choice": svgIcon('<rect x="2.5" y="3.5" width="19" height="5" rx="2"/><rect x="2.5" y="10" width="19" height="5" rx="2"/><path d="M5.5 6h10M5.5 12.5h7"/><path d="m3.5 19.5 2 2 4-4M12 19.5h8"/>'),
+    letters: LETTERS_ICON,
+    drill: LETTERS_ICON,
+    dictation: svgIcon('<path d="M3 8v5h3l4 4V4L6 8H3Z"/><path d="M13.5 8.5a4 4 0 0 1 0 4"/><path d="M14 21h3l5-5-3-3-5 5v3Z"/>'),
+    speak: svgIcon('<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>', 2.3),
+    reading: READING_ICON,
+    "word-hunt": READING_ICON,
+    "mini-read": READING_ICON,
+  };
 
-  // A spiral notebook with the level on its page, as on the topic page.
-  const exerciseIcon = (level) =>
-    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="15" height="19" rx="2.5"/><path d="M3 7h4M3 12h4M3 17h4"/><text class="stu-ex-num" x="13" y="16.4" text-anchor="middle">${level}</text></svg>`;
-
-  // The gold star stuck on a done sticker, as on the topic page.
+  // A star on the sticker's star row, as on the topic page.
   const DONE_STAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8L12 2.8Z"/></svg>`;
 
   // A done task gets one to three stars by its grade (the user's ask,
@@ -145,18 +166,32 @@
     return pct >= 90 ? 3 : pct >= 70 ? 2 : 1;
   }
 
-  function doneStarsHtml(hw) {
-    const n = doneStars(hw);
-    return `<span class="stu-ex-star stu-ex-star--${n}" aria-hidden="true">${DONE_STAR.repeat(n)}</span>`;
+  // Room for three stars on their own row at the sticker's foot (2026-12-14,
+  // the user's ask — not stuck on the corner): empty until done, then gold.
+  function starSlotsHtml(n) {
+    return `<span class="stu-ex-slots" aria-hidden="true">${[1, 2, 3].map((i) => `<span class="stu-ex-slot${i <= n ? " is-on" : ""}">${DONE_STAR}</span>`).join("")}</span>`;
   }
 
   // A task is a die-cut sticker, as the exercises on the topic page
   // (english-learning.js stickerCard; the user's ask, 2026-12-09): the
-  // notebook with the level and the name, no button and no "i". Gray until
-  // done, then the level's colour and a gold star. "באיחור" / "נפתח ב…" is
+  // type's icon and the name, no button and no "i". Gray until
+  // done, then green (a lesson: blue) and its stars. "באיחור" / "נפתח ב…" is
   // a tag on the sticker's top edge.
   // A lesson's practice from the diary (type "set") has a notebook pile for
   // an icon, and once started, how many of its exercises are done.
+  // A task's name in Hebrew only (the user's ask, 2026-12-16): an English
+  // task loses its English words (exercise-stickers.js). A school subject
+  // keeps its x and pH, and a lesson the teacher made keeps their name.
+  function taskName(hw) {
+    const english = hw.topicId !== "my-lessons" && (!hw.page || /^\/(services\/english|learn-english)(\/|$)/.test(hw.page));
+    return english && window.ExerciseStickers ? window.ExerciseStickers.name(hw.exerciseTitle, hw.type) : hw.exerciseTitle;
+  }
+
+  // A test's name in Hebrew only too ("מבחן: <topic>" — 2026-12-16).
+  function testName(test) {
+    return window.ExerciseStickers ? window.ExerciseStickers.name(test.title, "test") : test.title;
+  }
+
   function homeworkCard(hw) {
     const late = hwLate(hw);
     const lesson = hw.type === "lesson";
@@ -171,16 +206,20 @@
         : left
           ? `<span class="stu-ex-tag is-late">${ICONS.clock}<span>${esc(left)}</span></span>`
           : "";
-    const level = lesson ? "lesson" : set ? 1 : TYPE_LEVEL[hw.type] || 1;
-    const icon = lesson ? TASK_ICONS.lesson : set ? TASK_ICONS.set : exerciseIcon(level);
+    // No levels (2026-12-15, the user's ask): every exercise is green once done.
+    const level = lesson ? "lesson" : 1;
+    // The picture as the student bar's (exercise-stickers.js, 2026-12-16).
+    const kind = lesson ? "lesson" : set ? "set" : hw.type;
+    const icon = window.ExerciseStickers?.icon(kind) || (lesson ? TASK_ICONS.lesson : set ? TASK_ICONS.set : TYPE_ICONS[hw.type] || TASK_ICONS.exercise);
+    const name = taskName(hw);
     const total = set ? (hw.items || []).length : 0;
     const did = set ? (hw.parts || []).length : 0;
     const progress = set && !done && !locked && did ? `<span class="stu-ex-sub">${did} מתוך ${total} תרגילים</span>` : "";
     const stars = done ? doneStars(hw) : 0;
     const doneSr = done ? `<span class="stu-ex-sr">${lesson ? " (צפית)" : ` (בוצע, ${stars === 1 ? "כוכב אחד" : `${stars} כוכבים`})`}</span>` : "";
     const title = locked
-      ? `<span class="stu-ex-title">${esc(hw.exerciseTitle)}</span>`
-      : `<a class="stu-ex-title" href="${esc(exerciseUrl(hw))}">${esc(hw.exerciseTitle)}${doneSr}</a>`;
+      ? `<span class="stu-ex-title">${esc(name)}</span>`
+      : `<a class="stu-ex-title" href="${esc(exerciseUrl(hw))}">${esc(name)}${doneSr}</a>`;
     return `
       <li class="stu-ex-card stu-ex-card--${level}${done ? " is-done" : ""}${locked ? " is-locked" : ""}">
         ${tag}
@@ -189,7 +228,7 @@
           ${title}
           ${progress}
         </span>
-        ${done ? doneStarsHtml(hw) : ""}
+        ${starSlotsHtml(stars)}
       </li>`;
   }
 
@@ -218,8 +257,8 @@
       .join("");
     return `
       <section class="stu-daily stu-daily-page">
-        <p class="stu-daily-line">5 שאלות קצרות בכל יום.</p>
-        <p class="stu-daily-line">השאלות מעורבבות מהתרגילים שפתרת.</p>
+        <p class="stu-daily-line">20 שאלות קצרות בכל יום.</p>
+        <p class="stu-daily-line">חזרה על הרבה נושאים ביחד.</p>
         <p class="stu-daily-line">עושים את האתגר כל יום, והרצף גדל.</p>
         <div class="stu-daily-flame">${TILE_ICONS.flame}${daily.streak ? `<span>${daily.streak}</span>` : ""}</div>
         <p class="stu-daily-big">${esc(streak)}</p>
@@ -227,6 +266,55 @@
         ${daily.best > 1 ? `<p class="stu-daily-line">השיא שלך: ${daily.best} ימים</p>` : ""}
         ${daily.doneToday ? `<p class="stu-daily-line">עשית את האתגר של היום!</p>` : ""}
         <a class="btn ${daily.doneToday ? "" : "btn-primary "}btn-candy stu-btn stu-daily-go" href="/services/english?s=${encodeURIComponent(key)}#daily/go">${daily.doneToday ? "סבב נוסף" : "להתחיל"}</a>
+      </section>`;
+  }
+
+  // The two top stickers are cut around the icon and the name together, not
+  // a square (the user's ask, 2026-12-16): an SVG filter grows the ink into
+  // a rounded coloured "paper", a black edge round it and the hard shadow.
+  // One filter a colour — yellow tasks, orange daily, green once done.
+  // The cut is rough, not exact (the user's ask, same day): a wide blur fills
+  // the dips round the letters and the icon, and a slow noise bends the edge
+  // like scissors by hand — its own bend in each colour (the seed).
+  const DIE_CUT_COLORS = { yellow: ["#ffd23f", 3], orange: ["#ffc58f", 8], green: ["#b2f2bb", 8] };
+
+  function dieCutDefs() {
+    const filters = Object.entries(DIE_CUT_COLORS)
+      .map(
+        ([name, [color, seed]]) => `
+        <filter id="stuDieCut-${name}" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="16" result="wide"/>
+          <feGaussianBlur in="wide" stdDeviation="14" result="soft"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="1" seed="${seed}" result="noise"/>
+          <feDisplacementMap in="soft" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" result="bent"/>
+          <feGaussianBlur in="bent" stdDeviation="3" result="smooth"/>
+          <feComponentTransfer in="smooth" result="paper"><feFuncA type="linear" slope="30" intercept="-12"/></feComponentTransfer>
+          <feMorphology in="paper" operator="dilate" radius="3" result="edge"/>
+          <feOffset in="edge" dx="3" dy="4" result="shadow"/>
+          <feFlood flood-color="${color}"/>
+          <feComposite in2="paper" operator="in" result="fill"/>
+          <feMerge><feMergeNode in="shadow"/><feMergeNode in="edge"/><feMergeNode in="fill"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>`
+      )
+      .join("");
+    return `<svg class="stu-die-cut-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${filters}</defs></svg>`;
+  }
+
+  // The daily challenge — twenty short questions that go over many topics
+  // together (english-learning.js #daily/go) — a sticker on the top left,
+  // the tasks' sticker on its right (the user's ask, 2026-12-16).
+  // Orange until today's round is done, then green; the streak a chip under
+  // the name. &from=tasks: leaving or finishing it comes back here.
+  function dailyTaskHtml(daily) {
+    if (!daily) return "";
+    const streak = daily.streak ? (daily.streak === 1 ? "רצף: יום אחד" : `רצף: ${daily.streak} ימים`) : "";
+    return `
+      <section class="stu-box stu-box--top-sq" aria-label="האתגר היומי">
+        <a class="stu-top-sq stu-daily-sq${daily.doneToday ? " is-done" : ""}" href="/services/english?s=${encodeURIComponent(key)}&from=tasks#daily/go">
+          <span class="stu-top-sq-icon" aria-hidden="true">${TILE_ICONS.flame}</span>
+          <span class="stu-top-sq-name">האתגר היומי</span>
+          ${streak ? `<span class="stu-top-sq-chip">${esc(streak)}</span>` : ""}
+        </a>
       </section>`;
   }
 
@@ -310,7 +398,7 @@
 
   // Older updates had a title; a chat message is just its words.
   function postLabel(post) {
-    if (post.kind === "exercise" && post.task) return post.task.exerciseTitle;
+    if (post.kind === "exercise" && post.task) return taskName(post.task);
     return post.title || String(post.text || "").split("\n")[0].slice(0, 80);
   }
 
@@ -357,7 +445,7 @@
         <span class="cc-task">
           <span class="cc-task-icon">${lesson ? TASK_ICONS.lesson : TASK_ICONS.exercise}</span>
           <span class="cc-task-text">
-            <b><bdi>${esc(task.exerciseTitle)}</bdi></b>
+            <b><bdi>${esc(taskName(task))}</bdi></b>
             <small><bdi>${esc(task.topicTitle)}</bdi></small>
           </span>
         </span>`,
@@ -581,8 +669,8 @@
           ? `<span class="stu-test-chip">${ICONS.calendar}עד ${esc(new Date(y, m - 1, d).toLocaleDateString("he-IL", { day: "numeric", month: "long" }))}</span>`
           : "";
     const title = open
-      ? `<a class="stu-test-name" href="${esc(testUrl(test))}">${esc(test.title)}<span class="stu-ex-sr"> (${last ? "מבחן חוזר" : "התחלת המבחן"})</span></a>`
-      : `<span class="stu-test-name">${esc(test.title)}</span>`;
+      ? `<a class="stu-test-name" href="${esc(testUrl(test))}">${esc(testName(test))}<span class="stu-ex-sr"> (${last ? "מבחן חוזר" : "התחלת המבחן"})</span></a>`
+      : `<span class="stu-test-name">${esc(testName(test))}</span>`;
     const action = open
       ? ""
       : test.retakeAt
@@ -605,7 +693,7 @@
   function demoTest(student) {
     if ((student.tests || []).length) return;
     student.tests = [
-      { id: "demo", title: "מבחן: am, is, are", topics: [], dueDate: "", note: "", assignedAt: new Date().toISOString(), allowed: 1, attempts: [], retakeAt: null },
+      { id: "demo", title: "מבחן: פועל להיות", topics: [], dueDate: "", note: "", assignedAt: new Date().toISOString(), allowed: 1, attempts: [], retakeAt: null },
     ];
   }
 
@@ -627,7 +715,102 @@
         btn.insertAdjacentHTML("afterend", `<span class="stu-test-error" role="alert">${esc(res.error)}</span>`);
       })
     );
+    // The tasks are in a window the button opens (the user's ask,
+    // 2026-12-16). It stays open when the page draws itself again (a live
+    // lesson starts, a retake is asked).
+    const dlg = app.querySelector("#stuTasksDlg");
+    const openBtn = app.querySelector("#stuTasksOpen");
+    if (dlg && openBtn) {
+      const show = () => {
+        dlg.showModal();
+        tasksDlgOpen = true;
+        fitTasksBox();
+        hideCutTasks(dlg.querySelector(".stu-tasks-scroll"));
+      };
+      openBtn.addEventListener("click", show);
+      dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg) dlg.close();
+      });
+      dlg.addEventListener("close", () => {
+        tasksDlgOpen = false;
+      });
+      if (tasksDlgOpen) show();
+    }
+    // Inside the window the tasks scroll, and never a task cut in two — the
+    // list stops on a task's top edge (scroll-snap), the area ends under a
+    // whole task, and once the list rests, a task its edge would still cut
+    // hides until it moves.
+    const box = app.querySelector(".stu-tasks-scroll");
+    if (box) {
+      let rest = 0;
+      box.addEventListener(
+        "scroll",
+        () => {
+          box.classList.add("is-moving");
+          clearTimeout(rest);
+          rest = setTimeout(() => {
+            hideCutTasks(box);
+            box.classList.remove("is-moving");
+          }, 140);
+        },
+        { passive: true }
+      );
+      new ResizeObserver(() => hideCutTasks(box)).observe(box);
+      fitTasksBox();
+      hideCutTasks(box);
+    }
   }
+
+  const TASK_ITEMS = ".stu-test-stk, .stu-ex-card";
+
+  // Where a task's own box starts and ends, its tilt left out (the tilted
+  // corners stick out a little; the area's padding has room for them).
+  function taskEdges(el) {
+    const r = el.getBoundingClientRect();
+    const mid = (r.top + r.bottom) / 2;
+    return { top: mid - el.offsetHeight / 2, bottom: mid + el.offsetHeight / 2 };
+  }
+
+  function hideCutTasks(box) {
+    const b = box.getBoundingClientRect();
+    box.querySelectorAll(TASK_ITEMS).forEach((el) => {
+      const e = taskEdges(el);
+      el.classList.toggle("is-cut", e.top < b.top - 1 || e.bottom > b.bottom + 1);
+    });
+  }
+
+  // Whether the tasks' window is open (bindTasks opens it again after a
+  // new draw).
+  let tasksDlgOpen = false;
+
+  function fitTasksBox() {
+    const dlg = app.querySelector("#stuTasksDlg");
+    const box = dlg?.querySelector(".stu-tasks-scroll");
+    if (!box || !dlg.open) return;
+    // The window is at most 86% of the screen; the list gets what its
+    // title leaves.
+    box.style.maxHeight = "none";
+    const head = dlg.querySelector(".stu-tasks-dlg-head");
+    const frame = dlg.offsetHeight - dlg.clientHeight;
+    const room = window.innerHeight * 0.86 - (head ? head.offsetHeight : 60) - frame - 8;
+    const max = Math.max(160, Math.min(room, 640));
+    box.style.maxHeight = `${max}px`;
+    if (box.scrollHeight <= max) return;
+    // More tasks than room: the area ends under the last whole task.
+    const b = box.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(box).paddingBottom) || 0;
+    let fit = 0;
+    for (const el of box.querySelectorAll(TASK_ITEMS)) {
+      const end = taskEdges(el).bottom - b.top + box.scrollTop + pad;
+      if (end > max) break;
+      fit = end;
+    }
+    if (fit) box.style.maxHeight = `${Math.ceil(fit)}px`;
+  }
+
+  window.addEventListener("resize", fitTasksBox);
+  document.fonts?.ready.then(fitTasksBox);
 
   /* ── A live lesson the teacher opened to the student's class (lib/
      live-lessons.js): on top of the personal area and the class, a button
@@ -681,37 +864,456 @@
     const list = sorted(all);
     const tests = sortedTests(student.tests || []);
     const locked = lockedTasks(all);
-    // One title over everything the teacher left (the user's ask,
-    // 2026-12-11): the tests first, as rows, then the homework stickers.
-    // With nothing at all, one line and no title.
-    const homework = list.length || tests.length
-      ? `<section class="stu-box stu-box--ex stu-box--tasks">
-          <div class="stu-box-head">
-            <h2 class="stu-box-title stu-tasks-title">מטלות שהמורה השאיר</h2>
-          </div>
-          ${tests.length ? `<ul class="stu-tests-list">${tests.map(testCard).join("")}</ul>` : ""}
-          ${list.length ? `<ul class="stu-ex-grid">${list.map(homeworkCard).join("")}</ul>` : ""}
-        </section>`
-      : `<section class="stu-box stu-box--plain stu-box--empty">
-          <p class="stu-box-none">${locked.length ? "אין משימות פתוחות היום" : "המורה לא השאיר משימות בינתיים"}</p>
-        </section>`;
-    // What the teacher planned for the coming days: locked until its day.
+    // Everything the teacher left is closed in one button (the user's ask,
+    // 2026-12-16): a tap opens it in a window — the tests first, then the
+    // homework stickers, then what opens in the coming days. No count on
+    // the button (the user's ask, 2026-12-16).
+    const inside = list.length || tests.length
+      ? `${tests.length ? `<ul class="stu-tests-list">${tests.map(testCard).join("")}</ul>` : ""}
+         ${list.length ? `<ul class="stu-ex-grid">${list.map(homeworkCard).join("")}</ul>` : ""}`
+      : `<p class="stu-box-none stu-tasks-none">${locked.length ? "אין משימות פתוחות היום" : "המורה לא השאיר משימות בינתיים"}</p>`;
     const soon = locked.length
-      ? `<section class="stu-box stu-box--ex stu-box--soon">
-          <div class="stu-box-head">
-            <h2 class="stu-box-title"><span class="stu-key">נפתח בקרוב</span></h2>
-          </div>
-          <ul class="stu-ex-grid">${locked.map(homeworkCard).join("")}</ul>
-        </section>`
+      ? `<h3 class="stu-tasks-soon"><span class="stu-key">נפתח בקרוב</span></h3>
+         <ul class="stu-ex-grid">${locked.map(homeworkCard).join("")}</ul>`
       : "";
+    // A square on the right, the daily challenge's on its left, both under
+    // the level's points bar (the user's ask, 2026-12-16).
+    const homework = `
+      <section class="stu-box stu-box--top-sq stu-box--tasks-btn" aria-label="משימות">
+        <button type="button" class="stu-top-sq stu-tasks-btn" id="stuTasksOpen" aria-haspopup="dialog">
+          <span class="stu-top-sq-icon stu-tasks-btn-icon" aria-hidden="true">${testArt(false)}</span>
+          <span class="stu-top-sq-name stu-tasks-btn-name">משימות</span>
+        </button>
+        <dialog class="stu-dlg stu-tasks-dlg" id="stuTasksDlg" aria-labelledby="stuTasksDlgTitle">
+          <div class="stu-tasks-dlg-head">
+            <h2 class="stu-dlg-title" id="stuTasksDlgTitle"><span class="stu-key">משימות</span></h2>
+            <button type="button" class="stu-dlg-close" data-close aria-label="סגירה">${ICONS.close}</button>
+          </div>
+          <div class="stu-tasks-scroll" tabindex="0" aria-label="המטלות">
+            ${inside}
+            ${soon}
+          </div>
+        </dialog>
+      </section>`;
     return `
       ${liveHtml()}
       ${newClassHtml(student)}
-      ${homework}
-      ${soon}
+      ${levelHtml(student)}
+      <div class="stu-top-pair">
+        ${dieCutDefs()}
+        ${homework}
+        ${dailyTaskHtml(student.daily)}
+      </div>
       ${newPrizeHtml(student)}
       ${cardsHtml(student.cards)}
       <div class="stu-reminder" id="stuReminder"></div>`;
+  }
+
+  /* ── The student's level (the user's ask, 2026-12-16; student-level.js):
+     in the middle of the personal area, the level's character, big, and
+     "רמה N", with how far it is to the next one. The points are the class
+     board's all-time points — an old file without them gets them from the
+     board (which counts them). A tap on the character shows every level's
+     character: the ones reached, and the ones still ahead as shadows. ── */
+
+  const LEVEL_SEEN_KEY = "pleyi-level-seen";
+
+  // The student's own 3D rider in the middle, in place of the level's
+  // character (the user's ask, 2026-12-16; rider-3d.js): a tap opens his
+  // items to swap — helmet, shirt, trousers, shoes, bag, bike. false = the
+  // level characters (student-level.js) and their window again.
+  const RIDER_3D = true;
+  // Each built character's still picture (rider-3d.js CHARS; made by
+  // `node scripts/capture-level-model.js rider`): it shows while he is
+  // drawn, and in the row of characters on top of "הדמות שלי".
+  const charArt = (id) => `/images/rider/${id}.webp?v=2`;
+  const RIDER_ART = charArt("rider");
+  const riderOn = () => RIDER_3D && !!window.PleyiRider && !!window.PleyiModel;
+  // The 3D characters the user uploaded (the level characters) don't show
+  // at all (the user's ask, 2026-12-17): no row of characters on top of
+  // "הדמות שלי", and a pick saved before is ignored, so he and the map show
+  // his own rider. true brings the row back.
+  const CHARS_ROW = false;
+  let levelModel = null; // the 3D in the middle, to show a saved outfit
+  let levelPoints = null; // his all-time points, once known: the characters ahead stay locked
+
+  // The 3D characters the user uploaded (student-level.js, the level
+  // characters) can still be picked instead of the rider he dresses (the
+  // user's ask, 2026-12-16): saved as the rider's `pick` (lib/rider.js).
+  // → that LEVELS row, or null for his own rider.
+  const mapRider = (rider) => {
+    if (!rider || CHARS_ROW || !rider.pick) return rider || null;
+    const { pick, ...rest } = rider;
+    return rest;
+  };
+  const pickedChar = (rider) => (CHARS_ROW && rider?.pick && window.PleyiLevel?.LEVELS.find((lv) => lv.id === rider.pick)) || null;
+
+  function myPoints(student) {
+    const p = student.progress?.points;
+    return p ? p.total || 0 : null;
+  }
+
+  function levelInnerHtml(points) {
+    const L = window.PleyiLevel.of(points || 0);
+    const rider = riderOn();
+    const pick = rider ? pickedChar(current?.rider) : null;
+    // The character he picked (the rider, the skater…) and how big he shows.
+    const zoom = pick ? pick.zoom || 1 : rider ? window.PleyiRider.view(current?.rider).zoom : L.zoom;
+    const art = pick ? pick.art : rider ? charArt(window.PleyiRider.charOf(current?.rider)) : L.art;
+    // "רמה N" under the character, right over the bar, and no "עוד X
+    // נקודות לרמה…" line under the bar (the user's asks, 2026-12-16).
+    const charHtml = `
+      <button type="button" class="stu-level-art" id="stuLevelArt" style="--lvl-zoom:${zoom}" aria-haspopup="dialog" aria-label="${rider ? "הדמות שלי: החלפת דמות ופריטים" : "הדמויות של כל הרמות"}">
+        <img src="${esc(art)}" alt="" decoding="async">
+      </button>`;
+    return `${charHtml}
+      <span class="stu-level-num">רמה <b>${L.level}</b></span>
+      <span class="stu-level-bar" role="progressbar" aria-label="ההתקדמות לרמה הבאה" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${L.pct}"><span style="width:${L.pct}%"></span></span>`;
+  }
+
+  function levelHtml(student) {
+    if (!window.PleyiLevel) return "";
+    const points = myPoints(student);
+    return `
+      <section class="stu-level${points == null ? " is-loading" : ""}" id="stuLevel" aria-label="הרמה שלי">
+        ${levelInnerHtml(points)}
+      </section>
+      <dialog class="stu-dlg stu-levels-dlg" id="stuLevelsDlg" aria-labelledby="stuLevelsTitle"></dialog>
+      <dialog class="stu-dlg stu-rider-dlg" id="stuRiderDlg" aria-labelledby="stuRiderTitle"></dialog>`;
+  }
+
+  /* ── The rider's items (rider-3d.js): the 3D on top, the six items under
+     it, then the chosen item's shapes and colours. A change shows at once;
+     "שמירה" keeps it, closing without it leaves him as he was. ── */
+
+  const RIDER_ICONS = {
+    helmet: `<path d="M3.5 17.5V13a8.5 8.5 0 0 1 17 0v4.5z"/><path d="M12.5 11h8v4h-8z"/>`,
+    shirt: `<path d="M8.5 3.5 3 6.8l2 4.2 2.5-1.3v10.8h9V9.7l2.5 1.3 2-4.2-5.5-3.3a3.5 3.5 0 0 1-7 0z"/>`,
+    pants: `<path d="M6 3.5h12l1.4 17h-5L12 10.5l-2.4 10h-5z"/>`,
+    shoes: `<path d="M3 18V9h5l2.2 3.2 6.3 1.6c2.8.7 4.5 2 4.5 3.2V18z"/><path d="M3 15h18"/>`,
+    bag: `<rect x="5" y="7" width="14" height="13.5" rx="3.5"/><path d="M9 7V5.8a3 3 0 0 1 6 0V7M8.5 14h7"/>`,
+    bike: `<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9.5 10h5l4 6.5M14.5 10l-1.6-3.5h-2.6"/>`,
+    // The other characters' items (rider-3d.js CHARS, a part's `icon`).
+    cap: `<path d="M4.5 16a7.5 7.5 0 0 1 15 0z"/><path d="M19.5 16h3M12 8.5V7"/>`,
+    glasses: `<circle cx="7" cy="13" r="3.5"/><circle cx="17" cy="13" r="3.5"/><path d="M10.5 13h3M3.5 13 2 10M20.5 13 22 10"/>`,
+    board: `<rect x="2.5" y="9.5" width="19" height="4" rx="2"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/>`,
+    spray: `<rect x="6" y="9" width="8" height="12" rx="1.5"/><path d="M8 9V6.5h4V9M10 6.5V5h2.5M17 4.5h.01M19.5 6.5h.01M19.5 2.8h.01M17 8.5h.01"/>`,
+    hair: `<circle cx="12" cy="13" r="7.5"/><path d="M4.6 12.2C5.3 7.6 8.3 5.5 12 5.5s6.7 2.1 7.4 6.7c-2.6-1.6-4.9-2-7.4-.7-2.5-1.3-4.8-.9-7.4.7z"/>`,
+    band: `<circle cx="12" cy="12.5" r="8"/><path d="M4.4 10h15.2M4.2 13.6h15.6"/>`,
+    tank: `<path d="M8.5 3.5 7.5 8C6.9 9.6 5.5 10.4 5 11v9.5h14V11c-.5-.6-1.9-1.4-2.5-3l-1-4.5a3.5 3.5 0 0 1-7 0z"/>`,
+    ball: `<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6.2 5.8c2.9 3.2 2.9 9.2 0 12.4M17.8 5.8c-2.9 3.2-2.9 9.2 0 12.4"/>`,
+    socks: `<path d="M8 3h6v9l4.3 3.3a3 3 0 0 1-3.6 4.8L9 16.3a3 3 0 0 1-1-2.2z"/><path d="M8 6.5h6"/>`,
+    suit: `<circle cx="12" cy="6" r="3.5"/><path d="M6 21v-6a6 6 0 0 1 12 0v6z"/><path d="M9.5 15.5h5"/>`,
+    visor: `<circle cx="12" cy="12" r="8.5"/><path d="M6.5 11.5c0-2.2 2.5-4 5.5-4s5.5 1.8 5.5 4v1c0 2-2.5 3.5-5.5 3.5s-5.5-1.5-5.5-3.5z"/>`,
+    pack: `<rect x="5" y="3.5" width="5.5" height="13" rx="2.75"/><rect x="13.5" y="3.5" width="5.5" height="13" rx="2.75"/><path d="M7.75 17v3.5M16.25 17v3.5"/>`,
+    flame: `<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.7 3-5.8 4-9.3 2.6 1.6 3.6 3.8 3.4 6 1-.6 1.7-1.6 2-2.8 1.9 1.6 3.6 3.9 3.6 6.4 0 3.4-2.7 5.9-6.5 5.9z"/>`,
+    gloves: `<path d="M7.5 21v-4L5 12.6a1.6 1.6 0 0 1 2.7-1.7L9.5 13V5.5a1.5 1.5 0 0 1 3 0V11V4.5a1.5 1.5 0 0 1 3 0V11V6.5a1.5 1.5 0 0 1 3 0V16a5 5 0 0 1-2 4v1z"/>`,
+    boots: `<path d="M6 3h7v10l5.5 2.2a2.5 2.5 0 0 1 1.5 2.3V20H6z"/><path d="M6 17h14"/>`,
+  };
+  const COLOR_NAMES = {
+    black: "שחור", white: "לבן", grey: "אפור", red: "אדום", orange: "כתום", yellow: "צהוב", green: "ירוק", teal: "טורקיז",
+    blue: "כחול", navy: "כחול כהה", purple: "סגול", brown: "חום", beige: "בז׳", khaki: "חאקי", denim: "ג׳ינס",
+    blond: "בלונד", ginger: "ג׳ינג׳י", gold: "זהב", silver: "כסף", lime: "ירוק בהיר", sky: "תכלת",
+  };
+
+  // The characters on top of the window (the user's ask, 2026-12-17): the
+  // boys built in rider-3d.js — the rider, the skater, the basketball and
+  // football players, the space flyer — each dressed with his own items
+  // below; and, with CHARS_ROW, the uploaded ones (one ahead of his level
+  // is a dark shadow with the points it opens at).
+  function riderCharsHtml(charId, pickId) {
+    const built = window.PleyiRider.CHARS.map((ch) => {
+      const on = !pickId && ch.id === charId;
+      return `
+        <button type="button" class="stu-rider-char${on ? " is-on" : ""}" data-char="${ch.id}" aria-pressed="${on}">
+          <img src="${esc(charArt(ch.id))}" alt="" decoding="async"><span${ch.label.length > 7 ? ' class="is-long"' : ""}>${esc(ch.label)}</span>
+        </button>`;
+    }).join("");
+    if (!CHARS_ROW) return `<div class="stu-rider-chars is-built">${built}</div>`;
+    const ready = window.PleyiLevel.LEVELS.filter((lv) => lv.id && lv.model)
+      .map((lv) => {
+        const open = lv.from === 0 || lv.id === pickId || (levelPoints != null && levelPoints >= lv.from);
+        const on = lv.id === pickId;
+        const label = open
+          ? esc(lv.name)
+          : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>${lv.from.toLocaleString("he-IL")} נק׳`;
+        return `
+        <button type="button" class="stu-rider-char${on ? " is-on" : ""}${open ? "" : " is-locked"}" data-pick="${esc(lv.id)}" aria-pressed="${on}"${open ? "" : ` disabled aria-label="${esc(lv.name)}: נפתח ב־${lv.from.toLocaleString("he-IL")} נקודות"`}>
+          <img src="${esc(lv.art)}" alt="" decoding="async"><span>${label}</span>
+        </button>`;
+      })
+      .join("");
+    return `<div class="stu-rider-chars">${built}${ready}</div>`;
+  }
+
+  // One character's six item stickers.
+  function riderPartsHtml(charId) {
+    const ch = window.PleyiRider.CHARS.find((c) => c.id === charId) || window.PleyiRider.CHARS[0];
+    return ch.parts
+      .map(
+        (p) => `
+        <button type="button" class="stu-rider-part" data-part="${p.id}" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RIDER_ICONS[p.icon || p.id] || ""}</svg>
+          <span${p.label.length > 6 ? ' class="is-long"' : ""}>${esc(p.label)}</span>
+        </button>`
+      )
+      .join("");
+  }
+
+  function riderDialogHtml(charId, pickId) {
+    return `
+      <div class="stu-dlg-body stu-rider-body">
+        <div class="stu-dlg-head">
+          <h2 class="stu-dlg-title" id="stuRiderTitle"><span class="stu-key">הדמות שלי</span></h2>
+          <button type="button" class="stu-dlg-close" data-close aria-label="סגירה">${ICONS.close}</button>
+        </div>
+        ${riderCharsHtml(charId, pickId)}
+        <div class="stu-rider-stage" id="stuRiderStage"><img src="${esc(charArt(charId))}" alt="" decoding="async"></div>
+        <div class="stu-rider-dress" id="stuRiderDress">
+          <div class="stu-rider-parts" id="stuRiderParts">${riderPartsHtml(charId)}</div>
+          <div class="stu-rider-opts" id="stuRiderOpts"></div>
+        </div>
+        <p class="stu-rider-msg" id="stuRiderMsg" role="status" hidden></p>
+        <button type="button" class="stu-rider-save" id="stuRiderSave">שמירה</button>
+      </div>`;
+  }
+
+  function riderOptsHtml(part, item) {
+    const styles = part.styles
+      .map(([id, label]) => `<button type="button" class="stu-rider-style${item.style === id ? " is-on" : ""}" data-style="${id}" aria-pressed="${item.style === id}">${esc(label)}</button>`)
+      .join("");
+    const swatches = (list, chosen, attr) =>
+      list
+        .map((c) => `<button type="button" class="stu-rider-color${chosen === c ? " is-on" : ""}" data-${attr}="${c}" style="--c:${window.PleyiRider.COLORS[c]}" aria-pressed="${chosen === c}" aria-label="${COLOR_NAMES[c] || c}"></button>`)
+        .join("");
+    // Nothing worn (no bag, no cap): no colour to pick for it.
+    const colors = item.style === "none" ? "" : `<div class="stu-rider-row stu-rider-colors">${swatches(part.colors, item.color, "color")}</div>`;
+    const accents = part.accents
+      ? `<span class="stu-rider-label"><span class="stu-key">${esc(part.accentLabel || "פסים")}</span></span><div class="stu-rider-row stu-rider-colors">${swatches(part.accents, item.accent, "accent")}</div>`
+      : "";
+    // A part with colours only (the ball, the flame) has no shapes row.
+    return `${styles ? `<div class="stu-rider-row">${styles}</div>` : ""}${colors}${accents}`;
+  }
+
+  function openRider() {
+    const dlg = app.querySelector("#stuRiderDlg");
+    if (!dlg || !current || !riderOn()) return;
+    const R = window.PleyiRider;
+    // His whole outfit: the character he picked and every character's items.
+    let draft = R.clean(current.rider);
+    let charId = R.charOf(draft);
+    // The uploaded character picked (a LEVELS row's id), or "".
+    let pickId = pickedChar(current.rider)?.id || "";
+    const partsOf = () => (R.CHARS.find((c) => c.id === charId) || R.CHARS[0]).parts;
+    let partId = partsOf()[0].id;
+    dlg.innerHTML = riderDialogHtml(charId, pickId);
+    const stage = dlg.querySelector("#stuRiderStage");
+    const dress = dlg.querySelector("#stuRiderDress");
+    const partsBox = dlg.querySelector("#stuRiderParts");
+    const opts = dlg.querySelector("#stuRiderOpts");
+    const msg = dlg.querySelector("#stuRiderMsg");
+    const save = dlg.querySelector("#stuRiderSave");
+    let view = null;
+
+    // The stage shows the character picked: a built one (the items under
+    // it dress him), or an uploaded one (nothing to dress, the items hide).
+    const showChar = () => {
+      const lv = pickedChar({ pick: pickId });
+      for (const b of dlg.querySelectorAll(".stu-rider-char")) {
+        const on = lv ? b.dataset.pick === pickId : b.dataset.char === charId;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", String(on));
+      }
+      dress.hidden = !!lv;
+      view?.destroy();
+      stage.querySelector("img").src = lv ? lv.art : charArt(charId);
+      view = window.PleyiModel.mount(stage, lv ? lv.model : R.build(draft), lv ? {} : { yaw: R.view(draft).yaw });
+    };
+    dlg.querySelector(".stu-rider-chars").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-char], [data-pick]");
+      if (!b || b.disabled) return;
+      if (b.dataset.pick) {
+        if (b.dataset.pick === pickId) return;
+        pickId = b.dataset.pick;
+      } else {
+        if (!pickId && b.dataset.char === charId) return;
+        pickId = "";
+        charId = b.dataset.char;
+        draft = R.clean({ ...draft, char: charId });
+        partId = partsOf()[0].id;
+        partsBox.innerHTML = riderPartsHtml(charId);
+        showPart();
+      }
+      msg.hidden = true;
+      showChar();
+    });
+
+    const showPart = () => {
+      for (const b of dlg.querySelectorAll(".stu-rider-part")) {
+        const on = b.dataset.part === partId;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", String(on));
+      }
+      opts.innerHTML = riderOptsHtml(partsOf().find((p) => p.id === partId), R.itemsOf(draft, charId)[partId]);
+    };
+    const redraw = () => {
+      showPart();
+      view?.setModel(R.build(draft));
+    };
+
+    partsBox.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-part]");
+      if (!b) return;
+      partId = b.dataset.part;
+      showPart();
+    });
+    opts.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-style], [data-color], [data-accent]");
+      if (!b) return;
+      const items = R.itemsOf(draft, charId);
+      const item = { ...items[partId] };
+      if (b.dataset.style) item.style = b.dataset.style;
+      if (b.dataset.color) item.color = b.dataset.color;
+      if (b.dataset.accent) item.accent = b.dataset.accent;
+      draft = R.withItems(draft, charId, { ...items, [partId]: item });
+      msg.hidden = true;
+      redraw();
+    });
+    save.addEventListener("click", async () => {
+      save.disabled = true;
+      // Every character's items stay kept, for when he goes back to one.
+      const chosen = pickId ? { ...draft, pick: pickId } : draft;
+      const res = await window.StudentProgress.setRider(chosen);
+      save.disabled = false;
+      if (!res.ok) {
+        msg.textContent = res.error;
+        msg.hidden = false;
+        return;
+      }
+      const was = pickedChar(current.rider)?.id || "";
+      const wasChar = R.charOf(current.rider);
+      current.rider = res.rider || chosen;
+      // The same character: only his items change. Another one: drawn anew
+      // (his own size and turn).
+      if (!was && !pickId && wasChar === charId) levelModel?.setModel(R.build(current.rider));
+      else showLevelChar();
+      dlg.close();
+    });
+    dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
+    dlg.onclick = (e) => {
+      if (e.target === dlg) dlg.close();
+    };
+    dlg.onclose = () => {
+      view?.destroy();
+      view = null;
+    };
+
+    showPart();
+    dlg.showModal();
+    showChar();
+  }
+
+  function levelsDialogHtml(points) {
+    const L = window.PleyiLevel.of(points || 0);
+    const rows = window.PleyiLevel.LEVELS.map((lv, i) => {
+      const n = i + 1;
+      const got = n <= L.level;
+      const note = n === L.level ? "הרמה שלך" : got ? "עברת" : `${lv.from.toLocaleString("he-IL")} נק׳`;
+      return `
+        <li class="stu-levels-item${got ? " is-got" : ""}${n === L.level ? " is-now" : ""}">
+          <img src="${esc(lv.art)}" alt="" decoding="async">
+          <b>רמה ${n}</b>
+          <span>${esc(note)}</span>
+        </li>`;
+    }).join("");
+    return `
+      <div class="stu-dlg-body">
+        <div class="stu-dlg-head">
+          <h2 class="stu-dlg-title" id="stuLevelsTitle"><span class="stu-key">הדמויות של הרמות</span></h2>
+          <button type="button" class="stu-dlg-close" data-close aria-label="סגירה">${ICONS.close}</button>
+        </div>
+        <ul class="stu-levels-list${window.PleyiLevel.LEVELS.length <= 6 ? " is-few" : ""}">${rows}</ul>
+      </div>`;
+  }
+
+  // A new level since this device last showed it: confetti and a cheer
+  // (celebrate.js — it becomes a sticker too). The first look only notes it.
+  function cheerLevel(level) {
+    if (teacherView || new URLSearchParams(location.search).has("peek")) return;
+    try {
+      const all = JSON.parse(localStorage.getItem(LEVEL_SEEN_KEY)) || {};
+      const seen = all[key];
+      // The level now, not the highest ever: when the points a level needs
+      // go up (level 2 moved from 400 to 3,000, 2026-12-16), the cheer still
+      // comes once he really gets there.
+      all[key] = level;
+      localStorage.setItem(LEVEL_SEEN_KEY, JSON.stringify(all));
+      if (seen && level > seen) window.PleyiCelebrate?.show([{ icon: "trophy", lead: `עלית לרמה ${level}`, title: "קיבלת דמות חדשה" }]);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  async function bindLevel(student) {
+    const box = app.querySelector("#stuLevel");
+    const dlg = app.querySelector("#stuLevelsDlg");
+    if (!box || !dlg) return;
+    let points = myPoints(student);
+    levelPoints = points;
+    // On the box, so it still works when the character inside is redrawn.
+    box.addEventListener("click", (e) => {
+      if (!e.target.closest("#stuLevelArt")) return;
+      if (riderOn()) {
+        if (!teacherView) openRider();
+        return;
+      }
+      dlg.innerHTML = levelsDialogHtml(points);
+      dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
+      dlg.showModal();
+      dlg.querySelector(".stu-levels-item.is-now")?.scrollIntoView({ block: "center" });
+    });
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+    if (points == null) {
+      const board = await window.StudentProgress?.leaderboard();
+      const me = board?.rows?.find((r) => r.isMe);
+      points = me ? me.total || 0 : 0;
+      if (!box.isConnected) return;
+      levelPoints = points;
+      box.innerHTML = levelInnerHtml(points);
+      box.classList.remove("is-loading");
+    }
+    mountLevelModel(box, points);
+    cheerLevel(window.PleyiLevel.of(points).level);
+  }
+
+  // The character in the middle again, after "הדמות שלי" saved another one.
+  function showLevelChar() {
+    const box = app.querySelector("#stuLevel");
+    if (!box) return;
+    levelModel?.destroy();
+    box.innerHTML = levelInnerHtml(levelPoints);
+    mountLevelModel(box, levelPoints);
+  }
+
+  // The level's 3D character (model-spin.js, the user's ask 2026-12-16): a
+  // drag turns him round, a tap still opens the levels window. His picture
+  // shows until he's drawn, and stays if the phone can't draw 3D.
+  function mountLevelModel(box, points) {
+    const L = window.PleyiLevel.of(points || 0);
+    const art = box.querySelector("#stuLevelArt");
+    levelModel = null;
+    if (art && riderOn()) {
+      // An uploaded character he picked, or his own dressed rider.
+      const pick = pickedChar(current?.rider);
+      levelModel = pick
+        ? window.PleyiModel.mount(art, pick.model, { intro: true })
+        : window.PleyiModel.mount(art, window.PleyiRider.build(current?.rider), { intro: true, yaw: window.PleyiRider.view(current?.rider).yaw });
+      return;
+    }
+    if (!art || !L.model || !window.PleyiModel) return;
+    window.PleyiModel.mount(art, L.model, { intro: true });
   }
 
   /* ── "My map": the learning path, a stage at a time. On top, how far the
@@ -725,7 +1327,7 @@
      than one, buttons on top pick it — at first the one practiced last. ── */
 
   // What the page can show, by the link's #hash; the tasks when there's none.
-  const VIEWS = ["tasks", "class", "daily", "map", "prizes", "board", "library"];
+  const VIEWS = ["tasks", "class", "daily", "map", "prizes", "board", "me", "library"];
 
   // The map as one winding road with a dot per topic (progress-road.js) —
   // the same map the teacher sees in the student's file. false brings back
@@ -1112,6 +1714,9 @@
     return window.ProgressRoad.nextTopic(map);
   }
 
+  // No "הדמות שלי" sticker for the student any more (the user's ask,
+  // 2026-12-16): only the teacher sets the student's profile picture, in
+  // the student's file (admin-students.js); it drives the map's car.
   function mapHtml(student) {
     return `
       <div class="stu-map${ROAD_MAP ? " is-road" : ""}">${mapBodyHtml(student)}</div>
@@ -1219,6 +1824,12 @@
           : (test) => `/services/english?s=${encodeURIComponent(key)}${FROM_MAP}#stage-test/${encodeURIComponent(test.id)}`,
       subjects: signSubjects(student).map(({ id, title }) => ({ id, title })),
       subject: shown.id,
+      avatar: student.avatar,
+      // His 3D rider rides the road instead of the fox (the user's ask,
+      // 2026-12-16), as he dressed him in the personal area.
+      // A picked uploaded character is ignored while their row is hidden
+      // (CHARS_ROW): his own rider rides.
+      rider: RIDER_3D ? mapRider(student.rider) : undefined,
       onSubject: (id) => {
         pickedSubject = id;
         app.querySelector(".stu-map").innerHTML = mapBodyHtml(student);
@@ -1453,24 +2064,16 @@
      all-time tabs and the rows; StudentProgress.leaderboard() loads them). ── */
 
   function boardHtml() {
-    // TEMP (localhost only, 2026-12-11): a button to see the "כל הכבוד!!!" card.
-    const cheerTry = BOARD_DEMO
-      ? `<button type="button" class="stu-cheers-more" id="stuCheerTry" style="margin:0 auto 16px;background:#ffd23f">הדגמה: כל הכבוד</button>`
-      : "";
-    // Half the screen each (user request, 2026-12-11): the board on top (on
-    // a wide screen, beside), its rows scrolling inside; the stickers below.
+    // The board fills the screen, its rows scrolling inside. The stickers
+    // are off it: a tap on the student's own row opens "הפירוט שלי" (#me,
+    // the user's ask, 2026-12-16), with them and the rest of their details.
     return `
-      ${cheerTry}
       <div class="stu-board-split" id="stuBoardSplit">
         <section class="stu-board" aria-label="טבלת השיאים">
           <div class="stu-board-list" id="stuBoard"><p class="lb-empty">טוען את הטבלה…</p></div>
         </section>
-        <section class="stu-cheers" aria-labelledby="stuCheersTitle">
-          <h2 class="stu-cheers-title" id="stuCheersTitle"><span class="stu-cheers-sticker">המדבקות שלי</span></h2>
-          <div class="stu-cheers-body" id="stuCheers"></div>
-          <dialog class="stu-dlg" id="stuCheerDlg" aria-labelledby="stuCheerDlgTitle"></dialog>
-        </section>
-      </div>`;
+      </div>
+      <dialog class="stu-dlg stu-mate-dlg" id="stuMateDlg" aria-labelledby="stuMateTitle"></dialog>`;
   }
 
   // The two halves fill the screen between their top and the bar of squares.
@@ -1534,7 +2137,6 @@
 
   function fitBoardRows() {
     fitWholeRows(document.querySelector("#stuBoard .lb-board"), ".lb-row");
-    fitWholeRows(document.getElementById("stuCheers"), ".stu-cheer");
   }
 
   window.addEventListener("resize", fitBoardSplit);
@@ -1583,34 +2185,21 @@
 
   function demoBoard(data) {
     const me = data?.rows?.find((row) => row.isMe) || { name: "תלמיד לדוגמה", isMe: true };
-    const stats = (i) => ({ finished: 60 - i * 5, rounds: 24 - i * 2, practiceSec: (300 - i * 25) * 60, games: 12 - i });
-    const rows = DEMO_CLASS.map(([name, week, total], i) => ({ name, week, total, isMe: false, stats: stats(i) }));
+    const stats = (i) => ({ finished: 60 - i * 5, rounds: 24 - i * 2, practiceSec: (300 - i * 25) * 60, games: 12 - i, cheers: Math.max(0, 18 - i * 2) });
+    const mateCheers = (i) => DEMO_CHEERS.slice(i % 4, (i % 4) + Math.min(6, Math.max(0, 18 - i * 2))).map((cheer, j) => ({ ...cheer, n: 17 - i * 2 - j }));
+    const rows = DEMO_CLASS.map(([name, week, total], i) => ({ name, week, total, isMe: false, ref: `demo${i}`, stats: stats(i), cheers: mateCheers(i) }));
+    // Profile pictures on the demo boys (profile-pics.js), one without.
+    const demoPics = ["lion", "sport-football", "plane", "dog", "", "sport-guitar", "helicopter", "cat", "rainbow"];
+    rows.forEach((row, i) => (row.pic = demoPics[i] || null));
     rows.splice(2, 0, { ...me, week: 250, total: 1850, stats: me.stats || stats(2) });
     const day = 86400000;
     const cheers = DEMO_CHEERS.map((cheer, i) => ({ ...cheer, at: new Date(Date.now() - i * day).toISOString() }));
     return { ...(data || {}), rows, cheers: data?.cheers?.length ? data.cheers : cheers };
   }
 
-  let demoCheerTurn = 0;
-
-  function bindCheerTry() {
-    document.getElementById("stuCheerTry")?.addEventListener("click", () => {
-      const progress = window.StudentProgress;
-      const record = progress?.recordCheers;
-      // A try: not kept as a sticker in the file.
-      if (progress) progress.recordCheers = () => {};
-      try {
-        window.PleyiCelebrate?.show([DEMO_CHEERS[demoCheerTurn++ % DEMO_CHEERS.length]], { now: true });
-      } finally {
-        if (progress) progress.recordCheers = record;
-      }
-    });
-  }
-
   async function bindBoard() {
     const run = ++boardRun;
     const box = document.getElementById("stuBoard");
-    if (BOARD_DEMO) bindCheerTry();
     let data = await window.StudentProgress?.leaderboard();
     if (run !== boardRun || !box?.isConnected) return;
     if (BOARD_DEMO) data = demoBoard(data);
@@ -1621,20 +2210,92 @@
       fitWholeRows(box.querySelector(".lb-board"), ".lb-row");
       showMyRow(box);
     };
-    if (data && window.Leaderboard) window.Leaderboard.bind(box, data.rows, { onDraw });
+    const onMe = () => {
+      location.hash = "#me";
+    };
+    const onRow = (row) => openMate(row, data.rows);
+    if (data && window.Leaderboard) window.Leaderboard.bind(box, data.rows, { onDraw, onMe, onRow });
     else box.innerHTML = `<p class="lb-empty">לא הצלחנו לטעון את הטבלה. בדקו את החיבור ונסו שוב.</p>`;
-    bindCheers(data?.cheers || null);
-    fitWholeRows(document.getElementById("stuCheers"), ".stu-cheer");
   }
 
-  /* ── "המדבקות שלי" under the leaderboard (user request, 2026-12-10): a
-     sticker for every "כל הכבוד!!!" the student got (celebrate.js → the
-     file's `cheers`, newest first). A sticker is only its picture, every
-     one different (the user's ask, 2026-12-11; cheer-art.js); a tap opens
-     a small window with what it was for, where and when. ── */
+  /* ── A classmate's window (the user's ask, 2026-12-16): a tap on their
+     row on the board opens their details and achievements — their place,
+     points, practice, their newest stickers — and a button that invites
+     them to a duel: the English page opens the duel (english-duel.js) set
+     to invite them (#duel/invite/<ref>/<name>); their pages hear the invite
+     (duel-invite.js, lib/duel-online.js). ── */
 
-  // All of them at once: they scroll inside their half of the screen. Only
-  // the first ones pop in one after another.
+  function mateStatsHtml(row, rows) {
+    const stats = row.stats || {};
+    const place = row.total > 0 ? String(1 + rows.filter((r) => r.total > row.total).length) : "—";
+    const num = (n) => (n || 0).toLocaleString("he-IL");
+    const list = [
+      ["trophy", place, "המקום בכיתה"],
+      ["star", num(row.week), "נקודות השבוע"],
+      ["coin", num(row.total), "נקודות בסך הכול"],
+      ["clock", practiceTime(stats.practiceSec), "זמן תרגול"],
+      ["target", num(stats.finished), "תרגילים שפתר"],
+      ["game", num(stats.games), "משחקים"],
+    ];
+    return `<ul class="stu-self-stats stu-mate-stats">${list.map(mineStatHtml).join("")}</ul>`;
+  }
+
+  function mateCheersHtml(row) {
+    const cheers = row.cheers || [];
+    const count = row.stats?.cheers || cheers.length;
+    if (!count) return `<p class="stu-mate-none">עוד אין לו מדבקות</p>`;
+    return `
+      <ul class="stu-mate-cheers">
+        ${cheers
+          .map((cheer) => {
+            const label = cheer.lead ? `${cheer.lead} — ${cheer.title}` : cheer.title;
+            return `<li class="stu-mate-cheer" style="--stk:${window.CheerArt?.color(cheer.n) || "#ffec99"}" title="${esc(label)}">${window.CheerArt?.svg(cheer.n, "stu-cheer-art") || ""}<span class="stu-sr">${esc(label)}</span></li>`;
+          })
+          .join("")}
+      </ul>`;
+  }
+
+  function mateHtml(row, rows) {
+    const face = row.avatar && window.PleyiAvatar ? window.PleyiAvatar.headSvg(row.avatar) : "";
+    const count = row.stats?.cheers || (row.cheers || []).length;
+    return `
+      <div class="stu-dlg-body stu-mate">
+        <div class="stu-dlg-head stu-mate-head">
+          ${face ? `<span class="stu-mate-face" aria-hidden="true">${face}</span>` : ""}
+          <h2 class="stu-dlg-title" id="stuMateTitle"><span class="stu-key"><bdi dir="auto">${esc(row.name)}</bdi></span></h2>
+          <button type="button" class="stu-dlg-close" data-close aria-label="סגירה">${ICONS.close}</button>
+        </div>
+        ${mateStatsHtml(row, rows)}
+        <h3 class="stu-mate-sub">המדבקות שלו${count ? ` · <bdi>${count.toLocaleString("he-IL")}</bdi>` : ""}</h3>
+        ${mateCheersHtml(row)}
+        ${row.ref ? `<a class="stu-mate-duel" href="/services/english?s=${encodeURIComponent(key)}#duel/invite/${encodeURIComponent(row.ref)}/${encodeURIComponent(row.name)}"><span class="stu-mate-vs" aria-hidden="true">VS</span><span>הזמנה לדו-קרב</span></a>` : ""}
+      </div>`;
+  }
+
+  function openMate(row, rows) {
+    const dialog = document.getElementById("stuMateDlg");
+    if (!dialog) return;
+    if (!dialog.dataset.bound) {
+      dialog.dataset.bound = "1";
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog || e.target.closest("[data-close]")) dialog.close();
+      });
+    }
+    dialog.innerHTML = mateHtml(row, rows);
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector(".stu-dlg-close")?.focus({ preventScroll: true });
+  }
+
+  /* ── "הפירוט שלי" (#me, the user's ask, 2026-12-16): a tap on the
+     student's own row on the board opens it — their place and points, what
+     they practiced, the certificates they earned and every sticker: one for
+     each "כל הכבוד!!!" they got (celebrate.js → the file's `cheers`, newest
+     first; a side tab's window before). A sticker is only its picture,
+     every one different (cheer-art.js); a tap opens a small window with
+     what it was for, where and when. ── */
+
+  // All of them at once, in the page; only the first ones pop in one after
+  // another.
   const CHEERS_POP = 24;
 
   function cheerDate(iso) {
@@ -1672,32 +2333,434 @@
       </div>`;
   }
 
-  function bindCheers(cheers) {
-    const box = document.getElementById("stuCheers");
-    if (!box) return;
-    if (!cheers) {
-      box.closest(".stu-cheers")?.remove();
-      return;
-    }
-    if (!cheers.length) {
-      box.innerHTML = `
-        <div class="stu-cheers-empty">
-          <svg class="stu-cheer-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STICKER_ART.star}</svg>
+  // How long, in words: "שעתיים ו-15 דקות".
+  function practiceTime(sec) {
+    const min = Math.round((sec || 0) / 60);
+    if (!sec) return "0 דקות";
+    if (min < 1) return "פחות מדקה";
+    const h = Math.floor(min / 60);
+    const m = min % 60;
+    if (!h) return m === 1 ? "דקה אחת" : `${m} דקות`;
+    const hours = h === 1 ? "שעה" : h === 2 ? "שעתיים" : `${h} שעות`;
+    if (!m) return hours;
+    return m === 1 ? `${hours} ודקה` : `${hours} ו-${m} דקות`;
+  }
+
+  function mineHtml() {
+    return `
+      <div class="stu-self">
+        <div class="stu-self-head">
+          <a class="stu-self-back" href="#board" aria-label="חזרה לטבלת השיאים">${ICONS.arrow}<span>לטבלה</span></a>
+          <h1 class="stu-self-title"><span class="stu-cheers-sticker">הפירוט שלי</span></h1>
+        </div>
+        <div class="stu-self-body" id="stuMineBody"><p class="lb-empty">טוען…</p></div>
+      </div>
+      <dialog class="stu-dlg" id="stuCheerDlg" aria-labelledby="stuCheerDlgTitle"></dialog>
+      <dialog class="stu-dlg" id="stuPrizeDlg" aria-labelledby="stuPrizeTitle"></dialog>
+      <dialog class="stu-dlg stu-cert-dlg" id="stuCertDlg" aria-label="תעודה"></dialog>`;
+  }
+
+  // "הפירוט שלי"'s numbers and the certificates' medal, drawn like the
+  // student bar's map / house / trophy (the user's ask, 2026-12-16): no ink
+  // outline, flat colour, a dark shade on the right half, a light touch on
+  // the left and a soft shadow on the ground.
+  const flatSvg = (body) => `<svg viewBox="0 0 48 48" aria-hidden="true">${body}</svg>`;
+  const flatGround = (rx, cy = 44.5, cx = 24) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="2.3" fill="#000" opacity=".13"/>`;
+  const flatShade = (d, o = 0.16) => `<path fill="#000" opacity="${o}" d="${d}"/>`;
+  const flatLight = (d) => `<path fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.8" stroke-linecap="round" d="${d}"/>`;
+  const flatCoin = (x, y) =>
+    `<path fill="#f0a020" d="M${x - 15} ${y}v5a15 5.5 0 0 0 30 0v-5Z"/>` +
+    `<ellipse cx="${x}" cy="${y}" rx="15" ry="5.5" fill="#ffd23f"/>` +
+    `<ellipse cx="${x}" cy="${y}" rx="9.5" ry="3.1" fill="none" stroke="#f0a020" stroke-width="1.8"/>` +
+    flatShade(`M${x} ${y - 5.5}a15 5.5 0 0 1 15 5.5v5a15 5.5 0 0 1-15 5.5Z`);
+  const FLAT_ART = {
+    trophy: TILE_ICONS.trophy,
+    // A gold star.
+    star: flatSvg(
+      flatGround(14) +
+        `<path fill="#ffd23f" d="M24 4.5l5.8 11.8 13 1.9-9.4 9.2 2.2 12.9L24 34.2l-11.6 6.1 2.2-12.9-9.4-9.2 13-1.9Z"/>` +
+        flatShade("M24 4.5l5.8 11.8 13 1.9-9.4 9.2 2.2 12.9L24 34.2Z") +
+        flatLight("M10.4 19.6l5.4-.8M18.6 14.6l2.6-5.2")
+    ),
+    // A stack of three gold coins.
+    coin: flatSvg(flatGround(16, 44.6) + flatCoin(23, 33) + flatCoin(25.5, 24.5) + flatCoin(23, 16) + flatLight("M10 35.5v3M12.5 27v3M10 18.5v3")),
+    // A target with an arrow in its middle.
+    target: flatSvg(
+      flatGround(14, 44.6, 22) +
+        `<circle cx="22" cy="25" r="17" fill="#ff5a4d"/>` +
+        `<circle cx="22" cy="25" r="12" fill="#fff6dc"/>` +
+        `<circle cx="22" cy="25" r="7" fill="#ff5a4d"/>` +
+        `<circle cx="22" cy="25" r="2.6" fill="#fff6dc"/>` +
+        flatShade("M22 8a17 17 0 0 1 0 34Z", 0.14) +
+        `<path fill="none" stroke="#a0764c" stroke-width="3" stroke-linecap="round" d="M22.5 24.5 40 8"/>` +
+        `<path fill="none" stroke="#4d9dff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M40 8V2.8M40 8h5.2M37 10.8V5.6M37 10.8h5.2"/>` +
+        flatLight("M8.4 20q1.8-6 7.2-9")
+    ),
+    // A clock: a blue rim, a light face, two hands.
+    clock: flatSvg(
+      flatGround(15, 44.8) +
+        `<circle cx="24" cy="24" r="18" fill="#4d9dff"/>` +
+        `<circle cx="24" cy="24" r="13.5" fill="#fff6dc"/>` +
+        flatShade("M24 6a18 18 0 0 1 0 36Z") +
+        `<g fill="#3d4548"><circle cx="24" cy="13.8" r="1.5"/><circle cx="34.2" cy="24" r="1.5"/><circle cx="24" cy="34.2" r="1.5"/><circle cx="13.8" cy="24" r="1.5"/></g>` +
+        `<path fill="none" stroke="#3d4548" stroke-width="3" stroke-linecap="round" d="M24 24v-8.5M24 24l6 4"/>` +
+        `<circle cx="24" cy="24" r="2.3" fill="#ff5a4d"/>` +
+        flatLight("M9.6 19q1.6-5.6 6.4-8.6")
+    ),
+    // A violet game controller.
+    game: flatSvg(
+      flatGround(18, 42.5) +
+        `<path fill="#9775fa" d="M14 12h20a10 10 0 0 1 9.9 11.4l-1.3 8.6a5 5 0 0 1-8.6 2.7L30 30H18l-4 4.7a5 5 0 0 1-8.6-2.7l-1.3-8.6A10 10 0 0 1 14 12Z"/>` +
+        flatShade("M24 12h10a10 10 0 0 1 9.9 11.4l-1.3 8.6a5 5 0 0 1-8.6 2.7L30 30h-6Z") +
+        `<path fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" d="M14 18v8M10 22h8"/>` +
+        `<circle cx="32.5" cy="19.5" r="2.5" fill="#ffd23f"/><circle cx="37" cy="24" r="2.5" fill="#ff5a4d"/>` +
+        flatLight("M8.4 16.6q1.6-2.4 4.6-3")
+    ),
+    // A gold medal with a star, on a blue and a red ribbon.
+    medal: flatSvg(
+      flatGround(12, 45.2) +
+        `<path fill="#4d9dff" d="M16 24 11 41l6.5-2.5L21 44l4-14Z"/>` +
+        `<path fill="#ff5a4d" d="M32 24l5 17-6.5-2.5L27 44l-4-14Z"/>` +
+        flatShade("M32 24l5 17-6.5-2.5L27 44l-4-14Z", 0.14) +
+        `<circle cx="24" cy="18" r="14" fill="#ffd23f"/>` +
+        `<circle cx="24" cy="18" r="10" fill="#ffc21a"/>` +
+        `<path fill="#ff8f1c" d="M24 11l2.06 4.17 4.6.67-3.33 3.25.79 4.58L24 21.5l-4.12 2.17.79-4.58-3.33-3.25 4.6-.67Z"/>` +
+        flatShade("M24 4a14 14 0 0 1 0 28Z") +
+        flatLight("M13.6 14q1.4-4.4 5.4-6.4")
+    ),
+  };
+
+  // A die-cut sticker per number: a drawing, the number big, what it is.
+  function mineStatHtml([icon, value, label], i) {
+    return `
+      <li class="stu-self-stat is-c${i % 6}">
+        <span class="stu-self-stat-art">${FLAT_ART[icon] || FLAT_ART.star}</span>
+        <span class="stu-self-stat-num"><bdi>${esc(value)}</bdi></span>
+        <span class="stu-self-stat-label">${esc(label)}</span>
+      </li>`;
+  }
+
+  function mineStatsHtml(rows) {
+    const me = rows.find((row) => row.isMe);
+    if (!me) return "";
+    const stats = me.stats || {};
+    // The place on the all-time board; equal points share a place.
+    const place = me.total > 0 ? String(1 + rows.filter((row) => row.total > me.total).length) : "—";
+    const num = (n) => (n || 0).toLocaleString("he-IL");
+    const list = [
+      ["trophy", place, "המקום שלי בכיתה"],
+      ["star", num(me.week), "נקודות השבוע"],
+      ["coin", num(me.total), "נקודות בסך הכול"],
+      ["clock", practiceTime(stats.practiceSec), "זמן תרגול"],
+    ];
+    return `<ul class="stu-self-stats">${list.map(mineStatHtml).join("")}</ul>`;
+  }
+
+  // Only the certificates the student earned; none yet — one gray sticker.
+  function mineCertsHtml(student) {
+    const fresh = new Set(window.StudentProgress?.newCertificates(student) || []);
+    const tiles = certGroups(student)
+      .flatMap((group) => group.certs)
+      .map((cert, index) => ({ cert, index }))
+      .filter(({ cert }) => cert.earned)
+      .map(({ cert, index }, i) => certTileHtml(cert, index, i, fresh.has(cert.id)))
+      .join("");
+    return tiles
+      ? `<ul class="stu-cert-tiles stu-self-certs">${tiles}</ul>`
+      : `<div class="stu-cheers-empty">
+          <span class="stu-cheer-icon">${FLAT_ART.medal}</span>
+          <p>עוד אין תעודות.</p>
+        </div>`;
+  }
+
+  function mineCheersHtml(cheers) {
+    return cheers.length
+      ? `<ul class="stu-cheer-grid" id="stuCheerGrid">${cheers.map((cheer, i) => cheerHtml(cheer, i, cheers.length)).join("")}</ul>`
+      : `<div class="stu-cheers-empty">
+          <span class="stu-cheer-icon">${FLAT_ART.star}</span>
           <p>עוד אין מדבקות.</p>
         </div>`;
+  }
+
+  /* ── "במה אני חזק?" on "הפירוט שלי" (the user's ask, 2026-12-16): a
+     battery for each topic the student practiced (the user picked
+     "סוללות" over the first 3D shape), as full as their average best score
+     in it, strongest first, in its level's colour. A tap on a battery opens
+     the topic's exercises and scores. Under it,
+     "כדאי לתרגל": the weak topics, weakest first, each straight into its
+     weakest exercise (?from=me: leaving or finishing it comes back here,
+     english-learning.js). ── */
+
+  // Batteries at most: the weakest half and the strongest half.
+  const STRENGTH_MAX = 8;
+  // Fewer topics than this: no batteries yet.
+  const STRENGTH_MIN = 1;
+  // From this score a topic is strong (green); from OK_PCT "כמעט" (yellow);
+  // below it, it needs practice (red).
+  const STRONG_PCT = 85;
+  const OK_PCT = 60;
+  // Weak topics listed under the shape.
+  const WEAK_LIST = 5;
+
+  const LEVELS = {
+    strong: { word: "חזק", color: "#51cf66" },
+    ok: { word: "כמעט", color: "#ffd43b" },
+    weak: { word: "צריך חיזוק", color: "#ff6b6b" },
+  };
+
+  function strengthLevel(pct) {
+    return pct >= STRONG_PCT ? "strong" : pct >= OK_PCT ? "ok" : "weak";
+  }
+
+  // The areas the student practiced in: English, then the school subjects.
+  function strengthAreas(student) {
+    const areas = [{ id: "english", title: "אנגלית", map: student.map }, ...(student.subjects || [])];
+    return areas.map((area) => ({ ...area, topics: strengthTopics(area) })).filter((area) => area.topics.length);
+  }
+
+  // Every topic of an area with a finished exercise, in the path's order:
+  // its average best score and its weakest exercise.
+  function strengthTopics(area) {
+    const page = SUBJECT_PAGES[area.id] || `/services/${area.id}`;
+    const list = [];
+    (area.map?.stages || []).forEach((stage) =>
+      stage.topics.forEach((topic) => {
+        const done = (topic.done || []).filter((ex) => ex.total > 0);
+        if (!done.length) return;
+        const ratio = (ex) => ex.score / ex.total;
+        const pct = Math.round((done.reduce((sum, ex) => sum + ratio(ex), 0) / done.length) * 100);
+        const weakest = done.reduce((low, ex) => (ratio(ex) < ratio(low) ? ex : low));
+        const hash = weakest.id ? `${encodeURIComponent(topic.id)}/${encodeURIComponent(weakest.id)}` : encodeURIComponent(topic.id);
+        list.push({
+          id: topic.id,
+          title: topic.title,
+          pct,
+          level: strengthLevel(pct),
+          done,
+          url: `${page}?s=${encodeURIComponent(key)}&from=me#${hash}`,
+        });
+      })
+    );
+    return list;
+  }
+
+  // The topics shown: all of them, or the weakest and the strongest halves
+  // of STRENGTH_MAX, back in the path's order.
+  function shapeTopics(topics) {
+    if (topics.length <= STRENGTH_MAX) return topics;
+    const byPct = [...topics].sort((a, b) => a.pct - b.pct);
+    const half = STRENGTH_MAX / 2;
+    const keep = new Set([...byPct.slice(0, half), ...byPct.slice(-half)]);
+    return topics.filter((topic) => keep.has(topic));
+  }
+
+  // On this computer only (never the live site, as BOARD_DEMO): a few
+  // practiced topics, to see the batteries before real ones are there.
+  function demoStrengthAreas(student) {
+    const scores = [96, 88, 52, 74, 100, 41, 67, 91, 58, 83];
+    const topics = (student.map?.stages || [])
+      .filter((stage) => !stage.side)
+      .flatMap((stage) => stage.topics)
+      .slice(0, scores.length)
+      .map((topic, i) => {
+        const pct = scores[i];
+        const done = [{ title: "תרגול", score: pct, total: 100 }];
+        return { id: topic.id, title: topic.title, pct, level: strengthLevel(pct), done, url: `/services/english?s=${encodeURIComponent(key)}&from=me#${encodeURIComponent(topic.id)}` };
+      });
+    return topics.length ? [{ id: "english", title: "אנגלית", topics }] : [];
+  }
+
+  function strengthHtml(areas) {
+    const title = `<h2 class="stu-prizes-title is-out"><span class="stu-key">במה אני חזק?</span></h2>`;
+    if (!areas.some((area) => area.topics.length >= STRENGTH_MIN)) {
+      return `
+        ${title}
+        <div class="stu-cheers-empty">
+          <svg class="stu-cheer-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STICKER_ART.target}</svg>
+          <p>עוד לא פתרת תרגילים. אחרי התרגיל הראשון תופיע כאן הסוללה שלך.</p>
+        </div>
+        <div id="stuStrWeak"></div>`;
+    }
+    // More than one subject: a sticker for each, above the batteries.
+    const picker =
+      areas.length > 1
+        ? `<div class="stu-str-areas" role="tablist">${areas
+            .map((area, i) => `<button type="button" class="stu-str-area" role="tab" data-area="${i}" aria-selected="false">${esc(area.title)}</button>`)
+            .join("")}</div>`
+        : "";
+    const legend = Object.values(LEVELS)
+      .map((level) => `<li><span class="stu-str-dot" style="--lv:${level.color}"></span>${esc(level.word)}</li>`)
+      .join("");
+    return `
+      ${title}
+      <div class="stu-str-card">
+        ${picker}
+        <div class="stu-str-bats" id="stuStrStage"></div>
+        <ul class="stu-str-legend">${legend}</ul>
+        <p class="stu-str-note">סוללה מלאה = נושא שאני חזק בו</p>
+      </div>
+      <div id="stuStrWeak"></div>
+      <dialog class="stu-dlg" id="stuStrDlg" aria-labelledby="stuStrDlgTitle"></dialog>`;
+  }
+
+  // "כדאי לתרגל": the topics under STRONG_PCT, weakest first; none — a
+  // green sticker that says so.
+  function weakListHtml(topics) {
+    const weak = topics.filter((topic) => topic.pct < STRONG_PCT).sort((a, b) => a.pct - b.pct).slice(0, WEAK_LIST);
+    if (!topics.length) return "";
+    const title = `<h2 class="stu-prizes-title is-out"><span class="stu-key">כדאי לתרגל</span></h2>`;
+    if (!weak.length) {
+      return `${title}
+        <div class="stu-cheers-empty stu-str-allgood">
+          <svg class="stu-cheer-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STICKER_ART.trophy}</svg>
+          <p>כל הנושאים שתרגלת חזקים. כל הכבוד!</p>
+        </div>`;
+    }
+    const rows = weak
+      .map(
+        (topic) => `
+        <li>
+          <a class="stu-str-row is-${topic.level}" href="${esc(topic.url)}" style="--p:${topic.pct};--lv:${LEVELS[topic.level].color}">
+            <span class="stu-str-row-pct"><bdi>${topic.pct}%</bdi></span>
+            <span class="stu-str-row-main">
+              <span class="stu-str-row-name">${esc(topic.title)}</span>
+              <span class="stu-str-bar" aria-hidden="true"><span></span></span>
+            </span>
+            <span class="stu-str-go">לתרגל${ICONS.go}</span>
+          </a>
+        </li>`
+      )
+      .join("");
+    return `${title}<ul class="stu-str-weak">${rows}</ul>`;
+  }
+
+  // A topic's window: its score, the exercises solved in it, the way in.
+  function strengthInfoHtml(topic) {
+    const level = LEVELS[topic.level];
+    const rows = [...topic.done]
+      .sort((a, b) => a.score / a.total - b.score / b.total)
+      .map((ex) => {
+        const pct = Math.round((ex.score / ex.total) * 100);
+        return `
+          <li class="stu-str-ex" style="--p:${pct};--lv:${LEVELS[strengthLevel(pct)].color}">
+            <span class="stu-str-ex-name"><bdi dir="auto">${esc(ex.title || "תרגיל")}</bdi></span>
+            <span class="stu-str-bar" aria-hidden="true"><span></span></span>
+            <span class="stu-str-ex-pct"><bdi>${pct}%</bdi></span>
+          </li>`;
+      })
+      .join("");
+    return `
+      <div class="stu-dlg-body stu-str-info">
+        <div class="stu-dlg-head">
+          <span class="stu-str-badge" style="--lv:${level.color}"><bdi>${topic.pct}%</bdi> · ${esc(level.word)}</span>
+          <button type="button" class="stu-dlg-close" data-close aria-label="סגירה">${ICONS.close}</button>
+        </div>
+        <h2 class="stu-dlg-title" id="stuStrDlgTitle"><span class="stu-key"><bdi dir="auto">${esc(topic.title)}</bdi></span></h2>
+        <p class="stu-str-info-lead">${topic.done.length === 1 ? "התרגיל שפתרת" : "התרגילים שפתרת"}:</p>
+        <ul class="stu-str-exs">${rows}</ul>
+        <a class="stu-str-practice" href="${esc(topic.url)}">${topic.level === "strong" ? "לתרגל שוב" : "לתרגל עכשיו"}${ICONS.go}</a>
+      </div>`;
+  }
+
+  // A battery's name: "צירופי אותיות: sh, ch…" → "צירופי אותיות", "קריאה:
+  // חיות" → "חיות"; a short head ("יש: There is…") keeps it all.
+  function shortTitle(title) {
+    const [head, ...rest] = String(title).split(":");
+    if (!rest.length) return title;
+    if (head.trim() === "קריאה") return rest.join(":").trim();
+    return head.trim().length > 4 ? head.trim() : title;
+  }
+
+  // The area's topics as batteries, strongest first; a tap opens the
+  // topic's window.
+  function bindStrength(box, topics, dialog) {
+    const order = topics.map((topic, i) => ({ topic, i })).sort((a, b) => b.topic.pct - a.topic.pct || a.i - b.i);
+    box.innerHTML = order
+      .map(
+        ({ topic, i }) => `
+        <button type="button" class="stu-str-bat is-${topic.level}" data-str="${i}" style="--p:${topic.pct};--lv:${LEVELS[topic.level].color}" aria-label="${esc(`${topic.title}: ${topic.pct}%`)}">
+          <span class="stu-str-bat-head">
+            <span class="stu-str-bat-name">${esc(shortTitle(topic.title))}</span>
+            <span class="stu-str-bat-pct"><bdi>${topic.pct}%</bdi></span>
+          </span>
+          <span class="stu-str-bat-cell" aria-hidden="true"><span></span></span>
+        </button>`
+      )
+      .join("");
+    box.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-str]");
+      if (!btn) return;
+      dialog.innerHTML = strengthInfoHtml(topics[Number(btn.dataset.str)]);
+      dialog.showModal();
+    });
+  }
+
+  // The batteries of an area (a sticker each when there are more), and the
+  // weak topics of all areas under it.
+  function bindStrengthSection(areas) {
+    const weakBox = document.getElementById("stuStrWeak");
+    if (weakBox) weakBox.innerHTML = weakListHtml(areas.flatMap((area) => area.topics));
+    const stage = document.getElementById("stuStrStage");
+    const dialog = document.getElementById("stuStrDlg");
+    if (!stage || !dialog) return;
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog || e.target.closest("[data-close]")) dialog.close();
+    });
+    const shapes = areas.filter((area) => area.topics.length >= STRENGTH_MIN);
+    const buttons = [...document.querySelectorAll(".stu-str-area")];
+    const show = (area) => {
+      buttons.forEach((btn) => {
+        const on = areas[Number(btn.dataset.area)] === area;
+        btn.classList.toggle("is-on", on);
+        btn.setAttribute("aria-selected", String(on));
+      });
+      // A fresh box, so the old one's click goes with it.
+      const fresh = stage.cloneNode(true);
+      const old = document.getElementById("stuStrStage");
+      old.replaceWith(fresh);
+      bindStrength(fresh, shapeTopics(area.topics), dialog);
+    };
+    buttons.forEach((btn) => {
+      const area = areas[Number(btn.dataset.area)];
+      if (area.topics.length < STRENGTH_MIN) btn.hidden = true;
+      btn.addEventListener("click", () => show(area));
+    });
+    if (shapes.length < 2) buttons.forEach((btn) => (btn.hidden = true));
+    show(shapes[0]);
+  }
+
+  async function bindMine(student) {
+    const run = ++boardRun;
+    const box = document.getElementById("stuMineBody");
+    let data = await window.StudentProgress?.leaderboard();
+    if (run !== boardRun || !box?.isConnected) return;
+    if (BOARD_DEMO) data = demoBoard(data);
+    if (!data) {
+      box.innerHTML = `<p class="lb-empty">לא הצלחנו לטעון. בדקו את החיבור ונסו שוב.</p>`;
       return;
     }
-    box.innerHTML = `<ul class="stu-cheer-grid" id="stuCheerGrid">${cheers.map((cheer, i) => cheerHtml(cheer, i, cheers.length)).join("")}</ul>`;
+    const cheers = data.cheers || [];
+    let areas = strengthAreas(student);
+    if (BOARD_DEMO && !areas.some((area) => area.topics.length >= STRENGTH_MIN)) areas = demoStrengthAreas(student);
+    box.innerHTML = `
+      ${mineStatsHtml(data.rows || [])}
+      ${strengthHtml(areas)}
+      <h2 class="stu-prizes-title is-out"><span class="stu-key">התעודות שלי</span></h2>
+      ${mineCertsHtml(student)}
+      <h2 class="stu-prizes-title is-out"><span class="stu-key">המדבקות שלי</span></h2>
+      ${mineCheersHtml(cheers)}`;
+    bindStrengthSection(areas);
+    bindCertButtons(student);
+    window.StudentProgress?.markCertificatesSeen(student);
     const dialog = document.getElementById("stuCheerDlg");
-    if (!dialog) return;
-    box.querySelector("#stuCheerGrid").addEventListener("click", (e) => {
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog || e.target.closest("[data-close]")) dialog.close();
+    });
+    document.getElementById("stuCheerGrid")?.addEventListener("click", (e) => {
       const i = Number(e.target.closest("[data-cheer]")?.dataset.cheer);
       if (!cheers[i]) return;
       dialog.innerHTML = cheerInfoHtml(cheers[i], cheers.length - 1 - i);
       dialog.showModal();
-    });
-    dialog.addEventListener("click", (e) => {
-      if (e.target === dialog || e.target.closest("[data-close]")) dialog.close();
     });
   }
 
@@ -1854,7 +2917,7 @@
         ? "ABC"
         : `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${STICKER_ART[cert.icon] || STICKER_ART.star}</svg>`;
     const art = earned
-      ? `<span class="stu-cert-tile-medal" aria-hidden="true">${TILE_ICONS.ribbon}</span>`
+      ? `<span class="stu-cert-tile-medal" aria-hidden="true">${FLAT_ART.medal}</span>`
       : `<span class="stu-cert-tile-num${cert.words ? " is-words" : ""}${!cert.num && !cert.words ? " is-icon" : ""}" dir="ltr" aria-hidden="true">${inside}<i>${ICONS.lock}</i></span>`;
     const label = cert.kind === "stage" ? `${cert.tag}: ${cert.title}` : cert.title;
     return `
@@ -1947,12 +3010,70 @@
   // The hello on top is in the page itself (student.html), with the fox
   // perched on it; only its words change.
   // No text: the line is hidden (the tabs have no title on top).
-  function setHello(text) {
+  // `student`: the profile picture next to the name (the user's ask,
+  // 2026-12-16) — the ready picture the student picked (profile-pics.js),
+  // else the character the teacher made in the file (avatar.js). On the
+  // personal area it is a button: a tap opens the pictures to pick from,
+  // also when there is none yet.
+  const PERSON_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>`;
+  // Off for a while, back on the same day (the user's ask, 2026-12-16) with
+  // sticker pictures for big kids (profile-pics.js). false = no picture by
+  // the hello and no picking one.
+  const HELLO_PIC = true;
+
+  function setHello(text, student = null) {
     const line = document.getElementById("stuHello");
     if (!line) return;
     line.textContent = text || "";
     const head = line.closest(".stu-hello");
-    if (head) head.hidden = !text;
+    if (!head) return;
+    head.hidden = !text;
+    if (!HELLO_PIC) {
+      head.classList.remove("has-face");
+      head.querySelector(".stu-hello-face")?.remove();
+      return;
+    }
+    const pics = window.PleyiPics;
+    const art = text && student ? (pics ? pics.artHtml(student) : student.avatar && window.PleyiAvatar ? window.PleyiAvatar.headSvg(student.avatar) : "") : "";
+    const editable = !!text && !!student && !teacherView && !!pics;
+    let face = head.querySelector(".stu-hello-face");
+    head.classList.toggle("has-face", !!(art || editable));
+    if (!art && !editable) {
+      face?.remove();
+      return;
+    }
+    const tag = editable ? "BUTTON" : "SPAN";
+    if (face && face.tagName !== tag) {
+      face.remove();
+      face = null;
+    }
+    if (!face) {
+      face = document.createElement(tag.toLowerCase());
+      face.className = "stu-hello-face";
+      if (editable) {
+        face.type = "button";
+        face.setAttribute("aria-haspopup", "dialog");
+        face.addEventListener("click", () => openPicPicker());
+      } else face.setAttribute("aria-hidden", "true");
+      head.prepend(face);
+    }
+    face.classList.toggle("is-empty", !art);
+    if (editable) face.setAttribute("aria-label", art ? "החלפת תמונת הפרופיל" : "בחירת תמונת פרופיל");
+    face.innerHTML = art || PERSON_ICON;
+  }
+
+  // The pictures' window; a pick is saved at once and shows by the name.
+  function openPicPicker() {
+    if (!current || !window.PleyiPics) return;
+    window.PleyiPics.open({
+      pic: current.pic || null,
+      avatar: current.avatar || null,
+      save: (pic) => window.StudentProgress.setPic(pic),
+      onDone: (pic) => {
+        current.pic = pic;
+        if (currentTab() === "tasks") setHello(`שלום, ${current.name}!`, current);
+      },
+    });
   }
 
   function render(student) {
@@ -1982,6 +3103,7 @@
       : tab === "map" ? mapHtml(student)
       : tab === "prizes" ? prizesHtml(student)
       : tab === "board" ? boardHtml()
+      : tab === "me" ? mineHtml()
       : tasksHtml(student);
     // A dot on the prizes while a new sticker or certificate waits there.
     const fresh = tab !== "prizes" && ((STICKERS_ON && newStickers(student).length > 0) || (window.StudentProgress?.newCertificates(student) || []).length > 0);
@@ -1989,11 +3111,11 @@
     // The other tabs have a small way back to the tasks in the corner — not
     // the daily challenge (its square on the bar leads back instead), the
     // map, the certificates or the leaderboard.
-    const back = ["tasks", "daily", "map", "prizes", "board"].includes(tab)
+    const back = ["tasks", "daily", "map", "prizes", "board", "me"].includes(tab)
       ? ""
       : `<a class="stu-back-btn" href="#tasks" aria-label="חזרה לשיעורי הבית">${ICONS.arrow}<span>חזרה</span></a>`;
     // On top: hello on the tasks; the other tabs have no title.
-    setHello(tab === "tasks" ? `שלום, ${student.name}!` : "");
+    setHello(tab === "tasks" ? `שלום, ${student.name}!` : "", student);
     app.innerHTML = `
       ${window.StudentBar.html({ student, tab, fresh, classDot })}
       ${back}
@@ -2001,8 +3123,12 @@
     if (tab === "map") bindMap(student);
     else if (tab === "prizes") bindPrizes(student);
     else if (tab === "board") bindBoard();
+    else if (tab === "me") bindMine(student);
     else if (tab === "class") bindClass();
-    else if (tab === "tasks") bindTasks();
+    else if (tab === "tasks") {
+      bindTasks();
+      bindLevel(student);
+    }
     // "תזכורת יומית" (daily-reminder.js) at the bottom of the tasks: a tap on
     // the notification opens this page.
     if (tab === "tasks") window.PleyiReminder?.mount(document.getElementById("stuReminder"), { home: window.StudentProgress?.homeUrl?.() || "/" });

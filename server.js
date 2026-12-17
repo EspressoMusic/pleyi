@@ -26,6 +26,7 @@ const foxChat = require("./lib/fox-chat");
 const lessonAsk = require("./lib/lesson-ask");
 const together = require("./lib/together");
 const liveLessons = require("./lib/live-lessons");
+const duelOnline = require("./lib/duel-online");
 const newsletter = require("./lib/newsletter");
 const presence = require("./lib/presence");
 const devAuth = require("./lib/dev-auth");
@@ -305,7 +306,8 @@ app.get("/app", (req, res) => {
 app.get("/play/:gameId", (req, res) => {
   const valid = [
     "word-runner", "spot-diff", "candy-match", "word-shop",
-    "vocabulary-duel", "word-memory", "hangman", "sentence-scramble", "spelling-bee",
+    // No "spelling-bee": no game where you type the word (2026-12-14).
+    "vocabulary-duel", "word-memory", "hangman", "sentence-scramble",
     "tower-stack",
     "math-blitz", "math-duel", "math-memory", "math-tower", "math-runner", "math-shop",
   ];
@@ -702,6 +704,14 @@ app.get("/api/leaderboard", studentRoute((req) => studentProgress.getLeaderboard
 // "כל הכבוד!!!" shown on a student's screen (celebrate.js): kept as stickers.
 app.post("/api/cheers", studentRoute((req) => studentProgress.recordCheers(req.get("x-student-key"), req.body?.items)));
 
+// The profile picture the student picks in the personal area: one of the
+// app's ready pictures (lib/profile-pics.js), shown next to the name.
+app.post("/api/profile-pic", studentRoute((req) => studentProgress.setPic(req.get("x-student-key"), req.body?.pic ?? null)));
+
+// What the student's 3D rider wears and rides (lib/rider.js), picked in
+// the personal area; null brings back the default one.
+app.post("/api/rider", studentRoute((req) => studentProgress.setRider(req.get("x-student-key"), req.body?.rider ?? null)));
+
 // The student's mistake bank ("my mistakes" on the Learn English page).
 app.get("/api/review", studentRoute((req) => studentProgress.getReview(req.get("x-student-key"))));
 app.post("/api/review", studentRoute((req) => studentProgress.recordReview(req.get("x-student-key"), req.body?.ops)));
@@ -792,6 +802,13 @@ studentAdmin.delete("/:id", studentRoute(async (req) => {
   await studentProgress.deleteStudent(req.uid, req.params.id);
   return {};
 }));
+
+// The student's profile picture (avatar.js): only the teacher sets it, in
+// the student's file (the user's ask, 2026-12-16). It drives the map's car
+// instead of the fox; { avatar: null } brings the fox back.
+studentAdmin.post("/:id/avatar", studentRoute((req) =>
+  studentProgress.setAvatar(req.uid, req.params.id, req.body?.avatar)
+));
 
 studentAdmin.post("/:id/key", studentRoute((req) =>
   studentProgress.regenerateKey(req.uid, req.params.id)
@@ -1189,6 +1206,7 @@ function sendGameStateToSocket(socket, room) {
 
 if (together.ENABLED) together.mount(io);
 liveLessons.mount(io);
+duelOnline.mount(io, { identity: studentProgress.duelIdentity, classmate: studentProgress.duelClassmate });
 
 io.on("connection", (socket) => {
   socket.data.roomCode = null;

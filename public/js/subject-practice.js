@@ -1939,34 +1939,8 @@
         ["„אני אוכל עכשיו” – זה עבר", "", false, "„אני אוכל עכשיו” – זה הווה"],
       ])
     ),
-    write(
-      "write",
-      "כותבים את הפועל",
-      "כתבו את הפועל המתאים מהשורש שבסוגריים.",
-      3,
-      W([
-        ["אתמול אני ___ מכתב (כ־ת־ב)", "", "כתבתי"],
-        ["אתמול אנחנו ___ ספר (ק־ר־א)", "", "קראנו"],
-        ["אתמול הם ___ על הכלב (ש־מ־ר)", "", "שמרו"],
-        ["אתמול אתה ___ שיר (כ־ת־ב)", "", "כתבת"],
-        ["אתמול אני ___ עוגה (א־כ־ל)", "", "אכלתי"],
-        ["אתמול הם ___ את הדלת (ס־ג־ר)", "", "סגרו"],
-        ["אתמול אנחנו ___ חשבון (ל־מ־ד)", "", "למדנו"],
-      ])
-    ),
-    write(
-      "write-future",
-      "כותבים את הפועל בעתיד",
-      "כתבו את הפועל המתאים מהשורש שבסוגריים.",
-      3,
-      W([
-        ["מחר אני ___ שיר (כ־ת־ב)", "", "אכתוב", ["אכתב"]],
-        ["מחר אנחנו ___ חשבון (ל־מ־ד)", "", "נלמד"],
-        ["מחר הוא ___ את החלון (ס־ג־ר)", "", "יסגור", ["יסגר"]],
-        ["מחר אתה ___ ספר (ק־ר־א)", "", "תקרא"],
-        ["מחר אני ___ על אחי (ש־מ־ר)", "", "אשמור", ["אשמר"]],
-      ])
-    ),
+    // No exercise where the student types the word (the user's call,
+    // 2026-12-14): "כותבים את הפועל" (now and future) are gone.
   ]);
 
   const roots = topic("roots", "שורש ובניין", [
@@ -10683,8 +10657,7 @@
 
   /* ---------- לשון – הכנה לבגרות (/services/lashon) ----------
      One true / false set per lesson (`LESSON_OF` maps it); every lesson's
-     other kinds – words, its quiz, ordering, letters – come from
-     lessonPractice. */
+     other kinds – words, its quiz, ordering – come from lessonPractice. */
 
   const lsCheck = (id, title, rows) => truefalse(id, title, TRUE_FALSE, 2, T(rows));
 
@@ -11423,7 +11396,7 @@
     words: { synonyms: "words-1", opposites: "words-1", idioms: "words-2", figurative: "words-3", registers: "registers-1", formation: "word-formation-1" },
     spelling: { first: "spelling-1", second: "spelling-2" },
     writing: { marks: "writing-1", connectors: "writing-2", summary: "writing-3", letter: "letter-1" },
-    "he-tenses": { when: "he-tenses-1", who: "he-tenses-2", write: "he-tenses-2", "who-future": "he-tenses-3", "write-future": "he-tenses-3" },
+    "he-tenses": { when: "he-tenses-1", who: "he-tenses-2", "who-future": "he-tenses-3" },
     roots: { root: "roots-1", family: "roots-1", binyan: "roots-2", passive: "roots-3", mishkal: "roots-4", gizra: "roots-5", "action-noun": "action-noun-1" },
     // מדעים
     plants: { flower: "pollination-1", food: "photosynthesis-1" },
@@ -11492,8 +11465,8 @@
 
   // The kinds a lesson's own practice is built of, in the order they are
   // added until it has five: matching its words, its quiz questions, true or
-  // false about its words, ordering its sentences, spelling its words with
-  // letter tiles, and (math) typing its quiz's number answers.
+  // false about its words, ordering its sentences, (math) typing its quiz's
+  // number answers, and choosing the sentence that explains a word.
   const LESSON_KINDS = 5;
   // Vowel marks (not the maqaf, ־, which is part of the word).
   const NIKUD = /[֑-ֽֿ-ׇ]/g;
@@ -11567,30 +11540,8 @@
         const rows = lessonSentences(lesson, own);
         return rows.length >= 4 && { id: id("order"), type: "order", title: "סדרו את המשפט", instructions: "לחצו על המילים לפי הסדר ובנו משפט מהשיעור.", level: 2, roundSize: Math.min(8, rows.length), questions: rows.map((answer) => ({ answer })) };
       },
-      letters: () => {
-        const words = vocab
-          .map(([term, meaning]) => [term.replace(NIKUD, "").trim(), meaning])
-          .filter(([term, meaning]) => {
-            const n = term.replace(/[^א-ת]/g, "").length;
-            return /^[א-ת][א-ת ״׳'"־-]*$/.test(term) && n >= 2 && n <= 12 && !meaning.replace(NIKUD, "").includes(term);
-          });
-        return (
-          words.length >= 4 && {
-            id: id("letters"),
-            type: "letters",
-            title: "בונים את המילה",
-            instructions: "קראו את ההסבר ולחצו על האותיות לפי הסדר.",
-            level: 2,
-            roundSize: Math.min(8, words.length),
-            questions: words.map(([term, meaning], i) => {
-              // A short word gets two letters of another word as decoys.
-              const other = words[(i + 1) % words.length][0].replace(/[^א-ת]/g, "");
-              const extra = term.length <= 4 && other !== term ? [...other].slice(0, 2) : [];
-              return { text: meaning, answer: term, ...(extra.length && { extra }) };
-            }),
-          }
-        );
-      },
+      // No letter tiles (2026-12-15, the user's ask: no exercise too hard or
+      // complicated): spelling the term from its meaning was one.
       write: () => {
         const rows = (lesson?.quiz || []).filter(([, , options, k]) => math && options?.[k] != null && isNumber(options[k]));
         return rows.length >= 4 && write(id("write"), "כותבים את התשובה", TYPE, 3, rows.map(([text, exercise, options, k]) => ({ text, ...(exercise && { math: exercise }), answer: String(options[k]) })));

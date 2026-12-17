@@ -131,6 +131,14 @@
       <path d="M15 25h29M15 34h29M15 43h18" fill="none"/>
       <circle cx="32" cy="9" r="6" fill="#ff6b6b"/>
     </svg>`,
+    // A framed picture of a boy: "תמונת פרופיל" before the teacher made one
+    // (2026-12-16); after, the student's own face (avatar.js headSvg).
+    photo: `<svg viewBox="-2 -2 68 68" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="5" y="6" width="54" height="52" rx="8" fill="#d6ebff"/>
+      <path d="M15 58c1.5-9 8.5-15 17-15s15.5 6 17 15Z" fill="#4da3ff"/>
+      <circle cx="32" cy="28" r="10" fill="#ffd9a8"/>
+      <path d="M22.5 25.5c1-6 5-9 9.5-9s8.5 3 9.5 9c-3-2-6-3-9.5-3s-6.5 1-9.5 3Z" fill="#5e3b22"/>
+    </svg>`,
     // The class report's top stickers (2026-12-10): an alarm clock for
     // "הדוח השבועי", a calendar for "דוחות", a phone for the install.
     week: `<svg viewBox="0 0 64 64" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -169,6 +177,12 @@
   let historyShown = HISTORY_PAGE;
 
   /* ── Helpers ── */
+
+  const riderNoPick = (rider) => {
+    if (!rider?.pick) return rider || null;
+    const { pick, ...rest } = rider;
+    return rest;
+  };
 
   function esc(str) {
     return String(str ?? "")
@@ -857,6 +871,7 @@
           ${fileTileHtml("admTasksJump", "", TILE_ICONS.tasks, "משימות")}
           ${fileTileHtml("admLinkToggle", "", TILE_ICONS.link, "הקישור האישי")}
           ${fileTileHtml("admNotesJump", "", TILE_ICONS.notes, "הערות")}
+          ${window.PleyiAvatar ? fileTileHtml("admPhotoBtn", "", s.avatar ? window.PleyiAvatar.headSvg(s.avatar) : TILE_ICONS.photo, "תמונת פרופיל") : ""}
           ${DETAILS_TILE ? fileTileHtml("admDetailsToggle", "", TILE_ICONS.details, "פרטי התלמיד") : ""}
           ${PARENTS_ENABLED ? fileTileHtml("admParentToggle", "admParentCard", ICONS.parents, "קישור להורים") : ""}
         </div>
@@ -1074,6 +1089,13 @@
       lessonUrl: (topic, lesson) => `${page}${back}#${encodeURIComponent(topic.id)}/lesson-${encodeURIComponent(lesson.id)}`,
       subjects: list.map(({ id, title }) => ({ id, title })),
       subject: subject.id,
+      // The character the student designed drives instead of the fox (avatar.js).
+      avatar: current.avatar || null,
+      // His 3D rider, as he dressed him, rides instead of both (rider-3d.js;
+      // the user's ask, 2026-12-16).
+      // An uploaded character he picked is ignored while that row is
+      // hidden (student-portal.js CHARS_ROW): his own rider rides.
+      rider: riderNoPick(current.rider),
       onSubject: (id) => {
         roadSubject = id;
         drawRoad();
@@ -1619,7 +1641,8 @@
       const mix = !testing && mixTask(current);
       const inPath = new Set(PATH.flatMap((stage) => stage.topics));
       const stages = PATH.map((stage, i) => ({
-        title: `<span class="adm-lib-key">שלב ${i + 1}</span>${esc(stage.title)}`,
+        // The progress map's dark stage sign (2026-12-16).
+        title: `<span class="stage-sign"><span class="stage-sign-n">שלב ${i + 1}</span>${esc(stage.title)}</span>`,
         topics: stage.topics.map((id) => TOPICS.find((tp) => tp.id === id)).filter(Boolean),
       }));
       const rest = TOPICS.filter((tp) => !inPath.has(tp.id));
@@ -2598,6 +2621,25 @@
         if (e.target.closest("[data-dlg-close]")) dialog.close();
       });
     });
+    // "תמונת פרופיל" (the user's ask, 2026-12-16): only the teacher makes the
+    // student's picture (avatar.js) — his face on his page, and in the
+    // map's car instead of the fox.
+    $("#admPhotoBtn")?.addEventListener("click", () =>
+      window.PleyiAvatar.open({
+        avatar: current.avatar || null,
+        title: "תמונת פרופיל",
+        photoLabel: "תמונה של התלמיד",
+        clearLabel: "בלי תמונה",
+        save: async (avatar) => {
+          const res = await api(`/api/admin/students/${id}/avatar`, { method: "POST", body: { avatar } });
+          current.avatar = res.avatar;
+        },
+        onDone: () => {
+          renderStudent();
+          showToast(current.avatar ? "התמונה נשמרה" : "התמונה הוסרה");
+        },
+      })
+    );
     bindLinkCard();
     if (PARENTS_ENABLED) bindParentCard();
     $$("[data-solved]").forEach((btn) =>

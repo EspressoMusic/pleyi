@@ -34,33 +34,40 @@
      onSend(topic, btn),             // the teacher's "שליחה כמשימה" (topics with lessons)
      testUrl(test, stage),           // the way into a stage's summary test (its stop)
      head: false,                    // no line on top (only the subject menu, with 2+ subjects)
+     avatar,                         // the student's own character (avatar.js) drives instead of the fox
+    rider,                          // his 3D rider's outfit (rider-3d.js; null = the default) rides instead of both
    }) → { destroy() } */
 
 (function () {
   // Each stage's land, in turn: its ground, its done squares (a stronger
   // shade, never yellow: the lesson tiles never are) and the drawings
   // scattered on it, each [kind, colour] (DECO).
+  // `sign`: the stage's wooden sign (stageHtml, the user's ask 2026-12-16):
+  // its wood, the colour of "שלב N" on it and its legs.
   const BIOMES = [
-    { land: "#a9df8c", tile: "#6fd36a", deco: [["pine", "#3f9e4f"], ["tree", "#5cb84f"], ["pine", "#2f8a45"], ["tuft", "#7cc865"]] },
-    { land: "#f7d58f", tile: "#ffa95c", deco: [["cactus", "#3f9e4f"], ["dune", "#ebbb66"], ["rock", "#d29f5f"], ["cactus", "#2f8a45"]] },
-    { land: "#7fd492", tile: "#35d0a0", deco: [["palm", "#2a8a44"], ["leaves", "#2f9a4c"], ["flower", "#ff5f7a"], ["leaves", "#237d40"]] },
-    { land: "#d3e9f8", tile: "#a8beff", deco: [["snowpine", "#3f8fa0"], ["snowman", "#7fa9c8"], ["flake", "#9cc7e3"], ["snowpine", "#347f90"]] },
-    { land: "#86cff5", tile: "#5aa9ff", deco: [["wave", "#5bb6e3"], ["boat", "#ff7a7a"], ["fish", "#ff9a3c"], ["wave", "#4aa8d8"]] },
-    { land: "#cdbcf2", tile: "#a98bff", deco: [["mountain", "#a48ddf"], ["mountain", "#8f76d2"], ["rock", "#b7a3ea"]] },
-    { land: "#f9c08a", tile: "#ff8461", deco: [["tree", "#ff8a3c"], ["tree", "#e0602e"], ["leaf", "#e8892f"], ["tree", "#eea52a"]] },
-    { land: "#cdeb8f", tile: "#ff95c0", deco: [["flower", "#ff6fa8"], ["flower", "#9b7cff"], ["tuft", "#86c45e"], ["flower", "#ff9a3c"]] },
+    { id: "forest", land: "#a9df8c", tile: "#6fd36a", sign: { wood: "#e2a868", ink: "#1d5a28", post: "#a0764c" }, deco: [["pine", "#3f9e4f"], ["tree", "#5cb84f"], ["pine", "#2f8a45"], ["tuft", "#7cc865"]] },
+    { id: "desert", land: "#f7d58f", tile: "#ffa95c", sign: { wood: "#c98448", ink: "#3d1200", post: "#8f6038" }, deco: [["cactus", "#3f9e4f"], ["dune", "#ebbb66"], ["rock", "#d29f5f"], ["cactus", "#2f8a45"]] },
+    { id: "jungle", land: "#7fd492", tile: "#35d0a0", sign: { wood: "#ead66e", ink: "#155c2f", post: "#8fae43" }, deco: [["palm", "#2a8a44"], ["leaves", "#2f9a4c"], ["flower", "#ff5f7a"], ["leaves", "#237d40"]] },
+    { id: "snow", land: "#d3e9f8", tile: "#a8beff", sign: { wood: "#d69c5c", ink: "#123f66", post: "#a0764c" }, deco: [["snowpine", "#3f8fa0"], ["snowman", "#7fa9c8"], ["flake", "#9cc7e3"], ["snowpine", "#347f90"]] },
+    { id: "sea", land: "#86cff5", tile: "#5aa9ff", sign: { wood: "#eddcba", ink: "#0b4f7c", post: "#8a7058" }, deco: [["wave", "#5bb6e3"], ["boat", "#ff7a7a"], ["fish", "#ff9a3c"], ["wave", "#4aa8d8"]] },
+    { id: "mountains", land: "#cdbcf2", tile: "#a98bff", sign: { wood: "#dca56a", ink: "#3b2580", post: "#a0764c" }, deco: [["mountain", "#a48ddf"], ["mountain", "#8f76d2"], ["rock", "#b7a3ea"]] },
+    { id: "autumn", land: "#f9c08a", tile: "#ff8461", sign: { wood: "#c4834c", ink: "#4a1400", post: "#8f6038" }, deco: [["tree", "#ff8a3c"], ["tree", "#e0602e"], ["leaf", "#e8892f"], ["tree", "#eea52a"]] },
+    { id: "flowers", land: "#cdeb8f", tile: "#ff95c0", sign: { wood: "#f2cb8c", ink: "#8c1048", post: "#a0764c" }, deco: [["flower", "#ff6fa8"], ["flower", "#9b7cff"], ["tuft", "#86c45e"], ["flower", "#ff9a3c"]] },
   ];
+  // The bonus islands' sign: treasure wood, rope round its ends.
+  const ISLE_SIGN = { wood: "#dca25e", ink: "#5e2a00", post: "#a0764c" };
   const NOW_TILE = "#00e5cc";
   // A topic not done yet: faded gray (the user's ask, 2026-12-09).
   const TODO_TILE = "#e3e7e8";
-  // The side stages: treasure islands — sand in a ring of water, their done
-  // squares gold-mint, a palm or two.
-  const ISLE_ZONE = "#f6e1ad";
+  // The side stages: treasure islands — gray stone in a ring of water
+  // (not yellow sand: too like stage 2's desert; not pink either — the
+  // user's ask 2026-12-16), their done squares gold-mint, a palm or two.
+  const ISLE_ZONE = "#cdd3d6";
   // Their water: deep at its edge, lighter toward the sand; its width.
   const ISLE_SEA = { deep: "#3ea7df", mid: "#6fcaf2", shallow: "#b4ecf8", rim: "#2a8fcf" };
   const seaWidth = (big) => (big ? 17 : 15);
   const ISLE_TILE = "#8fe3c8";
-  const ISLE_DECO = [["palm", "#2a8a44"], ["rock", "#dcc08a"]];
+  const ISLE_DECO = [["palm", "#2a8a44"], ["rock", "#9ea7ac"]];
 
   // The bonus islands (the user's ask, 2026-12-09: not a huge lot at once):
   // the side stages' topics, a few after every road stage (by its id) —
@@ -179,6 +186,95 @@
       dFill(MOUNT_SMALL, c) + dShade("M28 18 39 39H31L29 30z", 0.22) + dFill("M28 18 31.4 24.5 29.6 23.4 27.8 25 26 23.4 24.6 24.5z", "#fff") +
       dFill(MOUNT_BIG, c) + dShade("M15 8 30 39H19L16.5 29 17.5 20z", 0.2) + dFill("M15 8 20.5 19.4 18 17.8 15.3 20.2 12.5 17.8 9.85 19.4z", "#fff") + dShade("M15 8 20.5 19.4 18 17.8 16.6 19z", 0.08),
     leaf: (c) => dFill(LEAF, c) + dShade("M9.5 29.5 33 10C31 22 22 31 8 31z", 0.16) + `<path d="M10 29 30 12" stroke="#000" stroke-opacity=".22" stroke-width="1.4" stroke-linecap="round"/>`,
+  };
+
+  // The stage signs' dress, by land (the user's ask, 2026-12-16): wooden
+  // boards on two legs as the subject's, each in its land's style — drawn
+  // as the lands' drawings (flat, no ink, light and shade). Each a list of
+  // pieces: `cap` across the board's top, `tl` / `tr` on its top corners,
+  // `under` under its bottom between the legs, `foot` round the legs on the
+  // ground (a 140×24 box, the legs at x 36 and 104, the ground at y 21.5).
+  const art = (cls, vb, body, more = "") => `<svg class="pr-art ${cls}" viewBox="${vb}" aria-hidden="true" focusable="false"${more}>${body}</svg>`;
+  // A land's drawing (DECO, a 40-box standing on its bottom) at x, on the ground.
+  const put = (inner, cx, s, base = 21.5) =>
+    `<g transform="translate(${(cx - 20 * s).toFixed(1)} ${(base - 39 * s).toFixed(1)}) scale(${s})">${inner}</g>`;
+  const thin = ' vector-effect="non-scaling-stroke"';
+  // A drape along the board's top (stretched to its width): moss or snow.
+  const DRAPE = "M0 9Q0 2 7 2H93Q100 2 100 9V10Q97 10 96 12.5Q95 15 93 12.5Q91 10 78 10.5Q75 11 74 13Q73 15 71 13Q69 10.5 54 10.5Q50 10.5 49 12Q48 13.5 46.5 12Q45 10.5 28 10.5Q24 10.5 23 13Q22 15 20 13Q18 10.5 7 10.5Q2 10.5 0 10Z";
+  const MOSS = "M0 9Q0 2 8 2.5Q14 0 20 2.5Q27 0 34 2.5Q41 0 48 2.5Q55 0 62 2.5Q69 0 76 2.5Q83 0 90 2.5Q100 2 100 9V10.5Q97 10 95.5 12Q93.5 14 92 11.5Q88 10 82 11Q79 13.5 76 11Q67 10 58 11Q55 13.8 52 11Q44 10 36 11Q32 13.5 29 11Q20 10 13 11Q10 13 7.5 11Q3 10.5 0 10.5Z";
+  const STARFISH = "M13 1 15.9 9 24.4 9.3 17.8 14.6 20.1 22.7 13 18 5.9 22.7 8.2 14.6 1.6 9.3 10.1 9Z";
+  // A long leaf (pointed at both ends), 11 long, from (x, y) toward angle a.
+  const vineLeaf = (x, y, a, c) => `<path d="M0 0C3-3.4 8-3.4 11 0C8 3.4 3 3.4 0 0z" fill="${c}" transform="translate(${x} ${y}) rotate(${a})"/>`;
+  // A flower's head (DECO.flower's, without its stem) round (x, y).
+  const bloom = (x, y, s, c) =>
+    `<g transform="translate(${x} ${y}) scale(${s})">${PETALS.map(([px, py], i) => `<circle cx="${px - 20}" cy="${py - 13.5}" r="5.2" fill="${c}"/>` + (i === 2 || i === 3 ? `<circle cx="${px - 20}" cy="${py - 13.5}" r="5.2" fill="#000" opacity=".1"/>` : "")).join("")}<circle r="3.8" fill="#ffd23a"/><circle cx="1" cy="1" r="2.2" fill="#f5a623"/></g>`;
+  const SIGN_ART = {
+    // moss along its top, grass round its legs
+    forest: {
+      cap: art("is-cap", "0 0 100 14", `${dFill(MOSS, "#5cb84f")}<path d="M0 8.6Q50 11.5 100 8.6V10.5Q97 10 95.5 12Q93.5 14 92 11.5Q88 10 82 11Q79 13.5 76 11Q67 10 58 11Q55 13.8 52 11Q44 10 36 11Q32 13.5 29 11Q20 10 13 11Q10 13 7.5 11Q3 10.5 0 10.5Z" fill="#000" opacity=".16"/><path d="M9 4.6q4-1.6 8 0M39 4.6q4-1.6 8 0M69 4.6q4-1.6 8 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4" stroke-linecap="round"${thin}/>`, ' preserveAspectRatio="none"'),
+      foot: art("is-foot", "0 0 140 24", put(DECO.tuft("#5cb84f"), 30, 0.42) + put(DECO.tuft("#4aa84a"), 110, 0.38) + put(DECO.tuft("#7cc865"), 122, 0.3)),
+    },
+    // sun-dried wood, sand round its legs and a little cactus
+    desert: {
+      foot: art("is-foot", "0 0 140 24", `<path d="M14 22Q34 13 58 16.5Q72 12.5 88 16.5Q114 13 132 22Z" fill="#ebbb66"/><path d="M88 16.5Q114 13 132 22H104Q104 18 88 16.5Z" fill="#000" opacity=".1"/><path d="M40 18.4q6-2 12-.6M96 17.6q6-1.6 11 0" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/>` + put(DECO.cactus("#3f9e4f"), 10, 0.44)),
+    },
+    // bamboo poles, a vine with leaves over its corner, leaves by its legs
+    jungle: {
+      tr: art("is-tr is-vine", "0 0 48 44", `<path d="M2 7Q18 1 32 6Q44 11 42 26Q41 34 44 42" fill="none" stroke="#2a7a3c" stroke-width="2.4" stroke-linecap="round"/>${vineLeaf(8, 5, 160, "#3f9e4f")}${vineLeaf(20, 3, -20, "#2f8a45")}${vineLeaf(31, 6, 200, "#3f9e4f")}${vineLeaf(40, 13, 30, "#2f8a45")}${vineLeaf(42, 24, 150, "#3f9e4f")}${vineLeaf(42, 33, 40, "#2f8a45")}`),
+      foot: art("is-foot", "0 0 140 24", put(DECO.leaves("#2f9a4c"), 22, 0.4) + put(DECO.leaves("#237d40"), 118, 0.36)),
+    },
+    // snow on its top, icicles under it, snow round its legs
+    snow: {
+      cap: art("is-cap", "0 0 100 14", `<path d="${DRAPE}" fill="#b9d6ee" transform="translate(0 1.6)"/>${dFill(DRAPE, "#fff")}<path d="M8 4.4H40M60 4.4H70" fill="none" stroke="#d8ebf8" stroke-width="1.6" stroke-linecap="round"${thin}/>`, ' preserveAspectRatio="none"'),
+      under: art("is-under", "0 0 50 9", `<path d="M2 0h46l-2 1-2 6-2.5-6h-4l-1.4 4L34.6 1h-6l-2 7.5L24.6 1h-5l-1.5 4.5L16.6 1h-5l-2 6.5L7.6 1H4z" fill="#e6f3fc"/><path d="M26.6 8.5 28.6 1h-2.2zM9.6 7.5 11.6 1H9.4z" fill="#b9d6ee"/>`),
+      foot: art("is-foot", "0 0 140 24", `<path d="M21 22Q25 14.5 36 15Q47 14.5 51 22ZM89 22Q93 14.5 104 15Q115 14.5 119 22Z" fill="#b9d6ee" transform="translate(1.4 0)"/><path d="M21 22Q25 14.5 36 15Q47 14.5 51 22ZM89 22Q93 14.5 104 15Q115 14.5 119 22Z" fill="#fff"/>`),
+    },
+    // driftwood, rope round its ends (CSS), a starfish, its legs in the water
+    sea: {
+      tl: art("is-tl is-star", "0 0 26 24", `<path d="${STARFISH}" fill="#ff8a5c" stroke="#ff8a5c" stroke-width="2.4" stroke-linejoin="round"/><path d="M13 1 15.9 9 24.4 9.3 17.8 14.6 20.1 22.7 13 18Z" fill="#000" opacity=".14"/><circle cx="13" cy="7" r="1" fill="#fff" opacity=".7"/><circle cx="8" cy="11" r="1" fill="#fff" opacity=".7"/><circle cx="13" cy="13" r="1.3" fill="#fff" opacity=".7"/><circle cx="18" cy="11" r="1" fill="#fff" opacity=".7"/>`),
+      foot: art("is-foot", "0 0 140 24", `<ellipse cx="36" cy="20.5" rx="12" ry="2.6" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6"/><ellipse cx="104" cy="20.5" rx="12" ry="2.6" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6"/><path d="M56 19.5q5-2.6 10 0t10 0M4 21q4-2.2 8 0M126 20q4-2.2 8 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" stroke-linecap="round"/>`),
+    },
+    // a summit flag on its corner, rocks round its legs
+    mountains: {
+      tr: art("is-tr is-flag", "0 0 22 24", `<path d="M5 2.5v21.5" stroke="#7a5a3a" stroke-width="2" stroke-linecap="round"/><path d="M6 3.5 20 8 6 12.5z" fill="#ff5f5f"/><path d="M6 8H20L6 12.5z" fill="#000" opacity=".15"/><circle cx="5" cy="2.4" r="1.6" fill="#ffc93c"/>`),
+      foot: art("is-foot", "0 0 140 24", put(DECO.rock("#9c8fc4"), 32, 0.5) + put(DECO.rock("#b7a3ea"), 46, 0.32) + put(DECO.rock("#9c8fc4"), 108, 0.46)),
+    },
+    // fallen leaves on its corner and round its legs
+    autumn: {
+      tr: art("is-tr is-leaves", "0 0 34 26", `<g transform="translate(2 -3) scale(.62) rotate(10 20 20)">${DECO.leaf("#ff8a3c")}</g><g transform="translate(12 2) scale(.55) rotate(-40 20 20)">${DECO.leaf("#e0602e")}</g><g transform="translate(-2 6) scale(.45) rotate(70 20 20)">${DECO.leaf("#eea52a")}</g>`),
+      foot: art("is-foot", "0 0 140 24", `<g transform="translate(10 12) scale(.36) rotate(-15 20 20)">${DECO.leaf("#e0602e")}</g><g transform="translate(112 13) scale(.32) rotate(25 20 20)">${DECO.leaf("#eea52a")}</g><g transform="translate(58 14) scale(.28) rotate(60 20 20)">${DECO.leaf("#ff8a3c")}</g>`),
+    },
+    // flowers on its corners and by its legs
+    flowers: {
+      tl: art("is-tl is-blooms", "0 0 34 22", `${vineLeaf(14, 14, 200, "#4fae5c")}${vineLeaf(20, 14, -20, "#3f9a4c")}${bloom(9, 10, 0.8, "#ff6fa8")}${bloom(24, 9, 0.62, "#9b7cff")}`),
+      tr: art("is-tr is-blooms", "0 0 22 22", `${vineLeaf(10, 15, -25, "#4fae5c")}${bloom(11, 10, 0.72, "#ff9a3c")}`),
+      foot: art("is-foot", "0 0 140 24", put(DECO.flower("#ff6fa8"), 20, 0.42) + put(DECO.flower("#9b7cff"), 120, 0.38) + put(DECO.tuft("#86c45e"), 130, 0.28)),
+    },
+    // the bonus islands': rope round its ends (CSS), gold coins by its legs
+    isle: {
+      foot: art("is-foot", "0 0 140 24", `<ellipse cx="22" cy="21" rx="6" ry="2.2" fill="#000" opacity=".13"/><ellipse cx="22" cy="18.6" rx="5.2" ry="2.3" fill="#e0a800"/><ellipse cx="22" cy="17.2" rx="5.2" ry="2.3" fill="#ffc93c"/><ellipse cx="23.5" cy="14.8" rx="5.2" ry="2.3" fill="#e0a800"/><ellipse cx="23.5" cy="13.4" rx="5.2" ry="2.3" fill="#ffc93c"/><path d="M20 13q2-1.2 4.4-.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1"/><ellipse cx="117" cy="20.6" rx="5.2" ry="2.3" fill="#e0a800"/><ellipse cx="117" cy="19.2" rx="5.2" ry="2.3" fill="#ffc93c"/>`),
+    },
+  };
+  // A stage's sign: its board (the text and what's on it) on two legs, what's
+  // round them; its colours from `sign`.
+  function woodSign(cls, sign, dress, inner, style = "") {
+    const d = dress || {};
+    const pieces = (d.cap || "") + (d.tl || "") + (d.tr || "") + (d.under || "");
+    return `<div class="${cls}" style="${style}--pr-wood:${sign.wood};--pr-ink:${sign.ink};--pr-post:${sign.post}"><div class="pr-board">${inner}${pieces}</div><span class="pr-sign-legs is-low" aria-hidden="true"><i></i><i></i></span>${d.foot || ""}</div>`;
+  }
+
+  // A light motion on the map (the user's ask, 2026-12-16: things moving,
+  // but calm): trees and plants sway in the wind, the boat rocks, fish
+  // swim, waves roll, a flake turns, a leaf floats. Rocks, dunes,
+  // mountains, cacti and the snowman stay still.
+  const MOVES = {
+    pine: "sway", snowpine: "sway", tree: "sway", palm: "sway", leaves: "sway", tuft: "sway", flower: "sway",
+    boat: "rock", fish: "swim", wave: "roll", flake: "spin", leaf: "float",
+  };
+  // 0..1 from a place, the same each time.
+  const hash = (a, b) => {
+    const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+    return v - Math.floor(v);
   };
 
   // As the teacher's score pills (admin-students.js `level`).
@@ -365,9 +461,20 @@
       <path d="M25.9 -9H23.4V-12.2H25.9Z" fill="#e8483b" stroke-width=".8"/>
       ${CAR_WHEEL(16.3, -5.5)}${CAR_WHEEL(-16.8, -5.5)}
     </svg>`;
+  // The car on the map: the fox's, or — once the student designed one
+  // ("הדמות שלי", avatar.js; the user's ask, 2026-12-15) — his own
+  // character in the car he picked, in the same box.
+  function carArt(avatar) {
+    return avatar && window.PleyiAvatar ? window.PleyiAvatar.carSvg(avatar, { cls: "pr-car-svg", smoke: true }) : CAR;
+  }
   // Its size (the viewBox's), and its near wheels' bottom in parts of its height.
   const CAR_RATIO = 52 / 73;
   const CAR_BOTTOM = 51 / 52;
+  // The student's own 3D rider on his motorbike (rider-3d.js, "הדמות
+  // שלי" in the personal area) rides the road in place of the fox's car
+  // (the user's ask, 2026-12-16): his still picture (PleyiRider.still),
+  // its wheels on the box's bottom. The box's height in parts of its width.
+  const RIDER_RATIO = 0.95;
 
   // A small seeded random, so the lands' drawings stay put on every draw.
   function seeded(seed) {
@@ -557,7 +664,9 @@
   function signHtml(opts, look) {
     const board = subjectHtml(opts);
     const legs = (cls = "") => `<span class="pr-sign-legs${cls}" aria-hidden="true"><i></i><i></i></span>`;
-    return `<div class="pr-sign">${board ? board + legs(" is-mid") : ""}${lookHtml(look)}${legs()}</div>`;
+    const plank = lookHtml(look);
+    if (!plank) return board ? `<div class="pr-sign">${board}${legs()}</div>` : "";
+    return `<div class="pr-sign">${board ? board + legs(" is-mid") : ""}${plank}${legs()}</div>`;
   }
 
   // The map's look (the user's ask, 2026-12-09): drawn (lands, drawings,
@@ -565,7 +674,11 @@
   // road a plain line, a pale band per stage, no drawings). Kept on the
   // device, the same for the student's page and the teacher's file.
   const LOOK_KEY = "pleyi-map-look";
+  // The look picker is hidden for now (the user's ask, 2026-12-15): every
+  // map is drawn. true brings the "מצוירת" / "פשוטה" plank back.
+  const LOOK_PICKER = false;
   function savedLook() {
+    if (!LOOK_PICKER) return "drawn";
     try {
       return localStorage.getItem(LOOK_KEY) === "simple" ? "simple" : "drawn";
     } catch {
@@ -580,6 +693,7 @@
     }
   }
   function lookHtml(look) {
+    if (!LOOK_PICKER) return "";
     const btn = (id, text) => `<button type="button" class="pr-look-btn" data-look="${id}" aria-pressed="${look === id}">${text}</button>`;
     return `<div class="pr-look" role="group" aria-label="סגנון המפה">${btn("drawn", "מצוירת")}${btn("simple", "פשוטה")}</div>`;
   }
@@ -627,12 +741,14 @@
       </button>`;
   }
 
-  // A stage's name on a dark road sign, as the road-safety site's stage
-  // titles: "שלב N" and its name, a check once every topic in it is done.
+  // A stage's name on a wooden sign as the subject's, dressed for its land
+  // (the user's ask, 2026-12-16; it was a dark road sign): "שלב N" and its
+  // name, a check once every topic in it is done.
   function stageHtml(g, top = 0, side = 38) {
-    return `<div class="pr-stage is-${g.kind}" style="top:${top}px;right:${side}px;max-width:calc(100% - ${2 * side}px)"><span class="pr-stage-n">שלב ${g.num}</span><span class="pr-stage-t">${esc(g.stage.title)}</span>${
+    const inner = `<span class="pr-stage-n">שלב ${g.num}</span><span class="pr-stage-t">${esc(g.stage.title)}</span>${
       g.kind === "done" ? `<span class="pr-stage-ok">${CHECK}</span>` : ""
-    }</div>`;
+    }`;
+    return woodSign(`pr-stage is-${g.kind} is-${g.biome.id}`, g.biome.sign, SIGN_ART[g.biome.id], inner, `top:${top}px;right:${side}px;max-width:calc(100% - ${2 * side}px);`);
   }
 
   // A side topic's name, without the stage's word in front; a reading theme
@@ -642,10 +758,10 @@
     return t.mini ? name : name.replace(/^[^:]+:\s+/, "");
   }
 
-  // An island's sign, as a stage's: "בונוס" in yellow and its name (its
-  // chest is beside it).
+  // An island's sign, as a stage's: wooden, rope round its ends, "בונוס"
+  // and its name (its chest is beside it).
   function isleHeadHtml(g, style = "") {
-    return `<div class="pr-isle-head" style="${style}"><span class="pr-isle-t"><span class="pr-isle-n">בונוס</span>${esc(g.stage.title)}</span></div>`;
+    return `<div class="pr-isle-head" style="${style}">${woodSign("pr-isle-t", ISLE_SIGN, SIGN_ART.isle, `<span class="pr-isle-n">בונוס</span><span>${esc(g.stage.title)}</span>`)}</div>`;
   }
 
   // A treasure chest on every side island: not a must, but treasure. Drawn
@@ -867,8 +983,22 @@
     };
     const fits = (edge, x, y, s) => !edge || (inLand(edge, x, y) && inLand(edge, x + s, y) && inLand(edge, x, y + s) && inLand(edge, x + s, y + s));
     let art = "";
+    let moving = "";
+    const put = (area, rnd, dx, dy, size) => {
+      set(1)(dx - 3, dy - 3, dx + size + 3, dy + size + 3);
+      const [kind, color] = area.kinds[Math.floor(rnd() * area.kinds.length)];
+      // About half of the drawings that can move do, each at its own
+      // moment (from its place, so the seeded layout stays as it was).
+      const h = hash(dx, dy);
+      if (MOVES[kind] && h < 0.5) {
+        moving += `<span class="pr-deco is-${MOVES[kind]}" style="left:${dx.toFixed(1)}px;top:${dy.toFixed(1)}px;width:${size}px;height:${size}px;--dl:-${(hash(dy, dx) * 6).toFixed(2)}s"><svg viewBox="0 0 40 40">${DECO[kind](color)}</svg></span>`;
+      } else {
+        art += `<g transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)}) scale(${(size / 40).toFixed(3)})">${DECO[kind](color)}</g>`;
+      }
+    };
     areas.forEach((area) => {
       const rnd = seeded(area.seed);
+      const placed = [];
       for (let y = area.y0; y + D * 0.5 <= area.y1; y += S) {
         for (let x = area.x0; x + D * 0.5 <= area.x1; x += S) {
           if (rnd() < 0.3) continue;
@@ -877,16 +1007,39 @@
             const dx = x + rnd() * Math.max(0, S - size);
             const dy = y + rnd() * Math.max(0, S - size);
             if (!fits(area.edge, dx, dy, size) || !isFree(dx - 3, dy - 3, dx + size + 3, dy + size + 3)) continue;
-            set(1)(dx - 3, dy - 3, dx + size + 3, dy + size + 3);
-            const [kind, color] = area.kinds[Math.floor(rnd() * area.kinds.length)];
-            art += `<g transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)}) scale(${(size / 40).toFixed(3)})">${DECO[kind](color)}</g>`;
+            put(area, rnd, dx, dy, size);
+            placed.push([dx + size / 2, dy + size / 2]);
+            break;
+          }
+        }
+      }
+      // Then the pockets the grid missed (the user's ask, 2026-12-15: parts
+      // of the map had too few drawings): a fine scan, one drawing in every
+      // free pocket with no drawing near it, so the density stays as is.
+      // Each try starts at a grid cell's edge (+3, the room kept around a
+      // drawing), so a pocket just big enough is not missed by a few px.
+      const NEAR = S * 0.95;
+      const MIN = D * SMALLER[SMALLER.length - 1];
+      const from = (v) => Math.floor(v / C) * C + 3;
+      for (let y = from(area.y0); y + MIN <= area.y1; y += C) {
+        for (let x = from(area.x0); x + MIN <= area.x1; x += C) {
+          for (const k of [0.9, ...SMALLER]) {
+            const size = Math.round(D * k);
+            const cx = x + size / 2;
+            const cy = y + size / 2;
+            if (placed.some(([px, py]) => Math.hypot(px - cx, py - cy) < NEAR)) break;
+            if (!fits(area.edge, x, y, size) || !isFree(x - 3, y - 3, x + size + 3, y + size + 3)) continue;
+            put(area, rnd, x, y, size);
+            placed.push([cx, cy]);
             break;
           }
         }
       }
     });
     // The islands' water under the lands (an svg each, before the lands' one).
-    return `${sea}<svg class="pr-land" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${ground}${art}</svg>`;
+    // The moving ones: html boxes over the lands (a transform there costs no
+    // repaint of the whole map), under the road.
+    return `${sea}<svg class="pr-land" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${ground}${art}</svg>${moving}`;
   }
 
   // A colour `k` of the way to white.
@@ -904,7 +1057,7 @@
       .map((sh) => {
         const attrs = `x="${sh.x0}" y="${sh.y0}" width="${sh.x1 - sh.x0}" height="${sh.y1 - sh.y0}" rx="${R}"`;
         return sh.water
-          ? `<rect ${attrs} fill="${paler(sh.fill, 0.45)}" stroke="#b08a3e" stroke-width="2.5" stroke-dasharray="9 7"/>`
+          ? `<rect ${attrs} fill="${paler(sh.fill, 0.45)}" stroke="#97a1a6" stroke-width="2.5" stroke-dasharray="9 7"/>`
           : `<rect ${attrs} fill="${paler(sh.fill, 0.55)}"/>`;
       })
       .join("");
@@ -987,6 +1140,32 @@
     const mapEl = root.querySelector(".pr-map");
     const pop = root.querySelector(".pr-pop");
 
+    // The rider in place of the car: `rider` given (null = the outfit
+    // everyone starts with) and the 3D files on the page. If he can't be
+    // drawn (no WebGL), the car comes back.
+    const R = window.PleyiRider;
+    let riderOk = opts.rider !== undefined && !!R?.still && !!window.PleyiModel;
+    // An uploaded character picked in "הדמות שלי" (the rider's `pick`, a
+    // student-level.js LEVELS row) rides as his still picture (2026-12-16).
+    const pickedLv = opts.rider?.pick ? window.PleyiLevel?.LEVELS.find((lv) => lv.id === opts.rider.pick && lv.art) : null;
+    let riderPic = !riderOk ? null : pickedLv ? { src: pickedLv.art } : R.stillNow(opts.rider);
+    let riderJob = null;
+    function loadRider() {
+      if (riderJob || pickedLv) return;
+      riderJob = R.still(opts.rider).then(
+        (pic) => {
+          riderPic = pic;
+          const img = mapEl?.querySelector(".pr-rider-img");
+          if (img) img.src = pic.src;
+        },
+        () => {
+          riderOk = false;
+          state.w = 0;
+          draw();
+        }
+      );
+    }
+
     function draw() {
       if (!mapEl) return;
       const W = Math.round(mapEl.clientWidth);
@@ -1029,10 +1208,12 @@
       const DOT = big ? 50 : 33; // half a square
       // The fox drives on the road in a slot of its own, just before the
       // square the student is on.
-      const CAR_W = big ? 104 : 72;
-      const CAR_H = Math.round(CAR_W * CAR_RATIO);
+      const rider = riderOk && !simple;
+      const CAR_W = rider ? (big ? 100 : 70) : big ? 104 : 72;
+      const CAR_H = Math.round(CAR_W * (rider ? RIDER_RATIO : CAR_RATIO));
+      const CAR_FOOT = rider ? 1 : CAR_BOTTOM; // its wheels' bottom, in parts of its height
       const CAR_FEET = Math.round(RW * 0.3); // its wheels, under the road's middle line
-      const CAR_RISE = CAR_H * CAR_BOTTOM - CAR_FEET; // the fox's ears, over the road's line
+      const CAR_RISE = CAR_H * CAR_FOOT - CAR_FEET; // the fox's ears, over the road's line
       const NOW = DOT;
       const CW = big ? 200 : 148; // a stage's stop
       const CH = big ? 86 : 64;
@@ -1378,9 +1559,14 @@
       if (foxAt) {
         // On the road, its wheels just under the line; facing the square.
         const left = foxAt.x - CAR_W / 2;
-        const top = foxAt.cy + CAR_FEET - CAR_H * CAR_BOTTOM;
-        // A tap: the fox says something (carSay).
-        html += `<button type="button" class="pr-car${foxAt.dir > 0 ? " is-flip" : ""}" style="left:${Math.round(left)}px;top:${Math.round(top)}px;width:${CAR_W}px" aria-label="השועל במכונית">${CAR}</button>`;
+        const top = foxAt.cy + CAR_FEET - CAR_H * CAR_FOOT;
+        // A tap: the fox (or the rider) says something (carSay).
+        const art = rider
+          ? `<span class="pr-rider"><img class="pr-rider-img" alt="" decoding="async"${riderPic ? ` src="${esc(riderPic.src)}"` : ""}></span>`
+          : carArt(opts.avatar);
+        const label = rider ? "הדמות על האופנוע" : opts.avatar ? "הדמות שלי במכונית" : "השועל במכונית";
+        const size = rider ? `width:${CAR_W}px;height:${CAR_H}px` : `width:${CAR_W}px`;
+        html += `<button type="button" class="pr-car${rider ? " is-rider" : ""}${foxAt.dir > 0 ? " is-flip" : ""}" style="left:${Math.round(left)}px;top:${Math.round(top)}px;${size}" aria-label="${label}">${art}</button>`;
       }
       // The islands aren't a must: the goal counts the road's topics. No
       // count on it (the user's ask, 2026-12-09): a tap tells what's left.
@@ -1391,6 +1577,7 @@
           <span class="pr-goal-title">היעד הסופי</span>
         </button>`;
       mapEl.innerHTML = html;
+      if (foxAt && rider && !riderPic) loadRider();
       const goalBottom = goalTop + mapEl.querySelector(".pr-goal").offsetHeight;
       if (!lastIsle) tail.bottom = goalBottom + (big ? 22 : 16);
       const H = Math.max(goalBottom, tail.bottom) + 12;
@@ -1401,7 +1588,7 @@
       // not over anything on the map, nor the road.
       const box = mapEl.getBoundingClientRect();
       // The "now" square's ring spreads ~15px past it: more room there.
-      const blocks = [...mapEl.querySelectorAll(".pr-dot, .pr-dot-num, .pr-check, .pr-stage, .pr-sign, .pr-goal, .pr-car, .pr-isle-top")].map((el) => {
+      const blocks = [...mapEl.querySelectorAll(".pr-dot, .pr-dot-num, .pr-check, .pr-stage, .pr-sign, .pr-goal, .pr-car, .pr-isle-head, .pr-chest, .pr-art")].map((el) => {
         const r = el.getBoundingClientRect();
         const m = el.matches(".pr-dot.is-now") ? 18 : 6;
         return [r.left - box.left - m, r.top - box.top - m, r.right - box.left + m, r.bottom - box.top + m];
@@ -1776,5 +1963,5 @@
   }
 
   // DECO: the lands' drawings, also on the student's stickers (cheer-art.js).
-  window.ProgressRoad = { mount, nextTopic, titleParts, DECO };
+  window.ProgressRoad = { mount, nextTopic, titleParts, DECO, carArt };
 })();

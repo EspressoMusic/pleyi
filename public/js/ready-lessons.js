@@ -4950,12 +4950,10 @@
   }
 
   // The card's "i" turns the card over: its back says what the lesson is
-  // about (the lesson's summary). A tap on the back turns it over again; the
-  // back's "עוד" opens the dialog with saving, sharing and copying.
+  // about (the lesson's summary). A tap on the back turns it over again.
+  // No "..." button on the back (user's request, 2026-12-14).
   const CARD_FLIP_BACK_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
-  const CARD_MORE_SVG =
-    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/></svg>';
   const SUMMARY_FIT_MIN = 0.72;
   const SUMMARY_FIT_STEP = 0.04;
   let flippedLessonCard = null;
@@ -4966,20 +4964,12 @@
     back.inert = true;
     back.setAttribute("aria-hidden", "true");
     const num = $(".svc-lesson-preview .svc-lesson-num", card);
-    // "עוד" opens the lesson's dialog; a page without it (the English
-    // mini site's library, flipCard) has no "עוד", nor a card that isn't a
-    // catalog lesson (the reading lesson).
     back.innerHTML = `${num ? `<span class="svc-lesson-num" aria-hidden="true">${num.textContent}</span>` : ""}
       <button type="button" class="svc-lesson-flip-back">${CARD_FLIP_BACK_SVG}</button>
-      ${$("#lessonInfoModal") && card.dataset.lesson ? `<button type="button" class="svc-lesson-more">${CARD_MORE_SVG}</button>` : ""}
       <div class="svc-lesson-summary"><p class="svc-lesson-summary-text"></p></div>`;
     back.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      if (e.target.closest(".svc-lesson-more")) {
-        openLessonInfoModal(card.dataset.lesson);
-        return;
-      }
       flipLessonCard(card, false);
     });
     card.appendChild(back);
@@ -5027,7 +5017,6 @@
     if (toBack) {
       const lesson = localizeLesson(LESSON_CATALOG[card.dataset.lesson]);
       $(".svc-lesson-flip-back", back)?.setAttribute("aria-label", en ? "Turn the card back" : "חזרה לכרטיס");
-      $(".svc-lesson-more", back)?.setAttribute("aria-label", en ? "More: save and share" : "עוד: שמירה ושיתוף");
       // A card that isn't a lesson of the catalog (the reading lesson) brings
       // its own summary.
       fitLessonCardSummary(back, lesson?.summary || card.dataset.summary || "");

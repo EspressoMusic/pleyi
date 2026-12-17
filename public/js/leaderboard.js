@@ -4,12 +4,15 @@
    leader gets confetti and a colorful name.
 
    Leaderboard.boardHtml(rows, { period, limit })
-     rows: [{ name, total, week, isMe, stats }]; period: "week" | "total";
+     rows: [{ name, total, week, day, isMe, stats }]; period: "day" | "week" | "total";
      limit: show only the top `limit` (and the student's own row below them).
      stats ({ finished, rounds, practiceSec, games }) open under the row when
      the name is clicked.
-   Leaderboard.bind(box, rows, opts) — renders the board with week / all-time
-     tabs into `box`, and switches between them.
+   Leaderboard.bind(box, rows, opts) — renders the board with day / week / all-time
+     tabs into `box`, and switches between them. `opts.onMe`: a tap on the
+     student's own row calls it (the student page opens their details);
+     `opts.onRow(row)`: a tap on a classmate's row (their window, with a
+     duel invite — student-portal.js).
    Leaderboard.open({ top }) — the linked student's full board in a dialog,
    with the page's `top` html over it.
    Leaderboard.rulesHtml() — how points are earned. */
@@ -20,14 +23,16 @@ window.Leaderboard = (() => {
   const STR = {
     he: {
       title: "טבלת השיאים",
+      day: "היום",
       week: "השבוע",
       total: "כל הזמנים",
       periods: "תקופה",
-      points: (n) => `${n.toLocaleString("he-IL")} נק׳`,
+      points: (n) => n.toLocaleString("he-IL"),
       pointsFull: (n) => (n === 1 ? "נקודה אחת" : `${n.toLocaleString("he-IL")} נקודות`),
       rank: (n) => `מקום ${n}`,
       empty: "עוד אין נקודות. כל תשובה נכונה מקדמת אתכם בטבלה!",
       weekEmpty: "השבוע עוד אין נקודות — מי יהיה הראשון?",
+      dayEmpty: "היום עוד אין נקודות — מי יהיה הראשון?",
       rulesTitle: "איך צוברים נקודות?",
       rules: [
         "כל תשובה נכונה: 10 נקודות ברמה 1, 15 ברמה 2 ו-20 ברמה 3 (בקטעי קריאה ברמה 4: 25).",
@@ -35,12 +40,14 @@ window.Leaderboard = (() => {
         "סבב בלי אף טעות: עוד 20 נקודות בונוס.",
         "גם משחקים נותנים נקודות — לפי התשובות הנכונות והכוכבים.",
         "תרגול הטעויות (גם בחזרה האישית) שווה חצי מהנקודות.",
-        "הנקודות של השבוע מתחילות מאפס בכל יום ראשון.",
+        "הנקודות של היום מתחילות מאפס בכל חצות, ושל השבוע בכל יום ראשון.",
       ],
       close: "סגירה",
       loading: "טוען את הטבלה…",
       error: "לא הצלחנו לטעון את הטבלה. בדקו את החיבור ונסו שוב.",
       showDetails: "לחצו לפירוט",
+      meOpen: (name) => `${name} — הפירוט שלי`,
+      mateOpen: (name) => `${name} — הפרטים וההישגים`,
       statsSince: "סך הכול מאז ההתחלה",
       statFinished: "תרגילים שפתר",
       statRounds: "סבבי תרגול",
@@ -60,14 +67,16 @@ window.Leaderboard = (() => {
     },
     en: {
       title: "Leaderboard",
+      day: "Today",
       week: "This week",
       total: "All time",
       periods: "Period",
-      points: (n) => `${n.toLocaleString("en-US")} pts`,
+      points: (n) => n.toLocaleString("en-US"),
       pointsFull: (n) => (n === 1 ? "1 point" : `${n.toLocaleString("en-US")} points`),
       rank: (n) => `Rank ${n}`,
       empty: "No points yet. Every right answer moves you up!",
       weekEmpty: "No points this week yet — who will be first?",
+      dayEmpty: "No points today yet — who will be first?",
       rulesTitle: "How do I earn points?",
       rules: [
         "Every right answer: 10 points on level 1, 15 on level 2 and 20 on level 3 (level 4 reading passages: 25).",
@@ -75,12 +84,14 @@ window.Leaderboard = (() => {
         "A round without a single mistake: a 20-point bonus.",
         "Games earn points too — for right answers and stars.",
         "Practicing your mistakes (in your review too) earns half the points.",
-        "This week's points start from zero every Sunday.",
+        "Today's points start from zero every midnight, and this week's every Sunday.",
       ],
       close: "Close",
       loading: "Loading the leaderboard…",
       error: "We couldn't load the leaderboard. Check your connection and try again.",
       showDetails: "Click for details",
+      meOpen: (name) => `${name} — my details`,
+      mateOpen: (name) => `${name} — details and achievements`,
       statsSince: "All-time totals",
       statFinished: "Exercises finished",
       statRounds: "Practice rounds",
@@ -123,7 +134,8 @@ window.Leaderboard = (() => {
 
   function savedPeriod() {
     try {
-      return localStorage.getItem(PERIOD_KEY) === "total" ? "total" : "week";
+      const saved = localStorage.getItem(PERIOD_KEY);
+      return saved === "total" || saved === "day" ? saved : "week";
     } catch {
       return "week";
     }
@@ -139,9 +151,10 @@ window.Leaderboard = (() => {
 
   // Highest first; equal points share a rank (1, 1, 3). `tone`: the
   // sticker's colour, by the row's place in the list the server sends (the
-  // all-time order), so a student keeps one colour on both tabs.
+  // all-time order), so a student keeps one colour on every tab.
+  // `at`: the row's place in `rows`, for a tap on it.
   function ranked(rows, period) {
-    const sorted = rows.map((row, i) => ({ ...row, tone: (i % 6) + 1 })).sort((a, b) => b[period] - a[period] || String(a.name).localeCompare(String(b.name), "he"));
+    const sorted = rows.map((row, i) => ({ day: 0, ...row, tone: (i % 6) + 1, at: i })).sort((a, b) => b[period] - a[period] || String(a.name).localeCompare(String(b.name), "he"));
     return sorted.map((row) => ({ ...row, points: row[period], rank: 1 + sorted.filter((r) => r[period] > row[period]).length }));
   }
 
@@ -168,7 +181,25 @@ window.Leaderboard = (() => {
       .join("");
   }
 
-  function rowHtml(row) {
+  // `opens`: { me, mate } — the student's own row opens their details
+  // (opts.onMe), a classmate's row their window (opts.onRow): a button laid
+  // over the whole row.
+  // The profile picture by the name (the user's ask, 2026-12-16): the ready
+  // picture the student picked (profile-pics.js), else the character the
+  // teacher made (avatar.js, when the page has it), else none.
+  const BOARD_PICS = false;
+  function picArt(row) {
+    // The sticker the student picked (profile-pics.js draws it, when the page has it).
+    if (row.pic && window.PleyiPics?.has(row.pic)) return window.PleyiPics.svg(row.pic);
+    if (row.avatar && window.PleyiAvatar) return window.PleyiAvatar.headSvg(row.avatar);
+    return "";
+  }
+
+  // `pics`: some row has a picture — every row keeps room for one, so the
+  // names stay in line.
+  function rowHtml(row, opens = {}, pics = false) {
+    const art = pics ? picArt(row) : "";
+    const pic = pics ? `<span class="lb-pic${art ? "" : " is-empty"}" aria-hidden="true">${art}</span>` : "";
     const medal = row.points > 0 && row.rank <= 3 ? ` is-rank-${row.rank}` : "";
     const leader = row.points > 0 && row.rank === 1;
     const name = leader ? `<span class="lb-name-rainbow">${rainbowHtml(row.name)}</span>` : esc(row.name);
@@ -179,19 +210,26 @@ window.Leaderboard = (() => {
       <li class="lb-row${row.isMe ? " is-me" : ""}${medal}" data-tone="${row.tone || 1}">
         ${leader ? confettiHtml() : ""}
         <span class="lb-rank" aria-label="${esc(t("rank", row.rank))}">${row.rank}</span>
+        ${pic}
         <span class="lb-name">${name}</span>
         <span class="lb-points" aria-label="${esc(t("pointsFull", row.points))}">${esc(t("points", row.points))}</span>
+        ${(row.isMe ? opens.me : opens.mate) ? `<button type="button" class="lb-row-open" data-at="${row.at}" aria-label="${esc(t(row.isMe ? "meOpen" : "mateOpen", row.name))}"></button>` : ""}
       </li>`;
   }
 
-  function boardHtml(rows, { period = "week", limit = 0 } = {}) {
+  function boardHtml(rows, { period = "week", limit = 0, onMe = null, onRow = null } = {}) {
     const list = ranked(rows, period);
+    const opens = { me: !!onMe, mate: !!onRow };
+    // Profile pictures off on the board (the user's ask, 2026-12-16):
+    // flip BOARD_PICS to bring them back.
+    const pics = BOARD_PICS && list.some((r) => picArt(r));
+    const row = (r) => rowHtml(r, opens, pics);
     const scored = list.filter((row) => row.points > 0);
     if (!scored.length) {
       const me = list.find((row) => row.isMe);
       return `
-        <p class="lb-empty">${esc(t(period === "week" ? "weekEmpty" : "empty"))}</p>
-        ${me ? `<ol class="lb-list">${rowHtml(me)}</ol>` : ""}`;
+        <p class="lb-empty">${esc(t(period === "week" ? "weekEmpty" : period === "day" ? "dayEmpty" : "empty"))}</p>
+        ${me ? `<ol class="lb-list">${row(me)}</ol>` : ""}`;
     }
     // A short board shows the top of the class, plus the student's own row
     // when they are further down.
@@ -200,15 +238,15 @@ window.Leaderboard = (() => {
     const meBelow = limit && me && !shown.includes(me);
     return `
       <ol class="lb-list">
-        ${shown.map(rowHtml).join("")}
-        ${meBelow ? `<li class="lb-gap" aria-hidden="true">…</li>${rowHtml(me)}` : ""}
+        ${shown.map(row).join("")}
+        ${meBelow ? `<li class="lb-gap" aria-hidden="true">…</li>${row(me)}` : ""}
       </ol>`;
   }
 
   function tabsHtml(period) {
     return `
       <div class="lb-tabs" role="tablist" aria-label="${esc(t("periods"))}">
-        ${["week", "total"]
+        ${["day", "week", "total"]
           .map((p) => `<button type="button" class="lb-tab" role="tab" data-period="${p}" aria-selected="${p === period}">${esc(t(p))}</button>`)
           .join("")}
       </div>`;
@@ -222,7 +260,7 @@ window.Leaderboard = (() => {
       </details>`;
   }
 
-  // The board with its week / all-time tabs, inside `box`. `opts.onDraw`
+  // The board with its day / week / all-time tabs, inside `box`. `opts.onDraw`
   // runs after every draw (the first one and each tab switch).
   function bind(box, rows, opts = {}) {
     let period = opts.period || savedPeriod();
@@ -235,6 +273,14 @@ window.Leaderboard = (() => {
           savePeriod(period);
           draw();
           box.querySelector(`.lb-tab[data-period="${period}"]`)?.focus({ preventScroll: true });
+        })
+      );
+      box.querySelectorAll(".lb-row-open").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const row = rows[Number(btn.dataset.at)];
+          if (!row) return;
+          if (row.isMe) opts.onMe?.();
+          else opts.onRow?.(row);
         })
       );
       opts.onDraw?.(box);

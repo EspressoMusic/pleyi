@@ -1,0 +1,130 @@
+/* A duel invite (public/js/duel-invite.js, 2026-12-16): a small centered
+   window on the invited student's pages — a red "VS" sticker, who invites
+   him and to which topic, "בואו נשחק!" and "לא עכשיו". */
+
+.dinv {
+  width: min(90vw, 380px);
+  padding: 0;
+  border: 3px solid var(--ink, #000);
+  border-radius: 24px;
+  background: #d6ebff;
+  box-shadow: 6px 8px 0 0 var(--ink, #000);
+  color: #000;
+  overflow: visible;
+}
+
+.dinv::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.dinv[open] {
+  animation: dinv-in 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+@keyframes dinv-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+
+.dinv-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 20px 22px;
+  text-align: center;
+}
+
+.dinv-vs {
+  display: inline-grid;
+  place-items: center;
+  margin-top: -50px;
+  padding: 4px 16px 6px;
+  border: 3px solid var(--ink, #000);
+  border-radius: 14px;
+  background: #ff5a4d;
+  color: #fff;
+  font-family: var(--title-font, "Fredoka"), var(--font-sans), system-ui, sans-serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+  box-shadow: 3px 4px 0 0 var(--ink, #000);
+  rotate: -6deg;
+}
+
+.dinv-title {
+  margin: 4px 0 0;
+  font-size: clamp(1.4rem, 6vw, 1.7rem);
+  font-weight: 900;
+  line-height: 1.35;
+  color: #000;
+}
+
+.dinv-key {
+  padding: 0 0.18em;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--memteal, #00e5cc) 45%, #fff);
+}
+
+.dinv-text {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.dinv-topic {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.dinv-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.dinv-yes,
+.dinv-no {
+  padding: 10px 22px;
+  border: 3px solid var(--ink, #000);
+  border-radius: 16px;
+  color: #000;
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 900;
+  box-shadow: 3px 4px 0 0 var(--ink, #000);
+  cursor: pointer;
+  transition: scale 0.15s ease;
+}
+
+.dinv-yes {
+  background: #ffd23f;
+}
+
+.dinv-no {
+  background: #e0fbf8;
+  font-size: 1.05rem;
+}
+
+.dinv-yes:hover,
+.dinv-no:hover {
+  scale: 1.05;
+}
+
+.dinv-yes:focus-visible,
+.dinv-no:focus-visible {
+  outline: 3px dashed var(--ink, #000);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dinv[open] {
+    animation: none;
+  }
+}

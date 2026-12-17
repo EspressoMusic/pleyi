@@ -3103,6 +3103,7 @@ window.ENGLISH_DICT = {
   "hula": "החולה",
   "hula valley": "עמק החולה",
   "human": "אדם, בן אדם; אנושי",
+  "he'll": "הוא (he will – בעתיד)",
   "i'll": "אני (I will – בעתיד)",
   "imagine": "לדמיין",
   "impossible": "בלתי אפשרי",

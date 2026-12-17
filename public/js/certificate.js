@@ -93,12 +93,12 @@
     ctx.closePath();
   }
 
-  // A yellow medal with two teal ribbons.
+  // A yellow medal with two teal ribbons, drawn like the student bar's
+  // pictures (the user's ask, 2026-12-16): no ink outline, flat colour, the
+  // right half a little darker, a light touch on the left and a soft
+  // shadow under it.
   function medal(ctx, cx, cy, r) {
-    ctx.lineJoin = "round";
-    ctx.lineWidth = 9;
-    ctx.strokeStyle = INK;
-    [-1, 1].forEach((side) => {
+    const ribbon = (side) => {
       const x = cx + side * r * 0.45;
       ctx.beginPath();
       ctx.moveTo(x - r * 0.32, cy);
@@ -107,22 +107,59 @@
       ctx.lineTo(x + side * r * 0.35, cy + r * 1.45);
       ctx.lineTo(x + side * r * 0.35 - r * 0.3, cy + r * 1.75);
       ctx.closePath();
+    };
+    const disc = (radius) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    };
+    // The right half, darker: what `paths` draws, clipped to x >= cx.
+    const shadeRight = (paths) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(cx, cy - r * 1.2, r * 2, r * 3.2);
+      ctx.clip();
+      ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
+      paths();
+      ctx.restore();
+    };
+
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + r * 1.9, r * 0.95, r * 0.13, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.13)";
+    ctx.fill();
+
+    [-1, 1].forEach((side) => {
+      ribbon(side);
       ctx.fillStyle = TEAL;
       ctx.fill();
-      ctx.stroke();
     });
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    shadeRight(() =>
+      [-1, 1].forEach((side) => {
+        ribbon(side);
+        ctx.fill();
+      })
+    );
+
+    disc(r);
     ctx.fillStyle = YELLOW;
     ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(cx, cy, r * 0.74, 0, Math.PI * 2);
-    ctx.lineWidth = 5;
-    ctx.stroke();
-    star(ctx, cx, cy, r * 0.48, r * 0.2);
-    ctx.fillStyle = INK;
+    disc(r * 0.74);
+    ctx.fillStyle = "#ffc21a";
     ctx.fill();
+    star(ctx, cx, cy, r * 0.48, r * 0.2);
+    ctx.fillStyle = "#ff8f1c";
+    ctx.fill();
+    shadeRight(() => {
+      disc(r);
+      ctx.fill();
+    });
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.87, Math.PI * 1.05, Math.PI * 1.38);
+    ctx.lineCap = "round";
+    ctx.lineWidth = r * 0.08;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";
+    ctx.stroke();
   }
 
   async function draw({ name, line: forLine, stage, stageEn, date, kicker: title, sign }) {

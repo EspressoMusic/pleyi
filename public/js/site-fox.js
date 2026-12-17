@@ -910,7 +910,7 @@
   const GUIDE_WAIT = 800;
   const LEARN = /^\/services\/(english|math|hebrew|lashon|science|geography|history|lifeskills|body|health)\/?$/;
   const SUBJECT = /^\/services\/(math|hebrew|lashon|science|geography|history|lifeskills|body|health)\/?$/;
-  const DAILY_TEXT = ["5 שאלות קצרות בכל יום", "עושים כל יום ושומרים על הרצף"];
+  const DAILY_TEXT = ["20 שאלות קצרות בכל יום", "חזרה על הרבה נושאים ביחד", "עושים כל יום ושומרים על הרצף"];
 
   const GUIDES = [
     {

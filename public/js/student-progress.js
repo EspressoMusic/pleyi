@@ -242,6 +242,46 @@ window.StudentProgress = (() => {
       .catch(() => {});
   }
 
+  // The profile picture the student picked (profile-pics.js): a ready
+  // picture's id, or null for none. → { ok, pic } or { ok: false, error }.
+  async function setPic(pic) {
+    const current = key();
+    if (!current) return { ok: false, error: "לא מחוברים" };
+    if (PEEK) return { ok: true, pic };
+    try {
+      const res = await fetch("/api/profile-pic", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Student-Key": current },
+        body: JSON.stringify({ pic }),
+      });
+      if (gone(res)) clear();
+      const data = await res.json();
+      return data.ok ? { ok: true, pic: data.pic } : { ok: false, error: data.error || "לא הצלחנו לשמור. נסו שוב." };
+    } catch {
+      return { ok: false, error: "אין חיבור לאינטרנט — נסו שוב" };
+    }
+  }
+
+  // What the student's 3D rider wears and rides (rider-3d.js), or null
+  // for the default one. → { ok, rider } or { ok: false, error }.
+  async function setRider(rider) {
+    const current = key();
+    if (!current) return { ok: false, error: "לא מחוברים" };
+    if (PEEK) return { ok: true, rider };
+    try {
+      const res = await fetch("/api/rider", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Student-Key": current },
+        body: JSON.stringify({ rider }),
+      });
+      if (gone(res)) clear();
+      const data = await res.json();
+      return data.ok ? { ok: true, rider: data.rider } : { ok: false, error: data.error || "לא הצלחנו לשמור. נסו שוב." };
+    } catch {
+      return { ok: false, error: "אין חיבור לאינטרנט — נסו שוב" };
+    }
+  }
+
   /* Certificates (lib/english-map.js, one per stage, by its English title;
      the school subjects' stages and lib/certificates.js, by their id)
      earned since this device last showed the student's prizes. The first
@@ -302,6 +342,8 @@ window.StudentProgress = (() => {
     askRetake,
     leaderboard,
     recordCheers,
+    setPic,
+    setRider,
     newCertificates,
     markCertificatesSeen,
     homeUrl: () => (key() ? `/s/${encodeURIComponent(key())}` : null),

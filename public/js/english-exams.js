@@ -1225,4 +1225,15 @@
       questions: exam.questions,
     })),
   });
+
+  // No question where the student types a word (the user's call,
+  // 2026-12-14): the "word" and "complete" questions of every reading passage
+  // and exam are left out. Loaded after all the passages, so it gets them all.
+  TOPICS.forEach((topic) =>
+    (topic.exercises || []).forEach((ex) => {
+      if ((ex.type === "reading" || ex.type === "exam") && Array.isArray(ex.questions)) {
+        ex.questions = ex.questions.filter((q) => q.type !== "word" && q.type !== "complete");
+      }
+    })
+  );
 })();
