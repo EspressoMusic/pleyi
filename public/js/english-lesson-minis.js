@@ -110,38 +110,22 @@
         ask("The ___ ball is ours.", "איזה כדור שלנו?", ["red", "blue", "green"]),
       ]],
     ],
+    // "יש לי" and "There is" are one lesson since 2026-12-23.
     "have-has-1": [
       [["I have a cat.", "Tom has a dog.", "The dog has a ball."], [
         ask("I ___ a cat.", "איזו מילה חסרה?", ["have", "has", "am"]),
         ask("Tom has a ___.", "מה יש לתום?", ["dog", "cat", "bird"]),
         ask("The dog ___ a ball.", "איזו מילה חסרה?", ["has", "have", "is"]),
       ]],
-      [["We have a big house.", "It has a garden.", "We don't have a car."], [
-        ask("We have a big ___.", "מה יש לנו?", ["house", "car", "dog"]),
-        ask("It has a ___.", "מה יש לבית?", ["garden", "car", "cat"]),
-        ask("Do we have a car?", "האם יש לנו מכונית?", ["No, we don't.", "Yes, we do.", "Yes, it is."]),
-      ]],
-      [["Dan has a brother.", "His brother has a bike.", "Dan doesn't have a bike."], [
-        ask("Dan has a ___.", "מה יש לדן?", ["brother", "bike", "cat"]),
-        ask("His brother ___ a bike.", "איזו מילה חסרה?", ["has", "have", "is"]),
-        ask("Does Dan have a bike?", "האם יש לדן אופניים?", ["No, he doesn't.", "Yes, he does.", "Yes, I do."]),
-      ]],
-    ],
-    "there-is-1": [
       [["There is a cat in the garden.", "There are two dogs.", "There is a tree."], [
         ask("There is a ___ in the garden.", "מה יש בגינה?", ["cat", "dog", "bird"]),
         ask("There are ___ dogs.", "כמה כלבים יש?", ["two", "three", "one"]),
         ask("There ___ a tree.", "איזו מילה חסרה?", ["is", "are", "am"]),
       ]],
-      [["There are books on the table.", "There is a pen.", "There isn't a bag."], [
-        ask("There are ___ on the table.", "מה יש על השולחן?", ["books", "bags", "cats"]),
-        ask("There is a ___.", "מה עוד יש?", ["pen", "bag", "ball"]),
-        ask("Is there a bag?", "האם יש תיק?", ["No, there isn't.", "Yes, there is.", "Yes, it is."]),
-      ]],
-      [["There are three boys in the park.", "There is a big ball.", "There are two birds in the tree."], [
-        ask("There are ___ boys.", "כמה בנים יש בפארק?", ["three", "two", "four"]),
-        ask("There is a big ___.", "מה גדול?", ["ball", "tree", "bird"]),
-        ask("Are there birds in the tree?", "האם יש ציפורים בעץ?", ["Yes, there are.", "No, there aren't.", "Yes, it is."]),
+      [["Dan has a bike.", "He doesn't have a dog.", "There isn't a dog in the house."], [
+        ask("Dan has a ___.", "מה יש לדן?", ["bike", "dog", "cat"]),
+        ask("Does Dan have a dog?", "האם יש לדן כלב?", ["No, he doesn't.", "Yes, he does.", "Yes, I do."]),
+        ask("Is there a dog in the house?", "האם יש כלב בבית?", ["No, there isn't.", "Yes, there is.", "Yes, there are."]),
       ]],
     ],
     "prepositions-1": [
@@ -443,32 +427,15 @@
         ask("What will I take?", "מה אקח?", ["my umbrella", "my ball", "my bike"]),
         ask("I ___ play outside.", "לא אשחק בחוץ. איזו מילה חסרה?", ["won't", "will", "am"]),
       ]],
-      [["Next week, Ben will be ten.", "We will have a party.", "Dad will make a cake."], [
-        ask("How old will Ben be?", "בן כמה בן יהיה?", ["ten", "nine", "eleven"]),
-        ask("We will have a ___.", "מה יהיה לנו?", ["party", "test", "game"]),
-        ask("Who will make a cake?", "מי יכין עוגה?", ["Dad", "Ben", "Grandpa"]),
-      ]],
       [["I'll call Grandpa tonight.", "He'll be happy.", "We'll talk about school."], [
         ask("When will I call Grandpa?", "מתי אתקשר לסבא?", ["tonight", "tomorrow", "now"]),
         ask("He'll be ___.", "איך סבא ירגיש?", ["happy", "sad", "angry"]),
         ask("We'll talk about ___.", "על מה נדבר?", ["school", "football", "the dog"]),
       ]],
-    ],
-    "going-to": [
       [["Tomorrow, I am going to visit Grandpa.", "We are going to eat pizza.", "Dad is going to drive."], [
         ask("Who am I going to visit?", "את מי אני הולך לבקר?", ["Grandpa", "Tom", "Dan"]),
         ask("What are we going to eat?", "מה אנחנו הולכים לאכול?", ["pizza", "cake", "fish"]),
         ask("Dad ___ going to drive.", "איזו מילה חסרה?", ["is", "are", "am"]),
-      ]],
-      [["Look at the clouds!", "It is going to rain.", "Are you going to take a coat?"], [
-        ask("Look at the ___!", "על מה מסתכלים?", ["clouds", "sun", "stars"]),
-        ask("What is going to happen?", "מה הולך לקרות?", ["It is going to rain.", "It is going to snow.", "It is going to be hot."]),
-        ask("___ you going to take a coat?", "איזו מילה חסרה?", ["Are", "Is", "Do"]),
-      ]],
-      [["Ben is going to play football.", "He is not going to play tennis.", "His friends are going to watch him."], [
-        ask("What is Ben going to play?", "במה בן הולך לשחק?", ["football", "tennis", "chess"]),
-        ask("Is Ben going to play tennis?", "האם בן הולך לשחק טניס?", ["No, he isn't.", "Yes, he is.", "Yes, he will."]),
-        ask("Who is going to watch Ben?", "מי הולך לצפות בבן?", ["his friends", "his dad", "his dog"]),
       ]],
     ],
     "tenses-1": [

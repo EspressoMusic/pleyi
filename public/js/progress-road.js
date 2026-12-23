@@ -77,14 +77,52 @@
   const BONUS = {
     "read-letters": ["vocabulary", "vocab-numbers", "vocab-colors"],
     "first-sentence": ["vocab-animals", "vocab-family", "vocab-body"],
-    "have-and-where": ["vocab-school", "vocab-food", "vocab-kitchen", "read-animals"],
-    "what-i-do": ["vocab-clothes", "vocab-home", "vocab-places", "read-school", "read-family"],
-    "now-and-then": ["vocab-transport", "vocab-actions", "vocab-feelings", "read-food", "read-sports"],
-    "longer-sentences": ["vocab-hobbies", "vocab-jobs", "read-nature", "read-israel"],
-    "advanced-sentences": ["vocab-nature", "vocab-holidays", "read-science", "read-holidays"],
-    "read-and-understand": ["vocab-opposites", "read-stories"],
+    "have-and-where": ["vocab-school", "vocab-food", "vocab-kitchen"],
+    "what-i-do": ["vocab-clothes", "vocab-home", "read-animals"],
+    "say-and-ask": ["vocab-places", "read-school"],
+    asking: ["vocab-transport", "read-family"],
+    when: ["vocab-actions", "read-food"],
+    "now-and-then": ["vocab-feelings", "read-sports"],
+    "more-past": ["vocab-hobbies", "read-nature"],
+    future: ["vocab-jobs", "read-israel"],
+    "longer-sentences": ["vocab-nature", "read-science"],
+    "advanced-sentences": ["vocab-holidays", "read-holidays"],
+    "hard-sentences": ["vocab-opposites", "read-stories"],
   };
   const BONUS_MAX = 5;
+  // The vocabulary topics are off the road's islands (the user's ask,
+  // 2026-12-23: fewer topics on the way): a "אוצר מילים" plank on the
+  // subject's sign opens them in a window of their own; the islands keep
+  // only the reading themes' short texts. true puts them back on the islands.
+  const VOCAB_ON_MAP = false;
+  // The bonus islands are off the map for now (the user's ask, 2026-12-23);
+  // true puts them back.
+  const ISLES_ON_MAP = false;
+  // Stage 8, "קוראים ומבינים", is off the road (the user's ask, 2026-12-23):
+  // its topics (קטעי קריאה, שאלות בגרות) and the vocabulary are in the
+  // window of the button by the trophy (endBtnHtml), not on the subject's sign.
+  const END_STAGES = ["read-and-understand"];
+  const END_TITLE = "קריאה ואוצר מילים";
+  // Road topics moved into that window too, both routes (the user's ask,
+  // 2026-12-23: "מה השעה?" to the special square) — at the head of its
+  // "אוצר מילים" part.
+  const END_TOPICS = ["telling-time"];
+  function offRoad(map) {
+    const moved = [];
+    const stages = map.stages.map((stage) => {
+      if (END_STAGES.includes(stage.id)) return { ...stage, side: true, end: true };
+      if (stage.side || !stage.topics.some((topic) => END_TOPICS.includes(topic.id))) return stage;
+      moved.push(...stage.topics.filter((topic) => END_TOPICS.includes(topic.id)));
+      return { ...stage, topics: stage.topics.filter((topic) => !END_TOPICS.includes(topic.id)) };
+    });
+    if (!moved.length) return { ...map, stages };
+    stages.push({ id: "end-topics", title: "", side: true, end: true, extra: true, topics: moved });
+    // Where the student is, on a moved topic: the next one on the road.
+    const full = map.stages.filter((stage) => !stage.side && !END_STAGES.includes(stage.id)).flatMap((stage) => stage.topics);
+    const at = full.findIndex((topic) => topic.id === map.here);
+    const here = at >= 0 && moved.includes(full[at]) ? full.slice(at).find((topic) => !moved.includes(topic))?.id || null : map.here;
+    return { ...map, stages, here };
+  }
 
   // A reading theme on a bonus island is its short texts only
   // (english-reading-sets.js `<theme>-mini`): done once they are.
@@ -533,7 +571,11 @@
   // first open topic of its stage. None once every topic is done.
   function nextTopic(map) {
     const road = map.stages.filter((stage) => !stage.side).flatMap((stage) => stage.topics);
-    const side = map.stages.filter((stage) => stage.side).flatMap((stage) => stage.topics);
+    // Not a vocabulary topic in its own window: the car stays on the map.
+    const side = map.stages
+      .filter((stage) => stage.side)
+      .flatMap((stage) => stage.topics)
+      .filter((topic) => VOCAB_ON_MAP || shortRead(topic));
     const open = (topic) => topic.status !== "done";
     const sideOpen = (topic) => !sideDone(topic);
     const placed = placedStage(map);
@@ -606,24 +648,59 @@
       }
       (stage.side ? side : road).push(group);
     });
-    return { road, side: bonusIslands(road, side), all, checks, now };
+    const sideAll = side.flatMap((g) => g.topics);
+    const endDots = sideAll.filter((t) => t.group.stage.end && !t.group.stage.extra);
+    const extraDots = sideAll.filter((t) => t.group.stage.extra);
+    const sideDots = sideAll.filter((t) => !t.group.stage.end);
+    const isleDots = VOCAB_ON_MAP ? sideDots : sideDots.filter((t) => t.mini);
+    const wordDots = VOCAB_ON_MAP ? [] : sideDots.filter((t) => !t.mini);
+    return { road, side: ISLES_ON_MAP ? bonusIslands(road, isleDots) : [], words: wordsGroup(road, endDots, wordDots, extraDots), all, checks, now };
+  }
+
+  // Side topics in the order BONUS gives them: a list after each road stage
+  // (index `at`), then the rest in lists of up to BONUS_MAX after the last.
+  function bonusLists(road, dots) {
+    const byId = new Map(dots.map((t) => [t.topic.id, t]));
+    const used = new Set();
+    const lists = [];
+    road.forEach((r, at) => {
+      const list = (BONUS[r.stage.id] || []).map((id) => byId.get(id)).filter((t) => t && !used.has(t));
+      list.forEach((t) => used.add(t));
+      if (list.length) lists.push({ at, list });
+    });
+    const rest = dots.filter((t) => !used.has(t));
+    for (let k = 0; k < rest.length; k += BONUS_MAX) lists.push({ at: road.length - 1, list: rest.slice(k, k + BONUS_MAX) });
+    return lists;
+  }
+
+  // The window by the trophy: the reading stage's topics (END_STAGES), then
+  // the vocabulary topics (VOCAB_ON_MAP false) in the path's order — each
+  // part counted from 1; the road topics moved here (END_TOPICS) open the
+  // vocabulary part. null when there are none.
+  function wordsGroup(road, reads, dots, extra = []) {
+    const vocab = [...extra, ...bonusLists(road, dots).flatMap((x) => x.list)];
+    const group = { stage: { id: "words", title: END_TITLE }, num: 0, topics: [], parts: [], zone: ISLE_ZONE, tile: ISLE_TILE };
+    [
+      ["קריאה", reads, "book"],
+      ["אוצר מילים", vocab, "chest"],
+    ].forEach(([title, list, art]) => {
+      if (!list.length) return;
+      list.forEach((t, k) => {
+        t.num = k + 1;
+        t.group = group;
+      });
+      group.parts.push({ title, topics: list, art });
+      group.topics.push(...list);
+    });
+    if (!group.topics.length) return null;
+    if (group.parts.length === 1) group.stage.title = group.parts[0].title;
+    return group;
   }
 
   // The side stages' topics as small bonus islands, each after the road
   // stage BONUS names it for (index `at`), its squares counted from 1.
-  function bonusIslands(road, side) {
-    const dots = side.flatMap((g) => g.topics);
-    const byId = new Map(dots.map((t) => [t.topic.id, t]));
-    const used = new Set();
-    const isles = [];
-    road.forEach((r, at) => {
-      const list = (BONUS[r.stage.id] || []).map((id) => byId.get(id)).filter((t) => t && !used.has(t));
-      list.forEach((t) => used.add(t));
-      if (list.length) isles.push({ at, list });
-    });
-    const rest = dots.filter((t) => !used.has(t));
-    for (let k = 0; k < rest.length; k += BONUS_MAX) isles.push({ at: road.length - 1, list: rest.slice(k, k + BONUS_MAX) });
-    return isles.map(({ at, list }) => {
+  function bonusIslands(road, dots) {
+    return bonusLists(road, dots).map(({ at, list }) => {
       const reads = list.filter((t) => t.mini).length;
       const title = !reads ? "אוצר מילים" : reads === list.length ? "קטעים קצרים" : "מילים וקטעים קצרים";
       const group = { stage: { id: `bonus-${at}`, title }, num: 0, topics: list, zone: ISLE_ZONE, tile: ISLE_TILE, at };
@@ -661,12 +738,41 @@
   // The sign at the road's start: the subject's board, and under it, on the
   // same legs, a smaller plank with the map's look (the user's ask,
   // 2026-12-09: part of the map, not a button over it).
-  function signHtml(opts, look) {
+  // So does the route's plank, "מפה מורחבת" / "מסלול מקוצר" (`route`: null
+  // on a map with no short route).
+  function signHtml(opts, look, route) {
     const board = subjectHtml(opts);
     const legs = (cls = "") => `<span class="pr-sign-legs${cls}" aria-hidden="true"><i></i><i></i></span>`;
-    const plank = lookHtml(look);
-    if (!plank) return board ? `<div class="pr-sign">${board}${legs()}</div>` : "";
-    return `<div class="pr-sign">${board ? board + legs(" is-mid") : ""}${plank}${legs()}</div>`;
+    const planks = [board, routeHtml(route), lookHtml(look)].filter(Boolean);
+    if (!planks.length) return "";
+    return `<div class="pr-sign">${planks.join(legs(" is-mid"))}${legs()}</div>`;
+  }
+
+  // The special stage's squares (it was a button by the trophy, the user's
+  // ask 2026-12-23), one a part (the user's ask, 2026-12-23: "שהקריאה יהיה
+  // ריבוע נפרד והאוצר מילים יהיה ריבוע נפרד"): a treasure chest and the
+  // part's name (a book on "קריאה"); each opens its own window. Placed by
+  // draw(), side by side on the road in the special stage.
+  function endBtnHtml(p, k, open, style = "") {
+    return `<button type="button" class="pr-words-btn pr-end-btn" data-part="${k}" style="${style}" aria-haspopup="dialog" aria-expanded="${open}" aria-label="${esc(p.title)}"><span class="pr-words-chest">${p.art === "book" ? BOOK : CHEST}</span><span class="pr-end-t">${esc(p.title)}</span></button>`;
+  }
+
+  // A window a part, over the map's bottom: its title, a close button and
+  // its squares (a tap on a square does what a tap on the map does).
+  function wordsHtml(g) {
+    return g.parts
+      .map(
+        (p, k) => `<div class="pr-words" data-part="${k}" role="dialog" aria-label="${esc(p.title)}" hidden>
+        <div class="pr-words-head">
+          <h3 class="pr-words-title"><span class="pr-words-key">${esc(p.title)}</span></h3>
+          <button type="button" class="pr-words-x" aria-label="סגירה">${CLOSE}</button>
+        </div>
+        <div class="pr-words-dots">
+          ${p.topics.map((t) => dotHtml(t, "", sideName(t))).join("")}
+        </div>
+      </div>`
+      )
+      .join("");
   }
 
   // The map's look (the user's ask, 2026-12-09): drawn (lands, drawings,
@@ -696,6 +802,65 @@
     if (!LOOK_PICKER) return "";
     const btn = (id, text) => `<button type="button" class="pr-look-btn" data-look="${id}" aria-pressed="${look === id}">${text}</button>`;
     return `<div class="pr-look" role="group" aria-label="סגנון המפה">${btn("drawn", "מצוירת")}${btn("simple", "פשוטה")}</div>`;
+  }
+
+  // The route (the user's ask, 2026-12-23): "מפה מורחבת" is the whole road,
+  // "מסלול מקוצר" only the topics a student can't do without — SHORT, by
+  // the stage's id; the rest of a stage are off the road. Kept on the
+  // device, as the look; a map with none of these stages has no plank.
+  const ROUTE_KEY = "pleyi-map-route";
+  // false: the student's page has the short route only, no plank.
+  const STUDENT_ROUTE_PICK = false;
+  // Three topics a stage here too (the user's ask, 2026-12-23): each stage
+  // of the short route takes its id, test and sign from `stage` (a stage of
+  // the road), its topics from any stage of the road, in this order; `title`
+  // renames it. The road's stages it doesn't name are off it. It ends with
+  // the present and the past (the user's ask, 2026-12-23: "שזה יהיה השלב
+  // האחרון"); after it, the special stage.
+  const SHORT = [
+    { stage: "read-letters", topics: ["letters", "phonics", "sight-words"] },
+    { stage: "first-sentence", topics: ["pronouns", "tobe", "plurals"] },
+    { stage: "what-i-do", topics: ["have-has", "prepositions", "verbs"] },
+    // telling-time moved to the special stage's window (END_TOPICS).
+    { stage: "say-and-ask", title: "שואלים ועונים", topics: ["negation", "questions"] },
+    { stage: "now-and-then", topics: ["present-simple", "past-simple", "irregular-verbs"] },
+  ];
+  const hasShort = (map) => (map?.stages || []).some((stage) => !stage.side && SHORT.some((group) => group.stage === stage.id));
+  function savedRoute() {
+    try {
+      return localStorage.getItem(ROUTE_KEY) === "short" ? "short" : "full";
+    } catch {
+      return "full";
+    }
+  }
+  function saveRoute(route) {
+    try {
+      localStorage.setItem(ROUTE_KEY, route);
+    } catch {
+      /* private mode: this visit only */
+    }
+  }
+  // The map with the short route's topics only. Where the student is (a
+  // topic off it) moves on to the next one on it.
+  function shortMap(map) {
+    const road = map.stages.filter((stage) => !stage.side);
+    const topicById = new Map(road.flatMap((stage) => stage.topics).map((topic) => [topic.id, topic]));
+    const stages = SHORT.map((group) => {
+      const stage = road.find((s) => s.id === group.stage);
+      const topics = group.topics.map((id) => topicById.get(id)).filter(Boolean);
+      return stage && topics.length ? { ...stage, ...(group.title ? { title: group.title } : {}), topics } : null;
+    }).filter(Boolean);
+    stages.push(...map.stages.filter((stage) => stage.side));
+    const full = road.flatMap((stage) => stage.topics);
+    const kept = new Set(stages.filter((stage) => !stage.side).flatMap((stage) => stage.topics));
+    const at = full.findIndex((topic) => topic.id === map.here);
+    const here = at >= 0 && !kept.has(full[at]) ? full.slice(at).find((topic) => kept.has(topic))?.id || null : map.here;
+    return { ...map, stages, here };
+  }
+  function routeHtml(route) {
+    if (!route) return "";
+    const btn = (id, text) => `<button type="button" class="pr-look-btn" data-route="${id}" aria-pressed="${route === id}">${text}</button>`;
+    return `<div class="pr-look pr-route" role="group" aria-label="המסלול">${btn("full", "מפה מורחבת")}${btn("short", "מסלול מקוצר")}</div>`;
   }
 
   // The subject's sign on top, when there's no road to hold it. The "שלב 1
@@ -729,14 +894,15 @@
   }
 
   // A stage's stop: a board across the road, a finish strip on top,
-  // "מבחן מסכם" and its stars once taken.
+  // "מבחן מסכם N" (numbered along the road, the user's ask 2026-12-23) and
+  // its stars once taken.
   function checkHtml(c, style) {
     const state = c.done ? "is-done" : "is-ready";
-    const label = `מבחן מסכם של שלב ${c.group.num}: ${c.group.stage.title} — ${
+    const label = `מבחן מסכם ${c.ci + 1}, של שלב ${c.group.num}: ${c.group.stage.title} — ${
       c.done ? `${c.score ?? 0}%, ${c.stars === 1 ? "כוכב אחד" : `${c.stars} כוכבים`} מתוך 3` : "עוד לא נעשה"
     }`;
     return `<button type="button" class="pr-check ${state}" data-c="${c.ci}" style="--pr-tile:${c.color};${style}" aria-label="${esc(label)}">
-        <span class="pr-check-t">מבחן מסכם</span>
+        <span class="pr-check-t">מבחן<br />מסכם ${c.ci + 1}</span>
         ${c.done ? starsHtml(c.stars) : ""}
       </button>`;
   }
@@ -749,6 +915,18 @@
       g.kind === "done" ? `<span class="pr-stage-ok">${CHECK}</span>` : ""
     }`;
     return woodSign(`pr-stage is-${g.kind} is-${g.biome.id}`, g.biome.sign, SIGN_ART[g.biome.id], inner, `top:${top}px;right:${side}px;max-width:calc(100% - ${2 * side}px);`);
+  }
+
+  // The special stage at the road's end (the user's ask, 2026-12-23: the
+  // "קריאה ואוצר מילים" button "בתור שלב מיוחד בסוף"): a land of the
+  // treasure islands' gray stone (no water ring: the road runs along the
+  // map's sides), palms and rocks, their rope-and-coins sign "שלב מיוחד";
+  // its chest square on the road opens the window, as the button by the
+  // trophy did.
+  const SPECIAL = { id: "isle", land: ISLE_ZONE, tile: ISLE_TILE, sign: ISLE_SIGN, deco: ISLE_DECO };
+  function specialHtml(title, top = 0, side = 38) {
+    const inner = `<span class="pr-stage-n">שלב מיוחד</span><span class="pr-stage-t">${esc(title)}</span>`;
+    return woodSign("pr-stage is-special is-isle", ISLE_SIGN, SIGN_ART.isle, inner, `top:${top}px;right:${side}px;max-width:calc(100% - ${2 * side}px);`);
   }
 
   // A side topic's name, without the stage's word in front; a reading theme
@@ -784,9 +962,30 @@
       <path d="M11.5 7l1.1 3 3 1.1-3 1.1-1.1 3-1.1-3-3-1.1 3-1.1z" fill="#ffb800"/>
     </svg>`;
 
+  // An open book, the special stage's "קריאה" square's (the user's ask,
+  // 2026-12-23; the chest stays on "אוצר מילים"): drawn as the chest, its
+  // sparkles too — a red cover, cream pages with lines, a yellow ribbon.
+  const BOOK = `<svg class="pr-chest-svg" viewBox="0 0 60 52" aria-hidden="true" focusable="false">
+      <ellipse cx="30" cy="48.6" rx="25" ry="2.8" fill="#000" opacity=".13"/>
+      <path d="M3.5 19.5Q17 15.5 30 20.5Q43 15.5 56.5 19.5V45.5Q43 41.5 30 47Q17 41.5 3.5 45.5z" fill="#e2574c"/>
+      <path d="M30 20.5Q43 15.5 56.5 19.5V45.5Q43 41.5 30 47z" fill="#000" opacity=".16"/>
+      <path d="M5.5 21v23.5" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-linecap="round"/>
+      <path d="M7 15Q18.5 11 29.4 16.5V44Q18.5 39 7 42.5z" fill="#fff8e6"/>
+      <path d="M53 15Q41.5 11 30.6 16.5V44Q41.5 39 53 42.5z" fill="#fff8e6"/>
+      <path d="M53 15Q41.5 11 30.6 16.5V44Q41.5 39 53 42.5z" fill="#000" opacity=".08"/>
+      <path d="M26 15.2Q28 15.8 29.4 16.5V44Q28 43.2 26 42.4z" fill="#000" opacity=".07"/>
+      <path d="M11 20.5Q18 18.4 25.5 21.5M11 26Q18 23.9 25.5 27M11 31.5Q18 29.4 25.5 32.5M11 37Q18 34.9 22 36.6" fill="none" stroke="#d2c6a9" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M49 20.5Q42 18.4 34.5 21.5M49 26Q42 23.9 34.5 27M49 31.5Q42 29.4 34.5 32.5M49 37Q42 34.9 38 36.6" fill="none" stroke="#c4b89c" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M34 41.6h3.6v8.4l-1.8-1.7-1.8 1.7z" fill="#ffc93c"/>
+      <path d="M34 41.6h1.2v8.4H34z" fill="#fff" opacity=".45"/>
+      <path d="M48 1l1.5 4L53.5 6.5l-4 1.5L48 12l-1.5-4L42.5 6.5l4-1.5z" fill="#ffb800"/>
+      <path d="M48 1l1.5 4L53.5 6.5H48z" fill="#fff" opacity=".5"/>
+      <path d="M11.5 3l1.1 3 3 1.1-3 1.1-1.1 3-1.1-3-3-1.1 3-1.1z" fill="#ffb800"/>
+    </svg>`;
+
   // The side stages with no road to sit by: their topics as loose squares.
   function sideHtml(m) {
-    return m.side
+    return [...m.side, ...(m.words ? [m.words] : [])]
       .map(
         (g) => `
       <section class="pr-side" style="background:${g.zone}">
@@ -1124,21 +1323,61 @@
 
   /* ── The road ── */
 
+  // The map, drawn again from the start when its route is switched.
   function mount(host, map, opts = {}) {
+    let cur = null;
+    const again = (focus) => {
+      cur?.destroy();
+      cur = mountOne(host, map, opts, again);
+      if (focus) host.querySelector(`[data-route="${focus}"]`)?.focus({ preventScroll: true });
+    };
+    again();
+    return {
+      destroy() {
+        cur?.destroy();
+      },
+    };
+  }
+
+  function mountOne(host, map, opts, remount) {
     const teacher = opts.who === "teacher";
     const words = WORDS[teacher ? "teacher" : "student"];
-    const m = model(map);
+    const base = offRoad(map);
+    // The student sees the short route only, no plank to pick (the user's
+    // ask, 2026-12-23: "בינתיים"); STUDENT_ROUTE_PICK = true brings it back.
+    const shortOnly = !teacher && !STUDENT_ROUTE_PICK && hasShort(base);
+    const route = shortOnly ? "short" : hasShort(base) ? savedRoute() : null;
+    const m = model(route === "short" ? shortMap(base) : base);
     // The square whose menu is open: { i } a topic, { c } a stage's stop.
     const state = { w: 0, open: null, look: savedLook() };
     host.innerHTML = `
       <div class="pr${state.look === "simple" ? " is-simple" : ""}" dir="rtl">
         ${headHtml(m, opts)}
         ${m.road.length ? `<div class="pr-map"></div>` : sideHtml(m)}
+        ${m.road.length && m.words ? wordsHtml(m.words) : ""}
         <div class="pr-pop" role="dialog" hidden></div>
       </div>`;
     const root = host.querySelector(".pr");
     const mapEl = root.querySelector(".pr-map");
     const pop = root.querySelector(".pr-pop");
+    const wordsEls = [...root.querySelectorAll(".pr-words")];
+    const wordsOpen = () => wordsEls.find((el) => !el.hidden) || null;
+
+    // The special stage's windows, one a square: opened by its square
+    // (`part`, its index; another open one closes), closed by its X, Escape
+    // or a tap on the map outside it.
+    function setWords(open, refocus, part = 0) {
+      const el = open ? wordsEls[part] : wordsOpen();
+      if (!el || el.hidden !== open) return;
+      wordsEls.forEach((w) => (w.hidden = !open || w !== el));
+      root.querySelectorAll(".pr-words-btn").forEach((b) => b.setAttribute("aria-expanded", String(open && b.dataset.part === el.dataset.part)));
+      if (open) {
+        fitNames(el);
+        el.querySelector(".pr-words-x")?.focus({ preventScroll: true });
+        const at = el.getBoundingClientRect();
+        if (at.top < 0 || at.top > innerHeight - 120) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (refocus) root.querySelector(`.pr-words-btn[data-part="${el.dataset.part}"]`)?.focus();
+    }
 
     // The rider in place of the car: `rider` given (null = the outfit
     // everyone starts with) and the 3D files on the page. If he can't be
@@ -1177,9 +1416,9 @@
       // ring shows where the student is).
       const simple = state.look === "simple";
 
-      const RW = big ? 38 : 24; // the road's width
-      const L = big ? 46 : 30; // its middle's distance from the map's sides
-      const R = big ? 46 : 30; // its turns
+      const RW = big ? 46 : 32; // the road's width (bigger, user's ask 2026-12-23)
+      const L = big ? 54 : 36; // its middle's distance from the map's sides
+      const R = big ? 54 : 38; // its turns
       const SIDE = L + RW / 2 + 10; // the stage names, clear of the road
       // The lands: from X0 to X1 (room on the right for their shadow), GAP
       // between two.
@@ -1196,16 +1435,18 @@
       const ISLE_AIR = big ? 34 : 28; // between an island and the lands
       // The subject's sign and the stage names first, alone, to know how
       // tall each one comes out.
-      const sign = signHtml(opts, state.look);
+      const sign = signHtml(opts, state.look, shortOnly ? null : route);
+      const special = m.words && wordsEls.length ? { stage: { title: m.words.stage.title }, biome: SPECIAL, special: true } : null;
       mapEl.innerHTML =
         sign +
         m.road.map((g) => stageHtml(g, 0, SIDE)).join("") +
+        (special ? specialHtml(special.stage.title, 0, SIDE) : "") +
         m.side.map((g) => isleHeadHtml(g, `position:absolute;top:0;width:${ISLE_W - 2 * PAD - 5 - (CHEST_W ? CHEST_W + 8 : 0)}px;visibility:hidden`)).join("");
       const signH = mapEl.querySelector(".pr-sign")?.offsetHeight || 0;
       const nameH = [...mapEl.querySelectorAll(".pr-stage")].map((el) => el.offsetHeight);
       const isleH = [...mapEl.querySelectorAll(".pr-isle-head")].map((el) => el.offsetHeight);
 
-      const DOT = big ? 50 : 33; // half a square
+      const DOT = big ? 58 : 40; // half a square (bigger, user's ask 2026-12-23)
       // The fox drives on the road in a slot of its own, just before the
       // square the student is on.
       const rider = riderOk && !simple;
@@ -1215,8 +1456,10 @@
       const CAR_FEET = Math.round(RW * 0.3); // its wheels, under the road's middle line
       const CAR_RISE = CAR_H * CAR_FOOT - CAR_FEET; // the fox's ears, over the road's line
       const NOW = DOT;
-      const CW = big ? 200 : 148; // a stage's stop
-      const CH = big ? 86 : 64;
+      // A stage's stop: a square, a little bigger than a topic's (the user's
+      // ask, 2026-12-23: "ריבוע ולא מלבן").
+      const CW = big ? 128 : 92;
+      const CH = CW;
       const xMin = L + RW / 2 + 6 + DOT;
       const xMax = W - xMin;
       const perRow = Math.max(2, Math.min(8, Math.floor((xMax - xMin) / (2 * DOT + (big ? 24 : 8))) + 1));
@@ -1448,6 +1691,26 @@
         });
         y += lastIsle ? ISLE_AIR : GAP;
       });
+      // The special stage: its sign, then its chest squares (one a part,
+      // the first on the right) side by side on the road, a row of their
+      // own in the middle (as a stage's stop).
+      let endAt = null;
+      if (special) {
+        const top = y;
+        const nameTop = top + (big ? 18 : 14);
+        y = nameTop + nameH[m.road.length] + (big ? 30 : 24);
+        const EB = big ? 168 : 124; // .pr-end-btn's size
+        const cy = y + EB / 2;
+        const firstRow = rows.length;
+        const n = m.words.parts.length;
+        const step = n > 1 ? Math.min(EB + (big ? 48 : 26), (W - EB - 16) / (n - 1)) : 0;
+        endAt = m.words.parts.map((p, k) => ({ x: W / 2 + ((n - 1) / 2 - k) * step, cy, size: EB }));
+        rows.push({ cy, dir: rows.length % 2 === 0 ? -1 : 1 });
+        y = cy + EB / 2 + 24;
+        lands.push({ g: special, top, bottom: y - 6, nameTop, firstRow, seed: m.road.length * 131 + 7 });
+        y -= 6;
+        lastIsle = false;
+      }
       // The goal, far enough under the last row for the road's two turns:
       // inside the last land (or under the islands after it).
       const lastRow = rows[rows.length - 1];
@@ -1482,8 +1745,8 @@
       const tex = simple ? null : textures();
       const id = `pr${++uids}`;
       const roadH = goalTop + 30;
-      const dash = big ? "18 14" : "12 10";
-      const lineW = big ? 4 : 3;
+      const dash = big ? "20 15" : "14 11";
+      const lineW = big ? 4.5 : 3.5;
       const ZL = Math.round(RW * 0.8); // a zebra's length along the road
       const CLEAR = big ? 10 : 7;
       const zebras = simple ? [] : lands.slice(1).flatMap((land) => {
@@ -1535,7 +1798,7 @@
               .join("")}
           </g>
         </svg>`;
-      html += lands.map((land) => stageHtml(land.g, land.nameTop, SIDE)).join("");
+      html += lands.map((land) => (land.g.special ? specialHtml(land.g.stage.title, land.nameTop, SIDE) : stageHtml(land.g, land.nameTop, SIDE))).join("");
       // The islands: their sign and chest (the sand and water are drawn
       // with the lands); their squares as the road's.
       html += isles
@@ -1576,9 +1839,14 @@
           ${simple ? "" : goalArt(`pr-goal${++uids}`)}
           <span class="pr-goal-title">היעד הסופי</span>
         </button>`;
+      (endAt || []).forEach((at, k) => {
+        const tilt = k % 2 ? "rotate:2.5deg;" : "";
+        html += endBtnHtml(m.words.parts[k], k, !!wordsEls[k] && !wordsEls[k].hidden, `left:${Math.round(at.x - at.size / 2)}px;top:${Math.round(at.cy - at.size / 2)}px;${tilt}`);
+      });
       mapEl.innerHTML = html;
       if (foxAt && rider && !riderPic) loadRider();
-      const goalBottom = goalTop + mapEl.querySelector(".pr-goal").offsetHeight;
+      const goalEl = mapEl.querySelector(".pr-goal");
+      const goalBottom = goalTop + goalEl.offsetHeight;
       if (!lastIsle) tail.bottom = goalBottom + (big ? 22 : 16);
       const H = Math.max(goalBottom, tail.bottom) + 12;
       mapEl.style.height = `${H}px`;
@@ -1588,7 +1856,7 @@
       // not over anything on the map, nor the road.
       const box = mapEl.getBoundingClientRect();
       // The "now" square's ring spreads ~15px past it: more room there.
-      const blocks = [...mapEl.querySelectorAll(".pr-dot, .pr-dot-num, .pr-check, .pr-stage, .pr-sign, .pr-goal, .pr-car, .pr-isle-head, .pr-chest, .pr-art")].map((el) => {
+      const blocks = [...mapEl.querySelectorAll(".pr-dot, .pr-dot-num, .pr-check, .pr-stage, .pr-sign, .pr-goal, .pr-end-btn, .pr-car,.pr-isle-head, .pr-chest, .pr-art")].map((el) => {
         const r = el.getBoundingClientRect();
         const m = el.matches(".pr-dot.is-now") ? 18 : 6;
         return [r.left - box.left - m, r.top - box.top - m, r.right - box.left + m, r.bottom - box.top + m];
@@ -1701,7 +1969,7 @@
           ]
         : [esc(words.testNone), c.ready || !words.testFirst ? "" : esc(words.testFirst)];
       const href = opts.testUrl?.(c.test, g.stage);
-      return popHtml("מבחן מסכם", `<span class="pr-pop-sub">שלב ${g.num}: ${esc(g.stage.title)}</span>`, facts, [
+      return popHtml(`מבחן מסכם ${c.ci + 1}`, `<span class="pr-pop-sub">שלב ${g.num}: ${esc(g.stage.title)}</span>`, facts, [
         href ? `<a class="pr-act is-lesson" href="${esc(href)}">${c.done ? "לראות את התוצאה" : "להתחיל את המבחן"}</a>` : "",
       ]);
     }
@@ -1856,6 +2124,30 @@
     }
 
     root.addEventListener("click", (e) => {
+      if (wordsOpen() && !e.target.closest(".pr-words, .pr-pop, .pr-words-btn")) setWords(false);
+      const wordsBtn = e.target.closest(".pr-words-btn");
+      if (wordsBtn) {
+        setMenu(false);
+        closePop();
+        const part = Number(wordsBtn.dataset.part) || 0;
+        setWords(!!wordsEls[part]?.hidden, false, part);
+        return;
+      }
+      if (e.target.closest(".pr-words-x")) {
+        closePop();
+        setWords(false, true);
+        return;
+      }
+      const routeBtn = e.target.closest("[data-route]");
+      if (routeBtn) {
+        const pick = routeBtn.dataset.route === "short" ? "short" : "full";
+        setMenu(false);
+        closePop();
+        if (pick === route) return;
+        saveRoute(pick);
+        remount(pick);
+        return;
+      }
       const lookBtn = e.target.closest(".pr-look-btn");
       if (lookBtn) {
         const look = lookBtn.dataset.look === "simple" ? "simple" : "drawn";
@@ -1927,6 +2219,10 @@
         closePop(true);
         return;
       }
+      if (wordsOpen()) {
+        setWords(false, true);
+        return;
+      }
       const menu = subjMenu();
       if (!menu || menu.hidden) return;
       setMenu(false);
@@ -1941,6 +2237,7 @@
       if (root.contains(e.target)) return;
       setMenu(false);
       closePop();
+      setWords(false);
     }
     document.addEventListener("click", onOutside);
 

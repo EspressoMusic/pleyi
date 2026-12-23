@@ -6,9 +6,11 @@
    first, or the one with the fewest mistakes (the teacher's pick).
 
    Route: #duel/<topic id> on the English topics page (english-learning.js
-   calls EnglishDuel.open / close). The questions are the topic's own
-   multiple-choice exercises (choice, sentence-choice, true/false, picture,
-   pick-picture, translate) — nothing to type, no sound (two players, one
+   calls EnglishDuel.open / close). The players pick ONE of the topic's
+   exercises, and every question of the round is from it (2026-12-20, the
+   user's ask — never a mix): a multiple-choice one (choice,
+   sentence-choice, true/false, picture, pick-picture, translate) or a
+   "build the sentence" one — nothing to type, no sound (two players, one
    speaker). Nothing is saved but the setup (names, rule, count) in this
    browser.
 
@@ -48,6 +50,12 @@
   // "First to finish": a wrong answer stops the player this long, then they try again.
   const PENALTY_MS = 1500;
   const COUNT_STEP_MS = 750;
+  // The "player VS player" opening before the 3-2-1 (2026-12-20, the user's
+  // ask). Two phones: the server's start waits for it (lib/duel-online.js
+  // INTRO_MS); a phone back in with less time left skips it.
+  const INTRO_MS = 2400;
+  const INTRO_OUT_MS = 380;
+  const INTRO_MIN_MS = 900;
   // Finishing this close together with the same mistakes is a tie.
   const TIE_MS = 500;
   const NAME_MAX = 14;
@@ -95,6 +103,9 @@
       topic: "נושא",
       change: "החלפה",
       pickTopic: "בוחרים נושא",
+      exercise: "תרגיל",
+      changeTopic: "החלפת נושא",
+      pickExercise: "על איזה תרגיל מתחרים?",
       back: "חזרה",
       rule: "מי מנצח?",
       ruleFirst: "מי שמסיים ראשון",
@@ -198,6 +209,9 @@
       topic: "Topic",
       change: "Change",
       pickTopic: "Choose a topic",
+      exercise: "Exercise",
+      changeTopic: "Change topic",
+      pickExercise: "Which exercise is the duel on?",
       back: "Back",
       rule: "Who wins?",
       ruleFirst: "First to finish",
@@ -318,6 +332,9 @@
     pairs: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="13" height="18" rx="3" fill="#4da6ff" transform="rotate(-8 9.5 15)"/><rect x="16" y="8" width="13" height="18" rx="3" fill="#ff9f43" transform="rotate(8 22.5 17)"/><path d="M7 13h6M7 17h4" stroke="#d6ebff" stroke-width="2.2" stroke-linecap="round" transform="rotate(-8 9.5 15)"/><circle cx="22.5" cy="17" r="3.2" fill="#ffe6c9" transform="rotate(8 22.5 17)"/></svg>`,
     order: `<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="7" width="12" height="8" rx="2.2" fill="#7ee08c"/><rect x="16" y="7" width="14" height="8" rx="2.2" fill="#ffd23f"/><rect x="6" y="18" width="16" height="8" rx="2.2" fill="#4da6ff"/><path d="M5 10.5h6M19 10.5h8M9 21.5h10" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".75"/></svg>`,
   };
+
+  // The opening's bolt behind the VS: flat yellow, a light side, ink.
+  const INTRO_BOLT = `<svg class="duel-intro-bolt" viewBox="0 0 100 140" aria-hidden="true"><path d="M60 4 14 78h30l-12 58 56-84H56z" fill="#ffe135" stroke="#000" stroke-width="6" stroke-linejoin="round"/><path d="M55 16 25 70h10" fill="none" stroke="#fff6b0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
   const TROPHY = `
     <svg class="duel-trophy" viewBox="0 0 120 120" aria-hidden="true">
@@ -524,12 +541,23 @@
     return list.map((item) => ({ ...item, instr }));
   }
 
-  // Each exercise's items, shuffled — one list per exercise.
-  function groupsFor(topic, game) {
-    const exercises = topic?.exercises || [];
-    if (game === "pairs") return exercises.filter((ex) => ex.type === "match").map((ex) => shuffle(pairsOf(ex)));
-    if (game === "order") return exercises.filter((ex) => ex.type === "order").map((ex) => shuffle(withInstr(ex, sentencesOf(ex))));
-    return exercises.filter((ex) => SUPPORTED.includes(ex.type)).map((ex) => shuffle(withInstr(ex, itemsOf(ex))));
+  /* One exercise a duel (2026-12-20, the user's ask: "כל התרגילים בדו קרב
+     יהיו מסוג התרגיל שבחרו ובדיוק באותו התרגיל"): the players pick one of
+     the topic's exercises, and every question of the round is from it —
+     never a mix of the topic's exercises. A "build the sentence" exercise
+     plays "בונים משפטים"; the others the question games. */
+
+  // An exercise's items for its duel, its instructions on each.
+  function exItems(ex) {
+    if (!ex) return [];
+    if (ex.type === "order") return withInstr(ex, sentencesOf(ex));
+    return SUPPORTED.includes(ex.type) ? withInstr(ex, itemsOf(ex)) : [];
+  }
+
+  // The games one exercise can be played as.
+  function gamesForEx(ex) {
+    if (!ex) return [];
+    return ex.type === "order" ? ["order"] : QUESTION_GAMES.slice();
   }
 
   const norm = (text) => String(text || "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -542,52 +570,68 @@
     return [[item.kind, item.text, item.he, item.img, item.answer].join("|")];
   }
 
-  // Items from every exercise in turn, so one round mixes them.
-  function buildRound(topic, count, game = "race") {
-    const groups = shuffle(groupsFor(topic, game)).filter((g) => g.length);
+  // The exercise's items, shuffled, each once, up to count.
+  function buildRound(ex, count) {
     const out = [];
     const seen = new Set();
-    while (out.length < count && groups.some((g) => g.length)) {
-      for (const group of groups) {
-        if (out.length >= count) break;
-        while (group.length) {
-          const item = group.pop();
-          const keys = itemKeys(item);
-          if (keys.some((k) => seen.has(k))) continue;
-          keys.forEach((k) => seen.add(k));
-          out.push(item);
-          break;
-        }
-      }
+    for (const item of shuffle(exItems(ex))) {
+      if (out.length >= count) break;
+      const keys = itemKeys(item);
+      if (keys.some((k) => seen.has(k))) continue;
+      keys.forEach((k) => seen.add(k));
+      out.push(item);
     }
     return out;
   }
 
   const sizeCache = new Map();
 
-  // How many different items the topic has for this game.
-  function poolSize(topic, game = "race") {
-    if (!topic) return 0;
-    const pool = QUESTION_GAMES.includes(game) ? "q" : game;
-    const id = `${pool}:${topic.id}`;
-    if (!sizeCache.has(id)) sizeCache.set(id, buildRound(topic, Infinity, game).length);
+  // How many different items the exercise has.
+  function poolSize(topic, ex) {
+    if (!topic || !ex) return 0;
+    const id = `${topic.id}/${ex.id}`;
+    if (!sizeCache.has(id)) sizeCache.set(id, buildRound(ex, Infinity).length);
     return sizeCache.get(id);
   }
 
-  // The games this topic can feed, in the setup's order.
-  function gamesFor(topic) {
-    return GAMES.filter((g) => poolSize(topic, g) >= MIN_ITEMS);
+  // The topic's exercises a duel can be played on, in the topic's order.
+  function duelExercises(topic) {
+    return (topic?.exercises || []).filter((ex) => ex.id && gamesForEx(ex).length && poolSize(topic, ex) >= MIN_ITEMS);
+  }
+
+  function findExercise(topic, id) {
+    return id ? duelExercises(topic).find((ex) => ex.id === id) || null : null;
+  }
+
+  // The exercise's name as its sticker on the topic page has it: Hebrew
+  // only on the Hebrew site.
+  function exName(ex) {
+    if (!ex) return "";
+    if (lang() === "en") return loc(ex, ex.cardTitleEn ? "cardTitle" : "title");
+    const name = ex.cardTitle || ex.title || "";
+    return window.ExerciseStickers ? window.ExerciseStickers.name(name, ex.type) : name;
+  }
+
+  function exIcon(ex) {
+    return (ex && window.ExerciseStickers?.icon(ex.type)) || "";
   }
 
   function available(topicOrId) {
     const topic = typeof topicOrId === "string" ? findTopic(topicOrId) : topicOrId;
-    return gamesFor(topic).length > 0;
+    return duelExercises(topic).length > 0;
   }
 
+  // The picked exercise (null: none picked for this topic yet) and the game
+  // set to one it can be played as.
   function fitGame(topic) {
-    const games = gamesFor(topic);
-    if (!games.includes(setup.game)) setup.game = games[0] || "race";
-    return games;
+    const ex = findExercise(topic, setup.exId);
+    if (!ex) {
+      setup.exId = "";
+      return { ex: null, games: [] };
+    }
+    const games = gamesForEx(ex);
+    if (!games.includes(setup.game)) setup.game = games[0];
+    return { ex, games };
   }
 
   /* ── State ── */
@@ -602,6 +646,9 @@
     me: String(saved.me || "").slice(0, NAME_MAX),
     game: GAMES.includes(saved.game) ? saved.game : "race",
     topicId: "",
+    // The picked exercise of the topic (empty: pick one first). Not kept:
+    // every new duel asks which exercise first.
+    exId: "",
   };
   while (setup.names.length < 2) setup.names.push("");
 
@@ -657,6 +704,8 @@
     onDone = done;
     if (topicId && available(topicId)) setup.topicId = topicId;
     else if (!available(setup.topicId)) setup.topicId = "";
+    // A new duel: which exercise is the first question.
+    setup.exId = "";
     if (!root) {
       root = document.createElement("div");
       root.className = "duel";
@@ -757,9 +806,10 @@
   function renderSetup() {
     const topic = findTopic(setup.topicId);
     if (!topic) return renderPicker();
+    const { ex, games } = fitGame(topic);
+    if (!ex) return renderExPicker();
     screen = "setup";
-    const games = fitGame(topic);
-    const size = poolSize(topic, setup.game);
+    const size = poolSize(topic, ex);
     const counts = COUNTS.filter((n, i) => n <= size || i === 0 || COUNTS[i - 1] < size);
     if (!counts.includes(setup.count)) setup.count = counts[counts.length - 1];
     const online = setup.mode === "online";
@@ -790,10 +840,13 @@
             .join("")}
         </div>
         <div class="duel-setup-row">
-          <span class="duel-setup-label">${esc(t("topic"))}</span>
-          <button type="button" class="duel-topic-btn" data-act="pick">
-            <span class="duel-topic-name">${esc(loc(topic, "title"))}</span>
-            ${lang() === "he" && topic?.titleEn ? `<span class="duel-topic-en" dir="ltr">${esc(topic.titleEn)}</span>` : ""}
+          <span class="duel-setup-label">${esc(t("exercise"))}</span>
+          <button type="button" class="duel-topic-btn duel-ex-btn" data-act="pick-ex">
+            ${exIcon(ex) ? `<span class="duel-ex-icon">${exIcon(ex)}</span>` : ""}
+            <span class="duel-ex-names">
+              <span class="duel-topic-name">${esc(exName(ex))}</span>
+              <span class="duel-ex-topic">${esc(loc(topic, "title"))}</span>
+            </span>
             <span class="duel-topic-change">${ICONS.swap}<span>${esc(t("change"))}</span></span>
           </button>
         </div>
@@ -928,6 +981,40 @@
     $(".duel-picker-topic.is-on")?.scrollIntoView({ block: "center" });
   }
 
+  /* ── The exercise picker: the topic's exercises, as on its page ── */
+
+  function renderExPicker() {
+    const topic = findTopic(setup.topicId);
+    if (!topic) return renderPicker();
+    screen = "expicker";
+    root.className = "duel duel--setup";
+    const list = duelExercises(topic);
+    const picked = !!findExercise(topic, setup.exId);
+    root.innerHTML = `
+      <div class="duel-setup duel-picker duel-expicker">
+        <div class="duel-picker-head">
+          <button type="button" class="duel-x duel-x--back" data-act="${picked ? "setup" : "pick"}" aria-label="${esc(t("back"))}" title="${esc(t("back"))}">${ICONS.back}</button>
+          <h2 class="duel-setup-title"><span class="duel-key">${esc(t("pickExercise"))}</span></h2>
+          <button type="button" class="duel-x" data-act="close" aria-label="${esc(t("close"))}" title="${esc(t("close"))}">${ICONS.close}</button>
+        </div>
+        <button type="button" class="duel-expicker-topic" data-act="pick">
+          <span class="duel-topic-name">${esc(loc(topic, "title"))}</span>
+          <span class="duel-topic-change">${ICONS.swap}<span>${esc(t("changeTopic"))}</span></span>
+        </button>
+        <div class="duel-picker-list">
+          <div class="duel-picker-topics duel-ex-list">
+            ${list
+              .map(
+                (ex) =>
+                  `<button type="button" class="duel-picker-topic duel-ex-pick${ex.id === setup.exId ? " is-on" : ""}" data-ex="${esc(ex.id)}">${exIcon(ex) ? `<span class="duel-ex-icon">${exIcon(ex)}</span>` : ""}<span>${esc(exName(ex))}</span></button>`
+              )
+              .join("")}
+          </div>
+        </div>
+      </div>`;
+    ($(".duel-ex-pick.is-on") || $(".duel-ex-pick"))?.focus({ preventScroll: true });
+  }
+
   /* ── Two phones: joining, the room, the line to the server ── */
 
   function renderJoin(code = "", error = "") {
@@ -969,7 +1056,8 @@
     const hosting = net.me === 0;
     const peer = view.players[1 - net.me];
     const g = GAMES.includes(s.game) ? s.game : "race";
-    const count = Math.min(s.count, poolSize(topic, g) || s.count);
+    const ex = roomExercise(topic, s);
+    const count = Math.min(s.count, poolSize(topic, ex) || s.count);
     // The classmate the room was opened for, while his place is empty.
     const inv = hosting && !peer ? view.invite : null;
     const note = inv
@@ -997,6 +1085,7 @@
         </div>
         <div class="duel-lobby-sum">
           <span class="duel-sum duel-sum--topic">${esc(loc(topic, "title") || s.topicId)}</span>
+          ${ex ? `<span class="duel-sum duel-sum--ex">${exIcon(ex) ? `<span class="duel-ex-icon">${exIcon(ex)}</span>` : ""}<span>${esc(exName(ex))}</span></span>` : ""}
           <span class="duel-sum duel-sum--game">${GAME_ICONS[g]}<span>${esc(t(`game_${g}`))}</span></span>
           ${RULE_GAMES.includes(g) ? `<span class="duel-sum">${esc(t(s.rule === "first" ? "ruleFirst" : "ruleFewest"))}</span>` : ""}
           <span class="duel-sum">${esc(countText(g, count))}</span>
@@ -1199,7 +1288,7 @@
   }
 
   async function createRoom() {
-    const settings = { topicId: setup.topicId, rule: setup.rule, count: setup.count, game: setup.game };
+    const settings = { topicId: setup.topicId, exId: setup.exId, rule: setup.rule, count: setup.count, game: setup.game };
     save();
     setBusy(true);
     showError("");
@@ -1289,7 +1378,7 @@
     if (!net?.room) return;
     const s = net.room.settings;
     const topic = findTopic(s.topicId);
-    const questions = topic ? roundItems(topic, GAMES.includes(s.game) ? s.game : "race", s.count) : [];
+    const questions = topic ? roundItems(roomExercise(topic, s), GAMES.includes(s.game) ? s.game : "race", s.count) : [];
     if (questions.length < MIN_ITEMS) return showError(t("errStart"));
     const btn = $(`[data-act="go"]`) || $(".duel-res-btn--main");
     if (btn) btn.disabled = true;
@@ -1434,16 +1523,25 @@
 
   /* ── The game ── */
 
-  // The round's items: the tug's come round again, so it takes a full set.
-  function roundItems(topic, g, count) {
-    return buildRound(topic, g === "tug" ? TUG_POOL : count, g);
+  // The round's items, all from the one exercise: the tug's come round
+  // again, so it takes a full set.
+  function roundItems(ex, g, count) {
+    return buildRound(ex, g === "tug" ? TUG_POOL : count);
+  }
+
+  // The room's exercise. A room opened before exercises were picked (no
+  // exId) plays the topic's first one that fits its game — still one.
+  function roomExercise(topic, s) {
+    const g = GAMES.includes(s?.game) ? s.game : "race";
+    return findExercise(topic, s?.exId) || duelExercises(topic).find((ex) => gamesForEx(ex).includes(g)) || null;
   }
 
   function startGame() {
     const topic = findTopic(setup.topicId);
     if (!topic) return renderPicker();
-    fitGame(topic);
-    const questions = roundItems(topic, setup.game, setup.count);
+    const { ex } = fitGame(topic);
+    if (!ex) return renderExPicker();
+    const questions = roundItems(ex, setup.game, setup.count);
     if (questions.length < MIN_ITEMS) return renderPicker();
     beginGame({ questions, names: [0, 1].map((i) => cleanName(setup.names[i], i + 1)), rule: setup.rule, kind: setup.game, topic });
   }
@@ -1541,7 +1639,11 @@
       // Back after a reload, mid-question: what this phone already did.
       if (online && game.buzz.out[online.me]) markBuzzOut(game.players[online.me]);
     }
-    if (!online) return countdown(3);
+    if (!online) {
+      intro(INTRO_MS);
+      later(() => countdown(3), INTRO_MS);
+      return;
+    }
     const me = game.players[online.me];
     if (me.done) {
       updateBar(me);
@@ -1549,8 +1651,52 @@
     }
     if (resume?.peer) onPeer({ round: online.round, ...resume.peer });
     updateAway();
-    if (startIn >= 400) countdown(Math.max(1, Math.min(3, Math.round(startIn / COUNT_STEP_MS))));
+    const countMs = 3 * COUNT_STEP_MS;
+    if (startIn >= countMs + INTRO_MIN_MS) {
+      intro(startIn - countMs);
+      later(() => countdown(3), startIn - countMs);
+    } else if (startIn >= 400) countdown(Math.max(1, Math.min(3, Math.round(startIn / COUNT_STEP_MS))));
     else go(elapsed);
+  }
+
+  /* The opening (2026-12-20, the user's ask: "אנימציה יפה שיראו שחקן VS
+     שחקן"): the screen splits on a slant, blue from one side and orange from
+     the other; each player's name sticker flies onto their colour, and a big
+     VS on a lightning bolt slams down between them. Two phones: me on top in
+     blue, as on the road, the friend below in orange. Then the 3-2-1. */
+  function intro(ms) {
+    const arena = $(".duel-arena");
+    if (!arena || !game) return;
+    const online = game.online;
+    const a = online ? game.players[online.me] : game.players[0];
+    const b = online ? game.players[1 - online.me] : game.players[1];
+    const label = (p) => (online ? t(p === a ? "me" : "friend") : t("player", p.n + 1));
+    // Over the rays: the name stickers have their own layer.
+    const stk = (p, side) => `
+      <div class="duel-intro-slot duel-intro-slot--${side}">
+        <div class="duel-intro-stk duel-intro-stk--${side}">
+          <span class="duel-intro-who">${esc(label(p))}</span>
+          <bdi class="duel-intro-name">${esc(p.name)}</bdi>
+        </div>
+      </div>`;
+    $(".duel-intro", arena)?.remove();
+    const el = document.createElement("div");
+    el.className = "duel-intro";
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", `${a.name} VS ${b.name}`);
+    el.innerHTML = `
+      <div class="duel-intro-stage">
+        <div class="duel-intro-half duel-intro-half--a"></div>
+        <div class="duel-intro-half duel-intro-half--b"></div>
+        <span class="duel-intro-rays" aria-hidden="true"></span>
+        <span class="duel-intro-ring" aria-hidden="true"></span>
+        ${stk(a, "a")}
+        ${stk(b, "b")}
+        <div class="duel-intro-vs" aria-hidden="true">${INTRO_BOLT}<span class="duel-intro-vs-text">VS</span></div>
+      </div>`;
+    arena.appendChild(el);
+    later(() => el.classList.add("is-out"), Math.max(0, ms - INTRO_OUT_MS));
+    later(() => el.remove(), ms);
   }
 
   function midHtml(rotate) {
@@ -2365,7 +2511,16 @@
     }
     const topic = e.target.closest("[data-topic]");
     if (topic) {
+      // A new topic: its exercise is picked next.
+      if (topic.dataset.topic !== setup.topicId) setup.exId = "";
       setup.topicId = topic.dataset.topic;
+      renderSetup();
+      return;
+    }
+    const exChip = e.target.closest("[data-ex]");
+    if (exChip) {
+      setup.exId = exChip.dataset.ex;
+      save();
       renderSetup();
       return;
     }
@@ -2381,6 +2536,7 @@
     if (!act || actEl.disabled) return;
     if (act === "close") close();
     else if (act === "pick") renderPicker();
+    else if (act === "pick-ex") renderExPicker();
     else if (act === "setup") {
       // Two phones, after a round: the opener goes to pick again, the other
       // phone waits in the room.
@@ -2410,7 +2566,10 @@
     else if (act === "edit") {
       if (net?.room?.settings) {
         const s = net.room.settings;
-        if (available(s.topicId)) setup.topicId = s.topicId;
+        if (available(s.topicId)) {
+          setup.topicId = s.topicId;
+          setup.exId = roomExercise(findTopic(s.topicId), s)?.id || "";
+        }
         setup.rule = s.rule;
         setup.count = s.count;
         if (GAMES.includes(s.game)) setup.game = s.game;

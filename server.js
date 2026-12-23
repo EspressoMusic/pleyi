@@ -20,6 +20,7 @@ const englishPractice = require("./lib/english-practice");
 const teacherLessons = require("./lib/teacher-lessons");
 const classes = require("./lib/classes");
 const teacherDiary = require("./lib/teacher-diary")({ studentProgress, classes, teacherLessons });
+const attendance = require("./lib/attendance");
 const seo = require("./lib/seo");
 const siteSearch = require("./lib/site-search");
 const foxChat = require("./lib/fox-chat");
@@ -913,6 +914,13 @@ myDiary.patch("/", studentRoute((req) => teacherDiary.saveSettings(req.uid, pick
 myDiary.put("/days/:day", studentRoute((req) => teacherDiary.saveDay(req.uid, req.params.day, pick(req.body, ["goals", "lessons"]))));
 myDiary.post("/send", studentRoute((req) => teacherDiary.send(req.uid, pick(req.body, ["days", "again"]))));
 app.use("/api/my-diary", myDiary);
+
+// "נוכחות" in /my-room's "דוח הכיתה" (2026-12-23): who was absent, day by day.
+const myAttendance = express.Router();
+myAttendance.use(requireAuth);
+myAttendance.get("/", studentRoute((req) => attendance.get(req.uid)));
+myAttendance.put("/days/:day", studentRoute((req) => attendance.saveDay(req.uid, req.params.day, pick(req.body, ["absent"]))));
+app.use("/api/my-attendance", myAttendance);
 
 const rooms = new Map();
 

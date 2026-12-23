@@ -1278,11 +1278,11 @@
      The English page's data loads the first time the library opens. ── */
 
   const ENGLISH_DATA_SCRIPTS = [
-    "/js/english-data.js?v=36",
+    "/js/english-data.js?v=43",
     "/js/english-reading.js?v=13",
     "/js/english-reading-sets.js?v=4",
     "/js/english-more.js?v=7",
-    "/js/english-chat.js?v=1",
+    "/js/english-chat.js?v=3",
     "/js/english-exams.js?v=3",
   ];
   const loadedScripts = new Set();

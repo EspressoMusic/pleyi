@@ -1406,11 +1406,7 @@ window.ENGLISH_PRINTABLES = {
           },
         ],
       },
-    ],
-  },
-
-  "there-is": {
-    sheets: [
+      // "There is" (its own topic until 2026-12-23).
       {
         id: "is-are",
         title: "There is או There are",
@@ -1464,7 +1460,7 @@ window.ENGLISH_PRINTABLES = {
       },
 
       {
-        id: "negative",
+        id: "there-negative",
         title: "אין",
         titleEn: "There isn't, There aren't",
         remember: {
@@ -1510,7 +1506,7 @@ window.ENGLISH_PRINTABLES = {
       },
 
       {
-        id: "questions",
+        id: "there-questions",
         title: "שאלות ו־How many",
         titleEn: "Is there? How many?",
         remember: {
@@ -1558,7 +1554,7 @@ window.ENGLISH_PRINTABLES = {
       },
 
       {
-        id: "review",
+        id: "there-review",
         title: "חזרה",
         titleEn: "Review",
         remember: {
@@ -2003,6 +1999,59 @@ window.ENGLISH_PRINTABLES = {
               { text: "kit → ___", answer: "kite" },
               { text: "hop → ___", answer: "hope" },
               { text: "cut → ___", answer: "cute" },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+  "sight-words": {
+    sheets: [
+      {
+        id: "sight-words",
+        title: "יוצאי דופן",
+        titleEn: "Sight Words",
+        remember: {
+          note: "יש מילים שלא נקראות לפי האותיות — אותן זוכרים בעל פה:",
+          noteEn: "Some words don't read the way they're written — learn them by heart:",
+          chips: ["said — סֶד", "one — וַאן", "two — טוּ", "eye — אַיי"],
+        },
+        tasks: [
+          {
+            type: "fill",
+            instructions: "הסתכלו וכתבו את האותיות שחסרות.",
+            instructionsEn: "Look and write the missing letters.",
+            cols: 3,
+            items: [
+              { img: "num-2", text: "t___o", answer: "w" },
+              { img: "knife", text: "___nife", answer: "k" },
+              { img: "num-8", text: "ei___t", answer: "gh" },
+              { img: "eye", text: "e___e", answer: "y" },
+              { img: "monkey", text: "m___nkey", answer: "o" },
+              { img: "bread", text: "br___d", answer: "ea" },
+            ],
+          },
+          {
+            type: "circle",
+            instructions: "הקיפו את המילה שכתובה נכון.",
+            instructionsEn: "Circle the word that is spelled right.",
+            items: [
+              { text: "שתיים", options: ["tu", "two"], answer: "two" },
+              { text: "אחת", options: ["one", "wan"], answer: "one" },
+              { text: "מים", options: ["woter", "water"], answer: "water" },
+              { text: "ראש", options: ["head", "hed"], answer: "head" },
+            ],
+          },
+          {
+            type: "rewrite",
+            instructions: "תרגמו לאנגלית.",
+            instructionsEn: "Translate into English.",
+            example: { text: "אמר", answer: "said" },
+            items: [
+              { text: "של", answer: "of" },
+              { text: "דלת", answer: "door" },
+              { text: "אח", answer: "brother" },
             ],
           },
         ],
@@ -3772,11 +3821,7 @@ window.ENGLISH_PRINTABLES = {
           },
         ],
       },
-    ],
-  },
-
-  "going-to": {
-    sheets: [
+      // The "going-to" topic's sheets (merged into this one, 2026-12-23).
       {
         id: "going-to",
         title: "מה אני הולך לעשות",

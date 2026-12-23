@@ -182,10 +182,99 @@ body.adm-body > .adm-top {
   font-size: 0.95rem;
 }
 
-.adm-loading,
 .adm-error {
   margin: 24px 0;
   font-weight: 800;
+}
+
+/* Loading: the fox fills up with colour (loadingHtml in admin-students.js).
+   One 2.6s round: the wave rises from its feet to its cap, the fox hops
+   once it's full, the colour fades and it starts again. */
+.adm-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: 12vh auto 24px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* While the fox loads, only the background and the fox show: no header
+   (title, "חזרה", avatar) and no "טוען…" line (user's ask, 2026-12-23).
+   The text stays for screen readers. Only a SHOWN view counts: the list
+   view keeps its fox while a student's file is open on top of it. */
+.adm-body:has(.adm-main > :not(.hidden) > .adm-loading) .adm-top {
+  visibility: hidden;
+}
+
+.adm-loading-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.adm-loading-fox {
+  display: block;
+  width: 140px;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  animation: adm-fox-hop 2.6s ease-in-out infinite;
+}
+
+.adm-loading-level {
+  animation: adm-fox-rise 2.6s linear infinite;
+}
+
+.adm-loading-color {
+  animation: adm-fox-color 2.6s linear infinite;
+}
+
+.adm-loading-tail {
+  transform-box: fill-box;
+  transform-origin: 5% 80%;
+  animation: adm-fox-wag 0.45s ease-in-out infinite alternate;
+}
+
+/* The wave also slides sideways (60 = one wave), so the top ripples. */
+@keyframes adm-fox-rise {
+  0% { transform: translate(0, 132px); }
+  70% { transform: translate(-180px, -12px); }
+  100% { transform: translate(-257px, -12px); }
+}
+
+@keyframes adm-fox-color {
+  0%, 86% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes adm-fox-hop {
+  0%, 70%, 92%, 100% { transform: none; }
+  77% { transform: translateY(-16px) scale(0.97, 1.03); }
+  84% { transform: translateY(0) scale(1.07, 0.93); }
+}
+
+@keyframes adm-fox-wag {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm-loading-fox,
+  .adm-loading-level,
+  .adm-loading-color,
+  .adm-loading-tail {
+    animation: none;
+  }
+
+  .adm-loading-level {
+    transform: translate(0, -12px);
+  }
 }
 
 .adm-error {
@@ -3673,25 +3762,122 @@ body:has(#admTasksDlg:not(.hidden), #admLinkDlg:not(.hidden), #admDetailsDlg:not
   margin-top: 16px;
 }
 
-/* Tasks and tests in one area (user's ask, 2026-12-08): the two buttons
-   side by side, the open forms under them, then one grid for the tasks,
-   the tests and the placement test (their lists flow into it). */
+/* Tasks and tests in one area (user's ask, 2026-12-08), all of it in
+   stickers (2026-12-23): ONE "הוספת משימה" sticker on top, which opens a
+   "משימה" / "מבחן" choice, then that one's form; then one grid for the
+   tasks, the tests and the placement test (their lists flow into it). */
 .adm-task-tools {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin: 0 0 18px;
+  margin: 4px 0 24px;
 }
 
-.adm-task-tools > .adm-fold-toggle {
-  margin: 0;
+/* The window's stickers: a black frame and a hard shadow, not the file
+   top's white frame. */
+.adm-tasks-dlg .adm-file-tile {
+  border: 3px solid var(--ink, #000);
+  box-shadow: 3px 4px 0 0 var(--ink, #000);
 }
 
-#admHwForm,
-#admTestForm {
-  margin-bottom: 18px;
+.adm-tasks-dlg .adm-add-tile {
+  --tile: #ffec99;
+  flex-direction: row;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  padding: 10px 24px;
+  rotate: -2deg;
+}
+
+.adm-tasks-dlg .adm-add-tile .adm-file-tile-icon svg {
+  width: 42px;
+  height: 42px;
+}
+
+.adm-tasks-dlg .adm-add-tile .adm-file-tile-label {
+  font-size: 1.3rem;
+  text-align: start;
+}
+
+/* The choice: two big stickers side by side, the picture over the name. */
+.adm-add-choice-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  padding: 4px 6px 10px;
+  box-sizing: border-box;
+}
+
+.adm-add-choice-row > .adm-file-tile {
+  flex-direction: column;
+  gap: 6px;
+  max-width: 220px;
+  min-height: 124px;
+  padding: 12px 8px;
+}
+
+.adm-add-choice-row > .adm-add-kind-hw {
+  --tile: #a5d8ff;
+  rotate: 2deg;
+}
+
+.adm-add-choice-row > .adm-add-kind-test {
+  --tile: #ffd8a8;
+  rotate: -2deg;
+}
+
+.adm-add-choice-row .adm-file-tile-icon svg {
+  width: 56px;
+  height: 56px;
+}
+
+.adm-add-choice-row .adm-file-tile-label {
+  font-size: 1.35rem;
+  text-align: center;
+}
+
+/* The choice and the forms: a sticker panel — black frame, hard shadow. */
+.adm-tasks-dlg .adm-hw-form {
+  margin-bottom: 22px;
+  border: 3px solid var(--ink, #000);
+  border-radius: 18px;
+  background: #e0fbf8;
+  box-shadow: 4px 5px 0 0 var(--ink, #000);
+}
+
+/* The tasks (blue) and the tests (orange) are tilted stickers too; done
+   ones turn green. */
+.adm-task-area .adm-task {
+  background: #a5d8ff;
+  color: #000;
+  rotate: 1.5deg;
+}
+
+.adm-task-area .adm-task.adm-test {
+  background: #ffd8a8;
+}
+
+.adm-task-area .adm-task.is-done {
+  background: #b2f2bb;
+}
+
+.adm-task-area .adm-task:nth-child(4n + 2) {
+  rotate: -2deg;
+}
+
+.adm-task-area .adm-task:nth-child(4n + 3) {
+  rotate: -1deg;
+}
+
+.adm-task-area .adm-task:nth-child(4n) {
+  rotate: 2deg;
+}
+
+.adm-task-area .adm-task .adm-solved-topic {
+  color: #000;
 }
 
 .adm-task-area {

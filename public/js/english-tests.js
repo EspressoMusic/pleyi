@@ -42,6 +42,8 @@
     abc: ["Click the letters in their ABC order.", "לחצו על האותיות לפי סדר ה־ABC."],
     team: ["Does the word have the letter team written after it?", "האם יש במילה את צירוף האותיות שכתוב אחריה?"],
     teamWrite: ["Type the missing letter team.", "כתבו את צירוף האותיות החסר."],
+    sayWord: ["Is the word read the way it's written after it?", "האם המילה נקראת כמו שכתוב אחריה?"],
+    sayHow: ["How do you say the word?", "איך אומרים את המילה?"],
     time: ["Is the time in words right?", "האם השעה במילים נכונה?"],
     timeWrite: ["Write the time in English words.", "כתבו את השעה במילים באנגלית."],
     connector: ["Does the connecting word fit the sentence?", "האם מילת הקישור מתאימה למשפט?"],
@@ -83,6 +85,21 @@
       tf("cheese — th", "cheese — ch", "team"),
       ask(w("___eep", "sh", "כבשה"), "teamWrite"),
       ask(w("b___t", "oo", "מגף"), "teamWrite"),
+    ],
+
+    "sight-words": [
+      c("___", ["said", "sayd", "siad"], "said", "אמר"),
+      c("___", ["one", "wun", "wone"], "one", "אחת"),
+      c("___", ["eye", "ay", "aye"], "eye", "עין"),
+      c("___", ["knife", "nyfe", "naif"], "knife", "סכין"),
+      c("___", ["water", "wotter", "wahter"], "water", "מים"),
+      c("___", ["eight", "eyt", "aite"], "eight", "שמונה"),
+      tf("door — דוֹר", null, "sayWord"),
+      tf("brother — בְּרַאדֶ'ר", null, "sayWord"),
+      ask(c("two", ["טוּ", "טְווֹ"], "טוּ"), "sayHow"),
+      ask(c("bread", ["בְּרִיד", "בְּרֶד"], "בְּרֶד"), "sayHow"),
+      tf("of — של", null, "meaning"),
+      tf("monkey — קוף", null, "meaning"),
     ],
 
     greetings: [
@@ -198,22 +215,19 @@
       w("My cat ___ green eyes.", "has", "have / has"),
       o("I don't have a pencil."),
       o("Does he have a ball?"),
-    ],
-
-    "there-is": [
+      // "There is" went into this topic (2026-12-23). Added at the end, so
+      // a test under way keeps its question numbers.
       c("___ a book on my bed.", ["There is", "There are"], "There is"),
       c("___ five boys in the class.", ["There are", "There is"], "There are"),
       c("There ___ three cups on the table.", ["are", "is"], "are"),
       c("There ___ milk in the fridge.", ["isn't", "aren't"], "isn't"),
       c("___ there a pool in your school?", ["Is", "Are"], "Is"),
-      c("How ___ chairs are there?", ["many", "is", "are"], "many"),
       c("There ___ cookies on the plate.", ["aren't", "isn't"], "aren't"),
       tf("There are two cats on the sofa."),
       tf("There is four apples.", "There are four apples."),
       tf("Are there a bus stop here?", "Is there a bus stop here?"),
       w("There ___ a big tree near my house.", "is", "is / are"),
       o("There is a ball under the bed."),
-      o("How many books are there?"),
     ],
 
     calendar: [
@@ -997,6 +1011,35 @@
   // asks them — a teacher's, a stage's, a topic's or the placement test.
   Object.keys(window.ENGLISH_TESTS).forEach((id) => {
     window.ENGLISH_TESTS[id] = window.ENGLISH_TESTS[id].filter((q) => q.type !== "write");
+  });
+
+  // The "going-to" topic, now in "future-simple" (2026-12-23): its questions
+  // join the future's, after them, so the future's keep their numbers. The
+  // old key stays, not enumerable, for tests sent before the merge.
+  const goingTo = window.ENGLISH_TESTS["going-to"];
+  delete window.ENGLISH_TESTS["going-to"];
+  window.ENGLISH_TESTS["future-simple"] = [...window.ENGLISH_TESTS["future-simple"], ...goingTo];
+  Object.defineProperty(window.ENGLISH_TESTS, "going-to", { enumerable: false, value: goingTo });
+
+  // The old "There is" topic, now in "have-has" (2026-12-23): only for
+  // tests sent before the merge, at the same question numbers (its typing
+  // question already left out). Not enumerable, so no list shows it.
+  Object.defineProperty(window.ENGLISH_TESTS, "there-is", {
+    enumerable: false,
+    value: [
+    c("___ a book on my bed.", ["There is", "There are"], "There is"),
+    c("___ five boys in the class.", ["There are", "There is"], "There are"),
+    c("There ___ three cups on the table.", ["are", "is"], "are"),
+    c("There ___ milk in the fridge.", ["isn't", "aren't"], "isn't"),
+    c("___ there a pool in your school?", ["Is", "Are"], "Is"),
+    c("How ___ chairs are there?", ["many", "is", "are"], "many"),
+    c("There ___ cookies on the plate.", ["aren't", "isn't"], "aren't"),
+    tf("There are two cats on the sofa."),
+    tf("There is four apples.", "There are four apples."),
+    tf("Are there a bus stop here?", "Is there a bus stop here?"),
+    o("There is a ball under the bed."),
+    o("How many books are there?"),
+    ],
   });
 
   /* ── Stage tests: at the end of every stage of the learning path

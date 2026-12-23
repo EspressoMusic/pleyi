@@ -373,8 +373,8 @@
       ],
     },
     "have-has-1": {
-      find: "המילים have ו־has",
-      words: ["have", "has", "don't have", "doesn't have", "do you have", "does he have"],
+      find: "המילים של יש ואין",
+      words: ["have", "has", "don't have", "doesn't have", "do you have", "does he have", "there is", "there are", "there isn't", "there aren't", "is there", "are there"],
       // The lesson asks "Do you have…?" and answers "Yes, I do."
       allow: ["negation-1"],
       texts: [
@@ -408,62 +408,14 @@
         ],
         [
           [
-            "{Do you have|*יש לך*? (שאלה)} a pet? Yes, I {have|*יש לי* חתול} a cat.",
-            "My cat is black.",
-            "It {has|*יש לו* – לחתול} a long tail.",
-            "My friends {have|*יש לחברים* כלב} a dog. {Do you have|*יש לך*? (שאלה)} a dog?",
-            "The dog {has|*יש לכלב* כדור} a ball. The ball is red.",
-          ],
-          [
-            ask("The cat has a long ___.", "מה יש לחתול?", ["tail", "ball", "bed"]),
-            ask("My friends have a ___.", "מה יש לחברים?", ["dog", "cat", "bike"]),
-            ask("The ball is ___.", "באיזה צבע הכדור?", ["red", "blue", "green"]),
-          ],
-        ],
-      ],
-    },
-    "there-is-1": {
-      find: "There is ו־There are",
-      words: ["there is", "there are", "there isn't", "there aren't", "is there", "are there", "there's"],
-      texts: [
-        [
-          [
-            "This is our garden. {There is|*יש* חתול} a cat in the garden.",
-            "{There are|*יש* עצים} two trees, and {there is|*יש* כדור} a ball under the tree.",
-            "It is a red ball.",
-            "Look! {There are|*יש* כלבים} three dogs, and {there's|*יש* – there is} a bird.",
-            "They are happy. {There isn't|*אין* מכונית} a car here.",
-          ],
-          [
-            ask("Is there a cat in the garden?", "האם יש חתול בגינה?", ["Yes, there is.", "No, there isn't.", "Yes, there are."]),
-            ask("How many dogs are there?", "כמה כלבים יש?", ["three", "two", "one"]),
-            ask("Is there a car?", "האם יש מכונית?", ["No, there isn't.", "Yes, there is.", "Yes, there are."]),
-          ],
-        ],
-        [
-          [
-            "This is my class. {There is|*יש* לוח} a board, and {there are|*יש* כיסאות} twenty chairs.",
-            "The clock is big.",
-            "{There is|*יש* שעון} a clock on the wall.",
-            "{There are|*יש* ספרים} books on the table. {Are there|*האם יש*} pens?",
-            "It is a nice class. {There aren't|*אין* חתולים} cats in the class.",
-          ],
-          [
-            ask("How many chairs are there?", "כמה כיסאות יש?", ["twenty", "ten", "two"]),
-            ask("There is a clock on the ___.", "איפה השעון?", ["wall", "table", "board"]),
-            ask("Are there cats in the class?", "האם יש חתולים בכיתה?", ["No, there aren't.", "Yes, there are.", "Yes, there is."]),
-          ],
-        ],
-        [
-          [
             "This is my room. {There is|*יש* מיטה} a bed in my room.",
             "In my room {there are|*יש* מנורות} two lamps.",
             "{Is there|*האם יש*} a TV? No, {there isn't|*אין* טלוויזיה}.",
             "My room is small.",
-            "Look! {There are|*יש* צעצועים} five toys, and {there's|*יש* – there is} a ball.",
+            "Look! {There are|*יש* צעצועים} five toys, and {there is|*יש* כדור} a ball.",
           ],
           [
-            ask("How many lamps are there?", "כמה מנורות יש?", ["two", "five", "one"]),
+            ask("There are two ___.", "ממה יש שתיים בחדר?", ["lamps", "toys", "beds"]),
             ask("Is there a TV?", "האם יש טלוויזיה?", ["No, there isn't.", "Yes, there is.", "Yes, there are."]),
             ask("There are five ___.", "ממה יש חמישה?", ["toys", "lamps", "beds"]),
           ],
@@ -1495,8 +1447,9 @@
       ],
     },
     "future-simple-1": {
-      find: "המילים will ו־won't",
-      words: ["will", "won't", "i'll", "he'll", "we'll"],
+      // With the "going-to" lesson's first text (2026-12-23, merged).
+      find: "המילים will, won't ו־going to",
+      words: ["will", "won't", "i'll", "he'll", "we'll", "am going to", "is going to", "are going to", "am not going to", "are you going to"],
       texts: [
         [
           [
@@ -1514,20 +1467,6 @@
         ],
         [
           [
-            "Next week, Ben {will|בן *יהיה* – עתיד} be ten.",
-            "He {will|*תהיה* לו – עתיד} have a party.",
-            "His friends {will|החברים שלו *יבואו* – עתיד} come.",
-            "They {will|הם *יאכלו* – עתיד} eat cake.",
-            "I {will|*אתן* – עתיד} give him a ball.",
-          ],
-          [
-            ask("How old will Ben be?", "בן כמה בן יהיה?", ["ten", "nine", "eleven"]),
-            ask("What will they eat?", "מה הם יאכלו?", ["cake", "pizza", "bread"]),
-            ask("What will I give Ben?", "מה אתן לבן?", ["a ball", "a book", "a cake"]),
-          ],
-        ],
-        [
-          [
             "{I'll|*אני אעזור* – עתיד} help you, Dad.",
             "I {will|*אנקה* – עתיד} clean the table.",
             "Tom {won't|תום *לא* יאחר – עתיד} be late.",
@@ -1540,12 +1479,6 @@
             ask("Will Tom come soon?", "האם תום יבוא בקרוב?", ["Yes, he will.", "No, he won't.", "Yes, he does."]),
           ],
         ],
-      ],
-    },
-    "going-to": {
-      find: "המילים going to",
-      words: ["am going to", "is going to", "are going to", "am not going to", "are you going to"],
-      texts: [
         [
           [
             "I {am going to|אני *עומד* לשחק} play football.",
@@ -1558,34 +1491,6 @@
             ask("Who is Tom going to visit?", "את מי תום הולך לבקר?", ["his grandpa", "his dad", "his friend"]),
             ask("What are we going to eat?", "מה אנחנו הולכים לאכול?", ["pizza", "cake", "fish"]),
             ask("Is it going to rain?", "האם עומד לרדת גשם?", ["Yes, it is.", "No, it isn't.", "Yes, it does."]),
-          ],
-        ],
-        [
-          [
-            "Ben {is going to|בן *עומד* ללמוד} study tonight.",
-            "He {is going to|הוא *עומד* לקרוא} read a book.",
-            "I {am not going to|אני *לא עומד* לצפות} watch TV.",
-            "{Are you going to|*האם אתה עומד* לבוא} come?",
-            "My friends {are going to|החברים שלי *עומדים* לבוא} come at six.",
-          ],
-          [
-            ask("What is Ben going to do tonight?", "מה בן יעשה הערב?", ["study", "play", "swim"]),
-            ask("Am I going to watch TV?", "האם אני הולך לצפות בטלוויזיה?", ["No, I am not.", "Yes, I am.", "No, I won't."]),
-            ask("When are my friends going to come?", "מתי החברים שלי יבואו?", ["at six", "at ten", "at night"]),
-          ],
-        ],
-        [
-          [
-            "Dad {is going to|אבא *עומד* לצבוע} paint the room.",
-            "We {are going to|אנחנו *עומדים* לעזור} help him.",
-            "The room {is going to|החדר *עומד* להיות} be blue.",
-            "Grandpa {is going to|סבא *עומד* לבוא} come tomorrow.",
-            "I {am going to|אני *עומד* להראות} show him my room.",
-          ],
-          [
-            ask("What is Dad going to paint?", "מה אבא עומד לצבוע?", ["the room", "the car", "the door"]),
-            ask("The room is going to be ___.", "באיזה צבע יהיה החדר?", ["blue", "red", "green"]),
-            ask("Who is going to come tomorrow?", "מי יבוא מחר?", ["Grandpa", "Ben", "Dad"]),
           ],
         ],
       ],

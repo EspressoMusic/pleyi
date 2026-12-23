@@ -10226,7 +10226,15 @@
     window.PleyiSpeech.stop();
     stopListening();
     if (slideViewer.isOpen()) slideViewer.close();
-    const [topicId, exerciseId] = decodeURIComponent(location.hash.replace(/^#/, "")).split("/");
+    let [topicId, exerciseId] = decodeURIComponent(location.hash.replace(/^#/, "")).split("/");
+    // A topic merged into another (english-data.js ENGLISH_TOPIC_MERGED): an
+    // old link, task or map opens the merged topic, at the same exercise.
+    const merged = window.ENGLISH_TOPIC_MERGED?.[topicId];
+    if (merged) {
+      topicId = merged.into;
+      exerciseId = merged.exercises?.[exerciseId] || exerciseId;
+      history.replaceState(null, "", `${location.pathname}${location.search}#${[topicId, exerciseId].filter(Boolean).map(encodeURIComponent).join("/")}`);
+    }
     // The duel covers the whole screen; closing it goes back to the topic.
     if (topicId === DUEL_ROUTE && !SUBJECT && window.EnglishDuel) {
       if (gameLessonReturn) forgetLessonReturn();

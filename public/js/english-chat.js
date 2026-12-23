@@ -259,7 +259,7 @@
     },
     {
       id: "chat-room",
-      topic: "there-is",
+      topic: "have-has",
       level: 2,
       scene: "החדר שלי",
       sceneEn: "My room",
@@ -414,7 +414,7 @@
     },
     {
       id: "chat-summer",
-      topic: "going-to",
+      topic: "future-simple",
       level: 3,
       scene: "תוכניות לחופש",
       sceneEn: "Summer plans",

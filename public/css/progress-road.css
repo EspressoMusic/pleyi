@@ -446,12 +446,15 @@ button.pr-subj:hover {
 
 /* Driftwood and the islands' sign: rope round the board's ends. */
 .pr-stage.is-sea .pr-board,
+.pr-stage.is-isle .pr-board,
 .pr-isle-t .pr-board {
   padding-inline: 26px;
 }
 
 .pr-stage.is-sea .pr-board::before,
 .pr-stage.is-sea .pr-board::after,
+.pr-stage.is-isle .pr-board::before,
+.pr-stage.is-isle .pr-board::after,
 .pr-isle-t .pr-board::before,
 .pr-isle-t .pr-board::after {
   content: "";
@@ -464,11 +467,13 @@ button.pr-subj:hover {
 }
 
 .pr-stage.is-sea .pr-board::before,
+.pr-stage.is-isle .pr-board::before,
 .pr-isle-t .pr-board::before {
   left: 8px;
 }
 
 .pr-stage.is-sea .pr-board::after,
+.pr-stage.is-isle .pr-board::after,
 .pr-isle-t .pr-board::after {
   right: 8px;
 }
@@ -505,7 +510,7 @@ button.pr-subj:hover {
   gap: 2px;
   width: 68px;
   height: 68px;
-  padding: 10px 3px 4px; /* clear of the number badge over its top */
+  padding: 13px 4px 5px; /* clear of the number badge over its top */
   border: 2.5px solid #000;
   border-radius: 12px;
   box-shadow: 3px 3px 0 #000;
@@ -538,15 +543,15 @@ button.pr-subj:hover {
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  min-width: 25px;
-  height: 25px;
+  min-width: 28px;
+  height: 28px;
   padding: 0 4px;
   translate: -50% 0;
   border-radius: 999px;
   background: #1f2023;
   color: #fff;
   font-family: var(--title-font, "Fredoka"), var(--font-sans, "Rubik"), sans-serif;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1;
 }
@@ -623,13 +628,13 @@ button.pr-subj:hover {
   outline-offset: 3px;
 }
 
+/* A square since 2026-12-23: "מבחן" over "מסכם", in the middle. */
 .pr-check-t {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 15px;
+  display: block;
+  font-size: 17px;
   font-weight: 900;
-  line-height: 1.2;
+  line-height: 1.15;
+  text-align: center;
 }
 
 .pr-flag {
@@ -657,10 +662,12 @@ button.pr-subj:hover {
   display: -webkit-box;
   margin-block: auto;
   overflow: hidden;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   line-height: 1.15;
   text-align: center;
+  /* Two even lines: "יש לי, / יש פה", not "יש לי, יש / פה" (2026-12-23). */
+  text-wrap: balance;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -668,7 +675,7 @@ button.pr-subj:hover {
 }
 
 .pr-dot-name.is-long {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.04;
   -webkit-line-clamp: 3;
   line-clamp: 3;
@@ -685,6 +692,11 @@ button.pr-subj:hover {
   display: block;
   width: 16px;
   height: 16px;
+}
+
+.pr-dot .pr-star {
+  width: 19px;
+  height: 19px;
 }
 
 .pr-star svg {
@@ -915,7 +927,7 @@ button.pr-subj:hover {
 .pr.is-big .pr-dot {
   width: 100px;
   height: 100px;
-  padding: 15px 5px 7px;
+  padding: 17px 6px 8px;
   border-width: 3px;
   border-radius: 16px;
   box-shadow: 4px 4px 0 #000;
@@ -926,14 +938,14 @@ button.pr-subj:hover {
 }
 
 .pr.is-big .pr-dot-name {
-  font-size: 16px;
+  font-size: 18px;
 }
 
 .pr.is-big .pr-dot-num {
-  top: -16px;
-  min-width: 31px;
-  height: 31px;
-  font-size: 16px;
+  top: -17px;
+  min-width: 34px;
+  height: 34px;
+  font-size: 17px;
 }
 
 .pr.is-big .pr-check {
@@ -944,7 +956,7 @@ button.pr-subj:hover {
 }
 
 .pr.is-big .pr-check-t {
-  font-size: 19px;
+  font-size: 22px;
 }
 
 .pr.is-big .pr-flag {
@@ -962,12 +974,12 @@ button.pr-subj:hover {
 }
 
 .pr.is-big .pr-dot-name.is-long {
-  font-size: 14px;
+  font-size: 15.5px;
 }
 
 .pr.is-big .pr-dot .pr-star {
-  width: 24px;
-  height: 24px;
+  width: 27px;
+  height: 27px;
 }
 
 .pr.is-big .pr-dot.is-now::after {
@@ -1621,5 +1633,282 @@ button.pr-subj:hover {
   .pr.is-simple.is-big .pr-subj {
     padding: 5px 16px 6px;
     font-size: 1.3rem;
+  }
+}
+
+/* ── The vocabulary (progress-road.js VOCAB_ON_MAP, the user's ask
+   2026-12-23): off the road's islands, a plank on the subject's sign — a
+   chest by "אוצר מילים" — opens a window over the map's top with all of
+   its topics' squares. ── */
+.pr-words-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px 8px 14px;
+  border: 2.5px solid #000;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 #000;
+  background: #ffd08a;
+  color: #000;
+  font-family: var(--title-font, "Fredoka"), var(--font-sans, "Rubik"), sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: scale 0.15s;
+}
+
+.pr-words-btn:hover {
+  scale: 1.06;
+}
+
+.pr-words-btn:focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 3px;
+}
+
+.pr-words-chest {
+  display: block;
+  flex-shrink: 0;
+  width: 34px;
+}
+
+.pr-sign-legs.is-mid + .pr-words-btn {
+  margin-top: -3px;
+}
+
+.pr.is-big .pr-words-btn {
+  padding: 8px 20px 10px 18px;
+  font-size: 1.45rem;
+}
+
+.pr.is-big .pr-words-btn .pr-words-chest {
+  width: 42px;
+}
+
+.pr:not(.is-simple) .pr-sign .pr-words-btn {
+  border: 0;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 4px 0 rgb(255 255 255 / 0.45),
+    inset 0 -6px 0 rgb(0 0 0 / 0.16);
+}
+
+.pr.is-simple .pr-words-btn {
+  margin-top: 8px;
+  background: #e0fbf8;
+}
+
+/* The button by the trophy (the user's ask, 2026-12-23): stage 8's
+   reading topics and the vocabulary moved off the road and the sign into
+   its window. The chest over its name, on two lines; placed by draw(). */
+/* 2026-12-23 (user: "שזה יהיה הרבה יותר גדול וברור" + "שזה יהיה הריבוע
+   המיוחד של קריאה ואוצר מילים"): a topic square's shape (black frame, hard
+   shadow, tilt), much bigger than one, the chest over its name; teal so it
+   stands out on the peach land (the old orange sank into it). */
+.pr-end-btn {
+  position: absolute;
+  z-index: 4;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 124px;
+  height: 124px;
+  padding: 8px 4px;
+  border-width: 3px;
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 #000;
+  background: #8ee6dd;
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+  rotate: -2.5deg;
+}
+
+.pr-end-btn .pr-words-chest {
+  width: 56px;
+}
+
+.pr.is-big .pr-end-btn {
+  gap: 6px;
+  width: 168px;
+  height: 168px;
+  padding: 10px 6px;
+  border-radius: 20px;
+  box-shadow: 5px 5px 0 #000;
+  font-size: 23px;
+}
+
+.pr.is-big .pr-end-btn .pr-words-chest {
+  width: 78px;
+}
+
+/* The window: a soft tint, black frame and hard shadow, its title on the
+   teal marker, a close X; the squares in rows, big enough to read. Over
+   the map's bottom, by its button. */
+.pr-words {
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  left: 6px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px 24px;
+  border: 3px solid #000;
+  border-radius: 18px;
+  box-shadow: 5px 6px 0 #000;
+  background: #e0fbf8;
+}
+
+.pr-words[hidden] {
+  display: none;
+}
+
+/* No chest, the title in the middle (the user's ask, 2026-12-23): an empty
+   column as wide as the X on its other side keeps it centred. */
+.pr-words-head {
+  display: grid;
+  grid-template-columns: 40px 1fr 40px;
+  align-items: center;
+  gap: 10px;
+}
+
+.pr-words-title {
+  grid-column: 2;
+  margin: 0;
+  text-align: center;
+  color: #000;
+  font-family: var(--title-font, "Fredoka"), var(--font-sans, "Rubik"), sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.pr-words-key {
+  padding: 0 0.18em;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--pr-now) 45%, #fff);
+}
+
+.pr-words-x {
+  display: grid;
+  grid-column: 3;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #000;
+  cursor: pointer;
+  transition: scale 0.15s;
+}
+
+.pr-words-x:hover {
+  scale: 1.12;
+}
+
+.pr-words-x:focus-visible {
+  outline: 3px solid #000;
+  outline-offset: 1px;
+}
+
+.pr-words-x svg {
+  width: 26px;
+  height: 26px;
+}
+
+.pr-words-dots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  justify-items: center;
+  gap: 30px 8px;
+  padding-top: 18px;
+}
+
+.pr-words-part {
+  margin: 18px 0 0;
+  color: #000;
+  font-family: var(--title-font, "Fredoka"), var(--font-sans, "Rubik"), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pr.is-big .pr-words-part {
+  font-size: 1.5rem;
+}
+
+.pr-words .pr-dot {
+  position: relative;
+  width: 80px;
+  height: 80px;
+}
+
+.pr-words .pr-dot-name {
+  font-size: 13px;
+}
+
+.pr-words .pr-dot-name.is-long {
+  font-size: 11.5px;
+}
+
+.pr.is-big .pr-words {
+  padding: 16px 20px 28px;
+}
+
+.pr.is-big .pr-words-title {
+  font-size: 2rem;
+}
+
+.pr.is-big .pr-words-dots {
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 34px 10px;
+}
+
+/* The route's plank (the user's ask, 2026-12-23): "מפה מורחבת" (the whole
+   road) / "מסלול מקוצר" (the topics a student can't do without), on the
+   subject's sign as the look's plank; the picked one teal. */
+.pr-route .pr-look-btn {
+  font-family: var(--title-font, "Fredoka"), var(--font-sans, "Rubik"), sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: scale 0.15s;
+}
+
+.pr-route .pr-look-btn[aria-pressed="true"] {
+  font-weight: 700;
+}
+
+.pr-route .pr-look-btn[aria-pressed="false"]:hover {
+  scale: 1.06;
+}
+
+.pr.is-big .pr-route .pr-look-btn {
+  font-size: 1.3rem;
+}
+
+.pr:not(.is-simple) .pr-sign .pr-route .pr-look-btn {
+  padding: 6px 14px 8px;
+}
+
+.pr.is-big:not(.is-simple) .pr-sign .pr-route .pr-look-btn {
+  padding: 8px 18px 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-route .pr-look-btn {
+    transition: none;
   }
 }

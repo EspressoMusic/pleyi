@@ -2615,3 +2615,419 @@ html.duel-open body {
 .duel--online .duel-bank.is-many .duel-tile {
   font-size: clamp(1.15rem, min(6cqw, 3.6cqh), 1.8rem);
 }
+
+/* ── The exercise (2026-12-20): a duel is one exercise of the topic, picked
+   in its own list; the setup's row and the room show it with its sticker
+   icon, as on the topic page. ── */
+.duel-ex-btn {
+  background: #d6ebff;
+  rotate: 1deg;
+}
+
+.duel-ex-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.duel-ex-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+/* The setup's one button: the exercise, and its topic under it. */
+.duel-ex-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.duel-ex-topic {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+/* The picker's topic: tap to pick another topic. */
+.duel-expicker-topic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 12px;
+  margin: -4px 0 12px;
+  padding: 6px 16px;
+  border: 3px solid #000;
+  border-radius: 12px;
+  background: #fff1a6;
+  box-shadow: 2px 3px 0 #000;
+  color: #000;
+  rotate: -1deg;
+  transition: scale 0.12s ease;
+}
+
+.duel-expicker-topic:hover {
+  scale: 1.04;
+}
+
+.duel-expicker-topic .duel-topic-name {
+  font-size: 1.15rem;
+}
+
+.duel-ex-list {
+  gap: 14px 12px;
+}
+
+.duel-ex-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  font-size: 1.1rem;
+  color: #000;
+}
+
+.duel-sum--ex {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 12px;
+  background: #d6ebff;
+}
+
+.duel-sum--ex .duel-ex-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ── The opening: player VS player (2026-12-20, the user's ask) ──
+   Before the 3-2-1: the screen splits on a slant — blue slides in from one
+   side, orange from the other, an ink seam between them; each name sticker
+   flies onto its colour; a big VS on a lightning bolt slams down in the
+   middle, with a burst of rays and a shake. Then it all slides away. The
+   timings match INTRO_MS (2.4s) in english-duel.js. */
+.duel-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: auto;
+  background: #000;
+  animation: duel-fade 0.15s ease both;
+}
+
+.duel-intro-stage {
+  position: absolute;
+  inset: 0;
+  animation: duel-intro-hit 0.34s ease 0.86s both;
+}
+
+/* A little past the screen's edges, so the hit's shake shows no gap. */
+.duel-intro-half {
+  position: absolute;
+  inset: -14px;
+}
+
+/* Where each name sticker sits: the middle of its colour's far end. */
+.duel-intro-slot {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.duel-intro-slot--a {
+  top: clamp(40px, 15vh, 160px);
+}
+
+.duel-intro-slot--b {
+  bottom: clamp(40px, 15vh, 160px);
+}
+
+/* Speed lines running along the colour: one period (60px across the
+   lines, 66.2px along x at 115deg) a loop, on a layer bigger than the half
+   so no seam shows. */
+.duel-intro-half::before {
+  content: "";
+  position: absolute;
+  inset: -90px;
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.17) 0 16px, transparent 16px 60px);
+  animation: duel-intro-lines 0.7s linear infinite;
+}
+
+.duel-intro-half--b::before {
+  animation-direction: reverse;
+}
+
+.duel-intro-half--a {
+  background: #4da6ff;
+  clip-path: polygon(0 0, 100% 0, 100% 43%, 0 55%);
+  animation: duel-intro-from-a 0.34s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.duel-intro-half--b {
+  background: #ff9f43;
+  clip-path: polygon(0 calc(55% + 9px), 100% calc(43% + 9px), 100% 100%, 0 100%);
+  animation: duel-intro-from-b 0.34s cubic-bezier(0.2, 0.9, 0.3, 1) 0.06s both;
+}
+
+/* The name stickers: a light tint of the player's colour, ink frame, hard
+   shadow, a tilt. */
+.duel-intro-stk {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 86%;
+  padding: 10px clamp(22px, 7vw, 44px) 14px;
+  border: 4px solid #000;
+  border-radius: 20px;
+  box-shadow: 6px 7px 0 #000;
+  text-align: center;
+}
+
+.duel-intro-stk--a {
+  background: #d6ebff;
+  rotate: -4deg;
+  animation: duel-intro-fly-a 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 0.2s both;
+}
+
+.duel-intro-stk--b {
+  background: #ffe6c9;
+  rotate: 3deg;
+  animation: duel-intro-fly-b 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 0.32s both;
+}
+
+.duel-intro-who {
+  font-size: clamp(1rem, 4.4vmin, 1.4rem);
+  font-weight: 800;
+}
+
+.duel-intro-name {
+  max-width: 100%;
+  font-family: var(--title-font, "Fredoka"), var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2.1rem, 10.5vmin, 4.6rem);
+  font-weight: 900;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+/* The VS: plain yellow with an ink outline, on the bolt. */
+.duel-intro-vs {
+  position: absolute;
+  top: 49%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(150px, 42vmin, 300px);
+  translate: -50% -50%;
+  animation: duel-intro-slam 0.42s cubic-bezier(0.2, 1.5, 0.4, 1) 0.6s both;
+}
+
+.duel-intro-bolt {
+  grid-area: 1 / 1;
+  width: 62%;
+  height: auto;
+  rotate: 10deg;
+  filter: drop-shadow(5px 6px 0 #000);
+}
+
+.duel-intro-vs-text {
+  grid-area: 1 / 1;
+  font-family: var(--title-font, "Fredoka"), var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(3.6rem, 17vmin, 8rem);
+  font-weight: 900;
+  line-height: 1;
+  color: #ffe135;
+  -webkit-text-stroke: clamp(4px, 1.3vmin, 8px) #000;
+  paint-order: stroke fill;
+  text-shadow: 5px 6px 0 #000;
+  rotate: -8deg;
+}
+
+/* The hit: yellow rays and a ring that bursts out from the VS. */
+.duel-intro-rays,
+.duel-intro-ring {
+  position: absolute;
+  top: 49%;
+  left: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.duel-intro-rays {
+  width: 120vmax;
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 225, 53, 0.85) 0 7deg, transparent 7deg 30deg);
+  -webkit-mask: radial-gradient(circle, transparent 9%, #000 12%, #000 26%, transparent 50%);
+  mask: radial-gradient(circle, transparent 9%, #000 12%, #000 26%, transparent 50%);
+  animation: duel-intro-rays 0.75s ease-out 0.8s both;
+}
+
+.duel-intro-ring {
+  width: 40vmin;
+  aspect-ratio: 1;
+  border: 8px solid #fff;
+  border-radius: 50%;
+  animation: duel-intro-ring 0.55s ease-out 0.8s both;
+}
+
+/* Away: the colours slide back out, the VS grows and fades. */
+.duel-intro.is-out .duel-intro-half--a {
+  animation: duel-intro-out-a 0.38s ease-in both;
+}
+
+.duel-intro.is-out .duel-intro-half--b {
+  animation: duel-intro-out-b 0.38s ease-in both;
+}
+
+.duel-intro.is-out .duel-intro-stk--a {
+  animation: duel-intro-stk-out-a 0.38s ease-in both;
+}
+
+.duel-intro.is-out .duel-intro-stk--b {
+  animation: duel-intro-stk-out-b 0.38s ease-in both;
+}
+
+.duel-intro.is-out .duel-intro-vs {
+  animation: duel-intro-vs-out 0.38s ease-in both;
+}
+
+.duel-intro.is-out {
+  background: transparent;
+  transition: background 0.2s ease;
+}
+
+@keyframes duel-intro-from-a {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes duel-intro-from-b {
+  from {
+    translate: -100% 0;
+  }
+}
+
+@keyframes duel-intro-lines {
+  to {
+    translate: 66.2px 0;
+  }
+}
+
+@keyframes duel-intro-fly-a {
+  from {
+    translate: 120vw 0;
+    rotate: 18deg;
+  }
+}
+
+@keyframes duel-intro-fly-b {
+  from {
+    translate: -120vw 0;
+    rotate: -18deg;
+  }
+}
+
+@keyframes duel-intro-slam {
+  0% {
+    opacity: 0;
+    scale: 4;
+    rotate: -30deg;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+@keyframes duel-intro-hit {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -9px 6px;
+  }
+  40% {
+    translate: 8px -6px;
+  }
+  60% {
+    translate: -6px 4px;
+  }
+  80% {
+    translate: 4px -2px;
+  }
+}
+
+@keyframes duel-intro-rays {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+    rotate: 0deg;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.15;
+    rotate: 24deg;
+  }
+}
+
+@keyframes duel-intro-ring {
+  0% {
+    opacity: 0;
+    scale: 0.2;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 2.8;
+  }
+}
+
+@keyframes duel-intro-out-a {
+  to {
+    translate: -100% 0;
+  }
+}
+
+@keyframes duel-intro-out-b {
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes duel-intro-stk-out-a {
+  to {
+    translate: -120vw 0;
+  }
+}
+
+@keyframes duel-intro-stk-out-b {
+  to {
+    translate: 120vw 0;
+  }
+}
+
+@keyframes duel-intro-vs-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.8;
+  }
+}

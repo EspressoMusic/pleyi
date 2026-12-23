@@ -284,6 +284,162 @@
 
 
 
+/* ── "נוכחות" (2026-12-23, my-room-report.js): the day between two
+   arrows, every student a sticker to tap, the count and the month's
+   absences. ── */
+
+.rr-att-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.rr-att-date {
+  min-width: 0;
+  font-size: 1.15rem;
+  font-weight: 900;
+  text-align: center;
+}
+
+.rr-att-arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: #000;
+  cursor: pointer;
+  background: var(--memyellow, #ffe066);
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 2px 3px 0 0 var(--ink);
+  transition: scale 0.15s ease;
+}
+
+.rr-att-arrow svg {
+  width: 22px;
+  height: 22px;
+}
+
+.rr-att-arrow:hover:not(:disabled),
+.rr-att-arrow:focus-visible {
+  scale: 1.08;
+}
+
+/* No day after today: the arrow keeps its place, unseen. */
+.rr-att-arrow:disabled {
+  visibility: hidden;
+}
+
+.rr-att-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px 10px;
+  padding: 12px 0 4px;
+}
+
+/* A student to tap: the sticker itself; absent = grey, the name crossed
+   out and a red "חסר" note on its corner. */
+.rr-att-stu {
+  position: relative;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  transition: scale 0.15s ease;
+}
+
+.rr-att-stu .stu-sticker {
+  font-size: 1.15rem;
+}
+
+.rr-att-stu:hover,
+.rr-att-stu:focus-visible {
+  scale: 1.06;
+}
+
+.rr-att-stu:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+.rr-att-stu.is-absent .stu-sticker {
+  --stu-bg: #c9c9c9;
+}
+
+.rr-att-stu.is-absent .stu-sticker-name {
+  text-decoration: line-through 3px;
+  opacity: 0.7;
+}
+
+.rr-att-tag {
+  position: absolute;
+  top: -12px;
+  inset-inline-start: -8px;
+  padding: 1px 8px;
+  font-size: 0.85rem;
+  font-weight: 900;
+  color: #000;
+  background: #ffa69e;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  rotate: -8deg;
+}
+
+.rr-att-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+}
+
+.rr-att-count {
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.rr-att-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.rr-att-saved svg {
+  width: 20px;
+  height: 20px;
+}
+
+.rr-att-all {
+  padding: 8px 22px;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #000;
+  cursor: pointer;
+  background: #a6ee9e;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 3px 4px 0 0 var(--ink);
+  transition: scale 0.15s ease;
+}
+
+.rr-att-all:hover,
+.rr-att-all:focus-visible {
+  scale: 1.05;
+}
+
+.rr-att-month {
+  padding: 0;
+}
+
 /* "לדוח המלא": the page with the activity and the buttons. */
 .rr-full {
   align-self: center;

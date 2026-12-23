@@ -18,6 +18,10 @@
   // Due dates and "באיחור" are off for now (and in the teacher's forms);
   // true brings them back.
   const DUE_DATES = false;
+  // Tasks that disappear after 24 hours / two days are off (the user's ask,
+  // 2026-12-23): a task stays until the teacher deletes it. True brings it
+  // back (with admin-students.js and lib/student-progress.js).
+  const EXPIRING_HOMEWORK = false;
 
   const ICONS = {
     check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>`,
@@ -114,11 +118,12 @@
   // server leaves it out once its time passed; this hides it on a page that
   // stayed open.
   function hwExpired(hw) {
-    return !!hw.expiresAt && Date.parse(hw.expiresAt) <= Date.now();
+    return EXPIRING_HOMEWORK && !!hw.expiresAt && Date.parse(hw.expiresAt) <= Date.now();
   }
 
   // "נעלם בעוד 5 שעות", on an open task with a time limit.
   function expireLeftText(hw) {
+    if (!EXPIRING_HOMEWORK) return "";
     const ms = Date.parse(hw.expiresAt) - Date.now();
     if (hw.doneAt || !(ms > 0)) return "";
     const h = Math.ceil(ms / 3600e3);

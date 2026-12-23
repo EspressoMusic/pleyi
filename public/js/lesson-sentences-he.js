@@ -487,6 +487,24 @@
     "careless, helpless, homeless": "לא זהיר, חסר אונים, חסר בית",
     "unhelpful = un + help + ful": "לא מועיל = לא + עזרה + מלא ב-",
 
+    // sight words
+    "said": "אמר",
+    "of": "של",
+    "to": "אל, ל־",
+    "one": "אחת",
+    "two": "שתיים",
+    "eight": "שמונה",
+    "eye": "עין",
+    "door": "דלת",
+    "water": "מים",
+    "knife": "סכין",
+    "monkey": "קוף",
+    "brother": "אח",
+    "bread": "לחם",
+    "head": "ראש",
+    "shoes": "נעליים",
+    "dog": "כלב",
+
     // phonics
     "fish": "דג",
     "chair": "כיסא",

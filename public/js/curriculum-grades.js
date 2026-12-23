@@ -264,6 +264,7 @@ const EN_4_TO_9 = [4, 5, 6, 7, 8, 9];
 window.CURRICULUM_GRADES_ENGLISH = {
   letters: [3, 4],
   phonics: [3, 4],
+  "sight-words": [3, 4],
   greetings: [3, 4],
   pronouns: EN_4_TO_9,
   tobe: EN_4_TO_9,
@@ -271,7 +272,6 @@ window.CURRICULUM_GRADES_ENGLISH = {
   plurals: EN_4_TO_9,
   possessives: EN_4_TO_9,
   "have-has": EN_4_TO_9,
-  "there-is": EN_4_TO_9,
   prepositions: EN_4_TO_9,
   verbs: EN_4_TO_9,
   "object-pronouns": EN_4_TO_9,
@@ -290,7 +290,6 @@ window.CURRICULUM_GRADES_ENGLISH = {
   "past-progressive": [7, 8, 9],
   "used-to": [8, 9],
   "future-simple": [5, 6, 7, 8, 9],
-  "going-to": [5, 6, 7, 8, 9],
   tenses: [6, 7, 8, 9],
   modals: [7, 8, 9],
   connectors: EN_4_TO_9,

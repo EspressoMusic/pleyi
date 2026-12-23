@@ -12,6 +12,7 @@ data/teacher-lessons.json
 data/classes.json
 data/site-stats.json
 data/teacher-diary.json
+data/attendance.json
 
 # The English site: files the i18n scripts make along the way
 i18n/units.json

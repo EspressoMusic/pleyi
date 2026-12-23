@@ -68,7 +68,10 @@
   };
 
   const params = new URLSearchParams(window.location.search);
-  const topicId = params.get("topic") || "";
+  // A topic merged into another (english-data.js ENGLISH_TOPIC_MERGED):
+  // its old sheet links open the merged topic's pack.
+  const askedTopic = params.get("topic") || "";
+  const topicId = window.ENGLISH_TOPIC_MERGED?.[askedTopic]?.into || askedTopic;
   const pack = PACKS[topicId];
   const topic = TOPICS.find((tp) => tp.id === topicId);
   const exercises = window.EnglishExerciseSheets?.forTopic(topic) || [];

@@ -16,6 +16,41 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
+  // The loading screen: the site's fox (the one in pwa.js) fills up with
+  // colour from its feet to its cap, hops once it's full and starts again
+  // (user's ask, 2026-12-23; CSS: .adm-loading in admin-students.css). The
+  // fox is drawn twice with the same ink lines: pale below, in colour on top,
+  // and only the colour is cut off at a rising wave.
+  const FOX_HEAD = "M60 40C79 40 95 51 95 67C95 81 79 94 60 94C41 94 25 81 25 67C25 51 41 40 60 40Z";
+  const FOX_WAVE = `M0 6Q15 0 30 6${Array.from({ length: 13 }, (_, i) => `T${60 + i * 30} 6`).join("")}V170H0Z`;
+  let loadingCount = 0;
+  function foxShapes(body, cream, cap, extra = "") {
+    return `<g fill="${body}" stroke="#000" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"${extra}>
+      <path class="adm-loading-tail" d="M80 123C100 128 117 116 115 97C114 86 105 82 99 87C104 96 101 108 84 109Z"/>
+      <path d="M50 44C42 30 22 13 9 5C6 22 13 45 30 61Z"/>
+      <path d="M70 44C78 30 98 13 111 5C114 22 107 45 90 61Z"/>
+      <path d="M60 86C80 86 90 102 90 114C90 122 80 126 60 126C40 126 30 122 30 114C30 102 40 86 60 86Z"/>
+      <path d="${FOX_HEAD}"/>
+      <path fill="${cream}" stroke="none" d="M60 72C70 72 77 78 80 85C74 91 67 94 60 94C53 94 46 91 40 85C43 78 50 72 60 72Z"/>
+      <path fill="none" d="${FOX_HEAD}"/>
+      <g fill="#000" stroke="none"><circle cx="47" cy="65" r="5.6"/><circle cx="73" cy="65" r="5.6"/></g>
+      <path fill="#000" stroke="none" d="M54 77Q60 74 66 77Q63.5 83 60 83.5Q56.5 83 54 77Z"/>
+      <path fill="${cap}" d="M44 41V34Q60 29 76 34V41Q60 47 44 41Z"/>
+      <path fill="${cap}" d="M60 21L89 30.5L60 40L31 30.5Z"/>
+    </g>`;
+  }
+  function loadingHtml(text) {
+    const id = `admFoxLevel${++loadingCount}`;
+    return `<div class="adm-loading" role="status">
+      <svg class="adm-loading-fox" viewBox="0 0 120 132" aria-hidden="true" focusable="false">
+        <clipPath id="${id}"><path class="adm-loading-level" d="${FOX_WAVE}"/></clipPath>
+        ${foxShapes("#c4efe9", "#e9fcf9", "#94b9b5")}
+        ${foxShapes("#f7b55e", "#fff1d9", "#3a4050", ` class="adm-loading-color" clip-path="url(#${id})"`)}
+      </svg>
+      <span class="adm-loading-text">${text}</span>
+    </div>`;
+  }
+
   const TOPICS = window.ENGLISH_TOPICS || [];
   const DAY_MS = 86400000;
   const HISTORY_PAGE = 40;
@@ -25,12 +60,20 @@
   // Due dates and "באיחור" are off for now (on the student's page too);
   // true brings the date fields back.
   const DUE_DATES = false;
+  // Tasks that disappear after 24 hours / two days are off (the user's ask,
+  // 2026-12-23): no "נעלם אחרי" in the form, a task stays until the teacher
+  // deletes it (long press). Also in lib/student-progress.js and
+  // student-portal.js; true brings it back.
+  const EXPIRING_HOMEWORK = false;
   // The file's "תרגילים" grid and "מתקדם" rows are hidden (2026-12-08);
   // true shows them again.
   const FILE_EXTRAS = false;
   // The file's "פרטי התלמיד" button is removed (user's ask, 2026-12-09); its
   // window stays in the page, and true brings the button back.
   const DETAILS_TILE = false;
+  // The file's "תמונת פרופיל" button is removed (user's ask, 2026-12-23);
+  // true brings it back.
+  const PHOTO_TILE = false;
 
   const TYPE_LABELS = {
     choice: "בחירה",
@@ -163,6 +206,17 @@
       <rect x="21" y="11" width="22" height="38" rx="3" fill="#d6ebff"/>
       <path d="M32 18v20M24 31l8 8 8-8" fill="none"/>
       <circle cx="32" cy="54" r="2" fill="currentColor"/>
+    </svg>`,
+    // The tasks window's one "הוספת משימה" sticker and its two choices
+    // (2026-12-23): a green plus, and a clipboard with ticks for "מבחן".
+    add: `<svg viewBox="0 0 64 64" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="32" cy="32" r="26" fill="#51cf66"/>
+      <path d="M32 19v26M19 32h26" fill="none" stroke-width="6"/>
+    </svg>`,
+    test: `<svg viewBox="-2 -2 68 68" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="9" y="8" width="46" height="52" rx="6" fill="#fff1a8"/>
+      <rect x="22" y="3" width="20" height="11" rx="3" fill="#ff6b6b"/>
+      <path d="m17 27 4 4 7-8M17 43l4 4 7-8M34 28h13M34 44h13" fill="none"/>
     </svg>`,
   };
 
@@ -372,11 +426,12 @@
   // A task sent for 24 hours / two days (`expiresAt`, lib/student-progress.js):
   // gone from the student's page once its time passed.
   function hwExpired(hw) {
-    return !!hw.expiresAt && Date.parse(hw.expiresAt) <= Date.now();
+    return EXPIRING_HOMEWORK && !!hw.expiresAt && Date.parse(hw.expiresAt) <= Date.now();
   }
 
   // "נעלם בעוד 5 שעות" on an open task with a time limit.
   function expireLeftText(hw) {
+    if (!EXPIRING_HOMEWORK) return "";
     const ms = Date.parse(hw.expiresAt) - Date.now();
     if (!(ms > 0)) return "";
     const h = Math.ceil(ms / 3600e3);
@@ -562,7 +617,7 @@
   async function loadList() {
     showOnly("admListView");
     const view = $("#admListView");
-    if (!students.length) view.innerHTML = `<p class="adm-loading">טוען תלמידים…</p>`;
+    if (!students.length) view.innerHTML = loadingHtml("טוען תלמידים…");
     try {
       const data = await api("/api/admin/students");
       students = data.students || [];
@@ -719,6 +774,42 @@
     });
   }
 
+  // The tasks window's one "הוספת משימה" sticker (2026-12-23): it opens the
+  // "משימה" / "מבחן" choice, the choice opens that one's form; one thing
+  // shows at a time, and each one's "x" goes back to the sticker.
+  function bindTaskAdd() {
+    const tools = $("#admTaskTools");
+    const addBtn = $("#admAddTask");
+    const choice = $("#admAddChoice");
+    const forms = { hw: [$("#admHwForm"), "#admLibOpen"], test: [$("#admTestForm"), "#admTestLibOpen"] };
+    const parts = [tools, choice, forms.hw[0], forms.test[0]];
+    const show = (el) => {
+      parts.forEach((part) => part.classList.toggle("hidden", part !== el));
+      addBtn.setAttribute("aria-expanded", String(el !== tools));
+    };
+    const back = () => {
+      show(tools);
+      addBtn.focus();
+    };
+    addBtn.addEventListener("click", () => {
+      show(choice);
+      $("[data-add-kind]", choice).focus();
+    });
+    choice.addEventListener("click", (e) => {
+      const kind = e.target.closest("[data-add-kind]")?.dataset.addKind;
+      if (kind) {
+        const [form, focusSel] = forms[kind];
+        show(form);
+        $(focusSel, form).focus();
+      } else if (e.target.closest("[data-fold-close]")) back();
+    });
+    Object.values(forms).forEach(([form]) =>
+      form.addEventListener("click", (e) => {
+        if (e.target.closest("[data-fold-close]")) back();
+      })
+    );
+  }
+
 
   /* One card per student with their overall score. */
 
@@ -825,7 +916,7 @@
   async function loadStudent(id, toMap) {
     showOnly("admDetailView");
     const view = $("#admDetailView");
-    view.innerHTML = `<p class="adm-loading">טוען…</p>`;
+    view.innerHTML = loadingHtml("טוען…");
     try {
       current = (await api(`/api/admin/students/${encodeURIComponent(id)}`)).student;
       historyShown = HISTORY_PAGE;
@@ -871,7 +962,7 @@
           ${fileTileHtml("admTasksJump", "", TILE_ICONS.tasks, "משימות")}
           ${fileTileHtml("admLinkToggle", "", TILE_ICONS.link, "הקישור האישי")}
           ${fileTileHtml("admNotesJump", "", TILE_ICONS.notes, "הערות")}
-          ${window.PleyiAvatar ? fileTileHtml("admPhotoBtn", "", s.avatar ? window.PleyiAvatar.headSvg(s.avatar) : TILE_ICONS.photo, "תמונת פרופיל") : ""}
+          ${PHOTO_TILE && window.PleyiAvatar ? fileTileHtml("admPhotoBtn", "", s.avatar ? window.PleyiAvatar.headSvg(s.avatar) : TILE_ICONS.photo, "תמונת פרופיל") : ""}
           ${DETAILS_TILE ? fileTileHtml("admDetailsToggle", "", TILE_ICONS.details, "פרטי התלמיד") : ""}
           ${PARENTS_ENABLED ? fileTileHtml("admParentToggle", "admParentCard", ICONS.parents, "קישור להורים") : ""}
         </div>
@@ -956,9 +1047,29 @@
             <button type="button" class="adm-info-close" data-tasks-close aria-label="סגירה">${ICONS.cross}</button>
           </div>
           <div class="adm-tasks-body">
-            <div class="adm-task-tools">
-              ${foldToggleHtml("admHwToggle", "admHwForm", ICONS.plus, "הוספת משימה")}
-              ${foldToggleHtml("admTestToggle", "admTestForm", ICONS.plus, "הוספת מבחן")}
+            <!-- One "הוספת משימה" sticker (user's ask, 2026-12-23): it opens
+                 a choice of "משימה" or "מבחן", then that one's form. -->
+            <div class="adm-task-tools" id="admTaskTools">
+              <button type="button" class="adm-file-tile adm-add-tile" id="admAddTask" aria-expanded="false" aria-controls="admAddChoice">
+                <span class="adm-file-tile-icon">${TILE_ICONS.add}</span>
+                <span class="adm-file-tile-label">הוספת משימה</span>
+              </button>
+            </div>
+            <div class="adm-hw-form adm-add-choice hidden" id="admAddChoice" role="group" aria-labelledby="admAddChoiceTitle">
+              <div class="adm-hw-form-head">
+                <span class="adm-hw-form-title" id="admAddChoiceTitle">מה להוסיף?</span>
+                ${foldCloseHtml()}
+              </div>
+              <div class="adm-add-choice-row">
+                <button type="button" class="adm-file-tile adm-add-kind-hw" data-add-kind="hw">
+                  <span class="adm-file-tile-icon">${TILE_ICONS.tasks}</span>
+                  <span class="adm-file-tile-label">משימה</span>
+                </button>
+                <button type="button" class="adm-file-tile adm-add-kind-test" data-add-kind="test">
+                  <span class="adm-file-tile-icon">${TILE_ICONS.test}</span>
+                  <span class="adm-file-tile-label">מבחן</span>
+                </button>
+              </div>
             </div>
             ${homeworkFormHtml(s)}
             ${testFormHtml()}
@@ -1298,7 +1409,7 @@
      until the form adds it to the tasks. */
 
   const PATH = window.ENGLISH_PATH || [];
-  const LESSONS_SRC = "/js/english-lessons.js?v=13";
+  const LESSONS_SRC = "/js/english-lessons.js?v=19";
   // "topicId/exerciseId" (or "mix") → the task the form sends.
   let picked = new Map();
   let lessonsLoading = null;
@@ -1766,7 +1877,7 @@
     if (add) add.disabled = !picked.size;
   }
 
-  // The form only — its toggle sits by the test's one (.adm-task-tools).
+  // The form only — "הוספת משימה" → "משימה" opens it (bindTaskAdd).
   function homeworkFormHtml() {
     return `
       <form class="adm-hw-form hidden" id="admHwForm">
@@ -1789,7 +1900,7 @@
         </label>`
             : ""
         }
-        ${expireChoiceHtml()}
+        ${EXPIRING_HOMEWORK ? expireChoiceHtml() : ""}
         <button type="submit" class="btn btn-primary btn-candy adm-hw-add" disabled>${ICONS.plus}<span>הוספה למשימות</span></button>
       </form>`;
   }
@@ -2177,7 +2288,6 @@
     bindCardMenu($("#admTests"), "data-del-test", (card) =>
       (current.tests || []).find((t) => t.id === card.dataset.cardId)?.attempts?.length ? "למחוק? גם הציון יימחק" : "למחוק את המבחן?"
     );
-    bindFold($("#admTestToggle"), $("#admTestForm"), "#admTestLibOpen");
     // A new file starts with no topic chosen.
     testPicked = new Map();
     const redraw = () => {
@@ -2597,7 +2707,7 @@
     const id = encodeURIComponent(current.id);
     bindRoad();
     if (PARENTS_ENABLED) bindFold($("#admParentToggle"), $("#admParentCard"), "#admMakeParent, #admCopyParent");
-    bindFold($("#admHwToggle"), $("#admHwForm"), "#admLibOpen");
+    bindTaskAdd();
     // The chart was drawn while folded, with no width to measure.
     bindFold($("#admTrendToggle"), $("#admTrendCard"), "[data-fold-close]", drawTrend);
     bindFold($("#admReviewToggle"), $("#admReviewCard"), "[data-fold-close]");
@@ -2837,7 +2947,7 @@
   async function loadReport(week) {
     showOnly("admDetailView");
     const view = $("#admDetailView");
-    view.innerHTML = `<p class="adm-loading">טוען את הדוח…</p>`;
+    view.innerHTML = loadingHtml("טוען את הדוח…");
     try {
       report = (await api(`/api/admin/students/report${week ? `?week=${encodeURIComponent(week)}` : ""}`)).report;
       renderReport();
@@ -3041,7 +3151,7 @@
   async function loadClass(scrollTo) {
     showOnly("admDetailView");
     const view = $("#admDetailView");
-    view.innerHTML = `<p class="adm-loading">טוען את הכיתה…</p>`;
+    view.innerHTML = loadingHtml("טוען את הכיתה…");
     try {
       const [cls, list, days] = await Promise.all([
         api("/api/admin/students/class"),
@@ -3929,7 +4039,7 @@
   async function loadReports(mode, a, b) {
     showOnly("admDetailView");
     const view = $("#admDetailView");
-    view.innerHTML = `<p class="adm-loading">טוען את הדוח…</p>`;
+    view.innerHTML = loadingHtml("טוען את הדוח…");
     try {
       localStorage.setItem(REPORT_MODE_KEY, mode);
     } catch {
@@ -4238,7 +4348,10 @@
     // Firebase remembers the sign-in on this device, so a returning teacher
     // lands straight on their files; until it answers, just show loading.
     showOnly("admListView");
-    $("#admListView").innerHTML = `<p class="adm-loading">טוען…</p>`;
+    $("#admListView").innerHTML = loadingHtml("טוען…");
+    // The lessons load in the background while the fox shows, so the
+    // library opens at once later (user's ask, 2026-12-23).
+    setTimeout(loadLessons, 0);
     const ready = await window.FirebaseApp?.ready;
     if (!ready) {
       showGate("ההתחברות עדיין לא מוגדרת באתר (חסרות הגדרות Firebase)");
