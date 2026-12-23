@@ -1279,6 +1279,7 @@
 
   const ENGLISH_DATA_SCRIPTS = [
     "/js/english-data.js?v=43",
+    "/js/english-short-route.js?v=1",
     "/js/english-reading.js?v=13",
     "/js/english-reading-sets.js?v=4",
     "/js/english-more.js?v=7",
@@ -1359,7 +1360,10 @@
     const topics = window.ENGLISH_TOPICS || [];
     const path = window.ENGLISH_PATH || [];
     const inPath = new Set(path.flatMap((stage) => stage.topics));
-    const stages = path.map((stage, i) => ({
+    // The short route only while it is `only` (english-short-route.js);
+    // "עוד נושאים" stays the topics on no stage of the whole path.
+    const shown = window.englishShownPath ? window.englishShownPath(path) : path;
+    const stages = shown.map((stage, i) => ({
       num: i + 1,
       title: stage.title,
       topics: stage.topics.map((id) => topics.find((tp) => tp.id === id)).filter(Boolean),

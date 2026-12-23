@@ -1751,7 +1751,10 @@
       const testing = mode === "test";
       const mix = !testing && mixTask(current);
       const inPath = new Set(PATH.flatMap((stage) => stage.topics));
-      const stages = PATH.map((stage, i) => ({
+      // The short route only while it is `only` (english-short-route.js);
+      // "עוד נושאים" stays the topics on no stage of the whole path.
+      const shown = window.englishShownPath ? window.englishShownPath(PATH) : PATH;
+      const stages = shown.map((stage, i) => ({
         // The progress map's dark stage sign (2026-12-16).
         title: `<span class="stage-sign"><span class="stage-sign-n">שלב ${i + 1}</span>${esc(stage.title)}</span>`,
         topics: stage.topics.map((id) => TOPICS.find((tp) => tp.id === id)).filter(Boolean),

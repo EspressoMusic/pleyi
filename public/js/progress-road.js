@@ -811,20 +811,14 @@
   const ROUTE_KEY = "pleyi-map-route";
   // false: the student's page has the short route only, no plank.
   const STUDENT_ROUTE_PICK = false;
-  // Three topics a stage here too (the user's ask, 2026-12-23): each stage
-  // of the short route takes its id, test and sign from `stage` (a stage of
-  // the road), its topics from any stage of the road, in this order; `title`
-  // renames it. The road's stages it doesn't name are off it. It ends with
-  // the present and the past (the user's ask, 2026-12-23: "שזה יהיה השלב
-  // האחרון"); after it, the special stage.
-  const SHORT = [
-    { stage: "read-letters", topics: ["letters", "phonics", "sight-words"] },
-    { stage: "first-sentence", topics: ["pronouns", "tobe", "plurals"] },
-    { stage: "what-i-do", topics: ["have-has", "prepositions", "verbs"] },
-    // telling-time moved to the special stage's window (END_TOPICS).
-    { stage: "say-and-ask", title: "שואלים ועונים", topics: ["negation", "questions"] },
-    { stage: "now-and-then", topics: ["present-simple", "past-simple", "irregular-verbs"] },
-  ];
+  // Three topics a stage here too (the user's ask, 2026-12-23): the short
+  // route is in english-short-route.js (the topics page and the libraries
+  // list it too). The road's stages it doesn't name are off it. It ends
+  // with the present and the past (the user's ask, 2026-12-23: "שזה יהיה
+  // השלב האחרון"); after it, the special stage. While its `only` is true
+  // ("בינתיים", 2026-12-23) the teacher's map has the short route only too.
+  const SHORT_ROUTE = window.ENGLISH_SHORT_ROUTE || { only: false, stages: [] };
+  const SHORT = SHORT_ROUTE.stages;
   const hasShort = (map) => (map?.stages || []).some((stage) => !stage.side && SHORT.some((group) => group.stage === stage.id));
   function savedRoute() {
     try {
@@ -1345,7 +1339,8 @@
     const base = offRoad(map);
     // The student sees the short route only, no plank to pick (the user's
     // ask, 2026-12-23: "בינתיים"); STUDENT_ROUTE_PICK = true brings it back.
-    const shortOnly = !teacher && !STUDENT_ROUTE_PICK && hasShort(base);
+    // The teacher too while the short route is `only`.
+    const shortOnly = (SHORT_ROUTE.only || (!teacher && !STUDENT_ROUTE_PICK)) && hasShort(base);
     const route = shortOnly ? "short" : hasShort(base) ? savedRoute() : null;
     const m = model(route === "short" ? shortMap(base) : base);
     // The square whose menu is open: { i } a topic, { c } a stage's stop.

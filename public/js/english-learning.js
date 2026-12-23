@@ -1548,6 +1548,10 @@
   // The learning path (english-data.js): the topics in teaching order, in
   // stages. When it is set, the topic grid shows it instead of the groups.
   const PATH = SUBJECT ? SUBJECT.path : window.ENGLISH_PATH || [];
+  // The stages the topics page and the libraries list: the short route only
+  // while it is `only` (english-short-route.js, the user's ask 2026-12-23).
+  // PATH keeps the whole order (next topic, earlier topics, placement).
+  const SHOWN_PATH = !SUBJECT && window.englishShownPath ? window.englishShownPath(PATH) : PATH;
 
   function pathTopics() {
     return PATH.flatMap((stage) => stage.topics).map(findTopic).filter(Boolean);
@@ -1756,7 +1760,7 @@
   // hides others.
   function visiblePath() {
     let num = 0;
-    return PATH.map((stage, i) => ({
+    return SHOWN_PATH.map((stage, i) => ({
       stage,
       stageNum: i + 1,
       topics: stage.topics
@@ -1807,16 +1811,18 @@
       // Each stage's tiles get one color by how hard it is (english-learning.css):
       // green for the first stage up to red and black for the last. A stage
       // can set its own `level` (the vocabulary stage is last but not hard).
-      const graded = PATH.filter((stage) => stage.level == null);
+      const graded = SHOWN_PATH.filter((stage) => stage.level == null);
       const level = (stage) =>
         stage.level ?? (graded.length > 1 ? Math.round((graded.indexOf(stage) * 7) / (graded.length - 1)) : 0);
       // The stage the placement test said to start in (a subject's is kept
       // on this device only).
       if (!SUBJECT) loadPlacementFromFile();
       const placed = placementAvailable() ? placementResult()?.stage : null;
+      // By id: a stage of the short route is a copy of the path's.
+      const isPlaced = (stage) => !!placed && (stage === placed || (!!stage.id && stage.id === placed.id));
       const stages = path.map(({ stage, stageNum, topics }) => `
-        <div class="eng-topic-group eng-path-stage${stage === placed ? " is-placed" : ""}" data-level="${level(stage)}"${stage.id ? ` id="engStage-${esc(stage.id)}"` : ""}>
-          <h2 class="eng-group-title eng-path-title"><span class="eng-path-stage-num">${esc(t("stage", stageNum))}</span>${esc(loc(stage, "title"))}${stage === placed ? `<span class="eng-place-here">${ICONS.flag}${esc(t("placeHere"))}</span>` : ""}</h2>
+        <div class="eng-topic-group eng-path-stage${isPlaced(stage) ? " is-placed" : ""}" data-level="${level(stage)}"${stage.id ? ` id="engStage-${esc(stage.id)}"` : ""}>
+          <h2 class="eng-group-title eng-path-title"><span class="eng-path-stage-num">${esc(t("stage", stageNum))}</span>${esc(loc(stage, "title"))}${isPlaced(stage) ? `<span class="eng-place-here">${ICONS.flag}${esc(t("placeHere"))}</span>` : ""}</h2>
           <div class="eng-topic-grid">${topics.map(({ topic, num }) => topicTileHtml(topic, num)).join("")}</div>
         </div>`).join("");
       // A grade change redraws the grid; the contents stay open if they were.
@@ -2040,8 +2046,8 @@
       // The path's stages, each with its topics and how hard it is (the
       // tiles' color, as on the topics page).
       path() {
-        const graded = PATH.filter((stage) => stage.level == null);
-        return PATH.map((stage, i) => ({
+        const graded = SHOWN_PATH.filter((stage) => stage.level == null);
+        return SHOWN_PATH.map((stage, i) => ({
           title: loc(stage, "title"),
           stageNum: i + 1,
           level: stage.level ?? (graded.length > 1 ? Math.round((graded.indexOf(stage) * 7) / (graded.length - 1)) : 0),
