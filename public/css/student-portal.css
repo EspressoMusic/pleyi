@@ -3364,42 +3364,380 @@ button.stu-finish-cup:focus-visible {
   height: 18px;
 }
 
-/* The board fills the screen (the stickers left it, 2026-12-15; they are
-   on "הפירוט שלי" since 2026-12-16): its rows scroll inside under the
-   week / all-time tabs. The height is set by fitBoardSplit()
-   (student-portal.js); never a scrollbar. The scroll area is cut to whole
-   rows (fitWholeRows) and snaps row by row, so a row is never cut at the
-   edge (the user's ask, 2026-12-11). */
+/* ── "במה אני חזק?" by skill (the user's ask, 2026-12-24, skill-radar.js):
+   English as a 3D radar on a round plate — vocabulary, listening,
+   sentences, grammar, reading, speaking — a sticker for each skill around
+   it, "כדאי לחזק" under it, and a window per skill with a row for every
+   kind of exercise in it. ── */
 
-.stu-board-split {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 640px;
-  height: calc(100dvh - 220px);
-  margin: 8px auto 0;
-  box-sizing: border-box;
+.stu-str-radar {
+  margin: 0 2px;
 }
 
-.stu-board-split > .stu-board {
-  flex: 1 1 0;
+/* The stickers grow and shrink with the picture (cqw), so they keep their
+   places round the plate on any screen. */
+.skr {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+
+.skr-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.skr-hit {
+  cursor: pointer;
+}
+
+.skr-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* A skill's sticker, in its level's colour; they pop in once the slab is
+   up. */
+.skr-label {
+  --skr-bg: #e9ecef;
+  position: absolute;
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 17cqw;
+  max-width: 25cqw;
+  padding: 1cqw 2cqw 1.2cqw;
+  border: 2.5px solid var(--ink, #000);
+  border-radius: 12px;
+  background: var(--skr-bg);
+  color: #000;
+  font: inherit;
+  box-shadow: 2px 3px 0 0 var(--ink, #000);
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 0.3s ease var(--d, 0s),
+    scale 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) var(--d, 0s);
+}
+
+.skr.is-ready .skr-label {
+  opacity: 1;
+  scale: 1;
+}
+
+.skr.is-ready .skr-label:hover,
+.skr.is-ready .skr-label.is-hot {
+  scale: 1.08;
+  transition-delay: 0s;
+}
+
+.skr-label:focus-visible {
+  outline: 3px dashed var(--ink, #000);
+  outline-offset: 3px;
+}
+
+.skr-label.is-strong { --skr-bg: #b2f2bb; }
+.skr-label.is-ok { --skr-bg: #ffe066; }
+.skr-label.is-weak { --skr-bg: #ffc9c9; }
+
+.skr-label-top {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+}
+
+.skr-label-top svg {
+  flex: none;
+  width: 4.2cqw;
+  height: 4.2cqw;
+}
+
+.skr-label-top b {
+  font-family: var(--title-font, "Fredoka"), var(--font-sans);
+  font-size: 4.4cqw;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.skr-label-name {
+  font-size: 3.4cqw;
+  font-weight: 800;
+  line-height: 1.12;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skr-label {
+    transition: none;
+  }
+}
+
+/* "כדאי לחזק": the weakest skill, a tap opens its window. */
+.skr-tip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 8px);
+  margin: 10px 4px 0;
+  padding: 8px 10px;
+  border: 3px solid var(--ink, #000);
+  border-radius: 16px;
+  background: #e0fbf8;
+  color: #000;
+  font: inherit;
+  text-align: start;
+  box-shadow: 3px 4px 0 0 var(--ink, #000);
+  cursor: pointer;
+  transition: scale 0.15s ease;
+}
+
+.skr-tip:hover {
+  scale: 1.03;
+}
+
+.skr-tip:focus-visible {
+  outline: 3px dashed var(--ink, #000);
+  outline-offset: 4px;
+}
+
+.skr-tip-icon,
+.skr-info-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  box-sizing: border-box;
+  border: 2.5px solid var(--ink, #000);
+  border-radius: 10px;
+  background: #a5d8ff;
+}
+
+.skr-tip-icon svg,
+.skr-info-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.skr-tip-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.skr-tip-lead {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #343a40;
+}
+
+.skr-tip-name {
+  font-size: 1.1rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+/* A skill's window: a row for every kind of exercise in it. */
+.skr-info-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.skr-info-icon {
+  box-shadow: 2px 3px 0 0 var(--ink, #000);
+}
+
+.skr-kinds {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skr-kind {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 2.5px solid var(--ink, #000);
+  border-radius: 14px;
+  background: #e0fbf8;
+  color: #000;
+  text-decoration: none;
+  box-shadow: 2px 3px 0 0 var(--ink, #000);
+  transition: scale 0.15s ease;
+}
+
+.skr-kind:hover {
+  scale: 1.03;
+}
+
+.skr-kind:focus-visible {
+  outline: 3px dashed var(--ink, #000);
+  outline-offset: 3px;
+}
+
+.skr-kind-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.skr-kind-name {
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.skr-kind-topic {
+  overflow: hidden;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #343a40;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skr-kind-pct {
+  flex: none;
+  min-width: 3.4em;
+  padding: 2px 8px;
+  box-sizing: border-box;
+  border: 2px solid var(--ink, #000);
+  border-radius: 10px;
+  background: var(--lv);
+  font-family: var(--title-font, "Fredoka"), var(--font-sans);
+  font-weight: 700;
+  text-align: center;
+}
+
+.skr-kind-pct.is-new {
+  background: #e9ecef;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.skr-kind-go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  box-sizing: border-box;
+  border: 2.5px solid var(--ink, #000);
+  border-radius: 10px;
+  background: #a5d8ff;
+}
+
+.skr-kind-go svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── The bar's trophy panel (#board, the user's ask, 2026-12-24): "במה אני
+   חזק?" fills it; a trophy sticker on its side opens the leaderboard in a
+   window. ── */
+
+/* The title row is as tall as the trophy beside it. */
+.stu-str-page > .stu-prizes-title.is-out:first-of-type {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  margin-top: 8px;
+  padding-inline: 76px;
+}
+
+/* The trophy: a violet die-cut sticker at the end of the title row. */
+.stu-board-open {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 6px;
+  border: 3px solid var(--ink, #000);
+  border-radius: 18px;
+  background: #d0bfff;
+  box-shadow: 3px 4px 0 0 var(--ink, #000);
+  cursor: pointer;
+  rotate: -6deg;
+  transition: scale 0.15s ease;
+}
+
+.stu-board-open svg {
+  width: 100%;
+  height: 100%;
+}
+
+.stu-board-open:hover {
+  scale: 1.08;
+}
+
+.stu-board-open:focus-visible {
+  outline: 3px dashed var(--ink, #000);
+  outline-offset: 4px;
+}
+
+/* The leaderboard's window: its rows scroll inside under the day / week /
+   all-time tabs, never a scrollbar. The scroll area is cut to whole rows
+   (fitWholeRows, student-portal.js) and snaps row by row, so a row is never
+   cut at the edge (the user's ask, 2026-12-11). */
+.stu-board-dlg {
+  width: min(94vw, 560px);
+  background: #d6ebff;
+}
+
+.stu-board-dlg[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.stu-board-dlg-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-inline: 12px;
+}
+
+.stu-board-dlg-body > .stu-dlg-head {
+  padding-inline: 6px;
+}
+
+.stu-board-dlg .stu-board {
+  flex: 1 1 auto;
   min-height: 0;
   width: 100%;
   max-width: none;
   margin: 0;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
 }
 
-.stu-board-split .stu-board-list {
+.stu-board-dlg .stu-board-list {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
-.stu-board-split .lb-board {
+.stu-board-dlg .lb-board {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
@@ -3410,14 +3748,13 @@ button.stu-finish-cup:focus-visible {
   scrollbar-width: none;
 }
 
-/* Stop at every student. Not on the stickers (.stu-cheers-body): the ones
-   in a row lean differently, so a stop at each would stop twice a row. */
-.stu-board-split .lb-row {
+/* Stop at every student. */
+.stu-board-dlg .lb-row {
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
 
-.stu-board-split .lb-board::-webkit-scrollbar {
+.stu-board-dlg .lb-board::-webkit-scrollbar {
   display: none;
 }
 

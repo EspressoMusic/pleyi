@@ -813,9 +813,10 @@
   const STUDENT_ROUTE_PICK = false;
   // Three topics a stage here too (the user's ask, 2026-12-23): the short
   // route is in english-short-route.js (the topics page and the libraries
-  // list it too). The road's stages it doesn't name are off it. It ends
-  // with the present and the past (the user's ask, 2026-12-23: "שזה יהיה
-  // השלב האחרון"); after it, the special stage. While its `only` is true
+  // list it too). The road's stages it doesn't name are off it. It ended
+  // with the present and the past (the user's ask, 2026-12-23); a 6th stage
+  // for reading (possessives, modals, connectors) came after it (2026-12-24);
+  // after the last, the special stage. While its `only` is true
   // ("בינתיים", 2026-12-23) the teacher's map has the short route only too.
   const SHORT_ROUTE = window.ENGLISH_SHORT_ROUTE || { only: false, stages: [] };
   const SHORT = SHORT_ROUTE.stages;
@@ -914,12 +915,13 @@
   // The special stage at the road's end (the user's ask, 2026-12-23: the
   // "קריאה ואוצר מילים" button "בתור שלב מיוחד בסוף"): a land of the
   // treasure islands' gray stone (no water ring: the road runs along the
-  // map's sides), palms and rocks, their rope-and-coins sign "שלב מיוחד";
+  // map's sides), palms and rocks, their rope-and-coins sign "השלב הסופי"
+  // (renamed from "שלב מיוחד", 2026-12-24);
   // its chest square on the road opens the window, as the button by the
   // trophy did.
   const SPECIAL = { id: "isle", land: ISLE_ZONE, tile: ISLE_TILE, sign: ISLE_SIGN, deco: ISLE_DECO };
   function specialHtml(title, top = 0, side = 38) {
-    const inner = `<span class="pr-stage-n">שלב מיוחד</span><span class="pr-stage-t">${esc(title)}</span>`;
+    const inner = `<span class="pr-stage-n">השלב הסופי</span><span class="pr-stage-t">${esc(title)}</span>`;
     return woodSign("pr-stage is-special is-isle", ISLE_SIGN, SIGN_ART.isle, inner, `top:${top}px;right:${side}px;max-width:calc(100% - ${2 * side}px);`);
   }
 

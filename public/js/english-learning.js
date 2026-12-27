@@ -123,7 +123,7 @@
       newCert: "קיבלת תעודה חדשה!",
       newCertGo: "לתעודות שלי",
       backToHomework: "למשימות שלי",
-      backToMine: "לפירוט שלי",
+      backToMine: "לחוזקות שלי",
       prevSlide: "שקופית קודמת",
       nextSlide: "שקופית הבאה",
       close: "סגירה",
@@ -575,7 +575,7 @@
       newCert: "You got a new certificate!",
       newCertGo: "To my certificates",
       backToHomework: "Back to my tasks",
-      backToMine: "Back to my details",
+      backToMine: "Back to my strengths",
       prevSlide: "Previous slide",
       nextSlide: "Next slide",
       close: "Close",
@@ -2152,14 +2152,19 @@
   const DUEL_ROUTE = "duel";
   const DUEL_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4.6" cy="7.6" r="2.6"/><path d="M1 19.5V18a3.6 3.6 0 0 1 7.2 0v1.5"/><circle cx="19.4" cy="7.6" r="2.6"/><path d="M15.8 19.5V18a3.6 3.6 0 0 1 7.2 0v1.5"/><path d="M13.2 3.5 10 11h4l-3.2 8"/></svg>`;
 
+  // A die-cut sticker like the exercises' (2026-12-24, the user's ask —
+  // was a taped green note): the icon and the name, in its own colour.
   function duelCardHtml(topic) {
     if (SUBJECT || !window.EnglishDuel?.available(topic)) return "";
-    return noteCardHtml({
-      cls: "eng-ex-card--game eng-ex-card--duel",
-      attrs: `href="#${DUEL_ROUTE}/${esc(encodeURIComponent(topic.id))}"`,
-      title: esc(t("duel")),
-      icon: `<span class="eng-ex-icon">${DUEL_ICON}</span>`,
-    });
+    return `
+      <div class="eng-stk-grid eng-duel-stk-row">
+        <div class="eng-stk eng-stk--duel">
+          <a class="eng-stk-link eng-card-link" href="#${DUEL_ROUTE}/${esc(encodeURIComponent(topic.id))}">
+            <span class="eng-stk-icon">${window.ExerciseStickers?.ICONS?.duel ? window.ExerciseStickers.icon("duel") : DUEL_ICON}</span>
+            <span class="eng-stk-title">${esc(t("duel"))}</span>
+          </a>
+        </div>
+      </div>`;
   }
 
   // The lesson the student's map opened here (?from=map), if any: closing it
@@ -2311,8 +2316,12 @@
       const status = exerciseStatus(topic, ex, best, started);
       const record = best[`${topic.id}/${ex.id}`];
       const stars = status !== "done" ? 0 : !(record?.total > 0) ? 1 : record.score / record.total >= 0.9 ? 3 : record.score / record.total >= 0.7 ? 2 : 1;
+      // The hard ones are red until done — "סדרו את המשפט", the chat,
+      // "קוראים ומוצאים" (2026-12-24, the user's asks; english-more.js
+      // ENGLISH_HARD_TYPES, which also puts them last).
+      const hard = (window.ENGLISH_HARD_TYPES || ["order"]).includes(ex.type);
       return `
-        <div class="eng-stk is-${status || "todo"}">
+        <div class="eng-stk is-${status || "todo"}${hard ? " eng-stk--hard" : ""}">
           <a class="eng-stk-link eng-card-link" href="#${esc(topic.id)}/${esc(ex.id)}">
             <span class="eng-stk-icon">${window.ExerciseStickers?.icon(ex.type) || ICONS[ex.type] || ({ "word-hunt": ICONS.reading, "mini-read": ICONS.reading, drill: ICONS.letters })[ex.type] || ICONS.pencil}</span>
             <span class="eng-stk-title">${mixedText(stickerName(ex))}</span>
@@ -2331,10 +2340,10 @@
               <div class="eng-stk-grid">${list.map(stickerCard).join("")}</div>
             </div>`
         : "";
-    // Practice exercises in level order (english-more.js), easiest first.
-    const practice = (topic.exercises || [])
-      .filter((ex) => ex.type !== "reading" && (ex.type !== "speak" || canListen()))
-      .sort((a, b) => exerciseLevel(a) - exerciseLevel(b));
+    // Practice exercises easiest first (english-more.js ENGLISH_PRACTICE_SORT):
+    // the reading kinds at the end, "קוראים ומוצאים" the very last.
+    const practiceAll = (topic.exercises || []).filter((ex) => ex.type !== "reading" && (ex.type !== "speak" || canListen()));
+    const practice = window.ENGLISH_PRACTICE_SORT ? window.ENGLISH_PRACTICE_SORT(practiceAll) : practiceAll.sort((a, b) => exerciseLevel(a) - exerciseLevel(b));
     const grid = (list, more = "") => `<div class="eng-ex-grid eng-ex-notes">${list.map(exerciseCard).join("")}${more}</div>`;
     const step = (body) => `<section class="eng-step">${body}</section>`;
     // A topic's practice sets: one card each here, its exercises on its own
@@ -2372,7 +2381,10 @@
 
     const printables = printCardsHtml(topic);
     const gameList = topicGames(topic);
-    const gameCards = gameCardsHtml(gameList) + duelCardHtml(topic);
+    const gameNotes = gameCardsHtml(gameList);
+    const duelSticker = duelCardHtml(topic);
+    const gameCards = gameNotes || duelSticker;
+    const gamesHtml = `<div class="eng-practice-games">${gameNotes ? grid([], gameNotes) : ""}${duelSticker}</div>`;
     const units = readingUnits(topic);
 
     // A vocabulary topic on the path goes back to the path, not the hub.
@@ -2429,9 +2441,9 @@
           // The exercises as stickers by level, then the games' note; a topic
           // of practice sets has its set notes, then the games.
           setNotes
-            ? `${setNotes}${gameCards ? `<div class="eng-practice-games">${grid([], gameCards)}</div>` : ""}`
+            ? `${setNotes}${gameCards ? gamesHtml : ""}`
             : practice.length || gameCards
-              ? `${levelShelves(practice)}${gameCards ? `<div class="eng-practice-games">${grid([], gameCards)}</div>` : ""}`
+              ? `${levelShelves(practice)}${gameCards ? gamesHtml : ""}`
               : `<p class="eng-empty">${esc(t("noExercises"))}</p>`
         }`
       )}
@@ -3407,7 +3419,8 @@
 
   // Listening shows no word to sound out.
   function roundHasSay() {
-    if (runner.exercise?.type === "listen") return false;
+    // A `sayUnder` picture always shows its sound: nothing to switch.
+    if (runner.exercise?.type === "listen" || runner.exercise?.sayUnder) return false;
     return runner.round.some((q) => q && (sayOf(q.en) || (q.img && sayOf(q.text)) || q.pairs?.some((p) => sayOf(p.a))));
   }
 
@@ -3526,7 +3539,197 @@
     const q = runner.round[runner.index];
     if (!runner.isRetry && !item) markSeen(runner.topic, runner.exercise, type === "match" ? q.pairs.map(itemKey) : [itemKey(q)]);
     (TYPES[type] || TYPES.choice).render(q);
+    mountHint(q);
     fitCard();
+  }
+
+  /* ── Hint: a yellow bulb in the card's corner (2026-12-24, the user's ask),
+     only where a hint fits the question:
+     - "rule": the topic lesson's slide whose bold words the question uses
+       (title + rule lines; English lessons, Hebrew site) — for choice,
+       true/false and "which sentence";
+     - "cut": else two wrong answers out of the way (3+ answers);
+     - "first": a sentence to order gets its first word placed.
+     Never in a test or the placement test. ── */
+
+  const HINT_RULE_TYPES = ["choice", "truefalse", "sentence-choice"];
+  const HINT_CUT_TYPES = ["choice", "sentence-choice", "picture", "pick-picture", "listen", "translate"];
+  // Reading topics: their slides pair each letter or word with its sound,
+  // which is the answer itself.
+  const HINT_NO_RULE_TOPICS = new Set(["letters", "phonics", "sight-words"]);
+  const HINT_BOLD = /\*\*([^*]+)\*\*/g;
+  const HINT_TABLE_ROWS = 6;
+  const hintCache = new Map();
+
+  function latinWords(str) {
+    return String(str || "").toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || [];
+  }
+
+  // The words sentences differ in ("I am / I are" → am, are).
+  function diffWords(sentences) {
+    const sets = sentences.map((s) => new Set(latinWords(s)));
+    return [...new Set(sets.flatMap((set) => [...set]))].filter((w) => !sets.every((set) => set.has(w)));
+  }
+
+  // The topic's lesson slides with a rule (lines, or a short table): what
+  // the hint shows, its plain text, its bold words and all its words. And
+  // the topic's key words: its choice answers and the words its true/false
+  // and "which sentence" items change.
+  function hintData(topic) {
+    if (hintCache.has(topic.id)) return hintCache.get(topic.id);
+    const ids = new Set(topic.lessons || (topic.lesson ? [topic.lesson] : []));
+    const slides = (window.ENGLISH_SHORT_LESSONS || [])
+      .filter((lesson) => ids.has(lesson.id) || lesson.topic === topic.id)
+      .flatMap((lesson) => lesson.slides || [])
+      .map((slide) => {
+        const rows = slide.table?.length && slide.table.length <= HINT_TABLE_ROWS ? slide.table.map((row) => row.join(" – ")) : [];
+        const shown = [...(slide.lines || []), ...rows];
+        const parts = [slide.title, ...shown, ...(slide.compare || []), ...(slide.examples || []).map((ex) => ex[0])];
+        return {
+          title: slide.title,
+          shown,
+          bold: new Set(parts.flatMap((part) => [...String(part).matchAll(HINT_BOLD)].flatMap((m) => latinWords(m[1])))),
+          words: new Set(shown.flatMap(latinWords)),
+          plain: [slide.title, ...shown].join(" \n ").replace(/\*\*/g, "").toLowerCase(),
+        };
+      })
+      .filter((slide) => slide.shown.length);
+    const keys = new Set();
+    (topic.exercises || []).forEach((ex) =>
+      (ex.questions || []).forEach((q) => {
+        const words =
+          ex.type === "choice"
+            ? (q.options || ex.options || []).flatMap(latinWords)
+            : ex.type === "truefalse" && q.fix
+              ? diffWords([q.text, q.fix])
+              : ex.type === "sentence-choice"
+                ? diffWords(q.options || [])
+                : [];
+        words.forEach((w) => keys.add(w));
+      })
+    );
+    const data = { slides, keys: [...keys] };
+    hintCache.set(topic.id, data);
+    return data;
+  }
+
+  // A whole word or phrase of the rule's text (not part of another word).
+  function hintMentions(plain, str) {
+    const s = String(str || "").toLowerCase().replace(/[.!?]+$/, "").trim();
+    if (!s) return false;
+    return new RegExp(`(^|[^a-z\\u0590-\\u05ff])${s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^a-z\\u0590-\\u05ff])`).test(plain);
+  }
+
+  // A rule only where it compares what the question turns on, so it never
+  // points the wrong way and never is the answer on its own: two of the
+  // answers (choice), two of the words the sentences differ in ("which
+  // sentence"), or one of the question's key words beside another of the
+  // topic's (true/false). Never a slide that has the sentence itself.
+  function ruleHint(q, type) {
+    const topic = runner.topic;
+    if (SUBJECT || lang() !== "he" || !topic || HINT_NO_RULE_TOPICS.has(topic.id) || !HINT_RULE_TYPES.includes(type)) return null;
+    const { slides, keys } = hintData(topic);
+    const options = q.options || runner.exercise.options || [];
+    const asked =
+      type === "choice"
+        ? options
+        : type === "sentence-choice"
+          ? diffWords(options)
+          : [...new Set([q.text, q.fix].flatMap(latinWords))].filter((w) => keys.includes(w));
+    if (!asked.length) return null;
+    const askedWords = new Set(asked.flatMap(latinWords));
+    const ranked = slides
+      .map((slide) => {
+        let score = 0;
+        askedWords.forEach((w) => {
+          if (slide.bold.has(w)) score += 3;
+          if (slide.words.has(w)) score += 1;
+        });
+        return { slide, score };
+      })
+      .filter((item) => item.score >= 3)
+      .sort((a, b) => b.score - a.score || a.slide.shown.length - b.slide.shown.length);
+    // The right answer's own words, which the rule must cover too.
+    const right = type === "choice" ? [q.answer] : type === "sentence-choice" ? latinWords(q.answer).filter((w) => asked.includes(w)) : [];
+    for (const { slide } of ranked) {
+      const named = asked.filter((a) => hintMentions(slide.plain, a)).length;
+      if (type === "truefalse" ? !named || keys.filter((k) => hintMentions(slide.plain, k)).length < 2 : named < 2) continue;
+      if (type !== "truefalse" && !right.some((w) => hintMentions(slide.plain, w))) continue;
+      if ([q.text, q.fix, type === "sentence-choice" ? q.answer : ""].some((s) => s && slide.plain.includes(normalize(s)))) continue;
+      return slide;
+    }
+    return null;
+  }
+
+  function hintLineHtml(str) {
+    return String(str)
+      .split("**")
+      .map((part, i) => (i % 2 ? `<b>${mixedText(part)}</b>` : mixedText(part)))
+      .join("");
+  }
+
+  function mountHint(q) {
+    const view = views.exercise();
+    const card = $(".eng-runner-card", view);
+    const type = runner.exercise?.type;
+    if (!card || !q || inTest() || runner.review?.placement) return;
+    const rule = ruleHint(q, type);
+    const kind = rule
+      ? "rule"
+      : type === "order" && String(q.answer || "").split(" ").length >= 3
+        ? "first"
+        : HINT_CUT_TYPES.includes(type) && answerButtons().length >= 3
+          ? "cut"
+          : "";
+    if (!kind) return;
+    // The bulb's own row on top of the card, so it covers nothing; the card
+    // fits its text around it (fitCard).
+    card.insertAdjacentHTML(
+      "afterbegin",
+      `<div class="eng-hint-row"><button type="button" class="eng-hint-btn" id="engHintBtn" aria-pressed="false" aria-label="${esc(t("hintBtn"))}" title="${esc(t("hintBtn"))}">${ICONS.hint}</button></div>`
+    );
+    const btn = $("#engHintBtn", view);
+    const closeNote = () => {
+      $("#engHintNote", view)?.remove();
+      btn.setAttribute("aria-pressed", "false");
+      fitCard();
+    };
+    btn.addEventListener("click", () => {
+      if (runner.answered) return;
+      if (kind === "rule") {
+        if ($("#engHintNote", view)) return closeNote();
+        btn.setAttribute("aria-pressed", "true");
+        // The rule opens between the question and its answers.
+        const answers = [...card.children].find((el) => el.querySelector(".js-answer"));
+        const note = `
+          <div class="eng-hint-note" id="engHintNote" role="note">
+            <span class="eng-hint-note-kicker">${esc(t("hintBtn"))}</span>
+            <span class="eng-hint-note-title">${hintLineHtml(rule.title)}</span>
+            ${rule.shown.map((line) => `<span class="eng-hint-note-line">${hintLineHtml(line)}</span>`).join("")}
+          </div>`;
+        if (answers) answers.insertAdjacentHTML("beforebegin", note);
+        else card.insertAdjacentHTML("beforeend", note);
+        $("#engHintNote", view).addEventListener("click", closeNote);
+        fitCard();
+        return;
+      }
+      if (kind === "cut") {
+        const wrong = shuffle(answerButtons().filter((b) => !(b.dataset.option !== undefined ? b.dataset.option === q.answer : b.dataset.word === q.word)));
+        wrong.slice(0, answerButtons().length - 2).forEach((b) => {
+          b.classList.add("is-cut");
+          b.disabled = true;
+          b.setAttribute("aria-hidden", "true");
+        });
+      } else if (kind === "first" && runner.state?.tokens) {
+        runner.state.placed = [0];
+        TYPES.order.draw();
+      }
+      btn.disabled = true;
+      btn.setAttribute("aria-pressed", "true");
+    });
+    // Once answered the bulb goes (its row keeps its place); a rule's note
+    // stays, beside the right answer.
+    $$(".js-answer, #engCheck", view).forEach((el) => el.addEventListener("click", () => btn.classList.add("is-gone")));
   }
 
   /* ── Mistake bank (mistake-bank.js): every answer to a practice question
@@ -4223,15 +4426,18 @@
     picture: {
       render(q) {
         const options = wordOptions(q);
+        // `sayUnder` (a reading exercise): the sound under the picture, always
+        // shown, and none on the buttons — the student reads the words.
+        const sayUnder = runner.exercise.sayUnder && !q.text && sayOf(q.en);
         renderRunnerShell(`
           ${instructionsHtml()}
-          <div class="eng-picture-box${q.text ? " eng-picture-box--small" : ""}"><img class="eng-picture-img" src="${esc(q.img)}" alt="" draggable="false" /></div>
+          <div class="eng-picture-box${q.text ? " eng-picture-box--small" : ""}"><img class="eng-picture-img" src="${esc(q.img)}" alt="" draggable="false" />${sayUnder ? `<span class="eng-picture-say" dir="rtl" lang="he">${esc(sayUnder)}</span>` : ""}</div>
           ${q.text ? wordSentenceHtml(q) : ""}
           <div class="eng-options" dir="ltr">
             ${options
               .map(
                 (o, i) =>
-                  `<button type="button" class="eng-option js-answer" data-word="${esc(o.word)}"><span class="eng-option-key">${i + 1}</span>${esc(o.en)}${sayOptHtml(o.en)}</button>`
+                  `<button type="button" class="eng-option js-answer" data-word="${esc(o.word)}"><span class="eng-option-key">${i + 1}</span>${esc(o.en)}${sayUnder ? "" : sayOptHtml(o.en)}</button>`
               )
               .join("")}
           </div>
@@ -6580,9 +6786,10 @@
   // A task in the student's personal area (student-portal.js) opens its
   // exercise here with ?from=tasks: leaving or finishing it goes back to the
   // tasks there, not to the topic's page (user request, 2026-12-09).
-  // "כדאי לתרגל" on the student's "הפירוט שלי" (#me, student-portal.js)
-  // opens an exercise here with ?from=me: back there the same way (the
-  // user's ask, 2026-12-16).
+  // "במה אני חזק?" / "כדאי לתרגל" on the student's trophy panel (#board,
+  // student-portal.js; "הפירוט שלי" #me before 2026-12-24) opens an
+  // exercise here with ?from=me: back there the same way (the user's ask,
+  // 2026-12-16).
   function fromMine() {
     return new URLSearchParams(location.search).get("from") === "me";
   }
@@ -6591,7 +6798,7 @@
     const mine = fromMine();
     if (!mine && new URLSearchParams(location.search).get("from") !== "tasks") return null;
     const home = window.StudentProgress?.homeUrl() || null;
-    return home && mine ? `${home}#me` : home;
+    return home && mine ? `${home}#board` : home;
   }
 
   // Where an exercise's arrow and a topic page's arrow lead back to for a
@@ -7058,7 +7265,8 @@
   // stage's other tests asked.
   function stageTestOf(id, student) {
     const [stageId, kindId] = String(id).split(".");
-    const stage = (window.ENGLISH_PATH || []).find((s) => s.id === stageId);
+    const pathStage = (window.ENGLISH_PATH || []).find((s) => s.id === stageId);
+    const stage = window.englishTestStage ? window.englishTestStage(pathStage) : pathStage;
     const kind = stage && (window.ENGLISH_STAGE_KINDS?.(stage) || []).find((k) => k.id === kindId);
     if (!kind || !student) return null;
     const done = student.stageTests?.[id];

@@ -927,7 +927,19 @@
   // character (the user's ask, 2026-12-16; rider-3d.js): a tap opens his
   // items to swap — helmet, shirt, trousers, shoes, bag, bike. false = the
   // level characters (student-level.js) and their window again.
-  const RIDER_3D = true;
+  // Hidden for now (the user's ask, 2026-12-24): no rider in the middle,
+  // no "הדמות שלי" window, and the fox on the map. true brings him back.
+  const RIDER_3D = false;
+  // In the middle instead of the character (the user's ask, 2026-12-24):
+  // a circle that fills as the teacher's tasks get done — full, with a
+  // tick, once they all are. A tap opens the tasks. false = the character.
+  const TASK_RING = true;
+  // "רמה N" and its bar under the circle, and the "עלית לרמה" cheer —
+  // hidden for now (the user's ask, 2026-12-24). true shows them again.
+  const LEVEL_SHOWN = false;
+  // The fox drives the map, not the picture the teacher made (the user's
+  // ask, 2026-12-24 — "for now"). false = his picture's car again.
+  const MAP_FOX = true;
   // Each built character's still picture (rider-3d.js CHARS; made by
   // `node scripts/capture-level-model.js rider`): it shows while he is
   // drawn, and in the row of characters on top of "הדמות שלי".
@@ -958,6 +970,36 @@
     return p ? p.total || 0 : null;
   }
 
+  // The teacher's tasks (the "משימות" window's): the open and done homework
+  // — not what opens in the coming days — and the tests.
+  function taskCount(student) {
+    const hw = sorted((student?.homework || []).filter((hw) => !hwExpired(hw)));
+    const tests = student?.tests || [];
+    return {
+      done: hw.filter((h) => h.doneAt).length + tests.filter((t) => !testIsOpen(t)).length,
+      total: hw.length + tests.length,
+    };
+  }
+
+  // The circle in the middle (TASK_RING): grey, it fills with green from
+  // the bottom by how many tasks are done; "2/5" in it, a tick once full.
+  function taskRingHtml() {
+    const { done, total } = taskCount(current);
+    const all = total > 0 && done >= total;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    const label = !total ? "אין משימות בינתיים" : all ? "כל המשימות בוצעו" : `בוצעו ${done} מתוך ${total} משימות`;
+    const mid = all
+      ? `<span class="stu-ring-check">${ICONS.check}</span>`
+      : `<span class="stu-ring-num" dir="ltr">${done}/${total}</span><span class="stu-ring-word">משימות</span>`;
+    return `
+      <button type="button" class="stu-level-art stu-task-ring${all ? " is-full" : ""}" id="stuLevelArt" aria-haspopup="dialog" aria-label="${label}">
+        <span class="stu-ring-disc" aria-hidden="true">
+          ${pct ? `<span class="stu-ring-fill" style="height:${pct}%"></span>` : ""}
+          <span class="stu-ring-mid">${mid}</span>
+        </span>
+      </button>`;
+  }
+
   function levelInnerHtml(points) {
     const L = window.PleyiLevel.of(points || 0);
     const rider = riderOn();
@@ -967,10 +1009,13 @@
     const art = pick ? pick.art : rider ? charArt(window.PleyiRider.charOf(current?.rider)) : L.art;
     // "רמה N" under the character, right over the bar, and no "עוד X
     // נקודות לרמה…" line under the bar (the user's asks, 2026-12-16).
-    const charHtml = `
+    const charHtml = TASK_RING
+      ? taskRingHtml()
+      : `
       <button type="button" class="stu-level-art" id="stuLevelArt" style="--lvl-zoom:${zoom}" aria-haspopup="dialog" aria-label="${rider ? "הדמות שלי: החלפת דמות ופריטים" : "הדמויות של כל הרמות"}">
         <img src="${esc(art)}" alt="" decoding="async">
       </button>`;
+    if (!LEVEL_SHOWN) return charHtml;
     return `${charHtml}
       <span class="stu-level-num">רמה <b>${L.level}</b></span>
       <span class="stu-level-bar" role="progressbar" aria-label="ההתקדמות לרמה הבאה" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${L.pct}"><span style="width:${L.pct}%"></span></span>`;
@@ -1244,7 +1289,7 @@
   // A new level since this device last showed it: confetti and a cheer
   // (celebrate.js — it becomes a sticker too). The first look only notes it.
   function cheerLevel(level) {
-    if (teacherView || new URLSearchParams(location.search).has("peek")) return;
+    if (!LEVEL_SHOWN || teacherView || new URLSearchParams(location.search).has("peek")) return;
     try {
       const all = JSON.parse(localStorage.getItem(LEVEL_SEEN_KEY)) || {};
       const seen = all[key];
@@ -1268,6 +1313,10 @@
     // On the box, so it still works when the character inside is redrawn.
     box.addEventListener("click", (e) => {
       if (!e.target.closest("#stuLevelArt")) return;
+      if (TASK_RING) {
+        app.querySelector("#stuTasksOpen")?.click();
+        return;
+      }
       if (riderOn()) {
         if (!teacherView) openRider();
         return;
@@ -1309,6 +1358,7 @@
     const L = window.PleyiLevel.of(points || 0);
     const art = box.querySelector("#stuLevelArt");
     levelModel = null;
+    if (TASK_RING) return;
     if (art && riderOn()) {
       // An uploaded character he picked, or his own dressed rider.
       const pick = pickedChar(current?.rider);
@@ -1829,7 +1879,7 @@
           : (test) => `/services/english?s=${encodeURIComponent(key)}${FROM_MAP}#stage-test/${encodeURIComponent(test.id)}`,
       subjects: signSubjects(student).map(({ id, title }) => ({ id, title })),
       subject: shown.id,
-      avatar: student.avatar,
+      avatar: MAP_FOX ? null : student.avatar,
       // His 3D rider rides the road instead of the fox (the user's ask,
       // 2026-12-16), as he dressed him in the personal area.
       // A picked uploaded character is ignored while their row is hidden
@@ -2064,32 +2114,31 @@
      libraryUrl, student-bar.js). Off the bar since 2026-12-09 — the
      leaderboard took its square; an old #library link still goes there. ── */
 
-  /* ── "טבלת השיאים" (#board): the class leaderboard — every student of the
-     same teacher, by the points they earned (leaderboard.js draws the week /
+  /* ── The bar's trophy panel (#board): "במה אני חזק?" — a battery for each
+     topic the student practiced and "כדאי לתרגל" under them (the user's
+     ask, 2026-12-24; on "הפירוט שלי" before). A trophy on the side opens
+     the class leaderboard in a window: every student of the same teacher,
+     by the points they earned (leaderboard.js draws the day / week /
      all-time tabs and the rows; StudentProgress.leaderboard() loads them). ── */
 
-  function boardHtml() {
-    // The board fills the screen, its rows scrolling inside. The stickers
-    // are off it: a tap on the student's own row opens "הפירוט שלי" (#me,
-    // the user's ask, 2026-12-16), with them and the rest of their details.
+  function boardHtml(student) {
     return `
-      <div class="stu-board-split" id="stuBoardSplit">
-        <section class="stu-board" aria-label="טבלת השיאים">
-          <div class="stu-board-list" id="stuBoard"><p class="lb-empty">טוען את הטבלה…</p></div>
-        </section>
+      <div class="stu-self stu-str-page">
+        <button type="button" class="stu-board-open" id="stuBoardOpen" aria-haspopup="dialog" aria-label="טבלת השיאים" title="טבלת השיאים">${TILE_ICONS.trophy}</button>
+        ${strengthHtml(myStrengthAreas(student))}
       </div>
+      <dialog class="stu-dlg stu-board-dlg" id="stuBoardDlg" aria-labelledby="stuBoardDlgTitle">
+        <div class="stu-dlg-body stu-board-dlg-body">
+          <div class="stu-dlg-head">
+            <h2 class="stu-dlg-title" id="stuBoardDlgTitle"><span class="stu-key">טבלת השיאים</span></h2>
+            <button type="button" class="stu-dlg-close" data-close aria-label="סגירה">${ICONS.close}</button>
+          </div>
+          <section class="stu-board" aria-label="טבלת השיאים">
+            <div class="stu-board-list" id="stuBoard"><p class="lb-empty">טוען את הטבלה…</p></div>
+          </section>
+        </div>
+      </dialog>
       <dialog class="stu-dlg stu-mate-dlg" id="stuMateDlg" aria-labelledby="stuMateTitle"></dialog>`;
-  }
-
-  // The two halves fill the screen between their top and the bar of squares.
-  function fitBoardSplit() {
-    const split = document.getElementById("stuBoardSplit");
-    if (!split) return;
-    const bar = document.querySelector(".stu-side-tiles");
-    const top = split.getBoundingClientRect().top + window.scrollY;
-    const room = window.innerHeight - top - (bar ? bar.getBoundingClientRect().height : 100) - 20;
-    split.style.height = `${Math.max(room, 440)}px`;
-    fitBoardRows();
   }
 
   // Whole rows only (user's ask, 2026-12-11): a scroll area is cut to the
@@ -2144,7 +2193,9 @@
     fitWholeRows(document.querySelector("#stuBoard .lb-board"), ".lb-row");
   }
 
-  window.addEventListener("resize", fitBoardSplit);
+  window.addEventListener("resize", () => {
+    if (document.getElementById("stuBoardDlg")?.open) fitBoardRows();
+  });
 
   // The student's own row in the middle of the board's scroll.
   function showMyRow(box) {
@@ -2202,25 +2253,56 @@
     return { ...(data || {}), rows, cheers: data?.cheers?.length ? data.cheers : cheers };
   }
 
-  async function bindBoard() {
+  function bindBoard(student) {
     const run = ++boardRun;
+    bindStrengthSection(myStrengthAreas(student));
+    const open = document.getElementById("stuBoardOpen");
+    const dialog = document.getElementById("stuBoardDlg");
     const box = document.getElementById("stuBoard");
-    let data = await window.StudentProgress?.leaderboard();
-    if (run !== boardRun || !box?.isConnected) return;
-    if (BOARD_DEMO) data = demoBoard(data);
-    fitBoardSplit();
-    // Every draw (a tab switch too): whole rows, the student's own row in
-    // the middle.
-    const onDraw = () => {
-      fitWholeRows(box.querySelector(".lb-board"), ".lb-row");
-      showMyRow(box);
+    if (!open || !dialog || !box) return;
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog || e.target.closest("[data-close]")) dialog.close();
+    });
+    // The board loads at once, so it is there by the trophy's tap; it is
+    // drawn in the open window (whole rows need its size).
+    let data;
+    const draw = () => {
+      if (data === undefined || !dialog.open) return;
+      if (box.dataset.drawn) {
+        fitBoardRows();
+        showMyRow(box);
+        return;
+      }
+      box.dataset.drawn = "1";
+      if (!data || !window.Leaderboard) {
+        box.innerHTML = `<p class="lb-empty">לא הצלחנו לטעון את הטבלה. בדקו את החיבור ונסו שוב.</p>`;
+        return;
+      }
+      // Every draw (a tab switch too): whole rows, the student's own row in
+      // the middle.
+      const onDraw = () => {
+        fitWholeRows(box.querySelector(".lb-board"), ".lb-row");
+        showMyRow(box);
+      };
+      const onMe = () => {
+        dialog.close();
+        location.hash = "#me";
+      };
+      const onRow = (row) => openMate(row, data.rows);
+      window.Leaderboard.bind(box, data.rows, { onDraw, onMe, onRow });
     };
-    const onMe = () => {
-      location.hash = "#me";
-    };
-    const onRow = (row) => openMate(row, data.rows);
-    if (data && window.Leaderboard) window.Leaderboard.bind(box, data.rows, { onDraw, onMe, onRow });
-    else box.innerHTML = `<p class="lb-empty">לא הצלחנו לטעון את הטבלה. בדקו את החיבור ונסו שוב.</p>`;
+    Promise.resolve(window.StudentProgress?.leaderboard())
+      .catch(() => null)
+      .then((loaded) => {
+        if (run !== boardRun || !box.isConnected) return;
+        data = BOARD_DEMO ? demoBoard(loaded) : loaded || null;
+        draw();
+      });
+    open.addEventListener("click", () => {
+      dialog.showModal();
+      dialog.querySelector(".stu-dlg-close")?.focus({ preventScroll: true });
+      draw();
+    });
   }
 
   /* ── A classmate's window (the user's ask, 2026-12-16): a tap on their
@@ -2355,7 +2437,7 @@
     return `
       <div class="stu-self">
         <div class="stu-self-head">
-          <a class="stu-self-back" href="#board" aria-label="חזרה לטבלת השיאים">${ICONS.arrow}<span>לטבלה</span></a>
+          <a class="stu-self-back" href="#board" aria-label="חזרה">${ICONS.arrow}<span>חזרה</span></a>
           <h1 class="stu-self-title"><span class="stu-cheers-sticker">הפירוט שלי</span></h1>
         </div>
         <div class="stu-self-body" id="stuMineBody"><p class="lb-empty">טוען…</p></div>
@@ -2487,14 +2569,14 @@
         </div>`;
   }
 
-  /* ── "במה אני חזק?" on "הפירוט שלי" (the user's ask, 2026-12-16): a
-     battery for each topic the student practiced (the user picked
-     "סוללות" over the first 3D shape), as full as their average best score
-     in it, strongest first, in its level's colour. A tap on a battery opens
-     the topic's exercises and scores. Under it,
-     "כדאי לתרגל": the weak topics, weakest first, each straight into its
-     weakest exercise (?from=me: leaving or finishing it comes back here,
-     english-learning.js). ── */
+  /* ── "במה אני חזק?" (the user's ask, 2026-12-16; on the bar's trophy
+     panel #board since 2026-12-24, "הפירוט שלי" before): a battery for each
+     topic the student practiced (the user picked "סוללות" over the first
+     3D shape), as full as their average best score in it, strongest first,
+     in its level's colour. A tap on a battery opens the topic's exercises
+     and scores. Under it, "כדאי לתרגל": the weak topics, weakest first,
+     each straight into its weakest exercise (?from=me: leaving or finishing
+     it comes back here, english-learning.js). ── */
 
   // Batteries at most: the weakest half and the strongest half.
   const STRENGTH_MAX = 8;
@@ -2575,6 +2657,93 @@
     return topics.length ? [{ id: "english", title: "אנגלית", topics }] : [];
   }
 
+  // The student's areas, or the demo ones on this computer before any.
+  // English shows its skills (the 3D radar) when there are some.
+  function myStrengthAreas(student) {
+    let areas = strengthAreas(student);
+    if (BOARD_DEMO && !areas.some((area) => area.topics.length >= STRENGTH_MIN)) areas = demoStrengthAreas(student);
+    const english = areas.find((area) => area.id === "english");
+    if (english) english.skills = mySkills(student);
+    return areas;
+  }
+
+  // "במה אני חזק?" by skill (the user's ask, 2026-12-24): vocabulary,
+  // listening, sentences, grammar, reading, speaking — from the server
+  // (lib/english-skills.js), drawn by skill-radar.js. On this computer only,
+  // demo scores while the test student has fewer than 3 skills practiced.
+  function mySkills(student) {
+    const skills = Array.isArray(student.skills) ? student.skills : [];
+    if (skills.length < 3) return null;
+    if (!BOARD_DEMO || skills.filter((skill) => skill.done).length >= 3) return skills;
+    const scores = [88, 93, 71, 64, 52, 40];
+    return skills.map((skill, i) => {
+      const pct = scores[i % scores.length];
+      return {
+        ...skill,
+        pct,
+        done: 4,
+        kinds: skill.kinds.map((kind, j) => (j % 3 === 2 ? { ...kind, pct: null, done: 0 } : { ...kind, pct: Math.max(25, Math.min(100, pct + (j % 2 ? 8 : -6))), done: 2 })),
+      };
+    });
+  }
+
+  const hasSkills = (area) => !!window.SkillRadar && !!area?.skills?.some((skill) => skill.done);
+
+  // "כדאי לחזק" under the radar: the weakest practiced skill under
+  // STRONG_PCT, else the first one not practiced yet.
+  function skillTipHtml(skills) {
+    const practiced = skills.map((skill, i) => ({ skill, i })).filter(({ skill }) => skill.done && skill.pct < STRONG_PCT);
+    const weak = practiced.sort((a, b) => a.skill.pct - b.skill.pct)[0];
+    const fresh = skills.map((skill, i) => ({ skill, i })).find(({ skill }) => !skill.done && skill.kinds.length);
+    const pick = weak || fresh;
+    if (!pick) return "";
+    const { skill, i } = pick;
+    return `
+      <button type="button" class="skr-tip" data-skill-tip="${i}">
+        <span class="skr-tip-icon">${window.SkillRadar.icon(skill.id)}</span>
+        <span class="skr-tip-main">
+          <span class="skr-tip-lead">${weak ? "כדאי לחזק" : "עוד לא ניסית"}</span>
+          <span class="skr-tip-name">${esc(skill.title)}${weak ? ` · <bdi>${skill.pct}%</bdi>` : ""}</span>
+        </span>
+        <span class="stu-str-go">לתרגל${ICONS.go}</span>
+      </button>`;
+  }
+
+  // A skill's window: its score and a row for every kind of exercise in it,
+  // each straight into that kind's next exercise (?from=me: back here).
+  function skillInfoHtml(skill) {
+    const radar = window.SkillRadar;
+    const level = radar.LEVELS[radar.levelOf(skill.pct)];
+    const badge = skill.pct == null ? "עוד לא תרגלת" : `<bdi>${skill.pct}%</bdi> · ${esc(level.word)}`;
+    const rows = skill.kinds
+      .map((kind) => {
+        const lv = radar.LEVELS[radar.levelOf(kind.pct)];
+        const url = `/services/english?s=${encodeURIComponent(key)}&from=me#${encodeURIComponent(kind.topicId)}/${encodeURIComponent(kind.exerciseId)}`;
+        return `
+          <li>
+            <a class="skr-kind" href="${esc(url)}" style="--lv:${lv.color};--p:${kind.pct || 0}">
+              <span class="skr-kind-main">
+                <span class="skr-kind-name">${esc(kind.name)}</span>
+                <span class="skr-kind-topic">${esc(shortTitle(kind.topicTitle))}</span>
+              </span>
+              <span class="skr-kind-pct${kind.pct == null ? " is-new" : ""}">${kind.pct == null ? "חדש" : `<bdi>${kind.pct}%</bdi>`}</span>
+              <span class="skr-kind-go" aria-hidden="true">${ICONS.go}</span>
+            </a>
+          </li>`;
+      })
+      .join("");
+    return `
+      <div class="stu-dlg-body stu-str-info skr-info">
+        <div class="stu-dlg-head">
+          <span class="stu-str-badge" style="--lv:${level.color}">${badge}</span>
+          <button type="button" class="stu-dlg-close" data-close aria-label="סגירה">${ICONS.close}</button>
+        </div>
+        <h2 class="stu-dlg-title skr-info-title" id="stuStrDlgTitle"><span class="skr-info-icon">${radar.icon(skill.id)}</span><span class="stu-key">${esc(skill.title)}</span></h2>
+        <p class="stu-str-info-lead">בחרו סוג תרגיל:</p>
+        <ul class="skr-kinds">${rows}</ul>
+      </div>`;
+  }
+
   function strengthHtml(areas) {
     const title = `<h2 class="stu-prizes-title is-out"><span class="stu-key">במה אני חזק?</span></h2>`;
     if (!areas.some((area) => area.topics.length >= STRENGTH_MIN)) {
@@ -2593,16 +2762,14 @@
             .map((area, i) => `<button type="button" class="stu-str-area" role="tab" data-area="${i}" aria-selected="false">${esc(area.title)}</button>`)
             .join("")}</div>`
         : "";
-    const legend = Object.values(LEVELS)
-      .map((level) => `<li><span class="stu-str-dot" style="--lv:${level.color}"></span>${esc(level.word)}</li>`)
-      .join("");
     return `
       ${title}
       <div class="stu-str-card">
         ${picker}
         <div class="stu-str-bats" id="stuStrStage"></div>
-        <ul class="stu-str-legend">${legend}</ul>
-        <p class="stu-str-note">סוללה מלאה = נושא שאני חזק בו</p>
+        <ul class="stu-str-legend" id="stuStrLegend"></ul>
+        <p class="stu-str-note" id="stuStrNote"></p>
+        <div id="stuStrTip"></div>
       </div>
       <div id="stuStrWeak"></div>
       <dialog class="stu-dlg" id="stuStrDlg" aria-labelledby="stuStrDlgTitle"></dialog>`;
@@ -2713,6 +2880,19 @@
     });
     const shapes = areas.filter((area) => area.topics.length >= STRENGTH_MIN);
     const buttons = [...document.querySelectorAll(".stu-str-area")];
+    const legend = document.getElementById("stuStrLegend");
+    const note = document.getElementById("stuStrNote");
+    const tip = document.getElementById("stuStrTip");
+    let shownSkills = null;
+    const openSkill = (skill) => {
+      if (!skill) return;
+      dialog.innerHTML = skillInfoHtml(skill);
+      dialog.showModal();
+    };
+    tip?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-skill-tip]");
+      if (btn && shownSkills) openSkill(shownSkills[Number(btn.dataset.skillTip)]);
+    });
     const show = (area) => {
       buttons.forEach((btn) => {
         const on = areas[Number(btn.dataset.area)] === area;
@@ -2720,10 +2900,20 @@
         btn.setAttribute("aria-selected", String(on));
       });
       // A fresh box, so the old one's click goes with it.
-      const fresh = stage.cloneNode(true);
+      const fresh = stage.cloneNode(false);
       const old = document.getElementById("stuStrStage");
       old.replaceWith(fresh);
-      bindStrength(fresh, shapeTopics(area.topics), dialog);
+      // English by skill: the 3D radar (skill-radar.js); else a battery
+      // for each topic.
+      const radar = hasSkills(area);
+      shownSkills = radar ? area.skills : null;
+      fresh.className = radar ? "stu-str-radar" : "stu-str-bats";
+      const levels = radar ? Object.values(window.SkillRadar.LEVELS) : Object.values(LEVELS);
+      if (legend) legend.innerHTML = levels.map((level) => `<li><span class="stu-str-dot" style="--lv:${level.color}"></span>${esc(level.word)}</li>`).join("");
+      if (note) note.textContent = radar ? "לחצו על מיומנות ובחרו תרגיל" : "סוללה מלאה = נושא שאני חזק בו";
+      if (tip) tip.innerHTML = radar ? skillTipHtml(area.skills) : "";
+      if (radar) window.SkillRadar.draw(fresh, area.skills, { onPick: (i) => openSkill(area.skills[i]) });
+      else bindStrength(fresh, shapeTopics(area.topics), dialog);
     };
     buttons.forEach((btn) => {
       const area = areas[Number(btn.dataset.area)];
@@ -2745,16 +2935,13 @@
       return;
     }
     const cheers = data.cheers || [];
-    let areas = strengthAreas(student);
-    if (BOARD_DEMO && !areas.some((area) => area.topics.length >= STRENGTH_MIN)) areas = demoStrengthAreas(student);
+    // "במה אני חזק?" moved to the bar's trophy panel (#board, 2026-12-24).
     box.innerHTML = `
       ${mineStatsHtml(data.rows || [])}
-      ${strengthHtml(areas)}
       <h2 class="stu-prizes-title is-out"><span class="stu-key">התעודות שלי</span></h2>
       ${mineCertsHtml(student)}
       <h2 class="stu-prizes-title is-out"><span class="stu-key">המדבקות שלי</span></h2>
       ${mineCheersHtml(cheers)}`;
-    bindStrengthSection(areas);
     bindCertButtons(student);
     window.StudentProgress?.markCertificatesSeen(student);
     const dialog = document.getElementById("stuCheerDlg");
@@ -3107,7 +3294,7 @@
       : tab === "daily" ? dailyHtml(student.daily)
       : tab === "map" ? mapHtml(student)
       : tab === "prizes" ? prizesHtml(student)
-      : tab === "board" ? boardHtml()
+      : tab === "board" ? boardHtml(student)
       : tab === "me" ? mineHtml()
       : tasksHtml(student);
     // A dot on the prizes while a new sticker or certificate waits there.
@@ -3127,7 +3314,7 @@
       ${body}`;
     if (tab === "map") bindMap(student);
     else if (tab === "prizes") bindPrizes(student);
-    else if (tab === "board") bindBoard();
+    else if (tab === "board") bindBoard(student);
     else if (tab === "me") bindMine(student);
     else if (tab === "class") bindClass();
     else if (tab === "tasks") {

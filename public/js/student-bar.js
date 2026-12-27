@@ -1,6 +1,7 @@
 /* The bar of squares glued to the bottom of a student's own page (/s/<key>):
-   for now three — the class leaderboard on the right (#board, in place of
-   the library since 2026-12-09), the student's own area in the middle (a
+   for now three — "תרגול" on the right (#board: "במה אני חזק?" and the
+   leaderboard from there; a trophy until 2026-12-24, the library before
+   2026-12-09), the student's own area in the middle (a
    round button raised above the bar: the homework, and the class from
    there) and the map on the left. ALL_TABS brings back the daily challenge
    and the prizes.
@@ -22,6 +23,11 @@ window.StudentBar = (() => {
     ribbon: `<svg viewBox="0 0 48 48" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="#4d9dff" d="M17 27 12 43l6.5-2.5L22 46l4-15Z"/><path fill="#ff5a5a" d="M31 27l5 16-6.5-2.5L26 46l-4-15Z"/><circle cx="24" cy="19" r="13" fill="#ffd23f"/><path fill="#ff9f1c" stroke-width="2" d="M24 12l1.76 4.57 4.9.27-3.81 3.09 1.26 4.73L24 22l-4.11 2.66 1.26-4.73-3.81-3.09 4.9-.27Z"/></svg>`,
     // A golden cup with a star on a wooden base: the class leaderboard.
     trophy: `<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="44.6" rx="15" ry="2.3" fill="#000" opacity=".13"/><path fill="none" stroke="#ffc93c" stroke-width="3.4" stroke-linecap="round" d="M14.5 10.5H9.5v4a9 9 0 0 0 7.5 8.8M33.5 10.5h5v4a9 9 0 0 1-7.5 8.8"/><path fill="none" stroke="#000" stroke-opacity=".18" stroke-width="3.4" stroke-linecap="round" d="M33.5 10.5h5v4a9 9 0 0 1-7.5 8.8"/><path fill="#f5a623" d="M21 29h6l1.4 8.5h-8.8Z"/><path fill="#000" opacity=".18" d="M24 29h3l1.4 8.5H24Z"/><path fill="#ffd23f" d="M13.5 6h21v13a10.5 10.5 0 0 1-21 0Z"/><rect x="11.5" y="4" width="25" height="5" rx="2.5" fill="#ffc93c"/><path fill="#000" opacity=".16" d="M24 4h10a2.5 2.5 0 0 1 0 5h-10zM24 9h10.5v10A10.5 10.5 0 0 1 24 29.5Z"/><path fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round" d="M17 12.5q-.4 7 3 11.5"/><path fill="#ff5a4d" d="M24 10.5l1.76 4.57 4.9.27-3.81 3.09 1.26 4.73L24 20.5l-4.11 2.66 1.26-4.73-3.81-3.09 4.9-.27Z"/><path fill="#000" opacity=".16" d="M24 10.5l1.76 4.57 4.9.27-3.81 3.09 1.26 4.73L24 20.5Z"/><rect x="12" y="37" width="24" height="6.5" rx="2" fill="#c98a4b"/><path fill="#000" opacity=".2" d="M24 37h10a2 2 0 0 1 2 2v2.5a2 2 0 0 1-2 2H24Z"/><path fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.4" stroke-linecap="round" d="M14.8 39.2h6"/></svg>`,
+    // A target with an arrow in its middle: "תרגול" — the square that opens
+    // #board ("במה אני חזק?" / "כדאי לתרגל"; in place of the trophy, the
+    // user's ask 2026-12-24 — the leaderboard opens from that page). Not a
+    // clipboard: the tasks sticker already has one.
+    practice: `<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="22" cy="44.8" rx="16" ry="2.3" fill="#000" opacity=".13"/><path fill="none" stroke="#a0764c" stroke-width="3.2" stroke-linecap="round" d="M14 38l-3 6M30 38l3 6"/><circle cx="22" cy="25" r="17" fill="#ff5a4d"/><circle cx="22" cy="25" r="12.5" fill="#fff3c4"/><circle cx="22" cy="25" r="8" fill="#ff5a4d"/><circle cx="22" cy="25" r="3.6" fill="#fff3c4"/><path fill="#000" opacity=".16" d="M22 8a17 17 0 0 1 0 34Z"/><path fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.8" stroke-linecap="round" d="M8.6 21.5a14 14 0 0 1 5.4-8.4"/><path fill="none" stroke="#7a5534" stroke-width="2.6" stroke-linecap="round" d="M22 25 39.5 8.5"/><path fill="#4d9dff" d="M35.5 12.5 38 5.5 44.5 3.5 42.5 10Z"/><path fill="#000" opacity=".2" d="M35.5 12.5 44.5 3.5 42.5 10Z"/><circle cx="22" cy="25" r="1.6" fill="#7a5534"/></svg>`,
     library: `<svg viewBox="0 0 48 48" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="8" width="9" height="32" rx="2" fill="#ff6b6b"/><rect x="17" y="13" width="9" height="27" rx="2" fill="#4d9dff"/><rect x="33" y="13" width="9" height="27" rx="2" fill="#3ccf91" transform="rotate(-14 33 40)"/><path fill="none" d="M6 15h9M6 33h9M17 20h9M3 41.5h42"/></svg>`,
     // A house with a red roof: the student's own area, in the bar's middle.
     // Its black line is drawn in (a round-cornered stroke behind it), not the
@@ -79,7 +85,7 @@ window.StudentBar = (() => {
     if (!ALL_TABS) {
       return `
       <nav class="stu-side-tiles" aria-label="העמוד שלי">
-        ${link("board", ICONS.trophy, "טבלת השיאים")}
+        ${link("board", ICONS.practice, "תרגול")}
         ${area}
         ${link("map", ICONS.map, "המפה")}
       </nav>`;

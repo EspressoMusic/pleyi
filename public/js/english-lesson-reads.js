@@ -3262,8 +3262,9 @@
       ...asks.map((q, i) => ({ ...q, key: `${id}-${s + 1}-${i + 1}`, story: s, sentences })),
     ]);
     topic.exercises = topic.exercises || [];
-    // First in the topic's practice: the easiest level, ahead of the rest;
-    // a merged lesson's text right after the lesson's own.
+    // A merged lesson's text right after the lesson's own. The pages show it
+    // LAST, after every other kind (english-more.js ENGLISH_PRACTICE_SORT,
+    // 2026-12-24, the user's ask: easiest first).
     const after = read.lesson ? topic.exercises.findIndex((ex) => ex.id === `${read.lesson}--read`) + 1 : 0;
     topic.exercises.splice(after, 0, {
       id,

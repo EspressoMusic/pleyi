@@ -1075,7 +1075,7 @@
     if (kind.words) {
       const seen = new Set();
       return stage.topics.flatMap((id) =>
-        (topics.get(id)?.exercises || [])
+        (topics.get(id)?.noVocab ? [] : topics.get(id)?.exercises || [])
           .flatMap((ex) => ex.words || [])
           .filter((word) => {
             const v = window.ENGLISH_VOCAB?.[word];

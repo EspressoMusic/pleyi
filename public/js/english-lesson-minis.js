@@ -983,8 +983,8 @@
     const id = `${lessonId}--mini`;
     if ((topic.exercises || []).some((ex) => ex.id === id)) return;
     topic.exercises = topic.exercises || [];
-    // Right after the topic's "קוראים ומוצאים" texts, else first: the
-    // easiest level, ahead of the rest.
+    // Right after the topic's "קוראים ומוצאים" texts. The pages show it
+    // near the end, just before them (english-more.js ENGLISH_PRACTICE_SORT).
     let after = 0;
     topic.exercises.forEach((ex, i) => {
       if (ex.type === "word-hunt") after = i + 1;

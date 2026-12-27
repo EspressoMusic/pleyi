@@ -410,6 +410,14 @@ app.get("/api/admin/math-lessons/data.js", requireOwner, (_req, res) => {
   res.sendFile(path.join(PRIVATE_DIR, "math-lessons", "math-lessons-data.js"));
 });
 
+// Every kind of English exercise, one card each, for the owner to decide
+// what stays (2026-12-24). Not linked anywhere; its data is the site's own
+// public scripts, and the decisions stay in the owner's browser.
+app.get("/admin/exercise-types", (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.sendFile(path.join(PRIVATE_DIR, "exercise-types", "index.html"));
+});
+
 // The developer panel — a password page (lib/dev-auth.js); the page holds no data.
 app.get("/admin/dev", (_req, res) => {
   res.set("Cache-Control", "no-store");

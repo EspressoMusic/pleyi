@@ -336,6 +336,8 @@ window.ENGLISH_TOPICS = [
     title: "אותיות וצלילים",
     titleEn: "Letters and Sounds",
     lessons: ["letters-1"],
+    // The path's first topic: reading, not vocabulary (as phonics below).
+    noVocab: true,
     exercises: [
       ...letterDrills(),
       {
@@ -899,6 +901,11 @@ window.ENGLISH_TOPICS = [
     title: "צירופי אותיות: sh, ch, th, ee, oo",
     titleEn: "Letter Teams",
     lessons: ["phonics-1"],
+    // Reading, not vocabulary (2026-12-24, the user's ask): at the start of
+    // the path nobody knows shirt or moon yet, so this topic gets no
+    // vocabulary exercises built from its picture words (english-more.js)
+    // and its words stay out of the stage's picture tests (english-tests.js).
+    noVocab: true,
     exercises: [
       {
         id: "phonics-sh-ch-th",
@@ -994,10 +1001,14 @@ window.ENGLISH_TOPICS = [
       {
         id: "phonics-picture",
         type: "picture",
+        // The word's sound in Hebrew letters under the picture, and English
+        // words only on the buttons: the student reads the letter teams to
+        // find it, with no need to know the word (2026-12-24).
+        sayUnder: true,
         title: "מה רואים בתמונה?",
         titleEn: "What's in the picture?",
-        instructions: "בחרו את המילה שמתאימה לתמונה. בכל מילה יש צירוף אותיות!",
-        instructionsEn: "Choose the word for the picture. Every word has a letter team!",
+        instructions: "מתחת לתמונה כתוב איך אומרים את המילה. מצאו אותה באנגלית!",
+        instructionsEn: "Under the picture is how the word sounds. Find it in English!",
         roundSize: 10,
         words: ["fish", "shoes", "shirt", "cheese", "chair", "tooth", "num-3", "bath", "tree", "moon", "book", "foot"],
       },

@@ -3031,3 +3031,51 @@ html.duel-open body {
     scale: 1.8;
   }
 }
+
+/* ── No setup (QUICK in english-duel.js, 2026-12-24): who to invite, a
+   one-line wait. Classmates = name stickers to tap. ── */
+
+.duel-mates {
+  height: auto;
+  max-height: min(100%, 860px);
+}
+
+.duel-mate-list {
+  gap: 14px 12px;
+}
+
+.duel-mate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  font-family: var(--title-font, "Fredoka"), var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(1.15rem, 4.4vw, 1.4rem);
+  font-weight: 900;
+}
+
+.duel-mate:nth-child(4n + 2) {
+  background: #ffe0c2;
+}
+
+.duel-mate:nth-child(4n + 3) {
+  background: #d9f7c9;
+}
+
+.duel-mate:nth-child(4n) {
+  background: #fff1a6;
+}
+
+.duel-mate-vs {
+  padding: 1px 6px 2px;
+  border-radius: 7px;
+  background: #000;
+  color: #ffe135;
+  font-size: 0.72em;
+  letter-spacing: 0.03em;
+}
+
+.duel-busy {
+  min-height: 220px;
+  justify-content: center;
+}

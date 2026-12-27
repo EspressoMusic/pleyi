@@ -23,10 +23,22 @@
       // articles (a/an/the, this/that) added (the user's ask, 2026-12-23).
       { stage: "say-and-ask", title: "שואלים ועונים", titleEn: "Asking and Answering", topics: ["articles", "negation", "questions"] },
       { stage: "now-and-then", topics: ["present-simple", "past-simple", "irregular-verbs"] },
+      // What reading passages need most that the route lacked (the user's
+      // ask, 2026-12-24): 's / his / their, must / should / might (can is in
+      // irregular-verbs) and because / but / so.
+      { stage: "longer-sentences", topics: ["possessives", "modals", "connectors"] },
     ],
     keep: [{ stage: "read-and-understand", add: ["telling-time"] }, { stage: "reading-topics" }, { stage: "vocabulary-words" }],
   };
   window.ENGLISH_SHORT_ROUTE = ROUTE;
+
+  // A stage of the path as its stage tests ask it: while `only`, a stage
+  // of the route asks the route's topics, not the path's (english-learning.js
+  // stageTestOf, lib/english-map.js).
+  window.englishTestStage = function (stage) {
+    const group = ROUTE.only && stage && ROUTE.stages.find((g) => g.stage === stage.id);
+    return group ? { ...stage, topics: group.topics } : stage;
+  };
 
   // The path (ENGLISH_PATH's stages: { id, title, topics: [ids] }) as the
   // lists show it: the whole path unless `only`.

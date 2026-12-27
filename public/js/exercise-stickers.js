@@ -244,6 +244,32 @@ window.ExerciseStickers = (() => {
         `<path fill="#ff9f1c" d="M10 10h3v32h-3a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3Z"/>` +
         part("xs-pop", draw("m17 26.5 4 4 8-9", "#fff", 3.2))
     ),
+    // Two players, blue and red, with a yellow lightning between them: the
+    // duel (english-duel.js; the user's ask, 2026-12-24 — a colourful icon).
+    duel: svg(
+      ground(21, 24, 44.6) +
+        part(
+          "xs-hop",
+          `<circle cx="10.5" cy="15" r="6" fill="#4d9dff"/>` +
+            shade("M10.5 9a6 6 0 0 1 0 12Z") +
+            `<path fill="#4d9dff" d="M1.5 43v-8a9 9 0 0 1 18 0v8Z"/>` +
+            shade("M10.5 26a9 9 0 0 1 9 9v8h-9Z") +
+            light("M5 33.5q.6-2.6 2.6-3.8")
+        ) +
+        part(
+          "xs-hop xs-d2",
+          `<circle cx="37.5" cy="15" r="6" fill="#ff5a4d"/>` +
+            shade("M37.5 9a6 6 0 0 1 0 12Z") +
+            `<path fill="#ff5a4d" d="M28.5 43v-8a9 9 0 0 1 18 0v8Z"/>` +
+            shade("M37.5 26a9 9 0 0 1 9 9v8h-9Z") +
+            light("M32 33.5q.6-2.6 2.6-3.8")
+        ) +
+        part(
+          "xs-pop xs-d3",
+          `<path fill="#ffd23f" d="M24 3 18 24h6l-3 19 10-24h-6l6-16Z"/>` +
+            shade("M27.5 3H31l-6 16h6L21 43l3-19Z", 0.1)
+        )
+    ),
   };
 
   // Every kind an exercise or a task can be, to its picture.

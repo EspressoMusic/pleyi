@@ -348,6 +348,95 @@ section.stu-level {
   visibility: hidden;
 }
 
+/* ── The tasks circle in the middle instead of the character (the user's
+   ask, 2026-12-24; student-portal.js TASK_RING): the same grey circle,
+   black ring and hard shadow, filling with green from the bottom as the
+   tasks get done — a wave on top — full, with a tick, once they all are. ── */
+.stu-task-ring {
+  container-type: inline-size;
+}
+
+.stu-task-ring::before {
+  display: none;
+}
+
+.stu-ring-disc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 94%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 4px solid var(--ink, #000);
+  border-radius: 50%;
+  background: #c3c9cf;
+  box-shadow: 4px 5px 0 0 var(--ink, #000);
+}
+
+.stu-ring-fill {
+  position: absolute;
+  inset: auto 0 0;
+  background: linear-gradient(#5fd36f, #2fb344);
+  transition: height 0.6s ease;
+}
+
+/* The wave on the green's top edge, drifting. */
+.stu-ring-fill::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  height: 7cqw;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='16' viewBox='0 0 60 16' preserveAspectRatio='none'%3E%3Cpath d='M0 8C10 2 20 2 30 8S50 14 60 8V16H0Z' fill='%235fd36f'/%3E%3C/svg%3E") 0 0 / 30cqw 100% repeat-x;
+  animation: stu-ring-wave 2.4s linear infinite;
+}
+
+@keyframes stu-ring-wave {
+  to {
+    background-position: 30cqw 0;
+  }
+}
+
+.stu-ring-mid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #000;
+}
+
+.stu-ring-num {
+  font-family: var(--title-font, "Fredoka"), var(--font-sans);
+  font-size: 24cqw;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.stu-ring-word {
+  margin-top: 1cqw;
+  font-family: var(--font-sans, "Rubik"), sans-serif;
+  font-size: 9cqw;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.stu-ring-check svg {
+  display: block;
+  width: 44cqw;
+  height: 44cqw;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stu-ring-fill,
+  .stu-ring-fill::before {
+    animation: none;
+    transition: none;
+  }
+}
+
 /* Under the character, right over the bar (the user's ask, 2026-12-16):
    in front of the feet that reach past the circle. */
 .stu-level-num {
@@ -1110,6 +1199,22 @@ section.stu-level {
   background: none;
   box-shadow: none;
   rotate: -6deg;
+}
+
+/* The picture joined to the name (the user's ask, 2026-12-24): no gap —
+   the sticker sits over the yellow box's edge, stuck onto it. */
+.stu-hello.has-face {
+  gap: 0;
+}
+
+.stu-hello.has-face .stu-hello-face {
+  position: relative;
+  z-index: 1;
+  margin-inline-end: -14px;
+}
+
+.stu-hello.has-face .stu-hello-face:has(> .pp-art) {
+  margin-inline-end: -32px;
 }
 
 .pp-tile--stk {

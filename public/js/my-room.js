@@ -1278,11 +1278,11 @@
      The English page's data loads the first time the library opens. ── */
 
   const ENGLISH_DATA_SCRIPTS = [
-    "/js/english-data.js?v=43",
+    "/js/english-data.js?v=44",
     "/js/english-short-route.js?v=1",
     "/js/english-reading.js?v=13",
     "/js/english-reading-sets.js?v=4",
-    "/js/english-more.js?v=7",
+    "/js/english-more.js?v=9",
     "/js/english-chat.js?v=3",
     "/js/english-exams.js?v=3",
   ];
@@ -1335,6 +1335,10 @@
   function practiceLevel(ex) {
     return Math.min(3, Math.max(1, ex.level || window.ENGLISH_TYPE_LEVEL?.[ex.type] || 1));
   }
+  // english-more.js's order where loaded: "קוראים ומוצאים" the very last.
+  function practiceOrder(list) {
+    return window.ENGLISH_PRACTICE_SORT ? window.ENGLISH_PRACTICE_SORT(list) : list.sort((a, b) => practiceLevel(a) - practiceLevel(b));
+  }
 
   function libGroups(topic) {
     const task = (ex) => ({ topicId: topic.id, exerciseId: ex.id, topicTitle: topic.title, exerciseTitle: ex.title, type: ex.type });
@@ -1343,10 +1347,7 @@
     return [
       {
         title: "תרגילים",
-        tasks: exercises
-          .filter((ex) => ex.type !== "reading" && ex.type !== "exam")
-          .sort((a, b) => practiceLevel(a) - practiceLevel(b))
-          .map(task),
+        tasks: practiceOrder(exercises.filter((ex) => ex.type !== "reading" && ex.type !== "exam")).map(task),
       },
       { title: "שיעורים", tasks: libLessonTasks(topic) },
       // Lesson topics' reading passages are hidden for now (2026-12-03);

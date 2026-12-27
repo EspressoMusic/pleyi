@@ -409,7 +409,7 @@
       { id: topic.id, lesson: "", exercises: topic.exercises.filter((ex) => !ex.lesson) },
     ];
     const extra = groups.flatMap((group) =>
-      [...grammarExercises(group), ...vocabExercises(group)].map((ex) => (group.lesson ? { ...ex, lesson: group.lesson } : ex))
+      [...grammarExercises(group), ...(topic.noVocab ? [] : vocabExercises(group))].map((ex) => (group.lesson ? { ...ex, lesson: group.lesson } : ex))
     );
     // A topic's own exercise with the same id wins.
     const taken = new Set(topic.exercises.map((ex) => ex.id));
@@ -430,4 +430,42 @@
   });
 
   window.ENGLISH_TYPE_LEVEL = TYPE_LEVEL;
+
+  // The practice's order, easiest first (2026-12-24, the user's ask): the
+  // kinds by how hard they are, the reading ones at the end, and "קוראים
+  // ומוצאים" (word-hunt) always the very last. Used by the topic page, the
+  // teacher's lists and the diary, so all show the same order.
+  // The hard kinds — red stickers on the topic page — come after all the
+  // rest (2026-12-24, the user's ask): "סדרו את המשפט", the chat, and
+  // "קוראים ומוצאים" last of all.
+  const TYPE_RANK = {
+    picture: 1,
+    "pick-picture": 2,
+    match: 3,
+    choice: 4,
+    translate: 5,
+    truefalse: 6,
+    listen: 7,
+    "sentence-choice": 8,
+    speak: 9,
+    "mini-read": 10,
+    order: 11,
+    chat: 12,
+    "word-hunt": 13,
+  };
+  const LAST_RANK = 10;
+  window.ENGLISH_HARD_TYPES = ["order", "chat", "word-hunt"];
+  window.ENGLISH_TYPE_RANK = TYPE_RANK;
+  window.ENGLISH_PRACTICE_RANK = (ex) => {
+    const rank = TYPE_RANK[ex.type];
+    if (rank >= LAST_RANK) return 1000 + rank;
+    const level = Math.min(3, Math.max(1, Number(ex.level) || TYPE_LEVEL[ex.type] || 1));
+    return level * 100 + (rank || 50);
+  };
+  // Sorts a list of exercises into that order; equal ones keep theirs.
+  window.ENGLISH_PRACTICE_SORT = (list) =>
+    list
+      .map((ex, i) => ({ ex, i, rank: window.ENGLISH_PRACTICE_RANK(ex) }))
+      .sort((a, b) => a.rank - b.rank || a.i - b.i)
+      .map(({ ex }) => ex);
 })();

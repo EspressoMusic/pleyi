@@ -2528,6 +2528,15 @@ html.eng-runner-open .eng-runner-card::-webkit-scrollbar {
   color: rgba(0, 0, 0, 0.75);
 }
 
+/* A reading picture's sound (`sayUnder`): always shown, the question itself. */
+.eng-picture-say {
+  color: #000;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(1.5rem, min(6vw, 4.2dvh), 2.2rem);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
 .eng-picture-he-row {
   display: inline-flex;
   flex-wrap: wrap;
@@ -10334,6 +10343,13 @@ html.eng-soft .eng-tf-btn--false:hover:not(:disabled) {
   color: #000;
 }
 
+/* The hard ones ("סדרו את המשפט", the chat, "קוראים ומוצאים") — red until
+   done (then green as the rest). */
+.eng-stk.eng-stk--hard:not(.is-done) {
+  background: #ff8787;
+  color: #000;
+}
+
 .eng-stk:hover,
 .eng-stk:has(.eng-card-link:focus-visible) {
   scale: 1.05;
@@ -10458,6 +10474,23 @@ html.eng-soft .eng-tf-btn--false:hover:not(:disabled) {
   margin-top: 6px;
 }
 
+/* The duel (english-learning.js duelCardHtml, 2026-12-24): a sticker like
+   the exercises', always in its own yellow (green = done), the name beside
+   the icon with no stars row. */
+.eng-stk.eng-stk--duel {
+  background: #ffe58f;
+  color: #000;
+  rotate: -1.2deg;
+}
+
+.eng-stk--duel .eng-stk-link {
+  grid-template-areas: "icon title";
+}
+
+.eng-ex-grid + .eng-duel-stk-row {
+  margin-top: 22px;
+}
+
 /* A computer: bigger stickers and text, about four a row. */
 @media (min-width: 900px) {
   .eng-stk-grid {
@@ -10492,4 +10525,98 @@ html.eng-soft .eng-tf-btn--false:hover:not(:disabled) {
     width: 30px;
     height: 30px;
   }
+}
+
+/* ── Hint (2026-12-24): a yellow bulb in its own row on top of the exercise
+   card (it covers nothing); a rule from the lesson opens as a yellow note
+   between the question and the answers; cut answers fade out. Only on
+   questions that have a hint (mountHint). ── */
+.eng-hint-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 auto !important;
+}
+
+.eng-hint-btn {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 3px solid var(--ink, #000);
+  border-radius: 50%;
+  background: #ffd43b;
+  color: #000;
+  box-shadow: 2px 3px 0 0 var(--ink, #000);
+  cursor: pointer;
+  transition: scale 0.15s ease;
+}
+
+.eng-hint-btn svg {
+  width: 25px;
+  height: 25px;
+}
+
+.eng-hint-btn:hover:not(:disabled) {
+  scale: 1.08;
+}
+
+/* Used: a paler yellow, still clear (no gray). */
+.eng-hint-btn[aria-pressed="true"] {
+  background: #fff3bf;
+}
+
+.eng-hint-btn:disabled {
+  cursor: default;
+}
+
+.eng-hint-btn.is-gone {
+  visibility: hidden;
+}
+
+.eng-hint-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  align-self: center;
+  width: min(100%, 460px);
+  box-sizing: border-box;
+  padding: 10px 16px 12px;
+  border: 3px solid var(--ink, #000);
+  border-radius: 16px;
+  background: #fff3bf;
+  color: #000;
+  box-shadow: 3px 4px 0 0 var(--ink, #000);
+  text-align: center;
+  cursor: pointer;
+  animation: eng-pop 0.22s ease;
+}
+
+.eng-hint-note-kicker {
+  padding: 0 0.3em;
+  border-radius: 6px;
+  background: color-mix(in srgb, #20c997 45%, #fff);
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+.eng-hint-note-title {
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.eng-hint-note-line {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.eng-hint-note b {
+  font-weight: 900;
+}
+
+:is(.eng-option, .eng-pic-option).is-cut {
+  opacity: 0.18;
+  pointer-events: none;
 }

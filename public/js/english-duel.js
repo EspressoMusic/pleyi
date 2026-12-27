@@ -67,6 +67,16 @@
   const ONE_SCREEN = false;
   const MODES = ONE_SCREEN ? ["one", "online"] : ["online"];
   const NET_KEY = "pleyi-duel-net";
+  // No setup screen (2026-12-24, the user's ask: "תסיר את כל אפשרויות
+  // הבחירה, שישר ייפתח קרב עם תלמיד שמזמינים"): no name, exercise, game,
+  // rule or count to pick. The topic's "דו-קרב" asks only who to invite
+  // (a classmate from the class board; without a student's link, a room
+  // with a code), the board's "הזמנה לדו-קרב" invites at once, and the
+  // round starts by itself when the friend comes in. The duel is a question
+  // race (or "בונים משפטים") on one of the topic's exercises, DEFAULT_COUNT
+  // questions, first to finish wins. false brings the setup screen back.
+  const QUICK = true;
+  const DEFAULT_COUNT = 10;
 
   /* Kinds of duel (2026-12-16, the user's ask: "כמה סוגים, לפי העניין"):
      each topic offers the ones its exercises can feed.
@@ -171,6 +181,13 @@
       inviteAway: (name) => `${name} לא באתר עכשיו. ההזמנה תחכה לו 10 דקות`,
       inviteDeclined: (name) => `${name} לא יכול עכשיו`,
       errInvite: "לא הצלחנו לשלוח את ההזמנה",
+      pickMate: "את מי מזמינים?",
+      loadingMates: "טוענים את הכיתה",
+      openingRoom: "פותחים את החדר",
+      sendingInvite: (name) => `שולחים הזמנה ל${name}`,
+      otherMate: "להזמין מישהו אחר",
+      startingSoon: "מיד מתחילים",
+      retry: "נסו שוב",
       game: "איזה משחק?",
       game_race: "מרוץ שאלות",
       game_tug: "משיכת חבל",
@@ -277,6 +294,13 @@
       inviteAway: (name) => `${name} isn't on the site now. The invite will wait 10 minutes`,
       inviteDeclined: (name) => `${name} can't play now`,
       errInvite: "Couldn't send the invite",
+      pickMate: "Who do you invite?",
+      loadingMates: "Loading the class",
+      openingRoom: "Opening the room",
+      sendingInvite: (name) => `Inviting ${name}`,
+      otherMate: "Invite someone else",
+      startingSoon: "Starting in a moment",
+      retry: "Try again",
       game: "Which game?",
       game_race: "Question race",
       game_tug: "Tug of war",
@@ -477,7 +501,9 @@
       case "picture":
         return words.flatMap((item) => {
           const opts = wordOptions(ex, item, (w) => w.en);
-          return opts ? [{ kind: "picture", title, img: item.img, options: opts.map((w) => ({ key: w.word, label: w.en })), answer: item.word, optDir: "ltr" }] : [];
+          // `sayUnder` (a reading exercise): the word's sound under the picture.
+          const say = ex.sayUnder ? window.ENGLISH_SAY?.[String(item.en).toLowerCase()] || "" : "";
+          return opts ? [{ kind: "picture", title, img: item.img, say, options: opts.map((w) => ({ key: w.word, label: w.en })), answer: item.word, optDir: "ltr" }] : [];
         });
       case "pick-picture":
         return words.flatMap((item) => {
@@ -634,6 +660,34 @@
     return { ex, games };
   }
 
+  // QUICK: the duel's settings, no one picks them. One of the topic's
+  // question exercises (a race), or its "build the sentence" one.
+  function quickSettings(topic) {
+    const list = duelExercises(topic);
+    const races = list.filter((ex) => gamesForEx(ex).includes("race"));
+    const pool = races.length ? races : list;
+    const ex = pool[Math.floor(Math.random() * pool.length)] || null;
+    setup.exId = ex?.id || "";
+    setup.game = ex ? gamesForEx(ex)[0] : "race";
+    setup.rule = "first";
+    setup.count = DEFAULT_COUNT;
+  }
+
+  // The board's invite has no topic: the newest topic on the student's
+  // route they practiced on this device, else the route's first one.
+  function quickTopicId() {
+    const path = window.englishShownPath ? window.englishShownPath(window.ENGLISH_PATH || []) : window.ENGLISH_PATH || [];
+    const list = path.flatMap((stage) => stage.topics || []).filter((id) => available(id));
+    let seen = {};
+    try {
+      seen = { ...JSON.parse(localStorage.getItem("pleyi-english-started") || "{}"), ...JSON.parse(localStorage.getItem("pleyi-english-best") || "{}") };
+    } catch {
+      /* ignore */
+    }
+    const done = new Set(Object.keys(seen).map((id) => id.split("/")[0]));
+    return [...list].reverse().find((id) => done.has(id)) || list[0] || topics().find((topic) => available(topic))?.id || "";
+  }
+
   /* ── State ── */
 
   const saved = readSaved();
@@ -698,6 +752,12 @@
       onDone = done;
       return;
     }
+    if (QUICK && root && !code && (screen === "busy" || screen === "mates") && (ref ? lastMate?.ref === ref : screen === "mates" || !lastMate)) {
+      // The route ran again while it loads or asks who: it goes on.
+      back = backHash;
+      onDone = done;
+      return;
+    }
     stopTimers();
     game = null;
     back = backHash;
@@ -741,6 +801,26 @@
       }
       return;
     }
+    if (QUICK) {
+      setup.mode = "online";
+      inviteTo = null;
+      if (!setup.topicId) setup.topicId = quickTopicId();
+      const mate = ref ? { ref, name: String(invite.name || "").trim().slice(0, 40) } : null;
+      // Back after a reload, into the room this tab was in (the same
+      // classmate's, from the board); else the invite goes out at once.
+      const session = !net && readSession();
+      const fresh = () => (mate ? quickCreate(mate) : startQuick());
+      if (session && (!mate || session.ref === mate.ref)) {
+        renderBusy(t("openingRoom"));
+        resume(session).then((ok) => {
+          if (!ok && root && screen === "busy") fresh();
+        });
+        return;
+      }
+      leaveNet();
+      fresh();
+      return;
+    }
     if (ref) {
       // A room for this classmate; after a reload, back into it.
       setup.mode = "online";
@@ -767,12 +847,14 @@
   // quiet: the page's own route closed it (the hash already changed).
   function close(quiet = false) {
     if (!root) return;
+    quickRun++;
     leaveNet();
     stopTimers();
     game = null;
     document.removeEventListener("keydown", onKey, true);
     root.remove();
     root = null;
+    screen = "";
     document.documentElement.classList.remove("duel-open");
     if (quiet) return;
     if (onDone) onDone();
@@ -1024,7 +1106,7 @@
     root.className = "duel duel--setup";
     root.innerHTML = `
       <div class="duel-setup duel-join">
-        <button type="button" class="duel-x duel-x--back" data-act="setup" aria-label="${esc(t("back"))}" title="${esc(t("back"))}">${ICONS.back}</button>
+        ${QUICK ? "" : `<button type="button" class="duel-x duel-x--back" data-act="setup" aria-label="${esc(t("back"))}" title="${esc(t("back"))}">${ICONS.back}</button>`}
         <button type="button" class="duel-x" data-act="close" aria-label="${esc(t("close"))}" title="${esc(t("close"))}">${ICONS.close}</button>
         <h2 class="duel-setup-title"><span class="duel-key">${esc(t("title"))}</span></h2>
         <label class="duel-code-stk duel-code-stk--input">
@@ -1070,14 +1152,19 @@
       <div class="duel-setup duel-lobby">
         <button type="button" class="duel-x" data-act="close" aria-label="${esc(t("close"))}" title="${esc(t("close"))}">${ICONS.close}</button>
         <h2 class="duel-setup-title"><span class="duel-key">${esc(t("title"))}</span></h2>
-        <div class="duel-code-row">
+        ${
+          QUICK && view.invite
+            ? ""
+            : `<div class="duel-code-row">
           <div class="duel-code-stk">
             <span class="duel-code-label">${esc(t("roomCode"))}</span>
             <span class="duel-code-num" dir="ltr">${esc(view.code)}</span>
           </div>
           ${hosting ? `<button type="button" class="duel-share" data-act="share">${ICONS.share}<span class="duel-share-text">${esc(t("shareLink"))}</span></button>` : ""}
-        </div>
+        </div>`
+        }
         ${note ? `<p class="duel-setup-note${inv ? ` duel-invite-note is-${esc(inv.state)}` : ""}">${esc(note)}</p>` : ""}
+        ${QUICK && inv?.state === "declined" && (mates ? mates.length > 1 : !!window.StudentProgress?.key?.()) ? `<button type="button" class="duel-join-btn" data-act="other-mate"><b>${esc(t("otherMate"))}</b></button>` : ""}
         <div class="duel-setup-players">
           ${lobbyPlayerHtml(0)}
           <span class="duel-vs-stk" aria-hidden="true">VS</span>
@@ -1086,19 +1173,35 @@
         <div class="duel-lobby-sum">
           <span class="duel-sum duel-sum--topic">${esc(loc(topic, "title") || s.topicId)}</span>
           ${ex ? `<span class="duel-sum duel-sum--ex">${exIcon(ex) ? `<span class="duel-ex-icon">${exIcon(ex)}</span>` : ""}<span>${esc(exName(ex))}</span></span>` : ""}
-          <span class="duel-sum duel-sum--game">${GAME_ICONS[g]}<span>${esc(t(`game_${g}`))}</span></span>
+          ${
+            QUICK
+              ? ""
+              : `<span class="duel-sum duel-sum--game">${GAME_ICONS[g]}<span>${esc(t(`game_${g}`))}</span></span>
           ${RULE_GAMES.includes(g) ? `<span class="duel-sum">${esc(t(s.rule === "first" ? "ruleFirst" : "ruleFewest"))}</span>` : ""}
           <span class="duel-sum">${esc(countText(g, count))}</span>
-          ${hosting ? `<button type="button" class="duel-sum-edit" data-act="edit">${ICONS.swap}<span>${esc(t("edit"))}</span></button>` : ""}
+          ${hosting ? `<button type="button" class="duel-sum-edit" data-act="edit">${ICONS.swap}<span>${esc(t("edit"))}</span></button>` : ""}`
+          }
         </div>
-        ${
-          hosting
+        ${QUICK ? quickLobbyFoot(view, hosting, peer) : hosting
             ? `<button type="button" class="duel-start" data-act="go"${peer?.connected ? "" : " disabled"}>${esc(peer ? t("start") : t("waitFriend"))}</button>`
             : `<p class="duel-lobby-wait"><bdi>${esc(t("waitHost", view.players[0]?.name || ""))}</bdi><span class="duel-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>`
         }
         <p class="duel-err" role="alert"></p>
       </div>`;
     $(".duel-start:not(:disabled), .duel-share")?.focus({ preventScroll: true });
+    if (QUICK && hosting && peer?.connected && view.phase === "lobby") autoStart();
+  }
+
+  // QUICK: no start button — both in, the round starts by itself ("מתחילים!"
+  // only after a failed start). A room with a code, still empty: "קיבלתם
+  // קוד מחבר?" for the one who should join instead.
+  function quickLobbyFoot(view, hosting, peer) {
+    if (peer) {
+      if (hosting && net.startFailed) return `<button type="button" class="duel-start" data-act="go"${peer.connected ? "" : " disabled"}>${esc(t("start"))}</button>`;
+      return `<p class="duel-lobby-wait">${esc(t("startingSoon"))}<span class="duel-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>`;
+    }
+    if (hosting && !view.invite) return `<button type="button" class="duel-join-btn" data-act="join-open"><span>${esc(t("haveCode"))}</span><b>${esc(t("join"))}</b></button>`;
+    return "";
   }
 
   function lobbyPlayerHtml(i) {
@@ -1130,7 +1233,7 @@
         <button type="button" class="duel-x" data-act="close" aria-label="${esc(t("close"))}" title="${esc(t("close"))}">${ICONS.close}</button>
         <h2 class="duel-setup-title"><span class="duel-key">${esc(t("closedTitle"))}</span></h2>
         <p class="duel-setup-note">${esc(t("closedText"))}</p>
-        <button type="button" class="duel-start" data-act="setup">${esc(t("back"))}</button>
+        <button type="button" class="duel-start" data-act="${QUICK ? "close" : "setup"}">${esc(t(QUICK ? "exit" : "back"))}</button>
       </div>`;
     $(".duel-start")?.focus({ preventScroll: true });
   }
@@ -1203,7 +1306,7 @@
 
   function storeSession() {
     try {
-      sessionStorage.setItem(NET_KEY, JSON.stringify({ code: net.code, token: net.token }));
+      sessionStorage.setItem(NET_KEY, JSON.stringify({ code: net.code, token: net.token, ref: net.inviteRef || "" }));
     } catch {
       /* ignore */
     }
@@ -1224,25 +1327,28 @@
     forgetSession();
   }
 
-  // In the room (a create, a join or a rejoin went well).
-  function welcomed(res) {
-    net = { code: res.code, token: res.token, me: res.me, room: res.room };
+  // In the room (a create, a join or a rejoin went well). ref: the
+  // classmate the room was opened for (the board's invite).
+  function welcomed(res, ref = net?.inviteRef || "") {
+    net = { code: res.code, token: res.token, me: res.me, room: res.room, inviteRef: ref };
     storeSession();
     if (res.round) beginOnline(res.round, { mine: res.mine, peer: res.peer });
     else renderLobby();
   }
 
+  // true: back in the room.
   async function resume(session) {
-    const was = { code: session.code, token: session.token, me: -1, room: null };
+    const was = { code: session.code, token: session.token, me: -1, room: null, inviteRef: session.ref || "" };
     net = was;
     const res = await call("duel:rejoin", { code: session.code, token: session.token }, 6000);
-    if (net !== was) return;
+    if (net !== was) return false;
     if (!res?.ok || !root) {
       net = null;
       forgetSession();
-      return;
+      return false;
     }
     welcomed(res);
+    return true;
   }
 
   function onConnect() {
@@ -1318,6 +1424,105 @@
     if (net && ref) net.inviteRef = ref;
   }
 
+  /* ── QUICK: who to invite, and the room opens at once ── */
+
+  // The class board's rows (StudentProgress.leaderboard), the student's own
+  // row out: { ref, name }.
+  let mates = null;
+  let quickRun = 0;
+  // The last try, for "נסו שוב".
+  let lastMate = null;
+
+  // A screen with only a line (and dots, or an error and "נסו שוב").
+  function renderBusy(text, error = "") {
+    screen = "busy";
+    stopTimers();
+    game = null;
+    root.className = "duel duel--setup";
+    root.innerHTML = `
+      <div class="duel-setup duel-busy">
+        <button type="button" class="duel-x" data-act="close" aria-label="${esc(t("close"))}" title="${esc(t("close"))}">${ICONS.close}</button>
+        <h2 class="duel-setup-title"><span class="duel-key">${esc(t("title"))}</span></h2>
+        ${error ? `<p class="duel-err" role="alert">${ICONS.cross}<span>${esc(error)}</span></p><button type="button" class="duel-start" data-act="retry">${esc(t("retry"))}</button>` : `<p class="duel-lobby-wait">${esc(text)}<span class="duel-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>`}
+      </div>`;
+    $(".duel-start")?.focus({ preventScroll: true });
+  }
+
+  // The topic's "דו-קרב": a student picks a classmate; without a student's
+  // link (or a class), a room with a code to send.
+  async function startQuick() {
+    const run = ++quickRun;
+    if (!window.StudentProgress?.key?.()) return quickCreate(null);
+    if (!mates) {
+      renderBusy(t("loadingMates"));
+      const data = await Promise.resolve(window.StudentProgress.leaderboard?.()).catch(() => null);
+      if (run !== quickRun || !root) return;
+      mates = (data?.rows || []).filter((row) => !row.isMe && row.ref && row.name).map((row) => ({ ref: row.ref, name: String(row.name).slice(0, 40) }));
+    }
+    if (!mates.length) return quickCreate(null);
+    renderMates();
+  }
+
+  function renderMates() {
+    quickRun++;
+    screen = "mates";
+    stopTimers();
+    game = null;
+    root.className = "duel duel--setup";
+    root.innerHTML = `
+      <div class="duel-setup duel-picker duel-mates">
+        <div class="duel-picker-head">
+          <h2 class="duel-setup-title"><span class="duel-key">${esc(t("pickMate"))}</span></h2>
+          <button type="button" class="duel-x" data-act="close" aria-label="${esc(t("close"))}" title="${esc(t("close"))}">${ICONS.close}</button>
+        </div>
+        <div class="duel-picker-list">
+          <div class="duel-picker-topics duel-mate-list">
+            ${mates.map((m, i) => `<button type="button" class="duel-picker-topic duel-mate" data-mate="${i}"><span class="duel-mate-vs" aria-hidden="true">VS</span><bdi>${esc(m.name)}</bdi></button>`).join("")}
+          </div>
+        </div>
+      </div>`;
+    $(".duel-mate")?.focus({ preventScroll: true });
+  }
+
+  // A room with the quick settings; mate: the classmate it invites.
+  async function quickCreate(mate) {
+    const run = ++quickRun;
+    lastMate = mate;
+    const topic = findTopic(setup.topicId);
+    if (!topic) return renderBusy("", t("errStart"));
+    quickSettings(topic);
+    renderBusy(mate ? t("sendingInvite", mate.name) : t("openingRoom"));
+    await fillMyName();
+    if (run !== quickRun || !root) return;
+    leaveNet();
+    const settings = { topicId: setup.topicId, exId: setup.exId, rule: setup.rule, count: setup.count, game: setup.game };
+    const invite = mate ? { key: window.StudentProgress?.key?.() || "", ref: mate.ref, topic: loc(topic, "title") } : undefined;
+    const res = await call("duel:create", { name: cleanName(setup.me, 1), settings, invite });
+    if (run !== quickRun || !root) {
+      // Closed meanwhile: the new room goes too. (A newer try's create
+      // already moved this phone out of it, on the server.)
+      if (res?.ok && !root && sock?.connected) sock.emit("duel:leave");
+      return;
+    }
+    if (!res?.ok) return renderBusy("", t(res?.error === "invite" ? "errInvite" : "errNet"));
+    welcomed(res, mate?.ref || "");
+  }
+
+  // The round starts by itself once the friend is in (the opener's phone
+  // sends it); a failed start shows "מתחילים!".
+  function autoStart() {
+    if (!net || net.me !== 0 || net.starting || net.startFailed) return;
+    const was = net;
+    was.starting = true;
+    startOnlineRound().then((ok) => {
+      was.starting = false;
+      if (ok || net !== was || !root || screen !== "lobby") return;
+      was.startFailed = true;
+      renderLobby();
+      showError(t("errStart"));
+    });
+  }
+
   async function joinRoom() {
     const code = ($(".duel-code-input")?.value || "").replace(/\D/g, "");
     save();
@@ -1374,22 +1579,30 @@
     };
   }
 
+  // true: the round is on its way (or the room went back to the lobby).
   async function startOnlineRound() {
-    if (!net?.room) return;
+    if (!net?.room) return false;
     const s = net.room.settings;
     const topic = findTopic(s.topicId);
     const questions = topic ? roundItems(roomExercise(topic, s), GAMES.includes(s.game) ? s.game : "race", s.count) : [];
-    if (questions.length < MIN_ITEMS) return showError(t("errStart"));
+    if (questions.length < MIN_ITEMS) {
+      showError(t("errStart"));
+      return false;
+    }
     const btn = $(`[data-act="go"]`) || $(".duel-res-btn--main");
     if (btn) btn.disabled = true;
     showError("");
     const res = await call("duel:start", { questions: questions.map(wireQuestion), order: shuffle(questions.map((_, i) => i)) });
-    if (!root || !net) return;
+    if (!root || !net) return false;
     // The round itself comes as duel:round, to both phones at once.
-    if (res?.ok || res?.error === "playing") return;
-    if (res?.error === "no-peer" && net.me === 0) return renderLobby();
+    if (res?.ok || res?.error === "playing") return true;
+    if (res?.error === "no-peer" && net.me === 0) {
+      renderLobby();
+      return true;
+    }
     if (btn?.isConnected) btn.disabled = false;
     showError(t("errStart"));
+    return false;
   }
 
   function onRound(round) {
@@ -2041,7 +2254,7 @@
           ? `<img class="duel-q-img duel-q-img--small" src="${esc(q.img)}" alt="" draggable="false" /><p class="duel-q-word" dir="ltr" lang="en">${esc(q.text)}</p>`
           : `<p class="duel-q-text${sizeCls(q.text)}" dir="ltr" lang="en">${esc(q.text)}</p>`;
       case "picture":
-        return `<img class="duel-q-img" src="${esc(q.img)}" alt="" draggable="false" />`;
+        return `<img class="duel-q-img${q.say ? " duel-q-img--small" : ""}" src="${esc(q.img)}" alt="" draggable="false" />${q.say ? `<p class="duel-q-word is-he" dir="rtl" lang="he">${esc(q.say)}</p>` : ""}`;
       case "word":
         return `<p class="duel-q-word${q.textDir === "rtl" ? " is-he" : ""}" dir="${q.textDir}" lang="${q.textDir === "rtl" ? "he" : "en"}">${esc(q.text)}</p>`;
       default:
@@ -2435,7 +2648,7 @@
     const btn = (act, label, main = false) => `<button type="button" class="duel-res-btn${main ? " duel-res-btn--main" : ""}" data-act="${act}">${esc(label)}</button>`;
     if (!game.online) return btn("again", t("again"), true) + btn("setup", t("otherTopic")) + btn("close", t("exit"));
     if (!net) return btn("close", t("exit"), true);
-    return btn("again", t("again"), true) + (net.me === 0 ? btn("setup", t("otherTopic")) : "") + btn("close", t("exit"));
+    return btn("again", t("again"), true) + (net.me === 0 && !QUICK ? btn("setup", t("otherTopic")) : "") + btn("close", t("exit"));
   }
 
   function refreshResultActions() {
@@ -2524,6 +2737,11 @@
       renderSetup();
       return;
     }
+    const mate = e.target.closest("[data-mate]");
+    if (mate && mates?.[+mate.dataset.mate]) {
+      quickCreate(mates[+mate.dataset.mate]);
+      return;
+    }
     const mode = e.target.closest("[data-mode]");
     if (mode && MODES.includes(mode.dataset.mode)) {
       setup.mode = mode.dataset.mode;
@@ -2535,7 +2753,12 @@
     const act = actEl?.dataset.act;
     if (!act || actEl.disabled) return;
     if (act === "close") close();
-    else if (act === "pick") renderPicker();
+    else if (QUICK && (act === "setup" || act === "exit")) close();
+    else if (act === "retry") quickCreate(lastMate);
+    else if (act === "other-mate") {
+      leaveNet();
+      startQuick();
+    } else if (act === "pick") renderPicker();
     else if (act === "pick-ex") renderExPicker();
     else if (act === "setup") {
       // Two phones, after a round: the opener goes to pick again, the other
@@ -2559,9 +2782,14 @@
       game = null;
       renderSetup();
     } else if (act === "create") createRoom();
-    else if (act === "join-open") renderJoin();
-    else if (act === "join") joinRoom();
-    else if (act === "go") startOnlineRound();
+    else if (act === "join-open") {
+      if (QUICK) leaveNet();
+      renderJoin();
+    } else if (act === "join") joinRoom();
+    else if (act === "go") {
+      if (net) net.startFailed = false;
+      startOnlineRound();
+    }
     else if (act === "share") shareLink(actEl);
     else if (act === "edit") {
       if (net?.room?.settings) {

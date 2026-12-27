@@ -237,6 +237,9 @@
     const { pick, ...rest } = rider;
     return rest;
   };
+  // The fox drives the file's map — no rider, no picture's car — for now
+  // (the user's ask, 2026-12-24; student-portal.js RIDER_3D/MAP_FOX).
+  const MAP_FOX = true;
 
   function esc(str) {
     return String(str ?? "")
@@ -1201,12 +1204,12 @@
       subjects: list.map(({ id, title }) => ({ id, title })),
       subject: subject.id,
       // The character the student designed drives instead of the fox (avatar.js).
-      avatar: current.avatar || null,
+      avatar: MAP_FOX ? null : current.avatar || null,
       // His 3D rider, as he dressed him, rides instead of both (rider-3d.js;
       // the user's ask, 2026-12-16).
       // An uploaded character he picked is ignored while that row is
       // hidden (student-portal.js CHARS_ROW): his own rider rides.
-      rider: riderNoPick(current.rider),
+      rider: MAP_FOX ? undefined : riderNoPick(current.rider),
       onSubject: (id) => {
         roadSubject = id;
         drawRoad();
@@ -1439,6 +1442,10 @@
   function practiceLevel(ex) {
     return Math.min(3, Math.max(1, ex.level || window.ENGLISH_TYPE_LEVEL?.[ex.type] || 1));
   }
+  // english-more.js's order where loaded: "קוראים ומוצאים" the very last.
+  function practiceOrder(list) {
+    return window.ENGLISH_PRACTICE_SORT ? window.ENGLISH_PRACTICE_SORT(list) : list.sort((a, b) => practiceLevel(a) - practiceLevel(b));
+  }
 
   function topicGroups(topic) {
     const task = (ex) => ({ topicId: topic.id, exerciseId: ex.id, topicTitle: topic.title, exerciseTitle: ex.title, type: ex.type });
@@ -1449,10 +1456,7 @@
     return [
       {
         title: "",
-        tasks: exercises
-          .filter((ex) => ex.type !== "reading" && ex.type !== "exam")
-          .sort((a, b) => practiceLevel(a) - practiceLevel(b))
-          .map(task),
+        tasks: practiceOrder(exercises.filter((ex) => ex.type !== "reading" && ex.type !== "exam")).map(task),
       },
       // Lesson topics' reading passages are hidden for now (2026-12-03);
       // only the reading tiles list theirs.

@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#00C9B7" />
+<link rel="icon" href="/icons/icon.svg?v=2" type="image/svg+xml" />
+<title>סוגי התרגילים באנגלית — Pleyi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/css/peek-window.css?v=3" />
+<style>
+  /* Every kind of exercise in the English practice, one card each, for the
+     owner to decide what stays (the user's ask, 2026-12-24). "צפייה בדוגמה"
+     opens a real exercise of that kind in the preview window (peek-window.js,
+     ?peek=1 saves nothing); "דוגמה אחרת" moves to the same kind in another
+     topic. The decisions stay in this browser (localStorage) and "העתקת
+     ההחלטות" copies them as text to paste into the chat.
+     The kinds and their counts come from the site's own data (the same
+     scripts as /services/english), so a new kind shows up here by itself. */
+  :root {
+    --bg: #62ebe0;
+    --tint: #e0fbf8;
+    --tint-blue: #d6ebff;
+    --marker: #8fe9df;
+    --yellow: #ffe135;
+    --ink: #000;
+    --keep: #b9f2c2;
+    --change: #fff09a;
+    --remove: #ffc9c9;
+    --shadow: 4px 4px 0 var(--ink);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Rubik", "Segoe UI", Arial, sans-serif;
+  }
+
+  body { padding: 0 0 48px; }
+
+  button, textarea { font: inherit; color: inherit; }
+
+  [hidden] { display: none !important; }
+
+  .xt-wrap {
+    width: 100%;
+    padding: 0 clamp(12px, 3vw, 40px);
+  }
+
+  /* Page title: plain yellow with an ink outline, as on the site. */
+  .xt-head {
+    padding: 26px 0 8px;
+    text-align: center;
+  }
+
+  .xt-head h1 {
+    margin: 0;
+    font-size: clamp(30px, 6vw, 48px);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--yellow);
+    -webkit-text-stroke: 7px var(--ink);
+    paint-order: stroke fill;
+  }
+
+  .xt-head p {
+    margin: 10px auto 0;
+    max-width: 640px;
+    font-size: clamp(17px, 2.6vw, 20px);
+    font-weight: 700;
+  }
+
+  /* The bar that stays on top: how many are decided, and the copy button. */
+  .xt-bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 12px;
+    margin: 8px 0 16px;
+    padding: 8px 0;
+    background: var(--bg);
+  }
+
+  .xt-tally {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .xt-tally b {
+    padding: 0 0.2em;
+    border-radius: 6px;
+    background: var(--marker);
+  }
+
+  .xt-foot { text-align: center; }
+
+  .xt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 18px;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    background: var(--yellow);
+    box-shadow: var(--shadow);
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  .xt-btn:hover { transform: scale(1.04); }
+  .xt-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .xt-btn svg { width: 20px; height: 20px; flex: none; }
+  .xt-btn.is-plain { background: var(--tint-blue); }
+
+  .xt-section { margin: 0 0 30px; }
+
+  /* Section names: the teal marker. */
+  .xt-section h2 {
+    margin: 0 0 14px;
+    font-size: clamp(22px, 3.6vw, 28px);
+    font-weight: 900;
+  }
+
+  .xt-section h2 span {
+    padding: 0 0.25em;
+    border-radius: 8px;
+    background: var(--marker);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .xt-section > p {
+    margin: -6px 0 14px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .xt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 18px;
+  }
+
+  .xt-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border: 3px solid var(--ink);
+    border-radius: 20px;
+    background: var(--tint);
+    box-shadow: var(--shadow);
+    transition: background 0.2s ease;
+  }
+
+  .xt-card[data-d="keep"] { background: var(--keep); }
+  .xt-card[data-d="change"] { background: var(--change); }
+  .xt-card[data-d="remove"] { background: var(--remove); }
+
+  .xt-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .xt-ico {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    background: var(--yellow);
+  }
+
+  .xt-ico svg {
+    width: 32px;
+    height: 32px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Its place in the practice (easiest first), on the icon's corner. */
+  .xt-num {
+    position: absolute;
+    top: -12px;
+    inset-inline-start: -12px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 5px;
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+    background: #fff8d6;
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 22px;
+    text-align: center;
+  }
+
+  .xt-name { min-width: 0; }
+
+  .xt-name h3 {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+
+  .xt-name p {
+    margin: 4px 0 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .xt-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .xt-meta b {
+    padding: 0 0.2em;
+    border-radius: 6px;
+    background: var(--marker);
+  }
+
+  .xt-look {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .xt-look .xt-btn { flex: 1 1 auto; }
+
+  /* להשאיר / לשנות / להוריד */
+  .xt-pick {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .xt-pick button {
+    min-height: 46px;
+    padding: 6px 4px;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    background: var(--tint-blue);
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+
+  .xt-pick button:hover { transform: scale(1.05); }
+  .xt-pick button[aria-pressed="true"] { box-shadow: 3px 3px 0 var(--ink); }
+  .xt-pick [data-v="keep"][aria-pressed="true"] { background: #5fd873; }
+  .xt-pick [data-v="change"][aria-pressed="true"] { background: var(--yellow); }
+  .xt-pick [data-v="remove"][aria-pressed="true"] { background: #ff7b7b; }
+
+  .xt-note {
+    width: 100%;
+    min-height: 74px;
+    padding: 10px 12px;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    background: #fff8d6;
+    font-size: 17px;
+    font-weight: 600;
+    resize: vertical;
+    scrollbar-width: none;
+  }
+
+  .xt-note::-webkit-scrollbar { display: none; }
+
+  .xt-empty {
+    padding: 40px 0;
+    font-size: 20px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .xt-toast {
+    position: fixed;
+    inset: auto 0 22px;
+    z-index: 20;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    margin: 0 auto;
+    padding: 10px 20px;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    background: var(--yellow);
+    box-shadow: var(--shadow);
+    font-size: 18px;
+    font-weight: 800;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .xt-toast.is-on {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+</head>
+<body>
+  <header class="xt-wrap xt-head">
+    <h1>סוגי התרגילים באנגלית</h1>
+    <p>לכל סוג: צופים בדוגמה, ואז בוחרים להשאיר, לשנות או להוריד</p>
+  </header>
+
+  <div class="xt-wrap xt-bar">
+    <span class="xt-tally" id="xtTally"></span>
+    <button type="button" class="xt-btn" id="xtCopy">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+      <span>העתקת ההחלטות</span>
+    </button>
+  </div>
+
+  <main class="xt-wrap" id="xtMain">
+    <p class="xt-empty">טוענים…</p>
+  </main>
+
+  <footer class="xt-wrap xt-foot">
+    <button type="button" class="xt-btn is-plain" id="xtClear">מחיקת כל ההחלטות</button>
+  </footer>
+
+  <div class="xt-toast" id="xtToast" role="status" aria-live="polite"></div>
+
+  <!-- The site's English data, as /services/english loads it (same versions). -->
+  <script src="/js/english-vocab.js?v=4"></script>
+  <script src="/js/english-data.js?v=43"></script>
+  <script src="/js/english-reading.js?v=13"></script>
+  <script src="/js/english-reading-sets.js?v=4"></script>
+  <script src="/js/english-dict.js?v=10"></script>
+  <script src="/js/english-more.js?v=8"></script>
+  <script src="/js/english-lesson-reads.js?v=8"></script>
+  <script src="/js/english-lesson-minis.js?v=3"></script>
+  <script src="/js/english-chat.js?v=3"></script>
+  <script src="/js/english-exams.js?v=3"></script>
+  <script src="/js/english-short-route.js?v=2"></script>
+  <script src="/js/peek-window.js?v=2"></script>
+  <script>
+  (function () {
+    const STORE = "pleyi-exercise-types-v1";
+    const ICONS = {
+      picture: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
+      "pick-picture": '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="m14 17 2 2 4-4"/>',
+      match: '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 7l10 10M7 17 17 7"/>',
+      choice: '<circle cx="6" cy="6" r="2"/><path d="M11 6h9"/><circle cx="6" cy="12" r="2"/><path d="M11 12h9"/><circle cx="6" cy="18" r="2"/><path d="M11 18h9"/>',
+      "translate-en-he": '<path d="M3 6h8M7 4v2M5 6c0 4 3 7 6 8"/><path d="M12 20l4-9 4 9M13.5 17h5"/>',
+      "translate-he-en": '<path d="M13 6h8M17 4v2M15 6c0 4 3 7 6 8"/><path d="M2 20l4-9 4 9M3.5 17h5"/>',
+      truefalse: '<path d="m3 12 3 3 5-6"/><path d="M15 9l6 6M21 9l-6 6"/>',
+      "truefalse-img": '<rect x="3" y="4" width="11" height="9" rx="1.5"/><path d="m4 12 3-3 3 3"/><path d="m13 18 2.5 2.5L21 15"/>',
+      listen: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+      "sentence-choice": '<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="m7 7 1.5 1.5L11 6"/>',
+      order: '<rect x="2" y="7" width="5" height="6" rx="1"/><rect x="9.5" y="7" width="5" height="6" rx="1"/><rect x="17" y="7" width="5" height="6" rx="1"/><path d="M4 18h16m-3-2.5 3 2.5-3 2.5"/>',
+      speak: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
+      chat: '<path d="M4 4h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M19 8h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-4-3h-3"/>',
+      "mini-read": '<path d="M4 5h16M4 10h16M4 15h9"/><path d="M16.5 14.5a2.5 2.5 0 1 1 3 2.4V18M19.5 21v.01"/>',
+      "word-hunt": '<path d="M3 5h9M3 10h6M3 15h5"/><circle cx="15" cy="13" r="5"/><path d="m19 17 3 3"/>',
+      reading: '<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>',
+      exam: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/>',
+      other: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.01"/>',
+    };
+
+    // Every kind as the student meets it. `rank` = its place in the practice
+    // (english-more.js TYPE_RANK); `section` "read" = the reading tiles.
+    const KINDS = [
+      { id: "picture", name: "מה רואים בתמונה?", what: "רואים תמונה ובוחרים את המילה באנגלית" },
+      { id: "pick-picture", name: "בוחרים תמונה", what: "קוראים מילה באנגלית ובוחרים את התמונה שלה" },
+      { id: "match", name: "התאמה", what: "מחברים זוגות: מילה באנגלית ובעברית, או אות גדולה וקטנה" },
+      { id: "choice", name: "בחירה מתוך כמה", what: "משלימים משפט או עונים על שאלה, בוחרים תשובה מתוך כמה" },
+      { id: "translate-en-he", name: "מה זה בעברית?", what: "קוראים מילה באנגלית ובוחרים את התרגום שלה" },
+      { id: "translate-he-en", name: "איך אומרים באנגלית?", what: "רואים מילה בעברית ובוחרים את המילה באנגלית" },
+      { id: "truefalse", name: "נכון או לא נכון", what: "קוראים משפט ומחליטים אם הוא נכון" },
+      { id: "truefalse-img", name: "מתאים לתמונה?", what: "רואים תמונה ומילה ומחליטים אם הן מתאימות" },
+      { id: "listen", name: "מקשיבים ובוחרים", what: "שומעים מילה ובוחרים מה שמעו" },
+      { id: "sentence-choice", name: "איזה משפט נכון?", what: "בוחרים את המשפט הנכון מתוך כמה משפטים" },
+      { id: "order", name: "סדרו את המשפט", what: "לוחצים על המילים לפי הסדר ובונים משפט (באותיות: לפי ה-ABC)" },
+      { id: "speak", name: "אומרים באנגלית", what: "שומעים מילה ואומרים אותה למיקרופון" },
+      { id: "chat", name: "שיחה עם רובו", what: "רובו אומר משפט, ובוחרים מה לענות לו" },
+      { id: "mini-read", name: "3 משפטים ושאלות", what: "קוראים 3 משפטים קצרים ועונים על שאלות עליהם" },
+      { id: "word-hunt", name: "קוראים ומוצאים", what: "לוחצים על מילים של השיעור בקטע, ואז עונים על שאלות" },
+      { id: "reading", name: "קטע קריאה", what: "קוראים קטע, ואחריו שאלות אחת אחרי השנייה", section: "read" },
+      { id: "exam", name: "מבחן קריאה", what: "קטע קריאה עם שאלות, בזמן מוגבל", section: "read" },
+    ];
+    const BY_ID = new Map(KINDS.map((k) => [k.id, k]));
+
+    const TOPICS = window.ENGLISH_TOPICS || [];
+    const RANK = window.ENGLISH_TYPE_RANK || {};
+
+    function kindOf(ex) {
+      if (ex.type === "translate") return ex.dir === "he-en" ? "translate-he-en" : "translate-en-he";
+      if (ex.type === "truefalse") return (ex.questions || []).some((q) => q && q.img) ? "truefalse-img" : "truefalse";
+      return ex.type || "other";
+    }
+
+    // A lesson topic's own reading passages are off (TOPIC_READINGS_ENABLED),
+    // so the passages are the reading tiles' and the "reading" topic's.
+    function shown(topic, kind) {
+      if (kind !== "reading") return true;
+      return topic.group === "reading" || topic.id === "reading" || topic.id === "bagrut";
+    }
+
+    // Topics in the order a student meets them: the route's stages first.
+    // The letters topic goes last: its exercises ask about letters, so they
+    // show a kind less well than a sentence topic does.
+    const LAST_TOPICS = ["letters"];
+    function topicOrder() {
+      const path = window.ENGLISH_PATH || [];
+      const stages = window.englishShownPath ? window.englishShownPath(path) : path;
+      const ids = [...stages.flatMap((s) => s.topics), ...path.flatMap((s) => s.topics)];
+      const seen = new Set();
+      const byId = new Map(TOPICS.map((t) => [t.id, t]));
+      const list = [];
+      ids.forEach((id) => {
+        if (seen.has(id) || !byId.has(id)) return;
+        seen.add(id);
+        list.push(byId.get(id));
+      });
+      TOPICS.forEach((t) => !seen.has(t.id) && list.push(t));
+      return [...list.filter((t) => !LAST_TOPICS.includes(t.id)), ...list.filter((t) => LAST_TOPICS.includes(t.id))];
+    }
+
+    // kind → { count, topics, examples: one per topic, route order first }
+    function collect() {
+      const found = new Map();
+      topicOrder().forEach((topic) => {
+        const firstHere = new Set();
+        (topic.exercises || []).forEach((ex) => {
+          const kind = kindOf(ex);
+          if (!shown(topic, kind)) return;
+          if (!found.has(kind)) found.set(kind, { count: 0, topics: new Set(), examples: [] });
+          const entry = found.get(kind);
+          entry.count += 1;
+          entry.topics.add(topic.id);
+          if (firstHere.has(kind)) return;
+          firstHere.add(kind);
+          entry.examples.push({ topicId: topic.id, topicTitle: topic.title || topic.id, exId: ex.id, title: ex.cardTitle || ex.title || "" });
+        });
+      });
+      return found;
+    }
+
+    function load() {
+      try {
+        return JSON.parse(localStorage.getItem(STORE)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    let state = load();
+    const save = () => {
+      try {
+        localStorage.setItem(STORE, JSON.stringify(state));
+      } catch {
+        /* private mode: the decisions live until the page closes */
+      }
+    };
+
+    const esc = (s) =>
+      String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    const found = collect();
+    // A kind the list above doesn't know yet still gets a card.
+    found.forEach((_, id) => {
+      if (!BY_ID.has(id)) {
+        const kind = { id, name: id, what: "סוג חדש שעוד אין לו תיאור" };
+        KINDS.push(kind);
+        BY_ID.set(id, kind);
+      }
+    });
+    const live = KINDS.filter((k) => found.has(k.id));
+    const rankOf = (k) => RANK[k.id.replace(/-(en-he|he-en|img)$/, "")] || 50;
+    const practice = live.filter((k) => k.section !== "read").sort((a, b) => rankOf(a) - rankOf(b));
+    const reading = live.filter((k) => k.section === "read");
+    const all = [...practice, ...reading];
+
+    function card(kind, num) {
+      const data = found.get(kind.id);
+      const mine = state[kind.id] || {};
+      const at = (mine.ex || 0) % data.examples.length;
+      const ex = data.examples[at];
+      const d = mine.d || "";
+      const noteWant = d === "change" ? "מה לשנות?" : "למה להוריד? (לא חובה)";
+      return `
+        <article class="xt-card" data-kind="${esc(kind.id)}" data-d="${d}">
+          <div class="xt-top">
+            <span class="xt-ico"><span class="xt-num">${num}</span><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[kind.id] || ICONS.other}</svg></span>
+            <div class="xt-name">
+              <h3>${esc(kind.name)}</h3>
+              <p>${esc(kind.what)}</p>
+            </div>
+          </div>
+          <div class="xt-meta">
+            <span><b>${data.count}</b> תרגילים ב-<b>${data.topics.size}</b> נושאים</span>
+            <span data-from>דוגמה מתוך: ${esc(ex.topicTitle)}</span>
+          </div>
+          <div class="xt-look">
+            <button type="button" class="xt-btn" data-view>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>צפייה בדוגמה</span>
+            </button>
+            ${data.examples.length > 1 ? `<button type="button" class="xt-btn is-plain" data-next>דוגמה אחרת</button>` : ""}
+          </div>
+          <div class="xt-pick" role="group" aria-label="מה עושים עם ${esc(kind.name)}">
+            <button type="button" data-v="keep" aria-pressed="${d === "keep"}">להשאיר</button>
+            <button type="button" data-v="change" aria-pressed="${d === "change"}">לשנות</button>
+            <button type="button" data-v="remove" aria-pressed="${d === "remove"}">להוריד</button>
+          </div>
+          <textarea class="xt-note" rows="2" placeholder="${noteWant}" ${d === "change" || d === "remove" ? "" : "hidden"}>${esc(mine.note || "")}</textarea>
+        </article>`;
+    }
+
+    function render() {
+      const main = document.getElementById("xtMain");
+      if (!all.length) {
+        main.innerHTML = `<p class="xt-empty">לא נמצאו תרגילים</p>`;
+        return;
+      }
+      main.innerHTML = `
+        <section class="xt-section">
+          <h2><span>תרגול בנושאים</span></h2>
+          <p>לפי הסדר שבו התלמיד פוגש אותם בדף הנושא, מהקל לקשה</p>
+          <div class="xt-grid">${practice.map((k, i) => card(k, i + 1)).join("")}</div>
+        </section>
+        ${
+          reading.length
+            ? `<section class="xt-section">
+                <h2><span>קריאה</span></h2>
+                <p>בדפי הקריאה ובמבחנים</p>
+                <div class="xt-grid">${reading.map((k, i) => card(k, practice.length + i + 1)).join("")}</div>
+              </section>`
+            : ""
+        }`;
+      tally();
+    }
+
+    function tally() {
+      const done = all.filter((k) => ["keep", "change", "remove"].includes(state[k.id]?.d)).length;
+      document.getElementById("xtTally").innerHTML = `החלטת על <b>${done}</b> מתוך <b>${all.length}</b>`;
+    }
+
+    function toast(text) {
+      const el = document.getElementById("xtToast");
+      el.textContent = text;
+      el.classList.add("is-on");
+      clearTimeout(toast.t);
+      toast.t = setTimeout(() => el.classList.remove("is-on"), 1800);
+    }
+
+    function summary() {
+      const line = (k) => {
+        const note = (state[k.id]?.note || "").trim();
+        return `- ${k.name}${note ? `: ${note}` : ""}`;
+      };
+      const of = (d) => all.filter((k) => state[k.id]?.d === d);
+      const open = all.filter((k) => !state[k.id]?.d);
+      const parts = ["סוגי התרגילים באנגלית — ההחלטות שלי:"];
+      [
+        ["להשאיר", of("keep")],
+        ["לשנות", of("change")],
+        ["להוריד", of("remove")],
+        ["עוד לא החלטתי", open],
+      ].forEach(([title, list]) => {
+        if (list.length) parts.push("", `${title}:`, ...list.map(line));
+      });
+      return parts.join("\n");
+    }
+
+    async function copy(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand("copy");
+        area.remove();
+        return ok;
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      const el = e.target.closest("[data-view], [data-next], [data-v]");
+      const cardEl = el?.closest(".xt-card");
+      if (!cardEl) return;
+      const kind = BY_ID.get(cardEl.dataset.kind);
+      const data = found.get(kind.id);
+      const mine = (state[kind.id] = state[kind.id] || {});
+      if (el.hasAttribute("data-view")) {
+        const ex = data.examples[(mine.ex || 0) % data.examples.length];
+        const hash = [ex.topicId, ex.exId].map(encodeURIComponent).join("/");
+        window.PleyiPeek.open({ url: `/services/english#${hash}`, title: kind.name });
+        return;
+      }
+      if (el.hasAttribute("data-next")) {
+        mine.ex = ((mine.ex || 0) + 1) % data.examples.length;
+        save();
+        const ex = data.examples[mine.ex];
+        cardEl.querySelector("[data-from]").textContent = `דוגמה מתוך: ${ex.topicTitle}`;
+        return;
+      }
+      const v = el.dataset.v;
+      mine.d = mine.d === v ? "" : v;
+      save();
+      cardEl.dataset.d = mine.d;
+      cardEl.querySelectorAll("[data-v]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === mine.d)));
+      const note = cardEl.querySelector(".xt-note");
+      note.hidden = !(mine.d === "change" || mine.d === "remove");
+      note.placeholder = mine.d === "change" ? "מה לשנות?" : "למה להוריד? (לא חובה)";
+      if (mine.d === "change" && !note.value) note.focus();
+      tally();
+    });
+
+    document.addEventListener("input", (e) => {
+      const cardEl = e.target.closest(".xt-note") && e.target.closest(".xt-card");
+      if (!cardEl) return;
+      const mine = (state[cardEl.dataset.kind] = state[cardEl.dataset.kind] || {});
+      mine.note = e.target.value;
+      save();
+    });
+
+    document.getElementById("xtCopy").addEventListener("click", async () => {
+      toast((await copy(summary())) ? "ההחלטות הועתקו, אפשר להדביק בצ'אט" : "לא הצלחתי להעתיק");
+    });
+
+    document.getElementById("xtClear").addEventListener("click", () => {
+      if (!confirm("למחוק את כל ההחלטות וההערות?")) return;
+      state = {};
+      save();
+      render();
+    });
+
+    render();
+  })();
+  </script>
+</body>
+</html>
